@@ -1,0 +1,10 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# Build outputs and export artifacts
+build/
+*.exe
+*.zip
+*.apk
+*.ipa
