@@ -136,7 +136,8 @@ func update_movement(delta: float, play_rect: Rect2) -> void:
 	if input.length_squared() > 0.0:
 		velocity = velocity.move_toward(target_velocity, acceleration * delta)
 	else:
-		velocity = velocity.move_toward(Vector2.ZERO, drag * delta)
+		# Drag Y toward zero, but keep X homing so player drifts back to home_x
+		velocity = velocity.move_toward(Vector2(target_x_vel, 0.0), drag * delta)
 
 	position += velocity * delta
 	if is_catapulting:
