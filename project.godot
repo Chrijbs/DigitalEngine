@@ -23,6 +23,7 @@ SaveManager="*res://scripts/meta/save_manager.gd"
 SoundManager="*res://scripts/meta/sound_manager.gd"
 GameManager="*res://scripts/meta/game_manager.gd"
 TransitionLayer="*res://scenes/ui/transition_layer.tscn"
+EffectsManager="*res://scripts/meta/effects_manager.gd"
 
 
 [display]

@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://cpi2kielut7kk"]
+
+[ext_resource type="Script" path="res://scripts/ui/auto_particles.gd" id="1_ahfki"]
+
+[node name="ParticlesExplosion" type="CPUParticles2D" unique_id=1270728803]
+emitting = false
+amount = 20
+lifetime = 0.5
+one_shot = true
+explosiveness = 1.0
+spread = 180.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 150.0
+initial_velocity_max = 300.0
+damping_min = 100.0
+damping_max = 180.0
+scale_amount_min = 4.0
+scale_amount_max = 8.0
+script = ExtResource("1_ahfki")

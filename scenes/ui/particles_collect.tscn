@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://bixgan8xxw2rd"]
+
+[ext_resource type="Script" path="res://scripts/ui/auto_particles.gd" id="1_pxlgk"]
+
+[node name="ParticlesCollect" type="CPUParticles2D" unique_id=960151440]
+emitting = false
+amount = 12
+lifetime = 0.4
+one_shot = true
+explosiveness = 0.8
+spread = 180.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 80.0
+initial_velocity_max = 160.0
+damping_min = 50.0
+damping_max = 100.0
+scale_amount_min = 3.0
+scale_amount_max = 5.0
+color = Color(0.2509804, 0.9490196, 1, 1)
+script = ExtResource("1_pxlgk")

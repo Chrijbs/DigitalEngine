@@ -1,0 +1,87 @@
+extends Node
+
+var noise := FastNoiseLite.new()
+var noise_y := 0.0
+
+# Shake state
+var shake_timer := 0.0
+var shake_amplitude := 0.0
+var shake_frequency := 20.0
+
+# Hit stop state
+var hit_stop_timer := 0.0
+
+func _ready() -> void:
+	process_mode = PROCESS_MODE_ALWAYS
+	noise.seed = randi()
+	noise.frequency = 0.5
+	noise.fractal_octaves = 2
+
+func _process(delta: float) -> void:
+	# Use unscaled delta time so we can run timers during hit stops (time_scale = 0)
+	var real_delta := get_process_delta_time()
+	
+	# 1. Update Hit Stop
+	if hit_stop_timer > 0.0:
+		hit_stop_timer -= real_delta
+		if hit_stop_timer <= 0.0:
+			Engine.time_scale = 1.0
+			
+	# 2. Update Screen Shake
+	if shake_timer > 0.0:
+		shake_timer -= real_delta
+		var cam := _get_or_create_camera()
+		if cam != null:
+			var shake_scale := 1.0
+			var save_manager = get_node_or_null("/root/SaveManager")
+			if save_manager != null:
+				shake_scale = save_manager.screen_shake_scale
+			
+			if shake_scale > 0.0:
+				noise_y += shake_frequency * real_delta * 100.0
+				var offset_x := noise.get_noise_2d(noise_y, 0.0) * shake_amplitude * shake_scale
+				var offset_y := noise.get_noise_2d(0.0, noise_y) * shake_amplitude * shake_scale
+				cam.offset = Vector2(offset_x, offset_y)
+			else:
+				cam.offset = Vector2.ZERO
+		
+		if shake_timer <= 0.0:
+			var final_cam := _get_or_create_camera()
+			if final_cam != null:
+				final_cam.offset = Vector2.ZERO
+
+func shake(duration: float, amplitude: float, frequency := 20.0) -> void:
+	shake_timer = duration
+	shake_amplitude = amplitude
+	shake_frequency = frequency
+
+func hit_stop(duration: float, time_scale := 0.0) -> void:
+	# If there's already an active hit stop, choose the longer one
+	hit_stop_timer = maxf(hit_stop_timer, duration)
+	Engine.time_scale = time_scale
+
+func _get_or_create_camera() -> Camera2D:
+	if not is_inside_tree():
+		return null
+		
+	var active_cam := get_viewport().get_camera_2d()
+	if active_cam != null:
+		return active_cam
+		
+	# If no camera is active, create one dynamically and center it
+	var current_scene := get_tree().current_scene
+	if current_scene != null:
+		# Check if a dynamic camera was already added to the current scene
+		var existing_cam = current_scene.get_node_or_null("DynamicCamera2D")
+		if existing_cam is Camera2D:
+			return existing_cam
+			
+		var new_cam := Camera2D.new()
+		new_cam.name = "DynamicCamera2D"
+		current_scene.add_child(new_cam)
+		var viewport_size := get_viewport().get_visible_rect().size
+		new_cam.position = viewport_size * 0.5
+		new_cam.make_current()
+		return new_cam
+		
+	return null
