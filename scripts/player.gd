@@ -1,0 +1,167 @@
+extends Node2D
+class_name Player
+
+@export_group("Properties")
+@export var move_speed := 600.0
+@export var acceleration := 2000.0
+@export var drag := 900.0
+@export var slow_speed_scale := 0.5
+@export var fast_speed_scale := 2.0
+@export var collision_size := Vector2(52.0, 42.0)
+@export var visual_size := Vector2(64.0, 52.0)
+@export var texture: Texture2D
+
+var velocity := Vector2.ZERO
+var invulnerable_time := 0.0
+var boost_catapult_time := 0.0
+var boost_catapult_velocity := 0.0
+var brake_drift_velocity := 0.0
+
+# State fields updated by main
+var time_throttle := 0.0
+var active_mode := 1 # SpeedMode.NORMAL (0 = SLOW, 1 = NORMAL, 2 = FAST)
+var fast_overdrive_time := 0.0
+var fast_overdrive_grace := 1.25
+var fast_overdrive_hitbox_scale := 0.22
+var boost_burst_threshold := 0.68
+var brake_forward_drift_decay := 600.0
+
+func get_size() -> Vector2:
+	var overdrive_pressure := clampf((fast_overdrive_time - fast_overdrive_grace) / 2.0, 0.0, 1.0)
+	return collision_size * (1.0 + fast_overdrive_hitbox_scale * overdrive_pressure)
+
+func get_rect() -> Rect2:
+	return Rect2(position - get_size() * 0.5, get_size())
+
+func reset(start_pos: Vector2) -> void:
+	position = start_pos
+	velocity = Vector2.ZERO
+	invulnerable_time = 0.0
+	boost_catapult_time = 0.0
+	boost_catapult_velocity = 0.0
+	brake_drift_velocity = 0.0
+
+func update_movement(delta: float, play_rect: Rect2) -> void:
+	var input := Vector2.ZERO
+	if Input.is_physical_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
+		input.y -= 1.0
+	if Input.is_physical_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
+		input.y += 1.0
+
+	if input.length_squared() > 1.0:
+		input = input.normalized()
+
+	var is_catapulting := boost_catapult_time > 0.0
+	if is_catapulting:
+		boost_catapult_time = maxf(boost_catapult_time - delta, 0.0)
+		boost_catapult_velocity = move_toward(boost_catapult_velocity, 0.0, 950.0 * delta)
+		input.y *= 0.15
+
+	var mode_speed_scale := 1.0
+	if time_throttle < 0.0:
+		mode_speed_scale = lerpf(1.0, slow_speed_scale, -time_throttle)
+	elif time_throttle > 0.0:
+		mode_speed_scale = lerpf(1.0, fast_speed_scale, time_throttle)
+
+	var home_x := play_rect.position.x + 180.0
+	var target_x_vel := 0.0 if is_catapulting else (home_x - position.x) * 4.0
+	var target_velocity := Vector2(target_x_vel, input.y * move_speed * mode_speed_scale)
+	if input.length_squared() > 0.0:
+		velocity = velocity.move_toward(target_velocity, acceleration * delta)
+	else:
+		velocity = velocity.move_toward(Vector2.ZERO, drag * delta)
+
+	position += velocity * delta
+	if is_catapulting:
+		position.x += boost_catapult_velocity * delta
+
+	if brake_drift_velocity > 0.0:
+		position.x += brake_drift_velocity * delta
+		brake_drift_velocity = maxf(brake_drift_velocity - brake_forward_drift_decay * delta, 0.0)
+
+	var bounds := play_rect.grow(-18.0)
+	position.x = clampf(position.x, bounds.position.x, bounds.end.x)
+	position.y = clampf(position.y, bounds.position.y, bounds.end.y)
+	if is_equal_approx(position.x, bounds.position.x) or is_equal_approx(position.x, bounds.end.x):
+		velocity.x = 0.0
+	if is_equal_approx(position.y, bounds.position.y) or is_equal_approx(position.y, bounds.end.y):
+		velocity.y = 0.0
+
+	# Request redraw because canvas draw coordinate changes depend on position
+	queue_redraw()
+
+func _draw() -> void:
+	var color := Color(0.9, 0.96, 1.0)
+	if active_mode == 2: # SpeedMode.FAST
+		color = Color(1.0, 0.72, 0.3)
+	elif active_mode == 0: # SpeedMode.SLOW
+		color = Color(0.45, 0.78, 1.0)
+	if invulnerable_time > 0.0 and int(invulnerable_time * 16.0) % 2 == 0:
+		color.a = 0.35
+
+	if time_throttle > 0.08:
+		_draw_boost_flame()
+
+	if texture != null:
+		_draw_texture_centered(texture, Vector2.ZERO, visual_size, PI / 2.0, color)
+	else:
+		draw_polygon(PackedVector2Array([Vector2(34.0, 0.0), Vector2(-26.0, -24.0), Vector2(-14.0, 0.0), Vector2(-26.0, 24.0)]), PackedColorArray([color, color, color, color]))
+		draw_circle(Vector2(-8.0, 0.0), 6.0, Color(0.08, 0.12, 0.16))
+
+	if active_mode == 0: # SpeedMode.SLOW
+		var slow := -time_throttle
+		draw_circle(Vector2.ZERO, 40.0, Color(0.18, 0.95, 0.42, 0.1 + 0.08 * slow))
+		draw_arc(Vector2.ZERO, 40.0, 0.0, TAU, 48, Color(0.18, 0.95, 0.42, 0.36 + 0.18 * slow), 1.5)
+		draw_circle(Vector2.ZERO, 6.0, Color(0.2, 0.8, 1.0, 0.95))
+		draw_circle(Vector2.ZERO, 2.5, Color(1.0, 1.0, 1.0, 1.0))
+
+	_draw_engine_pressure_bar()
+
+func _draw_boost_flame() -> void:
+	var charge := clampf(time_throttle / boost_burst_threshold, 0.0, 1.0)
+	var burst := clampf((time_throttle - boost_burst_threshold) / maxf(0.01, 1.0 - boost_burst_threshold), 0.0, 1.0)
+	var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 45.0)
+
+	if burst <= 0.0:
+		var glow := Color(1.0, 0.58, 0.12, 0.16 + 0.14 * charge)
+		draw_circle(Vector2(-36.0, 0.0), 14.0 + 10.0 * charge + 3.0 * pulse, glow)
+		for i in range(3):
+			var length := 20.0 + charge * 34.0 + float(i) * 8.0
+			var y := -10.0 + float(i) * 10.0
+			draw_line(Vector2(-28.0, y), Vector2(-28.0 - length, y * 0.6), Color(1.0, 0.48, 0.08, 0.16 + 0.22 * charge), 3.0 + 2.0 * charge)
+	else:
+		var flame_color := Color(1.0, 0.75, 0.22)
+		for i in range(7):
+			var alpha := (0.34 - float(i) * 0.035) * (0.55 + burst * 0.75)
+			var length := 58.0 + burst * 82.0 + float(i) * 18.0
+			var spread := 8.0 + float(i % 3) * 8.0
+			var y_top := -spread
+			var y_bottom := spread
+			flame_color.a = alpha
+			draw_line(Vector2(-30.0 - i * 5.0, y_top), Vector2(-30.0 - length, y_top * 0.2), flame_color, 5.0 + burst * 4.0)
+			draw_line(Vector2(-30.0 - i * 5.0, y_bottom), Vector2(-30.0 - length, y_bottom * 0.2), flame_color, 5.0 + burst * 4.0)
+		draw_circle(Vector2(-46.0, 0.0), 20.0 + 9.0 * pulse, Color(1.0, 0.74, 0.22, 0.28 + 0.24 * burst))
+
+func _draw_engine_pressure_bar() -> void:
+	var width := 76.0
+	var height := 7.0
+	var pos := Vector2(-width * 0.5, -visual_size.y * 0.65)
+	var bg := Rect2(pos, Vector2(width, height))
+	var pressure := clampf(fast_overdrive_time / maxf(0.01, fast_overdrive_grace + 2.0), 0.0, 1.0)
+	var throttle_fill := clampf(time_throttle, 0.0, 1.0)
+	var fill_color := Color(1.0, 0.68, 0.18)
+	if pressure > 0.58:
+		fill_color = Color(1.0, 0.18, 0.12)
+	elif throttle_fill < boost_burst_threshold:
+		fill_color = Color(1.0, 0.86, 0.32)
+	draw_rect(bg, Color(0.04, 0.04, 0.05, 0.86))
+	draw_rect(Rect2(pos, Vector2(width * throttle_fill, height)), fill_color)
+	draw_rect(Rect2(pos, Vector2(width * pressure, height)), Color(1.0, 0.08, 0.04, 0.34))
+	draw_rect(bg, Color(1.0, 0.95, 0.72, 0.75), false, 1.0)
+	var marker_x := pos.x + width * boost_burst_threshold
+	draw_line(Vector2(marker_x, pos.y - 2.0), Vector2(marker_x, pos.y + height + 2.0), Color(1.0, 1.0, 1.0, 0.45), 1.0)
+
+func _draw_texture_centered(tex: Texture2D, center: Vector2, size: Vector2, rot: float, mod: Color) -> void:
+	draw_set_transform(center, rot, Vector2.ONE)
+	draw_texture_rect(tex, Rect2(-size * 0.5, size), false, mod)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

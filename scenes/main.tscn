@@ -9,6 +9,11 @@
 [ext_resource type="Texture2D" uid="uid://dscpqeidhs28k" path="res://assets/kenney/space_shooter/speed_effect.png" id="7_speed"]
 [ext_resource type="AudioStream" uid="uid://dxo6iymrn3r8k" path="res://assets/kenney/space_shooter/sfx_collect.ogg" id="8_collect"]
 [ext_resource type="AudioStream" uid="uid://d0cle0le7obp4" path="res://assets/kenney/space_shooter/sfx_hit.ogg" id="9_hit"]
+[ext_resource type="StyleBox" uid="uid://dgubx25oeq5w3" path="res://scenes/combo_bg.tres" id="10_a8y0u"]
+[ext_resource type="StyleBox" uid="uid://6xyon8mxn4tg" path="res://scenes/combo_fill.tres" id="11_jkv2x"]
+[ext_resource type="Material" uid="uid://dhx6b8mmmpyuh" path="res://scenes/near_death_material.tres" id="12_jbj1t"]
+[ext_resource type="PackedScene" uid="uid://cgvk5ow68qk4r" path="res://scenes/player.tscn" id="13_muem4"]
+[ext_resource type="Script" uid="uid://hvmnvifqgn1e" path="res://scripts/player.gd" id="14_dp3eg"]
 
 [node name="Main" type="Node2D" unique_id=277846674]
 script = ExtResource("1_xm7ho")
@@ -175,3 +180,39 @@ theme_override_font_sizes/font_size = 38
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
+
+[node name="ComboUI" type="VBoxContainer" parent="HUD" unique_id=1614032215]
+custom_minimum_size = Vector2(400, 55)
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+grow_horizontal = 2
+theme_override_constants/separation = 4
+
+[node name="ComboLabel" type="Label" parent="HUD/ComboUI" unique_id=1788070343]
+layout_mode = 2
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_constants/shadow_outline_size = 2
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+
+[node name="ComboProgressBar" type="ProgressBar" parent="HUD/ComboUI" unique_id=281493151]
+custom_minimum_size = Vector2(400, 10)
+layout_mode = 2
+theme_override_styles/background = ExtResource("10_a8y0u")
+theme_override_styles/fill = ExtResource("11_jkv2x")
+max_value = 2.2
+show_percentage = false
+
+[node name="NearDeathOverlay" type="ColorRect" parent="HUD" unique_id=2006312513]
+visible = false
+material = ExtResource("12_jbj1t")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Player" type="Node2D" parent="." unique_id=741580622 instance=ExtResource("13_muem4")]
+script = ExtResource("14_dp3eg")

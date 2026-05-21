@@ -23,12 +23,7 @@ const EquipmentLibraryScript := preload("res://scripts/equipment_library.gd")
 @export var brake_forward_drift_speed := 280.0
 @export var brake_forward_drift_decay := 600.0
 
-@export_group("玩家手感")
-@export var player_move_speed := 600.0
-@export var player_acceleration := 2000.0
-@export var player_drag := 900.0
-@export var slow_player_speed_scale := 0.5
-@export var fast_player_speed_scale := 2
+
 
 @export_group("速度模式")
 @export var base_scroll_speed := 360.0
@@ -102,8 +97,6 @@ const EquipmentLibraryScript := preload("res://scripts/equipment_library.gd")
 @export var play_area_bottom_margin := 110.0
 
 @export_group("视觉尺寸")
-@export var player_collision_size := Vector2(52.0, 42.0)
-@export var player_visual_size := Vector2(64.0, 52.0)
 @export var hazard_texture_scale := 1.15
 @export var time_shard_visual_size := Vector2(42.0, 42.0)
 @export var boost_gate_visual_size := Vector2(54.0, 54.0)
@@ -144,16 +137,53 @@ var time_left := start_time_seconds
 var score := 0.0
 var best_score := 0
 var survival_time := 0.0
-var player_position := Vector2.ZERO
-var player_velocity := Vector2.ZERO
 var combo_stacks := 0
 var combo_timer := 0.0
-var active_mode := SpeedMode.NORMAL
-var time_throttle := 0.0
 var throttle_velocity := 0.0
-var brake_drift_velocity := 0.0
-var fast_overdrive_time := 0.0
-var invulnerable_time := 0.0
+
+var player_position: Vector2:
+	get: return player.position if player != null else Vector2.ZERO
+	set(value): if player != null: player.position = value
+
+var player_velocity: Vector2:
+	get: return player.velocity if player != null else Vector2.ZERO
+	set(value): if player != null: player.velocity = value
+
+var invulnerable_time: float:
+	get: return player.invulnerable_time if player != null else 0.0
+	set(value): if player != null: player.invulnerable_time = value
+
+var boost_catapult_time: float:
+	get: return player.boost_catapult_time if player != null else 0.0
+	set(value): if player != null: player.boost_catapult_time = value
+
+var boost_catapult_velocity: float:
+	get: return player.boost_catapult_velocity if player != null else 0.0
+	set(value): if player != null: player.boost_catapult_velocity = value
+
+var brake_drift_velocity: float:
+	get: return player.brake_drift_velocity if player != null else 0.0
+	set(value): if player != null: player.brake_drift_velocity = value
+
+var time_throttle: float:
+	get: return player.time_throttle if player != null else 0.0
+	set(value): if player != null: player.time_throttle = value
+
+var fast_overdrive_time: float:
+	get: return player.fast_overdrive_time if player != null else 0.0
+	set(value): if player != null: player.fast_overdrive_time = value
+
+var active_mode: int:
+	get: return player.active_mode if player != null else int(SpeedMode.NORMAL)
+	set(value): if player != null: player.active_mode = value
+
+var slow_player_speed_scale: float:
+	get: return player.slow_speed_scale if player != null else 0.5
+	set(value): if player != null: player.slow_speed_scale = value
+
+var fast_player_speed_scale: float:
+	get: return player.fast_speed_scale if player != null else 2.0
+	set(value): if player != null: player.fast_speed_scale = value
 var shake_time := 0.0
 var shake_strength := 0.0
 var tutorial_active := true
@@ -185,14 +215,11 @@ var graze_gain_scale := 1.0
 var unstable_radius_scale := 1.0
 var unstable_score_scale := 1.0
 var death_wall_fast_retreat_bonus := 0.0
-var boost_catapult_time := 0.0
-var boost_catapult_velocity := 0.0
 var hit_flash_time := 0.0
 
 @onready var time_label: Label = $HUD/TimeLabel
 @onready var score_label: Label = $HUD/ScoreLabel
 @onready var best_label: Label = $HUD/BestLabel
-@onready var combo_label: Label = $HUD/ComboLabel
 @onready var mode_label: Label = $HUD/ModeLabel
 @onready var hint_label: Label = $HUD/HintLabel
 @onready var pattern_label: Label = $HUD/PatternLabel
@@ -206,14 +233,17 @@ var hit_flash_time := 0.0
 ]
 @onready var default_font: Font = overlay_label.get_theme_font(&"font")
 
-var combo_ui_container: VBoxContainer
-var combo_ui_label: Label
-var combo_ui_bar: ProgressBar
-var combo_ui_fill_style: StyleBoxFlat
+@onready var player: Player = $Player
+
+@onready var combo_ui_container: VBoxContainer = $HUD/ComboUI
+@onready var combo_ui_label: Label = $HUD/ComboUI/ComboLabel
+@onready var combo_ui_bar: ProgressBar = $HUD/ComboUI/ComboProgressBar
+@onready var combo_ui_fill_style: StyleBoxFlat = combo_ui_bar.get_theme_stylebox("fill") as StyleBoxFlat
+
+@onready var near_death_overlay: ColorRect = $HUD/NearDeathOverlay
+@onready var near_death_material: ShaderMaterial = near_death_overlay.material as ShaderMaterial
 
 var near_death_grace_timer := 0.0
-var near_death_overlay: ColorRect
-var near_death_material: ShaderMaterial
 var rescue_flash_time := 0.0
 var rescue_slowmo_timer := 0.0
 
@@ -233,108 +263,17 @@ func _ready() -> void:
 		get_node("HUD/Hearts/Heart09").hide()
 		get_node("HUD/Hearts/Heart10").hide()
 
-	_setup_combo_ui()
-	_setup_near_death_ui()
+	if player != null and player.texture == null:
+		player.texture = player_texture
+
+	if near_death_overlay != null:
+		$HUD.move_child(near_death_overlay, 0)
+		near_death_overlay.hide()
+
 	_reset_run(true)
 
 
-func _setup_combo_ui() -> void:
-	# Hide original combo label
-	if has_node("HUD/ComboLabel"):
-		$HUD/ComboLabel.hide()
 
-	# Create a VBoxContainer to hold the label and the progress bar
-	combo_ui_container = VBoxContainer.new()
-	combo_ui_container.name = "ComboUI"
-	
-	# Position it at the top center of the screen
-	combo_ui_container.anchor_left = 0.5
-	combo_ui_container.anchor_right = 0.5
-	combo_ui_container.anchor_top = 0.0
-	combo_ui_container.anchor_bottom = 0.0
-	combo_ui_container.offset_left = -200
-	combo_ui_container.offset_right = 200
-	combo_ui_container.offset_top = 20
-	combo_ui_container.offset_bottom = 75
-	combo_ui_container.custom_minimum_size = Vector2(400, 55)
-	
-	combo_ui_container.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	combo_ui_container.grow_vertical = Control.GROW_DIRECTION_END
-	
-	combo_ui_container.add_theme_constant_override("separation", 4)
-	
-	# Create Label
-	combo_ui_label = Label.new()
-	combo_ui_label.name = "ComboLabel"
-	combo_ui_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	combo_ui_label.add_theme_font_size_override("font_size", 22)
-	combo_ui_label.add_theme_color_override("font_shadow_color", Color.BLACK)
-	combo_ui_label.add_theme_constant_override("shadow_offset_x", 1)
-	combo_ui_label.add_theme_constant_override("shadow_offset_y", 1)
-	combo_ui_label.add_theme_constant_override("shadow_outline_size", 2)
-	combo_ui_container.add_child(combo_ui_label)
-	
-	# Create ProgressBar
-	combo_ui_bar = ProgressBar.new()
-	combo_ui_bar.name = "ComboProgressBar"
-	combo_ui_bar.custom_minimum_size = Vector2(400, 10)
-	combo_ui_bar.show_percentage = false
-	combo_ui_bar.min_value = 0.0
-	combo_ui_bar.max_value = combo_window_seconds
-	combo_ui_bar.value = 0.0
-	
-	# Create StyleBoxFlat for background
-	var style_bg := StyleBoxFlat.new()
-	style_bg.bg_color = Color(0.06, 0.06, 0.12, 0.5)
-	style_bg.border_width_left = 1
-	style_bg.border_width_top = 1
-	style_bg.border_width_right = 1
-	style_bg.border_width_bottom = 1
-	style_bg.border_color = Color(0.25, 0.35, 0.45, 0.4)
-	style_bg.set_corner_radius_all(5)
-	combo_ui_bar.add_theme_stylebox_override("background", style_bg)
-	
-	# Create StyleBoxFlat for fill
-	combo_ui_fill_style = StyleBoxFlat.new()
-	combo_ui_fill_style.bg_color = combo_active_color
-	combo_ui_fill_style.set_corner_radius_all(5)
-	combo_ui_bar.add_theme_stylebox_override("fill", combo_ui_fill_style)
-	
-	combo_ui_container.add_child(combo_ui_bar)
-	$HUD.add_child(combo_ui_container)
-	
-	# Start hidden
-	combo_ui_container.modulate.a = 0.0
-	combo_ui_container.hide()
-
-
-func _setup_near_death_ui() -> void:
-	near_death_overlay = ColorRect.new()
-	near_death_overlay.name = "NearDeathOverlay"
-	near_death_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
-	near_death_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	
-	# Create custom desaturation screen shader
-	var shader := Shader.new()
-	shader.code = "shader_type canvas_item;\n" + \
-	              "uniform sampler2D screen_texture : hint_screen_texture, filter_linear_mipmap;\n" + \
-	              "uniform float desaturation : hint_range(0.0, 1.0) = 0.0;\n" + \
-	              "void fragment() {\n" + \
-	              "    vec4 color = texture(screen_texture, SCREEN_UV);\n" + \
-	              "    float luma = dot(color.rgb, vec3(0.299, 0.587, 0.114));\n" + \
-	              "    COLOR.rgb = mix(color.rgb, vec3(luma), desaturation);\n" + \
-	              "    COLOR.a = 1.0;\n" + \
-	              "}"
-	
-	near_death_material = ShaderMaterial.new()
-	near_death_material.shader = shader
-	near_death_material.set_shader_parameter("desaturation", 0.0)
-	near_death_overlay.material = near_death_material
-	
-	$HUD.add_child(near_death_overlay)
-	# Move child to 0 so it's rendered behind HUD text/labels
-	$HUD.move_child(near_death_overlay, 0)
-	near_death_overlay.hide()
 
 
 func _process(delta: float) -> void:
@@ -448,7 +387,6 @@ func _draw() -> void:
 	_draw_entities()
 	_draw_particles()
 	_draw_shockwave()
-	_draw_player()
 	_draw_floaty_texts()
 	_draw_energy_bar()
 
@@ -471,16 +409,12 @@ func _reset_run(show_tutorial := false) -> void:
 	time_left = start_time_seconds
 	score = 0.0
 	survival_time = 0.0
-	player_position = Vector2(_play_rect().position.x + 180.0, _play_rect().get_center().y)
-	player_velocity = Vector2.ZERO
+	var start_pos := Vector2(_play_rect().position.x + 180.0, _play_rect().get_center().y)
+	if player != null:
+		player.reset(start_pos)
 	combo_stacks = 0
 	combo_timer = 0.0
-	active_mode = SpeedMode.NORMAL
-	time_throttle = 0.0
 	throttle_velocity = 0.0
-	brake_drift_velocity = 0.0
-	fast_overdrive_time = 0.0
-	invulnerable_time = 0.0
 	shake_time = 0.0
 	shake_strength = 0.0
 	tutorial_active = show_tutorial
@@ -507,8 +441,6 @@ func _reset_run(show_tutorial := false) -> void:
 	unstable_radius_scale = 1.0
 	unstable_score_scale = 1.0
 	death_wall_fast_retreat_bonus = 0.0
-	boost_catapult_time = 0.0
-	boost_catapult_velocity = 0.0
 	hit_flash_time = 0.0
 	near_death_grace_timer = 0.0
 	rescue_flash_time = 0.0
@@ -562,51 +494,8 @@ func _update_time_throttle(delta: float) -> void:
 
 
 func _update_player(delta: float) -> void:
-	var input := Vector2.ZERO
-	if Input.is_physical_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
-		input.y -= 1.0
-	if Input.is_physical_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
-		input.y += 1.0
-
-	if input.length_squared() > 1.0:
-		input = input.normalized()
-
-	# 弹射状态更新：减少剩余弹射时间，衰减弹射速度，降低上下控制灵敏度
-	var is_catapulting := boost_catapult_time > 0.0
-	if is_catapulting:
-		boost_catapult_time = maxf(boost_catapult_time - delta, 0.0)
-		boost_catapult_velocity = move_toward(boost_catapult_velocity, 0.0, 950.0 * delta)
-		input.y *= 0.15 # 难以控制移动
-
-	var mode_speed_scale := 1.0
-	if time_throttle < 0.0:
-		mode_speed_scale = lerpf(1.0, slow_player_speed_scale, -time_throttle)
-	elif time_throttle > 0.0:
-		mode_speed_scale = lerpf(1.0, fast_player_speed_scale, time_throttle)
-
-	var home_x := _play_rect().position.x + 180.0
-	# 弹射状态中，禁用 X 轴原点拉回力（避免阻碍向前推进），只有在非弹射状态才拉回
-	var target_x_vel := 0.0 if is_catapulting else (home_x - player_position.x) * 4.0
-	var target_velocity := Vector2(target_x_vel, input.y * player_move_speed * mode_speed_scale)
-	if input.length_squared() > 0.0:
-		player_velocity = player_velocity.move_toward(target_velocity, player_acceleration * delta)
-	else:
-		player_velocity = player_velocity.move_toward(Vector2.ZERO, player_drag * delta)
-
-	player_position += player_velocity * delta
-	if is_catapulting:
-		player_position.x += boost_catapult_velocity * delta
-
-	if brake_drift_velocity > 0.0:
-		player_position.x += brake_drift_velocity * delta
-		brake_drift_velocity = maxf(brake_drift_velocity - brake_forward_drift_decay * delta, 0.0)
-	var bounds := _play_rect().grow(-18.0)
-	player_position.x = clampf(player_position.x, bounds.position.x, bounds.end.x)
-	player_position.y = clampf(player_position.y, bounds.position.y, bounds.end.y)
-	if is_equal_approx(player_position.x, bounds.position.x) or is_equal_approx(player_position.x, bounds.end.x):
-		player_velocity.x = 0.0
-	if is_equal_approx(player_position.y, bounds.position.y) or is_equal_approx(player_position.y, bounds.end.y):
-		player_velocity.y = 0.0
+	if player != null:
+		player.update_movement(delta, _play_rect())
 
 
 func _get_speed_mode() -> int:
@@ -1297,8 +1186,7 @@ func _update_ui() -> void:
 	time_label.text = "时间  %05.2f" % maxf(time_left, 0.0)
 	score_label.text = "得分  %07d" % int(score)
 	best_label.text = "最高  %07d" % best_score
-	combo_label.text = "连锁 x%.2f  [%02d]" % [_get_combo_multiplier(), combo_stacks]
-	combo_label.add_theme_color_override("font_color", combo_active_color if combo_stacks > 0 else combo_inactive_color)
+
 
 	# Update custom combo UI
 	if combo_ui_container != null:
@@ -1551,77 +1439,7 @@ func _draw_boost_gate(entity: Dictionary) -> void:
 
 
 
-func _draw_player() -> void:
-	var color := Color(0.9, 0.96, 1.0)
-	if active_mode == SpeedMode.FAST:
-		color = Color(1.0, 0.72, 0.3)
-	elif active_mode == SpeedMode.SLOW:
-		color = Color(0.45, 0.78, 1.0)
-	if invulnerable_time > 0.0 and int(invulnerable_time * 16.0) % 2 == 0:
-		color.a = 0.35
 
-	if time_throttle > 0.08:
-		_draw_boost_flame()
-
-	if player_texture != null:
-		_draw_texture_centered(player_texture, player_position, player_visual_size, PI / 2.0, color)
-	else:
-		draw_polygon(PackedVector2Array([player_position + Vector2(34.0, 0.0), player_position + Vector2(-26.0, -24.0), player_position + Vector2(-14.0, 0.0), player_position + Vector2(-26.0, 24.0)]), PackedColorArray([color, color, color, color]))
-		draw_circle(player_position + Vector2(-8.0, 0.0), 6.0, Color(0.08, 0.12, 0.16))
-
-	if active_mode == SpeedMode.SLOW:
-		var slow := -time_throttle
-		draw_circle(player_position, 40.0, Color(0.18, 0.95, 0.42, 0.1 + 0.08 * slow))
-		draw_arc(player_position, 40.0, 0.0, TAU, 48, Color(0.18, 0.95, 0.42, 0.36 + 0.18 * slow), 1.5)
-		draw_circle(player_position, 6.0, Color(0.2, 0.8, 1.0, 0.95))
-		draw_circle(player_position, 2.5, Color(1.0, 1.0, 1.0, 1.0))
-
-	_draw_engine_pressure_bar()
-
-
-func _draw_boost_flame() -> void:
-	var charge := clampf(time_throttle / boost_burst_threshold, 0.0, 1.0)
-	var burst := clampf((time_throttle - boost_burst_threshold) / maxf(0.01, 1.0 - boost_burst_threshold), 0.0, 1.0)
-	var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 45.0)
-
-	if burst <= 0.0:
-		var glow := Color(1.0, 0.58, 0.12, 0.16 + 0.14 * charge)
-		draw_circle(player_position + Vector2(-36.0, 0.0), 14.0 + 10.0 * charge + 3.0 * pulse, glow)
-		for i in range(3):
-			var length := 20.0 + charge * 34.0 + float(i) * 8.0
-			var y := -10.0 + float(i) * 10.0
-			draw_line(player_position + Vector2(-28.0, y), player_position + Vector2(-28.0 - length, y * 0.6), Color(1.0, 0.48, 0.08, 0.16 + 0.22 * charge), 3.0 + 2.0 * charge)
-	else:
-		for i in range(7):
-			var alpha := (0.34 - float(i) * 0.035) * (0.55 + burst * 0.75)
-			var length := 58.0 + burst * 82.0 + float(i) * 18.0
-			var spread := 8.0 + float(i % 3) * 8.0
-			var y_top := -spread
-			var y_bottom := spread
-			var flame_color := Color(1.0, lerpf(0.42, 0.8, burst), 0.08, alpha)
-			draw_line(player_position + Vector2(-30.0 - i * 5.0, y_top), player_position + Vector2(-30.0 - length, y_top * 0.2), flame_color, 5.0 + burst * 4.0)
-			draw_line(player_position + Vector2(-30.0 - i * 5.0, y_bottom), player_position + Vector2(-30.0 - length, y_bottom * 0.2), flame_color, 5.0 + burst * 4.0)
-		draw_circle(player_position + Vector2(-46.0, 0.0), 20.0 + 9.0 * pulse, Color(1.0, 0.74, 0.22, 0.28 + 0.24 * burst))
-
-
-func _draw_engine_pressure_bar() -> void:
-	var width := 76.0
-	var height := 7.0
-	var pos := player_position + Vector2(-width * 0.5, -player_visual_size.y * 0.65)
-	var bg := Rect2(pos, Vector2(width, height))
-	var pressure := clampf(fast_overdrive_time / maxf(0.01, fast_overdrive_grace + 2.0), 0.0, 1.0)
-	var throttle_fill := clampf(time_throttle, 0.0, 1.0)
-	var fill_color := Color(1.0, 0.68, 0.18)
-	if pressure > 0.58:
-		fill_color = Color(1.0, 0.18, 0.12)
-	elif throttle_fill < boost_burst_threshold:
-		fill_color = Color(1.0, 0.86, 0.32)
-	draw_rect(bg, Color(0.04, 0.04, 0.05, 0.86))
-	draw_rect(Rect2(pos, Vector2(width * throttle_fill, height)), fill_color)
-	draw_rect(Rect2(pos, Vector2(width * pressure, height)), Color(1.0, 0.08, 0.04, 0.34))
-	draw_rect(bg, Color(1.0, 0.95, 0.72, 0.75), false, 1.0)
-	var marker_x := pos.x + width * boost_burst_threshold
-	draw_line(Vector2(marker_x, pos.y - 2.0), Vector2(marker_x, pos.y + height + 2.0), Color(1.0, 1.0, 1.0, 0.45), 1.0)
 
 
 func _draw_death_wall() -> void:
@@ -1704,12 +1522,11 @@ func _slot_y(slot: int) -> float:
 
 
 func _player_size() -> Vector2:
-	var overdrive_pressure := clampf((fast_overdrive_time - fast_overdrive_grace) / 2.0, 0.0, 1.0)
-	return player_collision_size * (1.0 + fast_overdrive_hitbox_scale * overdrive_pressure)
+	return player.get_size() if player != null else Vector2.ZERO
 
 
 func _player_rect() -> Rect2:
-	return Rect2(player_position - _player_size() * 0.5, _player_size())
+	return player.get_rect() if player != null else Rect2()
 
 
 func _entity_rect(entity: Dictionary) -> Rect2:
