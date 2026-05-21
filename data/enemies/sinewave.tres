@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/entities/sinewave.tscn" id="1_lgnpm"]
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="2_jfi8m"]
+
+[resource]
+script = ExtResource("2_jfi8m")
+subtype = "sinewave"
+scene = ExtResource("1_lgnpm")
+base_size = Vector2(50, 40)
+score_reward = 180

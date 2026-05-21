@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="WaveData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/wave_data.gd" id="1_gaeur"]
+[ext_resource type="Script" path="res://scripts/data/wave_spawn_element.gd" id="2_dcivm"]
+
+[sub_resource type="Resource" id="Resource_jywaa"]
+script = ExtResource("2_dcivm")
+subtype = "blocker"
+
+[sub_resource type="Resource" id="Resource_82fwk"]
+script = ExtResource("2_dcivm")
+subtype = "blocker"
+slot = 5
+
+[sub_resource type="Resource" id="Resource_m8mhr"]
+script = ExtResource("2_dcivm")
+subtype = "anchor"
+slot = 1
+delay = 0.95
+
+[sub_resource type="Resource" id="Resource_fmg7b"]
+script = ExtResource("2_dcivm")
+subtype = "anchor"
+slot = 4
+delay = 0.95
+
+[sub_resource type="Resource" id="Resource_60ee2"]
+script = ExtResource("2_dcivm")
+kind = "time_shard"
+slot = 2
+delay = 1.25
+
+[sub_resource type="Resource" id="Resource_6gwrg"]
+script = ExtResource("2_dcivm")
+kind = "time_shard"
+slot = 3
+delay = 1.25
+
+[resource]
+script = ExtResource("1_gaeur")
+wave_name = "外侧夹"
+min_time = 55.0
+spawn_elements = Array[ExtResource("2_dcivm")]([SubResource("Resource_jywaa"), SubResource("Resource_82fwk"), SubResource("Resource_m8mhr"), SubResource("Resource_fmg7b"), SubResource("Resource_60ee2"), SubResource("Resource_6gwrg")])

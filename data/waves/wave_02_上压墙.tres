@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="WaveData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/wave_data.gd" id="1_6mi3j"]
+[ext_resource type="Script" path="res://scripts/data/wave_spawn_element.gd" id="2_nnnf6"]
+
+[sub_resource type="Resource" id="Resource_df03g"]
+script = ExtResource("2_nnnf6")
+
+[sub_resource type="Resource" id="Resource_60niv"]
+script = ExtResource("2_nnnf6")
+slot = 1
+
+[sub_resource type="Resource" id="Resource_vxt6v"]
+script = ExtResource("2_nnnf6")
+slot = 2
+
+[sub_resource type="Resource" id="Resource_t03kk"]
+script = ExtResource("2_nnnf6")
+kind = "time_shard"
+slot = 5
+delay = 0.36
+
+[sub_resource type="Resource" id="Resource_h62cu"]
+script = ExtResource("2_nnnf6")
+slot = 3
+delay = 0.9
+
+[sub_resource type="Resource" id="Resource_don50"]
+script = ExtResource("2_nnnf6")
+slot = 4
+delay = 0.9
+
+[resource]
+script = ExtResource("1_6mi3j")
+wave_name = "上压墙"
+min_time = 8.0
+spawn_elements = Array[ExtResource("2_nnnf6")]([SubResource("Resource_df03g"), SubResource("Resource_60niv"), SubResource("Resource_vxt6v"), SubResource("Resource_t03kk"), SubResource("Resource_h62cu"), SubResource("Resource_don50")])

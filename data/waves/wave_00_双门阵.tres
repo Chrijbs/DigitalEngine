@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="WaveData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/wave_data.gd" id="1_26g8o"]
+[ext_resource type="Script" path="res://scripts/data/wave_spawn_element.gd" id="2_3wlnu"]
+
+[sub_resource type="Resource" id="Resource_7qi83"]
+script = ExtResource("2_3wlnu")
+slot = 1
+
+[sub_resource type="Resource" id="Resource_70r0k"]
+script = ExtResource("2_3wlnu")
+slot = 4
+
+[sub_resource type="Resource" id="Resource_ovsvi"]
+script = ExtResource("2_3wlnu")
+kind = "boost_gate"
+slot = 2
+delay = 0.34
+
+[sub_resource type="Resource" id="Resource_nyn5u"]
+script = ExtResource("2_3wlnu")
+kind = "time_shard"
+slot = 3
+delay = 0.34
+
+[sub_resource type="Resource" id="Resource_c52d3"]
+script = ExtResource("2_3wlnu")
+slot = 1
+delay = 0.72
+
+[sub_resource type="Resource" id="Resource_08bv8"]
+script = ExtResource("2_3wlnu")
+slot = 4
+delay = 0.72
+
+[resource]
+script = ExtResource("1_26g8o")
+wave_name = "双门阵"
+spawn_elements = Array[ExtResource("2_3wlnu")]([SubResource("Resource_7qi83"), SubResource("Resource_70r0k"), SubResource("Resource_ovsvi"), SubResource("Resource_nyn5u"), SubResource("Resource_c52d3"), SubResource("Resource_08bv8")])

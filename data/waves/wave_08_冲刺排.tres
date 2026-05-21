@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="WaveData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/wave_data.gd" id="1_iefss"]
+[ext_resource type="Script" path="res://scripts/data/wave_spawn_element.gd" id="2_oso72"]
+
+[sub_resource type="Resource" id="Resource_52sjk"]
+script = ExtResource("2_oso72")
+subtype = "rusher"
+slot = 1
+
+[sub_resource type="Resource" id="Resource_0nn6m"]
+script = ExtResource("2_oso72")
+subtype = "rusher"
+slot = 4
+
+[sub_resource type="Resource" id="Resource_gyhly"]
+script = ExtResource("2_oso72")
+kind = "time_shard"
+delay = 0.3
+
+[sub_resource type="Resource" id="Resource_alrht"]
+script = ExtResource("2_oso72")
+kind = "time_shard"
+slot = 5
+delay = 0.3
+
+[sub_resource type="Resource" id="Resource_lwlbi"]
+script = ExtResource("2_oso72")
+subtype = "rusher"
+slot = 2
+delay = 0.5
+
+[sub_resource type="Resource" id="Resource_vf6no"]
+script = ExtResource("2_oso72")
+subtype = "rusher"
+slot = 3
+delay = 0.5
+
+[resource]
+script = ExtResource("1_iefss")
+wave_name = "冲刺排"
+min_time = 38.0
+spawn_elements = Array[ExtResource("2_oso72")]([SubResource("Resource_52sjk"), SubResource("Resource_0nn6m"), SubResource("Resource_gyhly"), SubResource("Resource_alrht"), SubResource("Resource_lwlbi"), SubResource("Resource_vf6no")])

@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="WaveData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/wave_data.gd" id="1_k1fco"]
+[ext_resource type="Script" path="res://scripts/data/wave_spawn_element.gd" id="2_8qta7"]
+
+[sub_resource type="Resource" id="Resource_4twgk"]
+script = ExtResource("2_8qta7")
+subtype = "unstable"
+slot = 1
+
+[sub_resource type="Resource" id="Resource_u121y"]
+script = ExtResource("2_8qta7")
+subtype = "unstable"
+slot = 4
+
+[sub_resource type="Resource" id="Resource_5qblj"]
+script = ExtResource("2_8qta7")
+subtype = "unstable"
+delay = 0.3
+
+[sub_resource type="Resource" id="Resource_b2xrv"]
+script = ExtResource("2_8qta7")
+subtype = "unstable"
+slot = 5
+delay = 0.3
+
+[sub_resource type="Resource" id="Resource_6ncb5"]
+script = ExtResource("2_8qta7")
+kind = "time_shard"
+slot = 2
+delay = 0.3
+
+[sub_resource type="Resource" id="Resource_qrb0m"]
+script = ExtResource("2_8qta7")
+kind = "time_shard"
+slot = 3
+delay = 0.3
+
+[sub_resource type="Resource" id="Resource_iw6g3"]
+script = ExtResource("2_8qta7")
+subtype = "unstable"
+slot = 1
+delay = 0.6
+
+[sub_resource type="Resource" id="Resource_wvooc"]
+script = ExtResource("2_8qta7")
+subtype = "unstable"
+slot = 4
+delay = 0.6
+
+[resource]
+script = ExtResource("1_k1fco")
+wave_name = "时空圆环"
+min_time = 14.0
+spawn_elements = Array[ExtResource("2_8qta7")]([SubResource("Resource_4twgk"), SubResource("Resource_u121y"), SubResource("Resource_5qblj"), SubResource("Resource_b2xrv"), SubResource("Resource_6ncb5"), SubResource("Resource_qrb0m"), SubResource("Resource_iw6g3"), SubResource("Resource_wvooc")])

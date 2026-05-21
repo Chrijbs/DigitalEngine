@@ -1,0 +1,8 @@
+extends Resource
+class_name EnemyData
+
+@export var subtype: String = "grunt"
+@export var scene: PackedScene
+@export var base_size: Vector2 = Vector2(70.0, 40.0)
+@export var base_speed_factor: float = 1.0
+@export var score_reward: int = 100

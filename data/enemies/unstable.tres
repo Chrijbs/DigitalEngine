@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/entities/unstable.tscn" id="1_adyeg"]
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="2_xxmou"]
+
+[resource]
+script = ExtResource("2_xxmou")
+subtype = "unstable"
+scene = ExtResource("1_adyeg")
+base_size = Vector2(40, 40)
+base_speed_factor = 1.15
+score_reward = 150

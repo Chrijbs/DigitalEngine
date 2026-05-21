@@ -8,6 +8,9 @@ const BOOST_GATE := &"boost_gate"
 const SAVE_PATH := "user://time_throttle_traverse.cfg"
 const VERTICAL_SLOTS := 6
 const EquipmentLibraryScript := preload("res://scripts/equipment_library.gd")
+const EnemyDataClass := preload("res://scripts/data/enemy_data.gd")
+const WaveDataClass := preload("res://scripts/data/wave_data.gd")
+const WaveSpawnElementClass := preload("res://scripts/data/wave_spawn_element.gd")
 
 # Preload entity scenes for spawning
 const GRUNT_SCENE := preload("res://scenes/entities/grunt.tscn")
@@ -146,6 +149,8 @@ var rng := RandomNumberGenerator.new()
 var particles: Array = []
 var formations: Array = []
 var pending_ships: Array = []
+var god_mode := false
+var cheat_console: CanvasLayer = null
 
 var time_left := start_time_seconds
 var score := 0.0
@@ -393,6 +398,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		var key: int = event.keycode
 		var physical_key: int = event.physical_keycode
+
+		if key == KEY_F3:
+			_toggle_cheat_console()
+			get_viewport().set_input_as_handled()
+			return
 
 		if preparation_active:
 			return
@@ -697,22 +707,19 @@ func _get_total_score_multiplier() -> float:
 	return _get_score_multiplier() * _get_combo_multiplier()
 
 func _get_skill_enemy_speed_multiplier() -> float:
-	return minf(
-		skill_enemy_speed_max_multiplier,
-		1.0 + float(skill_difficulty_level) * skill_enemy_speed_increase_per_pick
-	)
+	var max_val := skill_enemy_speed_max_multiplier
+	var level := float(skill_difficulty_level)
+	return 1.0 + (max_val - 1.0) * (level / (level + 3.0))
 
 func _get_skill_death_wall_speed_multiplier() -> float:
-	return minf(
-		skill_death_wall_speed_max_multiplier,
-		1.0 + float(skill_difficulty_level) * skill_death_wall_speed_increase_per_pick
-	)
+	var max_val := skill_death_wall_speed_max_multiplier
+	var level := float(skill_difficulty_level)
+	return 1.0 + (max_val - 1.0) * (level / (level + 3.0))
 
 func _get_skill_timer_rate_multiplier() -> float:
-	return minf(
-		skill_timer_rate_max_multiplier,
-		1.0 + float(skill_difficulty_level) * skill_timer_rate_increase_per_pick
-	)
+	var max_val := skill_timer_rate_max_multiplier
+	var level := float(skill_difficulty_level)
+	return 1.0 + (max_val - 1.0) * (level / (level + 3.0))
 
 func _can_boost_absorb_time_shards() -> bool:
 	return boost_catapult_time > 0.0
@@ -768,7 +775,8 @@ func _update_death_wall(delta: float) -> void:
 		var pressure := clampf(death_wall_contact_time / death_wall_contact_grace, 0.0, 1.0)
 		_pulse(0.12, lerpf(3.0, 10.0, pressure))
 		if death_wall_contact_time >= death_wall_contact_grace:
-			time_left -= death_wall_damage_per_second * delta
+			if not god_mode:
+				time_left -= death_wall_damage_per_second * delta
 		if rng.randf() < 0.35:
 			_spawn_particle(player_position + Vector2(rng.randf_range(-12.0, 12.0), rng.randf_range(-12.0, 12.0)), Vector2(-rng.randf_range(80.0, 200.0), rng.randf_range(-60.0, 60.0)), Color(1.0, 0.2, 0.2, 0.9), 0.35)
 	else:
@@ -823,25 +831,46 @@ func _spawn_formation_ship(ship_data: Dictionary) -> void:
 	var spawn_offset: float = float(ship_data.get("spawn_offset", 28.0))
 	var spawn_x := play.end.x + spawn_offset + rng.randf_range(-formation_column_jitter, formation_column_jitter)
 
-	var entity: Hazard
-	match subtype:
-		"blocker":
-			entity = BLOCKER_SCENE.instantiate() as Hazard
-		"rusher":
-			entity = RUSHER_SCENE.instantiate() as Hazard
-		"anchor":
-			entity = ANCHOR_SCENE.instantiate() as Hazard
-		"unstable":
-			entity = UNSTABLE_SCENE.instantiate() as Hazard
-		"sinewave":
-			entity = SINEWAVE_SCENE.instantiate() as Hazard
-		"missile":
-			entity = MISSILE_SCENE.instantiate() as Hazard
-		_:
-			entity = GRUNT_SCENE.instantiate() as Hazard
+	var entity: Hazard = null
+	var res_path := "res://data/enemies/%s.tres" % subtype
+	var enemy_data: EnemyData = null
+	if ResourceLoader.exists(res_path):
+		enemy_data = load(res_path) as EnemyData
 
-	entity.position = Vector2(spawn_x, base_y)
-	entity_container.add_child(entity)
+	if enemy_data and enemy_data.scene:
+		entity = enemy_data.scene.instantiate() as Hazard
+		if entity:
+			entity.position = Vector2(spawn_x, base_y)
+			entity_container.add_child(entity)
+			entity.subtype = enemy_data.subtype
+			entity.size = enemy_data.base_size
+			entity.speed_factor = enemy_data.base_speed_factor
+			
+			var hb = entity.get_node_or_null("HitboxComponent") as HitboxComponent
+			if hb:
+				var shape_node = hb.get_node_or_null("CollisionShape2D") as CollisionShape2D
+				if shape_node and shape_node.shape is RectangleShape2D:
+					shape_node.shape.size = enemy_data.base_size
+
+	if entity == null:
+		match subtype:
+			"blocker":
+				entity = BLOCKER_SCENE.instantiate() as Hazard
+			"rusher":
+				entity = RUSHER_SCENE.instantiate() as Hazard
+			"anchor":
+				entity = ANCHOR_SCENE.instantiate() as Hazard
+			"unstable":
+				entity = UNSTABLE_SCENE.instantiate() as Hazard
+			"sinewave":
+				entity = SINEWAVE_SCENE.instantiate() as Hazard
+			"missile":
+				entity = MISSILE_SCENE.instantiate() as Hazard
+			_:
+				entity = GRUNT_SCENE.instantiate() as Hazard
+
+		entity.position = Vector2(spawn_x, base_y)
+		entity_container.add_child(entity)
 
 func _spawn_formation_pickup(spawn_data: Dictionary, spawn_kind: StringName) -> void:
 	var play := _play_rect()
@@ -924,162 +953,54 @@ func _select_next_formation() -> void:
 	pattern_announcement_timer = 2.2
 
 func _init_formations() -> void:
-	formations = [
-		{
-			"name": "双门阵",
-			"min_time": 0.0,
-			"ships": [
-				{"subtype": "grunt", "slot": 1, "delay": 0.0},
-				{"subtype": "grunt", "slot": 4, "delay": 0.0},
-				{"kind": "boost_gate", "slot": 2, "delay": 0.34},
-				{"kind": "time_shard", "slot": 3, "delay": 0.34},
-				{"subtype": "grunt", "slot": 1, "delay": 0.72},
-				{"subtype": "grunt", "slot": 4, "delay": 0.72},
-			]
-		},
-		{
-			"name": "波纹箭阵",
-			"min_time": 4.0,
-			"ships": [
-				{"subtype": "sinewave", "slot": 2, "delay": 0.0},
-				{"subtype": "sinewave", "slot": 3, "delay": 0.0},
-				{"subtype": "sinewave", "slot": 1, "delay": 0.22},
-				{"subtype": "sinewave", "slot": 4, "delay": 0.22},
-				{"subtype": "grunt", "slot": 0, "delay": 0.44},
-				{"subtype": "grunt", "slot": 5, "delay": 0.44},
-			]
-		},
-		{
-			"name": "上压墙",
-			"min_time": 8.0,
-			"ships": [
-				{"subtype": "grunt", "slot": 0, "delay": 0.0},
-				{"subtype": "grunt", "slot": 1, "delay": 0.0},
-				{"subtype": "grunt", "slot": 2, "delay": 0.0},
-				{"kind": "time_shard", "slot": 5, "delay": 0.36},
-				{"subtype": "grunt", "slot": 3, "delay": 0.9},
-				{"subtype": "grunt", "slot": 4, "delay": 0.9},
-			]
-		},
-		{
-			"name": "时空圆环",
-			"min_time": 14.0,
-			"ships": [
-				{"subtype": "unstable", "slot": 1, "delay": 0.0},
-				{"subtype": "unstable", "slot": 4, "delay": 0.0},
-				{"subtype": "unstable", "slot": 0, "delay": 0.3},
-				{"subtype": "unstable", "slot": 5, "delay": 0.3},
-				{"kind": "time_shard", "slot": 2, "delay": 0.3},
-				{"kind": "time_shard", "slot": 3, "delay": 0.3},
-				{"subtype": "unstable", "slot": 1, "delay": 0.6},
-				{"subtype": "unstable", "slot": 4, "delay": 0.6},
-			]
-		},
-		{
-			"name": "锚定柱",
-			"min_time": 18.0,
-			"ships": [
-				{"subtype": "anchor", "slot": 2, "delay": 0.0},
-				{"subtype": "anchor", "slot": 3, "delay": 0.0},
-				{"kind": "time_shard", "slot": 1, "delay": 0.52},
-				{"kind": "time_shard", "slot": 4, "delay": 0.52},
-				{"subtype": "grunt", "slot": 0, "delay": 1.04},
-				{"subtype": "grunt", "slot": 5, "delay": 1.04},
-			]
-		},
-		{
-			"name": "交错冲刺",
-			"min_time": 24.0,
-			"ships": [
-				{"subtype": "rusher", "slot": 1, "delay": 0.0},
-				{"subtype": "rusher", "slot": 4, "delay": 0.0},
-				{"subtype": "rusher", "slot": 2, "delay": 0.5},
-				{"subtype": "rusher", "slot": 3, "delay": 0.5},
-				{"subtype": "rusher", "slot": 0, "delay": 1.0},
-				{"subtype": "rusher", "slot": 5, "delay": 1.0},
-			]
-		},
-		{
-			"name": "连锁路",
-			"min_time": 28.0,
-			"ships": [
-				{"subtype": "grunt", "slot": 0, "delay": 0.0},
-				{"subtype": "grunt", "slot": 5, "delay": 0.0},
-				{"subtype": "unstable", "slot": 2, "delay": 0.72},
-				{"subtype": "unstable", "slot": 3, "delay": 0.72},
-				{"kind": "time_shard", "slot": 2, "delay": 1.18},
-				{"kind": "time_shard", "slot": 3, "delay": 1.18},
-			]
-		},
-		{
-			"name": "精确打击",
-			"min_time": 32.0,
-			"ships": [
-				{"subtype": "missile", "slot": 2, "delay": 0.0},
-				{"subtype": "missile", "slot": 3, "delay": 0.6},
-				{"kind": "time_shard", "slot": 1, "delay": 0.6},
-				{"kind": "time_shard", "slot": 4, "delay": 0.6},
-			]
-		},
-		{
-			"name": "冲刺排",
-			"min_time": 38.0,
-			"ships": [
-				{"subtype": "rusher", "slot": 1, "delay": 0.0},
-				{"subtype": "rusher", "slot": 4, "delay": 0.0},
-				{"kind": "time_shard", "slot": 0, "delay": 0.3},
-				{"kind": "time_shard", "slot": 5, "delay": 0.3},
-				{"subtype": "rusher", "slot": 2, "delay": 0.5},
-				{"subtype": "rusher", "slot": 3, "delay": 0.5},
-			]
-		},
-		{
-			"name": "冲刺夹击",
-			"min_time": 42.0,
-			"ships": [
-				{"subtype": "rusher", "slot": 0, "delay": 0.0},
-				{"subtype": "rusher", "slot": 1, "delay": 0.0},
-				{"subtype": "rusher", "slot": 4, "delay": 0.0},
-				{"subtype": "rusher", "slot": 5, "delay": 0.0},
-				{"kind": "time_shard", "slot": 2, "delay": 0.6},
-				{"kind": "time_shard", "slot": 3, "delay": 0.6},
-			]
-		},
-		{
-			"name": "多重弹道",
-			"min_time": 48.0,
-			"ships": [
-				{"subtype": "missile", "slot": 0, "delay": 0.0},
-				{"subtype": "missile", "slot": 2, "delay": 0.0},
-				{"subtype": "missile", "slot": 5, "delay": 0.0},
-				{"subtype": "blocker", "slot": 1, "delay": 0.8},
-				{"subtype": "blocker", "slot": 4, "delay": 0.8},
-			]
-		},
-		{
-			"name": "外侧夹",
-			"min_time": 55.0,
-			"ships": [
-				{"subtype": "blocker", "slot": 0, "delay": 0.0},
-				{"subtype": "blocker", "slot": 5, "delay": 0.0},
-				{"subtype": "anchor", "slot": 1, "delay": 0.95},
-				{"subtype": "anchor", "slot": 4, "delay": 0.95},
-				{"kind": "time_shard", "slot": 2, "delay": 1.25},
-				{"kind": "time_shard", "slot": 3, "delay": 1.25},
-			]
-		},
-		{
-			"name": "弹射冲刺",
-			"min_time": 10.0,
-			"ships": [
-				{"kind": "boost_gate", "slot": 2, "delay": 0.0},
-				{"subtype": "grunt", "slot": 1, "delay": 0.30},
-				{"subtype": "grunt", "slot": 3, "delay": 0.30},
-				{"kind": "time_shard", "slot": 2, "delay": 0.60},
-				{"kind": "time_shard", "slot": 2, "delay": 0.90},
-			]
-		},
-	]
+	formations = []
+	var path := "res://data/waves/"
+	var dir := DirAccess.open(path)
+	if dir:
+		dir.list_dir_begin()
+		var file_name := dir.get_next()
+		var loaded_waves: Array = []
+		while file_name != "":
+			if not dir.current_is_dir() and file_name.ends_with(".tres"):
+				var full_path := path + file_name
+				var wave_data = load(full_path) as WaveData
+				if wave_data:
+					loaded_waves.append(wave_data)
+			file_name = dir.get_next()
+		dir.list_dir_end()
+		
+		loaded_waves.sort_custom(func(a, b): return a.min_time < b.min_time)
+		
+		for wave_data in loaded_waves:
+			var ships_arr := []
+			for el in wave_data.spawn_elements:
+				ships_arr.append({
+					"kind": el.kind,
+					"subtype": el.subtype,
+					"slot": el.slot,
+					"delay": el.delay
+				})
+			formations.append({
+				"name": wave_data.wave_name,
+				"min_time": wave_data.min_time,
+				"ships": ships_arr
+			})
+
+	if formations.is_empty():
+		formations = [
+			{
+				"name": "双门阵",
+				"min_time": 0.0,
+				"ships": [
+					{"subtype": "grunt", "slot": 1, "delay": 0.0},
+					{"subtype": "grunt", "slot": 4, "delay": 0.0},
+					{"kind": "boost_gate", "slot": 2, "delay": 0.34},
+					{"kind": "time_shard", "slot": 3, "delay": 0.34},
+					{"subtype": "grunt", "slot": 1, "delay": 0.72},
+					{"subtype": "grunt", "slot": 4, "delay": 0.72},
+				]
+			}
+		]
 
 func _update_entities(delta: float, scroll_speed: float, normal_scroll_speed: float, score_multiplier: float) -> void:
 	var is_slow_mode := active_mode == SpeedMode.SLOW
@@ -1159,6 +1080,8 @@ func _collect_entity(entity: Node2D, score_multiplier: float) -> void:
 
 
 func _hit_hazard(hitbox: HitboxComponent = null) -> void:
+	if god_mode:
+		return
 	if near_death_grace_timer > 0.0:
 		return
 
@@ -1649,3 +1572,87 @@ func _on_collectible_collected(entity: Node2D) -> void:
 		var score_multiplier := _get_total_score_multiplier()
 		_collect_entity(entity, score_multiplier)
 		entity.queue_free()
+
+func _export_formations_to_resources() -> void:
+	var dir := DirAccess.open("res://")
+	if not dir.dir_exists("res://data/waves"):
+		dir.make_dir_recursive("res://data/waves")
+	if not dir.dir_exists("res://data/enemies"):
+		dir.make_dir_recursive("res://data/enemies")
+
+	var subtypes := {
+		"grunt": GRUNT_SCENE,
+		"blocker": BLOCKER_SCENE,
+		"rusher": RUSHER_SCENE,
+		"anchor": ANCHOR_SCENE,
+		"unstable": UNSTABLE_SCENE,
+		"sinewave": SINEWAVE_SCENE,
+		"missile": MISSILE_SCENE
+	}
+	for sub: String in subtypes:
+		var path: String = "res://data/enemies/" + sub + ".tres"
+		if not FileAccess.file_exists(path):
+			var enemy_data = EnemyDataClass.new()
+			enemy_data.subtype = sub
+			enemy_data.scene = subtypes[sub]
+			if sub == "grunt":
+				enemy_data.base_size = Vector2(70.0, 40.0)
+				enemy_data.base_speed_factor = 1.0
+				enemy_data.score_reward = 100
+			elif sub == "blocker":
+				enemy_data.base_size = Vector2(90.0, 90.0)
+				enemy_data.base_speed_factor = 0.55
+				enemy_data.score_reward = 150
+			elif sub == "rusher":
+				enemy_data.base_size = Vector2(50.0, 30.0)
+				enemy_data.base_speed_factor = 2.1
+				enemy_data.score_reward = 200
+			elif sub == "anchor":
+				enemy_data.base_size = Vector2(60.0, 60.0)
+				enemy_data.base_speed_factor = 0.0
+				enemy_data.score_reward = 250
+			elif sub == "unstable":
+				enemy_data.base_size = Vector2(40.0, 40.0)
+				enemy_data.base_speed_factor = 1.15
+				enemy_data.score_reward = 150
+			elif sub == "sinewave":
+				enemy_data.base_size = Vector2(50.0, 40.0)
+				enemy_data.base_speed_factor = 1.0
+				enemy_data.score_reward = 180
+			elif sub == "missile":
+				enemy_data.base_size = Vector2(45.0, 20.0)
+				enemy_data.base_speed_factor = 1.6
+				enemy_data.score_reward = 120
+			ResourceSaver.save(enemy_data, path)
+
+	_init_formations()
+	var wave_idx := 0
+	for form in formations:
+		var wave_name: String = form["name"]
+		var safe_name := wave_name.to_lower().replace(" ", "_")
+		var path: String = "res://data/waves/wave_%02d_%s.tres" % [wave_idx, safe_name]
+		if not FileAccess.file_exists(path):
+			var wave_data = WaveDataClass.new()
+			wave_data.wave_name = wave_name
+			wave_data.min_time = form.get("min_time", 0.0)
+			
+			wave_data.spawn_elements.clear()
+			for ship in form["ships"]:
+				var elem = WaveSpawnElementClass.new()
+				elem.kind = String(ship.get("kind", "hazard"))
+				elem.subtype = String(ship.get("subtype", "grunt"))
+				elem.slot = int(ship["slot"])
+				elem.delay = float(ship["delay"])
+				wave_data.spawn_elements.append(elem)
+			ResourceSaver.save(wave_data, path)
+		wave_idx += 1
+
+
+func _toggle_cheat_console() -> void:
+	if cheat_console == null:
+		var cheat_script := preload("res://scripts/ui/cheat_console.gd")
+		cheat_console = cheat_script.new()
+		cheat_console.main_ref = self
+		add_child(cheat_console)
+	else:
+		cheat_console.visible = not cheat_console.visible

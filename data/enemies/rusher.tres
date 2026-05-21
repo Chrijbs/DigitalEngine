@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/entities/rusher.tscn" id="1_pqqwq"]
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="2_owdjp"]
+
+[resource]
+script = ExtResource("2_owdjp")
+subtype = "rusher"
+scene = ExtResource("1_pqqwq")
+base_size = Vector2(50, 30)
+base_speed_factor = 2.1
+score_reward = 200
