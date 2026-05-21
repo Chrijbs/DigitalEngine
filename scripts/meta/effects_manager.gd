@@ -45,21 +45,25 @@ func _process(delta: float) -> void:
 	var combined := em_shake + extra_shake_amplitude
 	var cam := _get_or_create_camera()
 	if cam != null:
-		if combined > 0.0:
-			var shake_scale := 1.0
-			var save_manager = get_node_or_null("/root/SaveManager")
-			if save_manager != null:
-				shake_scale = save_manager.screen_shake_scale
+		var shake_scale := 1.0
+		var save_manager = get_node_or_null("/root/SaveManager")
+		if save_manager != null:
+			shake_scale = save_manager.screen_shake_scale
 
-			if shake_scale > 0.0:
-				noise_y += shake_frequency * real_delta * 100.0
-				var offset_x := noise.get_noise_2d(noise_y, 0.0) * combined * shake_scale
-				var offset_y := noise.get_noise_2d(0.0, noise_y) * combined * shake_scale
-				cam.offset = Vector2(offset_x, offset_y)
-			else:
-				cam.offset = Vector2.ZERO
-		else:
-			cam.offset = Vector2.ZERO
+		var final_offset := Vector2.ZERO
+
+		# Perlin noise shake (smooth, organic — for hit/graze)
+		if em_shake > 0.0 and shake_scale > 0.0:
+			noise_y += shake_frequency * real_delta * 100.0
+			final_offset.x += noise.get_noise_2d(noise_y, 0.0) * em_shake * shake_scale
+			final_offset.y += noise.get_noise_2d(0.0, noise_y) * em_shake * shake_scale
+
+		# Random jitter shake (harsh, violent — for overdrive/death wall)
+		if extra_shake_amplitude > 0.0 and shake_scale > 0.0:
+			final_offset.x += randf_range(-extra_shake_amplitude, extra_shake_amplitude) * shake_scale
+			final_offset.y += randf_range(-extra_shake_amplitude, extra_shake_amplitude) * shake_scale
+
+		cam.offset = final_offset
 
 func shake(duration: float, amplitude: float, frequency := 20.0) -> void:
 	shake_timer = duration
