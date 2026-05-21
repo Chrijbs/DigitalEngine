@@ -17,6 +17,10 @@ var boost_catapult_time := 0.0
 var boost_catapult_velocity := 0.0
 var brake_drift_velocity := 0.0
 
+# Hit flash state
+var hit_flash_material: ShaderMaterial
+var hit_flash_timer := 0.0
+
 # State fields updated by main
 var time_throttle := 0.0
 var active_mode := 1 # SpeedMode.NORMAL (0 = SLOW, 1 = NORMAL, 2 = FAST)
@@ -25,6 +29,19 @@ var fast_overdrive_grace := 1.25
 var fast_overdrive_hitbox_scale := 0.22
 var boost_burst_threshold := 0.68
 var brake_forward_drift_decay := 600.0
+
+func _ready() -> void:
+	var shader = load("res://scenes/ui/hit_flash.gdshader")
+	if shader != null:
+		hit_flash_material = ShaderMaterial.new()
+		hit_flash_material.shader = shader
+		hit_flash_material.set_shader_parameter("flash_color", Color(1.0, 1.0, 1.0, 1.0))
+		hit_flash_material.set_shader_parameter("flash_modifier", 0.0)
+		
+		if has_node("Sprite2D"):
+			$Sprite2D.material = hit_flash_material
+		else:
+			self.material = hit_flash_material
 
 func get_size() -> Vector2:
 	var overdrive_pressure := clampf((fast_overdrive_time - fast_overdrive_grace) / 2.0, 0.0, 1.0)
@@ -43,6 +60,12 @@ func reset(start_pos: Vector2) -> void:
 	time_throttle = 0.0
 	active_mode = 1
 	fast_overdrive_time = 0.0
+	hit_flash_timer = 0.0
+	if hit_flash_material != null:
+		hit_flash_material.set_shader_parameter("flash_modifier", 0.0)
+
+func flash(duration: float = 0.25) -> void:
+	hit_flash_timer = duration
 
 func update_movement(delta: float, play_rect: Rect2) -> void:
 	var input := Vector2.ZERO
@@ -93,7 +116,16 @@ func update_movement(delta: float, play_rect: Rect2) -> void:
 	# Request redraw because canvas draw coordinate changes depend on position
 	queue_redraw()
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if hit_flash_timer > 0.0:
+		hit_flash_timer -= delta
+		if hit_flash_material != null:
+			var flash_intensity := clampf(hit_flash_timer / 0.25, 0.0, 1.0)
+			hit_flash_material.set_shader_parameter("flash_modifier", flash_intensity)
+	else:
+		if hit_flash_material != null:
+			hit_flash_material.set_shader_parameter("flash_modifier", 0.0)
+
 	if has_node("Sprite2D"):
 		var sprite_node := $Sprite2D as Sprite2D
 		var color := Color(0.9, 0.96, 1.0)

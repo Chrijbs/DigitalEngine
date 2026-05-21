@@ -21,6 +21,12 @@ const SINEWAVE_SCENE := preload("res://scenes/entities/sinewave.tscn")
 const MISSILE_SCENE := preload("res://scenes/entities/missile.tscn")
 const FLOATY_TEXT_SCENE := preload("res://scenes/ui/floaty_text.tscn")
 
+# Preload visual juice particle scenes
+const PARTICLES_EXPLOSION_SCENE := preload("res://scenes/ui/particles_explosion.tscn")
+const PARTICLES_COLLECT_SCENE := preload("res://scenes/ui/particles_collect.tscn")
+const PARTICLES_GRAZE_SCENE := preload("res://scenes/ui/particles_graze.tscn")
+
+
 
 @export_group("时间")
 @export var start_time_seconds := 60.0
@@ -1147,6 +1153,12 @@ func _collect_entity(entity: Node2D, score_multiplier: float) -> void:
 		_add_floaty_text("+%.1fs" % shard_bonus, entity.position, Color(0.25, 0.95, 1.0))
 		_play_sound(collect_sound)
 		_pulse(0.08, 2.0)
+		
+		# Spawn cyan collection particles
+		if PARTICLES_COLLECT_SCENE != null:
+			var p = PARTICLES_COLLECT_SCENE.instantiate() as CPUParticles2D
+			p.position = entity.position
+			add_child(p)
 	elif entity is BoostGate:
 		time_left = minf(time_left + 1.8, max_time_seconds)
 		score += 500.0 * score_multiplier
@@ -1156,12 +1168,41 @@ func _collect_entity(entity: Node2D, score_multiplier: float) -> void:
 		_add_floaty_text("BOOST!", entity.position, Color(1.0, 0.72, 0.18))
 		_play_sound(collect_sound)
 		_pulse(0.15, 6.0)
+		
+		# Spawn orange explosion particles
+		if PARTICLES_EXPLOSION_SCENE != null:
+			var p = PARTICLES_EXPLOSION_SCENE.instantiate() as CPUParticles2D
+			p.position = entity.position
+			p.color = Color(1.0, 0.72, 0.18)
+			add_child(p)
+
 
 func _hit_hazard() -> void:
 	if near_death_grace_timer > 0.0:
 		return
 
 	lives -= 1
+	
+	# Apply visual juice hit-flash shader to player
+	if player != null:
+		player.flash(0.3 if lives <= 0 else 0.25)
+
+	# Apply screen shake and hit stop via EffectsManager
+	if EffectsManager != null:
+		if lives <= 0:
+			EffectsManager.shake(0.5, 20.0)
+			EffectsManager.hit_stop(0.18)
+		else:
+			EffectsManager.shake(0.35, 12.0)
+			EffectsManager.hit_stop(0.12)
+
+	# Spawn explosion particles at player position
+	if PARTICLES_EXPLOSION_SCENE != null:
+		var p = PARTICLES_EXPLOSION_SCENE.instantiate() as CPUParticles2D
+		p.position = player_position
+		p.color = Color(1.0, 0.25, 0.2)
+		add_child(p)
+
 	if lives <= 0:
 		lives = 0
 		near_death_grace_timer = 3.0
@@ -1176,6 +1217,7 @@ func _hit_hazard() -> void:
 		hit_flash_time = 0.25
 		_play_sound(hit_sound)
 		_pulse(0.48, 28.0)
+
 
 func _trigger_graze(entity: Hazard, at_position: Vector2) -> void:
 	if near_death_grace_timer > 0.0:
@@ -1210,15 +1252,25 @@ func _trigger_graze(entity: Hazard, at_position: Vector2) -> void:
 		_trigger_unstable_explosion(at_position)
 		entity.queue_free()
 
-	var spark_count := 10 if is_slow else 6
-	for i in range(spark_count):
-		var angle := rng.randf_range(0.0, TAU)
-		var speed := rng.randf_range(120.0, 280.0) if is_slow else rng.randf_range(90.0, 200.0)
-		_spawn_particle(at_position, Vector2(cos(angle), sin(angle)) * speed, Color(0.1, 1.0, 0.45, 0.9), 0.45)
+	# Trigger camera micro-shake
+	if EffectsManager != null:
+		EffectsManager.shake(0.12, 4.0)
+
+	# Spawn CPUParticles2D graze sparks
+	if PARTICLES_GRAZE_SCENE != null:
+		var gp = PARTICLES_GRAZE_SCENE.instantiate() as CPUParticles2D
+		gp.position = at_position
+		gp.amount = 12 if is_slow else 8
+		add_child(gp)
+
+	# Flash hazard visual when grazed as visual feedback
+	if entity != null and entity.has_method("flash"):
+		entity.flash(0.15)
 
 	if collect_sound != null:
 		collect_sound.pitch_scale = 1.8 if is_slow else 1.5
 		_play_sound(collect_sound)
+
 
 func _trigger_unstable_explosion(center: Vector2) -> void:
 	var radius := unstable_explosion_radius * unstable_radius_scale
@@ -1226,6 +1278,20 @@ func _trigger_unstable_explosion(center: Vector2) -> void:
 	_add_combo(3)
 	_add_floaty_text("CHAIN!", center, Color(1.0, 0.55, 0.95))
 	_pulse(0.22, 14.0)
+	
+	if EffectsManager != null:
+		EffectsManager.shake(0.4, 15.0)
+		EffectsManager.hit_stop(0.08)
+
+	# Spawn a big pink/purple explosion at center
+	if PARTICLES_EXPLOSION_SCENE != null:
+		var p_center = PARTICLES_EXPLOSION_SCENE.instantiate() as CPUParticles2D
+		p_center.position = center
+		p_center.color = Color(1.0, 0.35, 0.8)
+		p_center.amount = 30
+		p_center.scale_amount_max = 12.0
+		add_child(p_center)
+
 	shockwave_active = true
 	shockwave_radius = 0.0
 	shockwave_center = center
@@ -1236,9 +1302,15 @@ func _trigger_unstable_explosion(center: Vector2) -> void:
 			if pos.distance_to(center) <= radius:
 				entity.queue_free()
 				_spawn_time_shard_at(pos, 0.18, true, false)
-				for i in range(5):
-					var angle := rng.randf_range(0.0, TAU)
-					_spawn_particle(pos, Vector2(cos(angle), sin(angle)) * rng.randf_range(80.0, 180.0), Color(1.0, 0.45, 0.9, 0.85), 0.36)
+				
+				# Spawn smaller pink explosion particles at destroyed hazard position
+				if PARTICLES_EXPLOSION_SCENE != null:
+					var p = PARTICLES_EXPLOSION_SCENE.instantiate() as CPUParticles2D
+					p.position = pos
+					p.color = Color(1.0, 0.45, 0.9)
+					p.amount = 12
+					add_child(p)
+
 
 func _trigger_time_burst() -> void:
 	if near_death_grace_timer > 0.0:
@@ -1255,6 +1327,20 @@ func _trigger_time_burst() -> void:
 		hit_sound.pitch_scale = 0.55
 		_play_sound(hit_sound)
 	_pulse(0.75, 22.0)
+	
+	if EffectsManager != null:
+		EffectsManager.shake(0.6, 25.0)
+		EffectsManager.hit_stop(0.15)
+
+	# Spawn a big cyan explosion at player position
+	if PARTICLES_EXPLOSION_SCENE != null:
+		var p_player = PARTICLES_EXPLOSION_SCENE.instantiate() as CPUParticles2D
+		p_player.position = player_position
+		p_player.color = Color(0.25, 0.95, 1.0)
+		p_player.amount = 40
+		p_player.scale_amount_max = 14.0
+		add_child(p_player)
+
 	shockwave_active = true
 	shockwave_radius = 0.0
 	shockwave_center = player_position
@@ -1268,9 +1354,18 @@ func _trigger_time_burst() -> void:
 			if entity is Hazard:
 				entity.queue_free()
 				_spawn_time_shard_at(pos, 0.15, true, true)
+				
+				# Spawn cyan explosion at destroyed hazard position
+				if PARTICLES_EXPLOSION_SCENE != null:
+					var p_haz = PARTICLES_EXPLOSION_SCENE.instantiate() as CPUParticles2D
+					p_haz.position = pos
+					p_haz.color = Color(0.25, 0.95, 1.0)
+					p_haz.amount = 15
+					add_child(p_haz)
 			elif entity is TimeShard and not entity.hit:
 				entity.magnetized = true
 				entity.ultimate_shard = true
+
 
 func _check_evolution() -> void:
 	if evolution_pending:

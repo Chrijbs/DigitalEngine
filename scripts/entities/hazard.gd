@@ -24,11 +24,23 @@ var missile_track_timer := -1.0
 var missile_lock_timer := -1.0
 var missile_target_y := 0.0
 
+var hit_flash_material: ShaderMaterial
+var hit_flash_timer := 0.0
+
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
 	base_y = position.y
 	phase_offset = position.x * 0.015
+	
+	var shader = load("res://scenes/ui/hit_flash.gdshader")
+	if shader != null:
+		hit_flash_material = ShaderMaterial.new()
+		hit_flash_material.shader = shader
+		hit_flash_material.set_shader_parameter("flash_color", Color(1.0, 1.0, 1.0, 1.0))
+		hit_flash_material.set_shader_parameter("flash_modifier", 0.0)
+		self.material = hit_flash_material
+
 	# Ensure proper defaults are loaded for runtime if not customized
 	match subtype:
 		"grunt":
@@ -58,12 +70,24 @@ func _ready() -> void:
 			missile_track_timer = 3.0
 			missile_lock_timer = 1.0
 
+func flash(duration: float = 0.2) -> void:
+	hit_flash_timer = duration
+
 func get_rect() -> Rect2:
 	return Rect2(position - size * 0.5, size)
 
 func update_entity(delta: float, scroll_speed: float, normal_scroll_speed: float, player_pos: Vector2) -> void:
 	if Engine.is_editor_hint():
 		return
+
+	if hit_flash_timer > 0.0:
+		hit_flash_timer -= delta
+		if hit_flash_material != null:
+			var flash_intensity := clampf(hit_flash_timer / 0.2, 0.0, 1.0)
+			hit_flash_material.set_shader_parameter("flash_modifier", flash_intensity)
+	else:
+		if hit_flash_material != null:
+			hit_flash_material.set_shader_parameter("flash_modifier", 0.0)
 
 	var movement_speed = normal_scroll_speed if time_locked else scroll_speed
 

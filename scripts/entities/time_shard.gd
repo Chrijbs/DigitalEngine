@@ -31,7 +31,7 @@ func update_entity(delta: float, scroll_speed: float, player_pos: Vector2, can_a
 			var to_player := player_pos - position
 			var dist := to_player.length()
 			if is_ultimate or dist < effective_range:
-				var speed := maxf(620.0, (220.0 - dist) * 8.5) if is_ultimate else maxf(450.0, (effective_range - dist) * 7.0)
+				var speed := maxf(800.0, (400.0 - dist) * 12.0) if is_ultimate else maxf(450.0, (effective_range - dist) * 7.0)
 				position += to_player.normalized() * speed * delta
 
 	queue_redraw()
