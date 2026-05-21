@@ -1519,7 +1519,10 @@ func _update_screen_shake(delta: float) -> void:
 		overdrive_shake = overdrive_pressure * 6.8
 
 	var total_shake := base_shake + overdrive_shake
-	if total_shake > 0.0:
+	# Feed main's shake into EffectsManager so both sources combine correctly
+	if EffectsManager != null:
+		EffectsManager.extra_shake_amplitude = total_shake
+	elif total_shake > 0.0:
 		position = Vector2(rng.randf_range(-total_shake, total_shake), rng.randf_range(-total_shake, total_shake))
 	else:
 		position = Vector2.ZERO

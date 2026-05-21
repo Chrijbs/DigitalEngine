@@ -3,10 +3,13 @@ extends Node
 var noise := FastNoiseLite.new()
 var noise_y := 0.0
 
-# Shake state
+# Shake state (from EffectsManager.shake() calls — hit stop, graze, etc.)
 var shake_timer := 0.0
 var shake_amplitude := 0.0
 var shake_frequency := 20.0
+
+# Extra shake fed from main.gd (_pulse / overdrive pressure / death wall)
+var extra_shake_amplitude := 0.0
 
 # Hit stop state
 var hit_stop_timer := 0.0
@@ -33,28 +36,30 @@ func _process(delta: float) -> void:
 		if hit_stop_timer <= 0.0:
 			Engine.time_scale = 1.0
 			
-	# 2. Update Screen Shake
+	# 2. Update Screen Shake (combine EffectsManager's own shake + main's extra shake)
+	var em_shake := 0.0
 	if shake_timer > 0.0:
 		shake_timer -= real_delta
-		var cam := _get_or_create_camera()
-		if cam != null:
+		em_shake = shake_amplitude
+
+	var combined := em_shake + extra_shake_amplitude
+	var cam := _get_or_create_camera()
+	if cam != null:
+		if combined > 0.0:
 			var shake_scale := 1.0
 			var save_manager = get_node_or_null("/root/SaveManager")
 			if save_manager != null:
 				shake_scale = save_manager.screen_shake_scale
-			
+
 			if shake_scale > 0.0:
 				noise_y += shake_frequency * real_delta * 100.0
-				var offset_x := noise.get_noise_2d(noise_y, 0.0) * shake_amplitude * shake_scale
-				var offset_y := noise.get_noise_2d(0.0, noise_y) * shake_amplitude * shake_scale
+				var offset_x := noise.get_noise_2d(noise_y, 0.0) * combined * shake_scale
+				var offset_y := noise.get_noise_2d(0.0, noise_y) * combined * shake_scale
 				cam.offset = Vector2(offset_x, offset_y)
 			else:
 				cam.offset = Vector2.ZERO
-		
-		if shake_timer <= 0.0:
-			var final_cam := _get_or_create_camera()
-			if final_cam != null:
-				final_cam.offset = Vector2.ZERO
+		else:
+			cam.offset = Vector2.ZERO
 
 func shake(duration: float, amplitude: float, frequency := 20.0) -> void:
 	shake_timer = duration
@@ -95,6 +100,7 @@ func _get_or_create_camera() -> Camera2D:
 func reset_effects() -> void:
 	hit_stop_timer = 0.0
 	shake_timer = 0.0
+	extra_shake_amplitude = 0.0
 	Engine.time_scale = 1.0
 	var cam := _get_or_create_camera()
 	if cam != null:
