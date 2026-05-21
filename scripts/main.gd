@@ -449,6 +449,9 @@ func _draw() -> void:
 		draw_rect(play, Color(0.2, 1.0, 0.4, flash_alpha))
 
 func _reset_run(show_tutorial := false) -> void:
+	if EffectsManager != null:
+		EffectsManager.reset_effects()
+
 	for child in entity_container.get_children():
 		child.queue_free()
 	
@@ -841,10 +844,10 @@ func _spawn_formation_ship(ship_data: Dictionary) -> void:
 		entity = enemy_data.scene.instantiate() as Hazard
 		if entity:
 			entity.position = Vector2(spawn_x, base_y)
-			entity_container.add_child(entity)
 			entity.subtype = enemy_data.subtype
 			entity.size = enemy_data.base_size
 			entity.speed_factor = enemy_data.base_speed_factor
+			entity_container.add_child(entity)
 			
 			var hb = entity.get_node_or_null("HitboxComponent") as HitboxComponent
 			if hb:
@@ -1009,7 +1012,7 @@ func _update_entities(delta: float, scroll_speed: float, normal_scroll_speed: fl
 	var active_entities = entity_container.get_children()
 
 	for entity in active_entities:
-		if entity.hit:
+		if "hit" in entity and entity.hit:
 			entity.queue_free()
 			continue
 
@@ -1085,8 +1088,7 @@ func _hit_hazard(hitbox: HitboxComponent = null) -> void:
 	if near_death_grace_timer > 0.0:
 		return
 
-	if hitbox == null:
-		lives -= 1
+	lives -= 1
 	
 	# Apply visual juice hit-flash shader to player
 	if player != null:
@@ -1544,9 +1546,10 @@ func _save_best_score() -> void:
 
 func _on_player_hit_received(hitbox: HitboxComponent) -> void:
 	var entity = hitbox.owner_entity
-	if entity != null and not entity.hit:
+	if entity != null and "hit" in entity and not entity.hit:
 		entity.hit = true
-		entity.passed = true
+		if "passed" in entity:
+			entity.passed = true
 		_hit_hazard(hitbox)
 		entity.queue_free()
 
@@ -1566,9 +1569,10 @@ func _on_collectible_collected(entity: Node2D) -> void:
 				_add_floaty_text("减速吸收", entity.position, Color(0.45, 0.78, 1.0))
 			return
 	
-	if not entity.hit:
+	if entity != null and "hit" in entity and not entity.hit:
 		entity.hit = true
-		entity.passed = true
+		if "passed" in entity:
+			entity.passed = true
 		var score_multiplier := _get_total_score_multiplier()
 		_collect_entity(entity, score_multiplier)
 		entity.queue_free()

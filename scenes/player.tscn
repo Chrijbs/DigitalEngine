@@ -26,6 +26,7 @@ script = ExtResource("4_tuyoq")
 
 [node name="HurtboxComponent" type="Area2D" parent="." unique_id=253045788]
 script = ExtResource("5_fjrip")
+health_component = NodePath("../HealthComponent")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="HurtboxComponent" unique_id=1670413132]
 

@@ -10,16 +10,22 @@ var shake_frequency := 20.0
 
 # Hit stop state
 var hit_stop_timer := 0.0
+var last_ticks_msec := 0.0
 
 func _ready() -> void:
 	process_mode = PROCESS_MODE_ALWAYS
 	noise.seed = randi()
 	noise.frequency = 0.5
 	noise.fractal_octaves = 2
+	last_ticks_msec = float(Time.get_ticks_msec())
 
 func _process(delta: float) -> void:
-	# Use unscaled delta time so we can run timers during hit stops (time_scale = 0)
-	var real_delta := get_process_delta_time()
+	# Compute unscaled delta time using system ticks since get_process_delta_time() is scaled by Engine.time_scale (meaning it becomes 0 when time_scale = 0)
+	var current_ticks := float(Time.get_ticks_msec())
+	var real_delta := (current_ticks - last_ticks_msec) / 1000.0
+	last_ticks_msec = current_ticks
+	# Clamp real_delta to avoid spikes during frames drop or window dragging
+	real_delta = minf(real_delta, 0.15)
 	
 	# 1. Update Hit Stop
 	if hit_stop_timer > 0.0:
@@ -85,3 +91,11 @@ func _get_or_create_camera() -> Camera2D:
 		return new_cam
 		
 	return null
+
+func reset_effects() -> void:
+	hit_stop_timer = 0.0
+	shake_timer = 0.0
+	Engine.time_scale = 1.0
+	var cam := _get_or_create_camera()
+	if cam != null:
+		cam.offset = Vector2.ZERO

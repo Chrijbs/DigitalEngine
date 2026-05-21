@@ -92,10 +92,13 @@ func _inject(spec: Dictionary) -> void:
 		"key":
 			var ek := InputEventKey.new()
 			var kc = spec.get("keycode", 0)
+			var code := 0
 			if kc is String:
-				ek.physical_keycode = OS.find_keycode_from_string(kc)
+				code = OS.find_keycode_from_string(kc)
 			else:
-				ek.physical_keycode = int(kc)
+				code = int(kc)
+			ek.physical_keycode = code
+			ek.keycode = code
 			ek.pressed = bool(spec.get("pressed", true))
 			Input.parse_input_event(ek)
 		"mouse_click":

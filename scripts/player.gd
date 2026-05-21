@@ -12,7 +12,11 @@ class_name Player
 @export var texture: Texture2D
 
 var velocity := Vector2.ZERO
-var invulnerable_time := 0.0
+var invulnerable_time: float:
+	get: return health_component.invulnerable_time if health_component != null else 0.0
+	set(value):
+		if health_component != null:
+			health_component.invulnerable_time = value
 var boost_catapult_time := 0.0
 var boost_catapult_velocity := 0.0
 var brake_drift_velocity := 0.0
