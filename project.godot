@@ -19,6 +19,11 @@ config/icon="res://icon.svg"
 
 _MCPGameBridge="*uid://cds186n8uv4f0"
 Progression="*res://scripts/meta/progression_state.gd"
+SaveManager="*res://scripts/meta/save_manager.gd"
+SoundManager="*res://scripts/meta/sound_manager.gd"
+GameManager="*res://scripts/meta/game_manager.gd"
+TransitionLayer="*res://scenes/ui/transition_layer.tscn"
+
 
 [display]
 
