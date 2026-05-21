@@ -24,7 +24,7 @@ const FLOATY_TEXT_SCENE := preload("res://scenes/ui/floaty_text.tscn")
 
 @export_group("时间")
 @export var start_time_seconds := 60.0
-@export var slow_timer_rate := 1.35
+@export var slow_timer_rate := 2.0
 @export var fast_timer_rate := 0.45
 @export var max_time_seconds := 120.0
 @export var time_throttle_acceleration := 2.8
@@ -45,7 +45,9 @@ const FLOATY_TEXT_SCENE := preload("res://scenes/ui/floaty_text.tscn")
 
 @export_group("碰撞与奖励")
 @export var collision_penalty_seconds := 12.0
-@export var time_shard_bonus_seconds := 3.6
+@export var time_shard_bonus_seconds := 2.0
+@export var time_shard_bonus_reduction_per_skill := 0.5
+@export var time_shard_min_bonus_seconds := 0.5
 @export var boost_gate_bonus_seconds := 0.5
 @export var fast_collision_penalty_multiplier := 1.85
 @export var slow_collision_penalty_multiplier := 0.9
@@ -57,7 +59,6 @@ const FLOATY_TEXT_SCENE := preload("res://scenes/ui/floaty_text.tscn")
 @export var time_shard_spawn_min := 3.2
 @export var time_shard_spawn_max := 4.8
 @export var time_shard_edge_bias := 0.7
-@export var slow_graze_time_bonus := 0.46
 @export var fast_combo_time_refund_per_stack := 0.045
 @export var perfect_column_time_bonus := 0.22
 
@@ -79,8 +80,14 @@ const FLOATY_TEXT_SCENE := preload("res://scenes/ui/floaty_text.tscn")
 @export var formation_spawn_gap_min := 2.15
 @export var formation_spawn_gap_max := 3.25
 @export var formation_gap_difficulty_reduction := 0.009
+@export var formation_min_cooldown := 0.95
+@export var skill_formation_gap_reduction_per_pick := 0.3
 @export var formation_lane_jitter := 0.0
 @export var formation_column_jitter := 0.0
+@export var skill_enemy_speed_increase_per_pick := 0.28
+@export var skill_enemy_speed_max_multiplier := 1.55
+@export var skill_timer_rate_increase_per_pick := 0.5
+@export var skill_timer_rate_max_multiplier := 3.0
 
 @export_group("激光墙")
 @export var death_wall_slow_advance_speed := 72.0
@@ -89,6 +96,8 @@ const FLOATY_TEXT_SCENE := preload("res://scenes/ui/floaty_text.tscn")
 @export var death_wall_contact_grace := 0.85
 @export var death_wall_damage_per_second := 3.0
 @export var death_wall_start_offset := 110.0
+@export var skill_death_wall_speed_increase_per_pick := 0.36
+@export var skill_death_wall_speed_max_multiplier := 1.75
 
 @export_group("高速过载")
 @export var fast_overdrive_threshold := 0.72
@@ -100,6 +109,12 @@ const FLOATY_TEXT_SCENE := preload("res://scenes/ui/floaty_text.tscn")
 @export_group("局内进化")
 @export var evolution_score_step := 100000.0
 @export var evolution_max_stages := 3
+
+@export_group("局外成长调试")
+## Turn on and run once to clear the saved meta progression. The flag resets itself in the editor.
+@export var reset_progression_on_start := false
+## -1 means read saved currency. 0 or higher overrides currency in memory for this launch only.
+@export_range(-1, 999999, 1) var initial_currency_override := -1
 
 @export_group("游戏区域")
 @export var play_area_margin_left := 96.0
@@ -180,9 +195,11 @@ var fast_player_speed_scale: float:
 var shake_time := 0.0
 var shake_strength := 0.0
 var tutorial_active := true
+var preparation_active := false
 var game_over := false
 var paused := false
 var lives := 3
+var max_lives := 3
 
 var current_formation_name := ""
 var formation_cooldown := 1.5
@@ -199,10 +216,13 @@ var death_wall_contact_time := 0.0
 
 var evolution_pending := false
 var evolution_stage := 0
+var skill_difficulty_level := 0
 var next_evolution_score := 100000.0
 var evolution_choices: Array = []
 var available_equipment: Array = []
 var selected_equipment: Array = []
+var run_modifiers
+var earned_currency_this_run := 0
 var time_shard_magnet_range := 100
 var graze_gain_scale := 1.0
 var unstable_radius_scale := 1.0
@@ -222,22 +242,48 @@ var near_death_grace_timer := 0.0
 var rescue_flash_time := 0.0
 var rescue_slowmo_timer := 0.0
 
+var base_start_time_seconds := 60.0
+var base_max_time_seconds := 120.0
+var base_time_shard_bonus_seconds := 2.0
+var base_time_shard_magnet_range := 220.0
+var base_slow_timer_rate := 2.0
+var base_fast_score_multiplier := 3.0
+var base_collision_penalty_seconds := 12.0
+var base_score_rate := 28.0
+var base_max_energy := 60.0
+var base_player_move_speed := 600.0
+var base_player_acceleration := 2000.0
+var base_player_drag := 900.0
+var base_player_collision_size := Vector2(52.0, 42.0)
+var base_player_visual_size := Vector2(64.0, 52.0)
+var base_player_slow_speed_scale := 0.5
+var base_player_fast_speed_scale := 2.0
+
 # Getter for entities returning child nodes of EntityContainer
 var entities: Array:
 	get: return entity_container.get_children() if entity_container != null else []
 
 func _ready() -> void:
 	rng.randomize()
+	_apply_progression_reset()
+	_apply_initial_currency_override()
+	_capture_base_values()
 	_load_best_score()
 	_init_formations()
 
 	if player != null and player.texture == null:
 		player.texture = player_texture
 
+	if hud != null:
+		hud.meta_start_requested.connect(_on_meta_start_requested)
+		hud.summary_restart_requested.connect(_on_summary_restart_requested)
+		hud.summary_meta_requested.connect(_on_summary_meta_requested)
+
 	_reset_run(true)
+	_open_preparation()
 
 func _process(delta: float) -> void:
-	if tutorial_active or paused or game_over or evolution_pending:
+	if preparation_active or tutorial_active or paused or game_over or evolution_pending:
 		_update_ui()
 		queue_redraw()
 		return
@@ -266,9 +312,9 @@ func _process(delta: float) -> void:
 	active_mode = _get_speed_mode()
 
 	var world_scale := _get_world_scale()
-	var timer_rate := _get_timer_rate()
+	var timer_rate := _get_total_timer_rate()
 	var score_multiplier := _get_total_score_multiplier()
-	var difficulty := minf(1.6, 1.0 + survival_time * difficulty_speed_growth)
+	var difficulty := minf(1.6, 1.0 + survival_time * difficulty_speed_growth) * _get_skill_enemy_speed_multiplier()
 	var scroll_speed := base_scroll_speed * world_scale * difficulty
 	var normal_scroll_speed := base_scroll_speed * difficulty
 
@@ -300,10 +346,33 @@ func _process(delta: float) -> void:
 	_update_ui()
 	queue_redraw()
 
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		var mouse_event := event as InputEventMouseButton
+		if mouse_event.button_index != MOUSE_BUTTON_LEFT or not mouse_event.pressed:
+			return
+		if preparation_active and _is_preparation_start_click(mouse_event.position):
+			get_viewport().set_input_as_handled()
+			_on_meta_start_requested()
+		elif game_over and _is_summary_restart_click(mouse_event.position):
+			get_viewport().set_input_as_handled()
+			_on_summary_restart_requested()
+		elif game_over and _is_summary_meta_click(mouse_event.position):
+			get_viewport().set_input_as_handled()
+			_on_summary_meta_requested()
+	elif event is InputEventKey:
+		var key_event := event as InputEventKey
+		if preparation_active and key_event.pressed and not key_event.echo and (key_event.keycode == KEY_ENTER or key_event.keycode == KEY_KP_ENTER):
+			get_viewport().set_input_as_handled()
+			_on_meta_start_requested()
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		var key: int = event.keycode
 		var physical_key: int = event.physical_keycode
+
+		if preparation_active:
+			return
 
 		if tutorial_active and key == KEY_SPACE:
 			_reset_run(false)
@@ -318,7 +387,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				_apply_evolution_choice(2)
 			return
 
-		if physical_key == KEY_R:
+		if physical_key == KEY_R and (paused or game_over):
 			_reset_run()
 		elif key == KEY_ESCAPE:
 			if not game_over and not tutorial_active:
@@ -352,7 +421,12 @@ func _reset_run(show_tutorial := false) -> void:
 	
 	particles.clear()
 	pending_ships.clear()
-	time_left = start_time_seconds
+	_reset_tunable_values()
+	var progression = _progression()
+	run_modifiers = progression.call("get_run_modifiers") if progression != null else null
+	_apply_run_modifiers(run_modifiers)
+	earned_currency_this_run = 0
+	time_left = minf(base_start_time_seconds + run_modifiers.start_time_bonus, max_time_seconds)
 	score = 0.0
 	survival_time = 0.0
 	var start_pos := Vector2(_play_rect().position.x + 180.0, _play_rect().get_center().y)
@@ -361,29 +435,35 @@ func _reset_run(show_tutorial := false) -> void:
 	combo_stacks = 0
 	combo_timer = 0.0
 	throttle_velocity = 0.0
+	time_throttle = 0.0
+	active_mode = SpeedMode.NORMAL
+	fast_overdrive_time = 0.0
 	shake_time = 0.0
 	shake_strength = 0.0
+	position = Vector2.ZERO
+	preparation_active = false
 	tutorial_active = show_tutorial
 	game_over = false
 	paused = false
-	lives = 3
+	lives = max_lives
 	current_formation_name = ""
 	formation_cooldown = 1.5
 	time_shard_spawn_timer = 3.4
 	pattern_announcement_timer = 0.0
 	energy = 0.0
-	max_energy = 60.0
+	max_energy = base_max_energy + run_modifiers.max_energy_bonus
 	shockwave_active = false
 	shockwave_radius = 0.0
 	death_wall_x = -100.0
 	death_wall_contact_time = 0.0
 	evolution_pending = false
 	evolution_stage = 0
+	skill_difficulty_level = 0
 	next_evolution_score = evolution_score_step
 	available_equipment = EquipmentLibraryScript.all_items()
 	selected_equipment.clear()
-	time_shard_magnet_range = 220.0
-	graze_gain_scale = 1.0
+	time_shard_magnet_range = base_time_shard_magnet_range + run_modifiers.time_shard_magnet_add
+	graze_gain_scale = run_modifiers.graze_gain_multiplier
 	unstable_radius_scale = 1.0
 	unstable_score_scale = 1.0
 	death_wall_fast_retreat_bonus = 0.0
@@ -401,12 +481,136 @@ func _reset_run(show_tutorial := false) -> void:
 	_update_ui()
 	queue_redraw()
 
+func _capture_base_values() -> void:
+	base_start_time_seconds = start_time_seconds
+	base_max_time_seconds = max_time_seconds
+	base_time_shard_bonus_seconds = time_shard_bonus_seconds
+	base_slow_timer_rate = slow_timer_rate
+	base_fast_score_multiplier = fast_score_multiplier
+	base_collision_penalty_seconds = collision_penalty_seconds
+	base_score_rate = base_score_per_second
+	if player != null:
+		base_player_move_speed = player.move_speed
+		base_player_acceleration = player.acceleration
+		base_player_drag = player.drag
+		base_player_collision_size = player.collision_size
+		base_player_visual_size = player.visual_size
+		base_player_slow_speed_scale = player.slow_speed_scale
+		base_player_fast_speed_scale = player.fast_speed_scale
+
+func _reset_tunable_values() -> void:
+	start_time_seconds = base_start_time_seconds
+	max_time_seconds = base_max_time_seconds
+	time_shard_bonus_seconds = base_time_shard_bonus_seconds
+	slow_timer_rate = base_slow_timer_rate
+	fast_score_multiplier = base_fast_score_multiplier
+	collision_penalty_seconds = base_collision_penalty_seconds
+	base_score_per_second = base_score_rate
+	if player != null:
+		player.move_speed = base_player_move_speed
+		player.acceleration = base_player_acceleration
+		player.drag = base_player_drag
+		player.collision_size = base_player_collision_size
+		player.visual_size = base_player_visual_size
+		player.slow_speed_scale = base_player_slow_speed_scale
+		player.fast_speed_scale = base_player_fast_speed_scale
+		player.modulate = Color.WHITE
+
+func _apply_run_modifiers(modifiers) -> void:
+	if modifiers == null:
+		return
+	max_lives = maxi(1, modifiers.max_lives)
+	max_time_seconds = base_max_time_seconds + modifiers.max_time_bonus
+	time_shard_bonus_seconds = maxf(0.1, base_time_shard_bonus_seconds + modifiers.time_shard_bonus_add)
+	slow_timer_rate = maxf(0.1, base_slow_timer_rate * modifiers.slow_timer_rate_multiplier)
+	fast_score_multiplier = base_fast_score_multiplier + modifiers.fast_score_multiplier_add
+	collision_penalty_seconds = base_collision_penalty_seconds * modifiers.collision_penalty_multiplier
+	base_score_per_second = base_score_rate * modifiers.base_score_multiplier
+	graze_gain_scale = modifiers.graze_gain_multiplier
+	if player != null:
+		player.move_speed = base_player_move_speed * modifiers.move_speed_multiplier
+		player.acceleration = base_player_acceleration * modifiers.acceleration_multiplier
+		player.drag = base_player_drag * modifiers.drag_multiplier
+		player.collision_size = base_player_collision_size * modifiers.collision_size_multiplier
+		player.visual_size = base_player_visual_size * modifiers.visual_size_multiplier
+		player.slow_speed_scale = base_player_slow_speed_scale + modifiers.slow_speed_scale_bonus
+		player.fast_speed_scale = base_player_fast_speed_scale + modifiers.fast_speed_scale_bonus
+		player.modulate = modifiers.tint
+
+func _open_preparation() -> void:
+	preparation_active = true
+	tutorial_active = false
+	game_over = false
+	paused = false
+	evolution_pending = false
+	if hud != null:
+		hud.show_preparation_ui()
+	queue_redraw()
+
+func _progression():
+	return get_node_or_null("/root/Progression")
+
+func _apply_progression_reset() -> void:
+	if not reset_progression_on_start:
+		return
+	var progression = _progression()
+	if progression == null:
+		return
+	progression.call("reset_state")
+	reset_progression_on_start = false
+
+func _apply_initial_currency_override() -> void:
+	if initial_currency_override < 0:
+		return
+	var progression = _progression()
+	if progression == null:
+		return
+	progression.currency = initial_currency_override
+	progression.changed.emit()
+
+func _on_meta_start_requested() -> void:
+	_reset_run(true)
+
+func _on_summary_restart_requested() -> void:
+	_reset_run(false)
+
+func _on_summary_meta_requested() -> void:
+	_reset_run(false)
+	_open_preparation()
+
+func _is_preparation_start_click(mouse_position: Vector2) -> bool:
+	if hud == null or hud.preparation_screen == null:
+		return false
+	var start_button := hud.preparation_screen.get_node_or_null("Panel/Margin/Root/Footer/StartButton") as Button
+	if start_button == null or not start_button.visible or start_button.disabled:
+		return false
+	return start_button.get_global_rect().has_point(mouse_position)
+
+func _is_summary_restart_click(mouse_position: Vector2) -> bool:
+	var button := _summary_button("Panel/Margin/Root/Buttons/RestartButton")
+	return button != null and button.visible and not button.disabled and button.get_global_rect().has_point(mouse_position)
+
+func _is_summary_meta_click(mouse_position: Vector2) -> bool:
+	var button := _summary_button("Panel/Margin/Root/Buttons/MetaButton")
+	return button != null and button.visible and not button.disabled and button.get_global_rect().has_point(mouse_position)
+
+func _summary_button(path: NodePath) -> Button:
+	if hud == null or hud.run_summary_screen == null:
+		return null
+	return hud.run_summary_screen.get_node_or_null(path) as Button
+
 func _end_run() -> void:
 	game_over = true
 	time_left = 0.0
-	if int(score) > best_score:
-		best_score = int(score)
-		_save_best_score()
+	var score_int := int(score)
+	var progression = _progression()
+	if earned_currency_this_run <= 0 and progression != null:
+		earned_currency_this_run = int(progression.call("record_run", score_int))
+	if progression != null:
+		best_score = maxi(best_score, int(progression.best_score))
+	if score_int > best_score:
+		best_score = score_int
+	_save_best_score()
 
 func _update_time_throttle(delta: float) -> void:
 	var fast_pressed := Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
@@ -456,6 +660,9 @@ func _get_timer_rate() -> float:
 		return lerpf(1.0, slow_timer_rate, -time_throttle)
 	return 1.0
 
+func _get_total_timer_rate() -> float:
+	return _get_timer_rate() * _get_skill_timer_rate_multiplier()
+
 func _get_score_multiplier() -> float:
 	if time_throttle > 0.0:
 		return lerpf(1.0, fast_score_multiplier, time_throttle)
@@ -465,6 +672,31 @@ func _get_score_multiplier() -> float:
 
 func _get_total_score_multiplier() -> float:
 	return _get_score_multiplier() * _get_combo_multiplier()
+
+func _get_skill_enemy_speed_multiplier() -> float:
+	return minf(
+		skill_enemy_speed_max_multiplier,
+		1.0 + float(skill_difficulty_level) * skill_enemy_speed_increase_per_pick
+	)
+
+func _get_skill_death_wall_speed_multiplier() -> float:
+	return minf(
+		skill_death_wall_speed_max_multiplier,
+		1.0 + float(skill_difficulty_level) * skill_death_wall_speed_increase_per_pick
+	)
+
+func _get_skill_timer_rate_multiplier() -> float:
+	return minf(
+		skill_timer_rate_max_multiplier,
+		1.0 + float(skill_difficulty_level) * skill_timer_rate_increase_per_pick
+	)
+
+func _can_boost_absorb_time_shards() -> bool:
+	return boost_catapult_time > 0.0
+
+func _get_time_shard_bonus_seconds() -> float:
+	var reduced_bonus := time_shard_bonus_seconds - float(skill_difficulty_level) * time_shard_bonus_reduction_per_skill
+	return maxf(time_shard_min_bonus_seconds, reduced_bonus)
 
 func _get_combo_multiplier() -> float:
 	return 1.0 + float(combo_stacks) * combo_bonus_per_stack
@@ -498,12 +730,13 @@ func _update_death_wall(delta: float) -> void:
 	if death_wall_x == -100.0:
 		death_wall_x = play.position.x - death_wall_start_offset
 
+	var wall_pressure := _get_skill_death_wall_speed_multiplier()
 	if active_mode == SpeedMode.SLOW:
-		death_wall_x += lerpf(death_wall_normal_advance_speed, death_wall_slow_advance_speed, -time_throttle) * delta
+		death_wall_x += lerpf(death_wall_normal_advance_speed, death_wall_slow_advance_speed, -time_throttle) * wall_pressure * delta
 	elif active_mode == SpeedMode.FAST:
 		death_wall_x = maxf(play.position.x - death_wall_start_offset, death_wall_x - (death_wall_fast_retreat_speed + death_wall_fast_retreat_bonus) * time_throttle * delta)
 	else:
-		death_wall_x += death_wall_normal_advance_speed * delta
+		death_wall_x += death_wall_normal_advance_speed * wall_pressure * delta
 
 	death_wall_x = clampf(death_wall_x, play.position.x - death_wall_start_offset, play.end.x)
 	var player_left_edge := player_position.x - _player_size().x * 0.5
@@ -657,7 +890,8 @@ func _select_next_formation() -> void:
 
 	var base_gap := rng.randf_range(formation_spawn_gap_min, formation_spawn_gap_max)
 	var difficulty_reduction := minf(0.7, survival_time * formation_gap_difficulty_reduction)
-	formation_cooldown = maxf(1.55, base_gap - difficulty_reduction)
+	var skill_gap_reduction := float(skill_difficulty_level) * skill_formation_gap_reduction_per_pick
+	formation_cooldown = maxf(formation_min_cooldown, base_gap - difficulty_reduction - skill_gap_reduction)
 	
 	if hud != null:
 		hud.update_pattern_label(current_formation_name, 1.0)
@@ -824,6 +1058,7 @@ func _init_formations() -> void:
 func _update_entities(delta: float, scroll_speed: float, normal_scroll_speed: float, score_multiplier: float) -> void:
 	var player_rect := _player_rect()
 	var is_slow_mode := active_mode == SpeedMode.SLOW
+	var can_absorb_time_shards := is_slow_mode or _can_boost_absorb_time_shards()
 	var effective_player_rect := player_rect
 	if is_slow_mode:
 		effective_player_rect.size = Vector2(24.0, 18.0)
@@ -843,7 +1078,7 @@ func _update_entities(delta: float, scroll_speed: float, normal_scroll_speed: fl
 		if entity is Hazard:
 			entity.update_entity(delta, scroll_speed, normal_scroll_speed, player_position)
 		elif entity is TimeShard:
-			entity.update_entity(delta, scroll_speed, player_position, is_slow_mode, time_shard_magnet_range)
+			entity.update_entity(delta, scroll_speed, player_position, can_absorb_time_shards, time_shard_magnet_range)
 		elif entity is BoostGate:
 			entity.update_entity(delta, scroll_speed)
 
@@ -881,7 +1116,7 @@ func _update_entities(delta: float, scroll_speed: float, normal_scroll_speed: fl
 		else:
 			# TimeShard or BoostGate
 			if entity_rect.intersects(player_rect):
-				if entity is TimeShard and active_mode != SpeedMode.SLOW and not entity.ultimate_shard:
+				if entity is TimeShard and not can_absorb_time_shards and not entity.ultimate_shard:
 					if not entity.locked_hint:
 						entity.locked_hint = true
 						_add_floaty_text("减速吸收", entity.position, Color(0.45, 0.78, 1.0))
@@ -905,10 +1140,11 @@ func _score_hazard_pass(entity: Hazard, score_multiplier: float) -> void:
 
 func _collect_entity(entity: Node2D, score_multiplier: float) -> void:
 	if entity is TimeShard:
-		time_left = minf(time_left + time_shard_bonus_seconds, max_time_seconds)
+		var shard_bonus := _get_time_shard_bonus_seconds()
+		time_left = minf(time_left + shard_bonus, max_time_seconds)
 		score += 260.0 * score_multiplier
 		_add_combo(1)
-		_add_floaty_text("+TIME", entity.position, Color(0.25, 0.95, 1.0))
+		_add_floaty_text("+%.1fs" % shard_bonus, entity.position, Color(0.25, 0.95, 1.0))
 		_play_sound(collect_sound)
 		_pulse(0.08, 2.0)
 	elif entity is BoostGate:
@@ -963,7 +1199,6 @@ func _trigger_graze(entity: Hazard, at_position: Vector2) -> void:
 	if gain > 0.0:
 		energy = minf(max_energy, energy + gain)
 	if is_slow:
-		time_left = minf(time_left + slow_graze_time_bonus, max_time_seconds)
 		_add_combo(1)
 	score += (300.0 if is_slow else 190.0) * _get_total_score_multiplier()
 	var text := "充能 +%d" % int(gain) if gain > 0.0 else "擦边得分"
@@ -1015,6 +1250,7 @@ func _trigger_time_burst() -> void:
 		rescue_slowmo_timer = 0.6
 
 	energy = 0.0
+	lives = max_lives
 	if hit_sound != null:
 		hit_sound.pitch_scale = 0.55
 		_play_sound(hit_sound)
@@ -1023,6 +1259,7 @@ func _trigger_time_burst() -> void:
 	shockwave_radius = 0.0
 	shockwave_center = player_position
 	_add_floaty_text("TIME BURST!", player_position, Color(0.25, 0.95, 1.0))
+	_add_floaty_text("♥♥♥ 生命恢复", player_position + Vector2(0.0, -38.0), Color(1.0, 0.35, 0.35))
 
 	var play := _play_rect()
 	for entity in entities:
@@ -1093,12 +1330,17 @@ func _apply_equipment_choice(index: int) -> void:
 			available_equipment.remove_at(i)
 			break
 
-	var ChosenName = String(chosen["name"])
+	var chosen_name := String(chosen["name"])
 	evolution_stage += 1
+	skill_difficulty_level = evolution_stage
 	next_evolution_score += evolution_score_step
 	evolution_pending = false
 	selected_equipment.append(choice_id)
-	_add_floaty_text(ChosenName, player_position, Color(1.0, 0.86, 0.55))
+	var enemy_speed_percent := int(round((_get_skill_enemy_speed_multiplier() - 1.0) * 100.0))
+	var wall_speed_percent := int(round((_get_skill_death_wall_speed_multiplier() - 1.0) * 100.0))
+	var timer_rate_percent := int(round((_get_skill_timer_rate_multiplier() - 1.0) * 100.0))
+	_add_floaty_text(chosen_name, player_position, Color(1.0, 0.86, 0.55))
+	_add_floaty_text("威胁升级：敌速 +%d%% / 墙速 +%d%% / 计时 +%d%%" % [enemy_speed_percent, wall_speed_percent, timer_rate_percent], player_position + Vector2(0.0, 28.0), Color(1.0, 0.34, 0.22))
 
 func _apply_evolution_choice(index: int) -> void:
 	if index < 0 or index >= evolution_choices.size():
@@ -1110,23 +1352,27 @@ func _update_ui() -> void:
 		return
 		
 	var overdrive_pressure := clampf((fast_overdrive_time - fast_overdrive_grace) / 2.0, 0.0, 1.0)
-	var timer_rate := _get_timer_rate()
+	var timer_rate := _get_total_timer_rate()
 	var score_multiplier := _get_total_score_multiplier()
 	
 	hud.update_time(time_left)
 	hud.update_score(score, best_score)
 	hud.update_mode(active_mode, time_throttle, timer_rate, overdrive_pressure, _get_score_multiplier())
 	hud.update_combo(combo_stacks, max_combo_stacks, combo_timer, combo_window_seconds, _get_combo_multiplier(), get_process_delta_time())
-	hud.update_hearts(lives)
+	hud.update_hearts(lives, max_lives)
 	hud.update_energy(energy, max_energy)
 	hud.update_near_death(near_death_grace_timer)
 
-	if tutorial_active:
+	if preparation_active:
+		hud.show_preparation_ui()
+	elif tutorial_active:
 		hud.show_tutorial_ui()
 	elif evolution_pending:
 		hud.show_evolution_ui(evolution_choices)
 	elif game_over:
-		hud.show_game_over_ui(score, best_score)
+		var progression = _progression()
+		var total_currency := int(progression.currency) if progression != null else 0
+		hud.show_run_summary_ui(score, best_score, earned_currency_this_run, total_currency)
 	elif paused:
 		hud.show_paused_ui()
 	else:
@@ -1287,6 +1533,9 @@ func _load_best_score() -> void:
 	var err := config.load(SAVE_PATH)
 	if err == OK:
 		best_score = config.get_value("save", "best_score", 0)
+	var progression = _progression()
+	if progression != null:
+		best_score = maxi(best_score, int(progression.best_score))
 
 func _save_best_score() -> void:
 	var config := ConfigFile.new()

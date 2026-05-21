@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="PlayerVariantData" format=3 uid="uid://citdc8gai0r85"]
+
+[ext_resource type="Script" path="res://scripts/data/player_variant_data.gd" id="1_8lbls"]
+
+[resource]
+script = ExtResource("1_8lbls")
+id = "standard"
+display_name = "标准型"
+description = "均衡配置，适合作为调参基准。"
+unlocked_by_default = true
+tint = Color(0.9, 0.96, 1, 1)

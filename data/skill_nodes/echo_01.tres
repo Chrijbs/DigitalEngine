@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SkillNodeData" format=3 uid="uid://d22t5jxg1xfk7"]
+
+[ext_resource type="Script" path="res://scripts/data/skill_node_data.gd" id="1_nds0l"]
+
+[resource]
+script = ExtResource("1_nds0l")
+id = "echo_01"
+display_name = "回响护层"
+description = "碰撞惩罚降低。"
+branch = "回响"
+cost = 90
+prerequisite_ids = PackedStringArray()
+map_position = Vector2(160, 570)
+collision_penalty_multiplier = 0.92

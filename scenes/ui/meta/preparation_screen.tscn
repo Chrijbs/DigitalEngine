@@ -1,0 +1,145 @@
+[gd_scene format=3 uid="uid://7h25t6b5k0eb"]
+
+[ext_resource type="Script" path="res://scripts/ui/meta/preparation_screen.gd" id="1_w2m0n"]
+
+[node name="PreparationScreen" type="Control" unique_id=379228273]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_w2m0n")
+
+[node name="Dim" type="ColorRect" parent="." unique_id=1245256254]
+layout_mode = 0
+color = Color(0.01, 0.014, 0.02, 0.92)
+
+[node name="Panel" type="PanelContainer" parent="." unique_id=150441617]
+layout_mode = 0
+offset_left = 90.0
+offset_top = 70.0
+offset_right = -90.0
+offset_bottom = -70.0
+
+[node name="Margin" type="MarginContainer" parent="Panel" unique_id=757456147]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 24
+
+[node name="Root" type="VBoxContainer" parent="Panel/Margin" unique_id=187218666]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Header" type="HBoxContainer" parent="Panel/Margin/Root" unique_id=803187225]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="TitleBlock" type="VBoxContainer" parent="Panel/Margin/Root/Header" unique_id=784668473]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="TitleLabel" type="Label" parent="Panel/Margin/Root/Header/TitleBlock" unique_id=1301469510]
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+text = "出击准备"
+
+[node name="SubtitleLabel" type="Label" parent="Panel/Margin/Root/Header/TitleBlock" unique_id=123530630]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "选择本局机体、装备一个已解锁模块，并购买永久技能节点。"
+
+[node name="CurrencyLabel" type="Label" parent="Panel/Margin/Root/Header" unique_id=538099219]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "时间残片 0"
+horizontal_alignment = 2
+
+[node name="Body" type="HBoxContainer" parent="Panel/Margin/Root" unique_id=1421673369]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 18
+
+[node name="VariantPanel" type="PanelContainer" parent="Panel/Margin/Root/Body" unique_id=736546261]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Margin" type="MarginContainer" parent="Panel/Margin/Root/Body/VariantPanel" unique_id=1763555432]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 14
+
+[node name="VariantList" type="VBoxContainer" parent="Panel/Margin/Root/Body/VariantPanel/Margin" unique_id=168482602]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Heading" type="Label" parent="Panel/Margin/Root/Body/VariantPanel/Margin/VariantList" unique_id=1960830643]
+layout_mode = 2
+theme_override_font_sizes/font_size = 23
+text = "机体"
+
+[node name="ModulePanel" type="PanelContainer" parent="Panel/Margin/Root/Body" unique_id=309484111]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Margin" type="MarginContainer" parent="Panel/Margin/Root/Body/ModulePanel" unique_id=629132124]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 14
+
+[node name="ModuleList" type="VBoxContainer" parent="Panel/Margin/Root/Body/ModulePanel/Margin" unique_id=970642177]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Heading" type="Label" parent="Panel/Margin/Root/Body/ModulePanel/Margin/ModuleList" unique_id=1420377215]
+layout_mode = 2
+theme_override_font_sizes/font_size = 23
+text = "模块"
+
+[node name="SkillPanel" type="PanelContainer" parent="Panel/Margin/Root/Body" unique_id=1036186142]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Margin" type="MarginContainer" parent="Panel/Margin/Root/Body/SkillPanel" unique_id=867290668]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 14
+
+[node name="SkillList" type="VBoxContainer" parent="Panel/Margin/Root/Body/SkillPanel/Margin" unique_id=742697579]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Heading" type="Label" parent="Panel/Margin/Root/Body/SkillPanel/Margin/SkillList" unique_id=1063382163]
+layout_mode = 2
+theme_override_font_sizes/font_size = 23
+text = "技能树"
+
+[node name="Footer" type="HBoxContainer" parent="Panel/Margin/Root" unique_id=2017076957]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="StartButton" type="Button" parent="Panel/Margin/Root/Footer" unique_id=2046235059]
+custom_minimum_size = Vector2(220, 58)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "开始本局"
+
+[node name="ClearModuleButton" type="Button" parent="Panel/Margin/Root/Footer" unique_id=1117466332]
+custom_minimum_size = Vector2(180, 58)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "卸下模块"
+
+[node name="FooterHint" type="Label" parent="Panel/Margin/Root/Footer" unique_id=1520860179]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "永久成长只提供新构筑方向，不直接替代局内临时进化。"
+vertical_alignment = 1

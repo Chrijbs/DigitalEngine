@@ -10,13 +10,13 @@ Owns the active run loop:
 - enemy and reward entity updates
 - collision and graze resolution
 - score, timer, combo, death wall, and UI state
-- applying equipment effects to runtime variables
+- applying the selected meta loadout and temporary evolution effects to runtime variables
 
 Keep frame-by-frame gameplay code here only when it needs direct access to the current run state.
 
 ## `scripts/equipment_library.gd`
 
-Owns the equipment catalog.
+Owns the temporary in-run evolution catalog.
 
 Add new run upgrades in `EquipmentLibrary.all_items()` as dictionaries with:
 
@@ -27,6 +27,23 @@ Add new run upgrades in `EquipmentLibrary.all_items()` as dictionaries with:
 Then add the corresponding effect in `main.gd::_apply_equipment_choice()`.
 
 Selected equipment is removed from `available_equipment`, so it cannot appear again during the same run.
+
+## Meta Progression
+
+Permanent progression is data-driven and intentionally separate from temporary in-run evolutions.
+
+- `scripts/meta/progression_state.gd` is the `Progression` autoload. It owns currency, best score, owned player variants, unlocked modules, unlocked skill nodes, and the selected loadout.
+- `scripts/meta/run_modifiers.gd` converts the selected variant, equipped module, and unlocked skill nodes into one-run stat modifiers.
+- `scripts/data/player_variant_data.gd`, `scripts/data/meta_module_data.gd`, and `scripts/data/skill_node_data.gd` define editable Godot Resource types.
+- `data/player_variants/`, `data/modules/`, and `data/skill_nodes/` contain the actual `.tres` content. Add new content there first.
+- `scenes/ui/meta/preparation_screen.tscn` and `scenes/ui/meta/run_summary_screen.tscn` are standalone editable UI scenes. Their scripts only populate data and emit signals.
+
+Current scope:
+
+- Player variants change run stats such as lives, movement, hitbox, energy, and tint.
+- One module can be equipped before a run.
+- Skill tree nodes are permanent small upgrades and are not added to the in-run three-choice pool.
+- End-of-run score grants `time_shards = floor(score / 1200)`.
 
 ## Current Core Loop
 
@@ -46,10 +63,24 @@ Long runs are possible by design, but only with clean play:
 - Periodic time shards spawn as backup recovery opportunities.
 - Every formation now embeds at least one readable time-shard route, so recovery is tied to pattern reading instead of pure random spawns.
 - Time shards can only be collected in slow mode.
-- Slow-mode graze gives Time Burst energy and a small time refund.
+- Slow-mode graze gives Time Burst energy and score, but does not directly refund time.
 - Fast-mode combo gives a small time refund so strong players can offset baseline drain.
 - Cleanly passing hazard columns gives a tiny time refund, which creates an expert sustain window without removing collision pressure.
 - Collision, death-wall contact, and fast overdrive still punish mistakes.
+
+## Skill Difficulty Escalation
+
+Choosing an evolution is also a threat escalation point:
+
+- Each selected skill increases `skill_difficulty_level`.
+- Enemy scroll speed is multiplied by `skill_enemy_speed_increase_per_pick` per level, capped by `skill_enemy_speed_max_multiplier`.
+- Death-wall advance speed is multiplied by `skill_death_wall_speed_increase_per_pick` per level, capped by `skill_death_wall_speed_max_multiplier`.
+- Global timer drain is multiplied by `skill_timer_rate_increase_per_pick` per level, capped by `skill_timer_rate_max_multiplier`.
+- Formation spawn gaps are reduced by `skill_formation_gap_reduction_per_pick` per level, clamped by `formation_min_cooldown`.
+- Time shard recovery is reduced by `time_shard_bonus_reduction_per_skill` per level, clamped by `time_shard_min_bonus_seconds`.
+- Fast-mode wall retreat is not multiplied by this pressure value, so the upgrade does not accidentally make escaping easier.
+
+This keeps upgrades meaningful while preventing high-skill players from stabilizing the run forever.
 
 ## Formation Readability
 

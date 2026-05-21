@@ -18,6 +18,7 @@ config/icon="res://icon.svg"
 [autoload]
 
 _MCPGameBridge="*uid://cds186n8uv4f0"
+Progression="*res://scripts/meta/progression_state.gd"
 
 [display]
 

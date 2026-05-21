@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PlayerVariantData" format=3 uid="uid://c3dx638xh0qrp"]
+
+[ext_resource type="Script" path="res://scripts/data/player_variant_data.gd" id="1_t5hpd"]
+
+[resource]
+script = ExtResource("1_t5hpd")
+id = "light"
+display_name = "轻骑型"
+description = "移动和起步更快，但生命更少，适合高风险擦边打法。"
+cost = 120
+max_lives = 2
+move_speed_multiplier = 1.16
+acceleration_multiplier = 1.22
+drag_multiplier = 1.08
+collision_size_multiplier = 0.9
+visual_size_multiplier = 0.94
+tint = Color(0.55, 0.85, 1, 1)

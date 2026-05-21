@@ -1,12 +1,20 @@
 extends CanvasLayer
 class_name HUD
 
+signal meta_start_requested
+signal summary_restart_requested
+signal summary_meta_requested
+
+const PREPARATION_SCREEN_SCENE := preload("res://scenes/ui/meta/preparation_screen.tscn")
+const RUN_SUMMARY_SCREEN_SCENE := preload("res://scenes/ui/meta/run_summary_screen.tscn")
+
 @onready var time_label: Label = $TimeLabel
 @onready var score_label: Label = $ScoreLabel
 @onready var best_label: Label = $BestLabel
 @onready var mode_label: Label = $ModeLabel
 @onready var hint_label: Label = $HintLabel
 @onready var pattern_label: Label = $PatternLabel
+@onready var hearts_container: HBoxContainer = $Hearts
 
 @onready var combo_ui_container: VBoxContainer = $ComboUI
 @onready var combo_ui_label: Label = $ComboUI/ComboLabel
@@ -22,11 +30,11 @@ class_name HUD
 @onready var game_over_screen: GameOverScreen = $GameOverScreen
 @onready var evolution_screen: EvolutionScreen = $EvolutionScreen
 
-@onready var heart_labels: Array[Label] = [
-	$Hearts/Heart01,
-	$Hearts/Heart02,
-	$Hearts/Heart03,
-]
+var preparation_screen: Control
+var run_summary_screen: Control
+var active_overlay := ""
+
+var heart_labels: Array[Label] = []
 
 @export var normal_mode_color := Color(0.86, 0.9, 0.96)
 @export var slow_mode_color := Color(0.5, 0.75, 1.0)
@@ -35,15 +43,11 @@ class_name HUD
 @export var heart_empty_color := Color(0.22, 0.08, 0.1)
 
 func _ready() -> void:
+	_init_meta_screens()
+	_init_heart_labels()
 	if near_death_overlay != null:
 		move_child(near_death_overlay, 0)
 		near_death_overlay.hide()
-	
-	# Hide extra hearts if there are any
-	for i in range(4, 11):
-		var path = "Hearts/Heart%02d" % i
-		if has_node(path):
-			get_node(path).hide()
 			
 	clear_overlay()
 
@@ -97,9 +101,10 @@ func update_combo(combo_stacks: int, max_combo_stacks: int, combo_timer: float, 
 	else:
 		combo_ui_container.hide()
 
-func update_hearts(lives: int) -> void:
+func update_hearts(lives: int, max_lives: int = 3) -> void:
 	for i in range(heart_labels.size()):
 		var label := heart_labels[i]
+		label.visible = i < max_lives
 		if i < lives:
 			label.text = "♥"
 			label.add_theme_color_override("font_color", heart_full_color)
@@ -123,28 +128,62 @@ func update_near_death(near_death_grace_timer: float) -> void:
 			near_death_overlay.hide()
 
 func show_tutorial_ui() -> void:
-	clear_overlay()
+	if active_overlay != "tutorial":
+		clear_overlay()
+		active_overlay = "tutorial"
+	_set_gameplay_hud_visible(true)
 	if tutorial_screen != null:
 		tutorial_screen.show()
 
 func show_evolution_ui(choices: Array) -> void:
-	clear_overlay()
+	if active_overlay != "evolution":
+		clear_overlay()
+		active_overlay = "evolution"
+	_set_gameplay_hud_visible(true)
 	if evolution_screen != null:
 		evolution_screen.set_choices(choices)
 		evolution_screen.show()
 
 func show_game_over_ui(score: float, best_score: int) -> void:
-	clear_overlay()
+	if active_overlay != "game_over":
+		clear_overlay()
+		active_overlay = "game_over"
+	_set_gameplay_hud_visible(false)
 	if game_over_screen != null:
 		game_over_screen.set_scores(score, best_score)
 		game_over_screen.show()
 
+func show_run_summary_ui(score: float, best_score: int, earned_currency: int, total_currency: int) -> void:
+	if active_overlay != "run_summary":
+		clear_overlay()
+		active_overlay = "run_summary"
+		if run_summary_screen != null:
+			run_summary_screen.set_result(int(score), best_score, earned_currency, total_currency)
+	_set_gameplay_hud_visible(false)
+	if run_summary_screen != null:
+		run_summary_screen.fit_to_viewport()
+
+func show_preparation_ui() -> void:
+	_set_gameplay_hud_visible(false)
+	if preparation_screen != null:
+		if active_overlay != "preparation":
+			clear_overlay()
+			active_overlay = "preparation"
+			preparation_screen.open()
+		else:
+			preparation_screen.fit_to_viewport()
+
 func show_paused_ui() -> void:
-	clear_overlay()
+	if active_overlay != "paused":
+		clear_overlay()
+		active_overlay = "paused"
+	_set_gameplay_hud_visible(true)
 	if pause_screen != null:
 		pause_screen.show()
 
 func clear_overlay() -> void:
+	active_overlay = ""
+	_set_gameplay_hud_visible(true)
 	if tutorial_screen != null:
 		tutorial_screen.hide()
 	if pause_screen != null:
@@ -153,8 +192,55 @@ func clear_overlay() -> void:
 		game_over_screen.hide()
 	if evolution_screen != null:
 		evolution_screen.hide()
+	if preparation_screen != null:
+		preparation_screen.hide()
+	if run_summary_screen != null:
+		run_summary_screen.hide()
 
 func update_pattern_label(text: String, alpha: float) -> void:
 	if pattern_label != null:
 		pattern_label.text = text
 		pattern_label.modulate.a = alpha
+
+func _set_gameplay_hud_visible(is_visible: bool) -> void:
+	for node in [
+		time_label,
+		score_label,
+		best_label,
+		mode_label,
+		hint_label,
+		pattern_label,
+		combo_ui_container,
+		energy_bar,
+		hearts_container,
+	]:
+		if node != null:
+			node.visible = is_visible
+
+func _init_heart_labels() -> void:
+	heart_labels.clear()
+	if hearts_container == null:
+		return
+	for child in hearts_container.get_children():
+		if child is Label:
+			heart_labels.append(child as Label)
+	heart_labels.sort_custom(func(a: Label, b: Label) -> bool: return String(a.name).naturalnocasecmp_to(String(b.name)) < 0)
+
+func _init_meta_screens() -> void:
+	if preparation_screen == null:
+		preparation_screen = PREPARATION_SCREEN_SCENE.instantiate() as Control
+		add_child(preparation_screen)
+		preparation_screen.hide()
+		preparation_screen.start_requested.connect(func() -> void: meta_start_requested.emit())
+	if run_summary_screen == null:
+		run_summary_screen = RUN_SUMMARY_SCREEN_SCENE.instantiate() as Control
+		add_child(run_summary_screen)
+		run_summary_screen.hide()
+		run_summary_screen.connect("restart_requested", _emit_summary_restart_requested)
+		run_summary_screen.connect("meta_requested", _emit_summary_meta_requested)
+
+func _emit_summary_restart_requested() -> void:
+	summary_restart_requested.emit()
+
+func _emit_summary_meta_requested() -> void:
+	summary_meta_requested.emit()

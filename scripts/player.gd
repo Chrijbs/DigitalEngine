@@ -40,6 +40,9 @@ func reset(start_pos: Vector2) -> void:
 	boost_catapult_time = 0.0
 	boost_catapult_velocity = 0.0
 	brake_drift_velocity = 0.0
+	time_throttle = 0.0
+	active_mode = 1
+	fast_overdrive_time = 0.0
 
 func update_movement(delta: float, play_rect: Rect2) -> void:
 	var input := Vector2.ZERO
@@ -162,4 +165,3 @@ func _draw_texture_centered(tex: Texture2D, center: Vector2, size: Vector2, rot:
 	draw_set_transform(center, rot, Vector2.ONE)
 	draw_texture_rect(tex, Rect2(-size * 0.5, size), false, mod)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-

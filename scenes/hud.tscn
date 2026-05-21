@@ -80,48 +80,6 @@ theme_override_colors/font_color = Color(1, 0.24, 0.22, 1)
 theme_override_font_sizes/font_size = 24
 text = "♥"
 
-[node name="Heart04" type="Label" parent="Hearts" unique_id=2055696777]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.24, 0.22, 1)
-theme_override_font_sizes/font_size = 24
-text = "♥"
-
-[node name="Heart05" type="Label" parent="Hearts" unique_id=1220525575]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.24, 0.22, 1)
-theme_override_font_sizes/font_size = 24
-text = "♥"
-
-[node name="Heart06" type="Label" parent="Hearts" unique_id=1735437305]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.24, 0.22, 1)
-theme_override_font_sizes/font_size = 24
-text = "♥"
-
-[node name="Heart07" type="Label" parent="Hearts" unique_id=579073303]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.24, 0.22, 1)
-theme_override_font_sizes/font_size = 24
-text = "♥"
-
-[node name="Heart08" type="Label" parent="Hearts" unique_id=839903137]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.24, 0.22, 1)
-theme_override_font_sizes/font_size = 24
-text = "♥"
-
-[node name="Heart09" type="Label" parent="Hearts" unique_id=1028196517]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.24, 0.22, 1)
-theme_override_font_sizes/font_size = 24
-text = "♥"
-
-[node name="Heart10" type="Label" parent="Hearts" unique_id=2048043839]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.24, 0.22, 1)
-theme_override_font_sizes/font_size = 24
-text = "♥"
-
 [node name="HintLabel" type="Label" parent="." unique_id=256076186]
 offset_left = 42.0
 offset_top = 1028.0

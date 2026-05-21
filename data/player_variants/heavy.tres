@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PlayerVariantData" format=3 uid="uid://p4xumq2pamqn"]
+
+[ext_resource type="Script" path="res://scripts/data/player_variant_data.gd" id="1_nv4sw"]
+
+[resource]
+script = ExtResource("1_nv4sw")
+id = "heavy"
+display_name = "重装型"
+description = "生命更多、判定更大、机动更慢，容错高但吃高分路线更困难。"
+cost = 160
+max_lives = 4
+max_energy_bonus = 15.0
+move_speed_multiplier = 0.88
+acceleration_multiplier = 0.86
+drag_multiplier = 0.92
+collision_size_multiplier = 1.12
+visual_size_multiplier = 1.08
+tint = Color(1, 0.78, 0.55, 1)

@@ -16,7 +16,7 @@ var locked_hint := false
 func get_rect() -> Rect2:
 	return Rect2(position - size * 0.5, size)
 
-func update_entity(delta: float, scroll_speed: float, player_pos: Vector2, is_slow_mode: bool, magnet_range: float) -> void:
+func update_entity(delta: float, scroll_speed: float, player_pos: Vector2, can_absorb: bool, magnet_range: float) -> void:
 	if Engine.is_editor_hint():
 		return
 
@@ -26,24 +26,26 @@ func update_entity(delta: float, scroll_speed: float, player_pos: Vector2, is_sl
 	# Magnet attraction logic
 	if not hit:
 		var is_ultimate := ultimate_shard
-		var effective_range := magnet_range if is_slow_mode else 0.0
+		var effective_range := magnet_range if can_absorb else 0.0
 		if effective_range > 0.0 or is_ultimate:
 			var to_player := player_pos - position
 			var dist := to_player.length()
-			if is_ultimate or dist < effective_range or magnetized:
+			if is_ultimate or dist < effective_range:
 				var speed := maxf(620.0, (220.0 - dist) * 8.5) if is_ultimate else maxf(450.0, (effective_range - dist) * 7.0)
 				position += to_player.normalized() * speed * delta
 
 	queue_redraw()
 
 func _draw() -> void:
-	var is_slow_mode := false
+	var can_absorb := false
 	if not Engine.is_editor_hint():
 		var main = get_tree().current_scene
 		if main != null and "active_mode" in main:
-			is_slow_mode = (main.active_mode == 0)
+			can_absorb = main.active_mode == 0
+		if main != null and "boost_catapult_time" in main:
+			can_absorb = can_absorb or main.boost_catapult_time > 0.0
 
-	var alpha := 1.0 if is_slow_mode else 0.4
+	var alpha := 1.0 if can_absorb else 0.4
 	if texture != null:
 		_draw_texture_centered(texture, Vector2.ZERO, shard_visual_size, 0.0, Color(1.0, 1.0, 1.0, alpha))
 	else:

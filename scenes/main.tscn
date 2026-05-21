@@ -10,7 +10,6 @@
 [ext_resource type="AudioStream" uid="uid://dxo6iymrn3r8k" path="res://assets/kenney/space_shooter/sfx_collect.ogg" id="8_collect"]
 [ext_resource type="AudioStream" uid="uid://d0cle0le7obp4" path="res://assets/kenney/space_shooter/sfx_hit.ogg" id="9_hit"]
 [ext_resource type="PackedScene" uid="uid://cgvk5ow68qk4r" path="res://scenes/player.tscn" id="13_muem4"]
-[ext_resource type="Script" uid="uid://hvmnvifqgn1e" path="res://scripts/player.gd" id="14_dp3eg"]
 [ext_resource type="PackedScene" uid="uid://d3h7y8spbnm4t" path="res://scenes/ui/hud.tscn" id="15_hud"]
 
 [node name="Main" type="Node2D" unique_id=277846674]
@@ -30,9 +29,8 @@ volume_db = -10.0
 stream = ExtResource("9_hit")
 volume_db = -8.0
 
-[node name="HUD" type="CanvasLayer" parent="." unique_id=1759636903 instance=ExtResource("15_hud")]
+[node name="HUD" parent="." unique_id=1759636903 instance=ExtResource("15_hud")]
 
 [node name="EntityContainer" type="Node2D" parent="." unique_id=1001001]
 
-[node name="Player" type="Node2D" parent="." unique_id=741580622 instance=ExtResource("13_muem4")]
-script = ExtResource("14_dp3eg")
+[node name="Player" parent="." unique_id=741580622 instance=ExtResource("13_muem4")]

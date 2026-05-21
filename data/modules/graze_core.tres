@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="MetaModuleData" format=3 uid="uid://cxjesjwav7nhs"]
+
+[ext_resource type="Script" path="res://scripts/data/meta_module_data.gd" id="1_4112w"]
+
+[resource]
+script = ExtResource("1_4112w")
+id = "graze_core"
+display_name = "擦边核心"
+description = "擦边充能效率提高，鼓励贴近敌阵打出 Time Burst。"
+cost = 150
+tags = PackedStringArray("graze", "burst")
+graze_gain_multiplier = 1.2
