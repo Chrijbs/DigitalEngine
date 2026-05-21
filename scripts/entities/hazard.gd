@@ -70,6 +70,24 @@ func _ready() -> void:
 			missile_track_timer = 3.0
 			missile_lock_timer = 1.0
 
+	# Programmatically setup HitboxComponent if not present
+	var hb = get_node_or_null("HitboxComponent") as HitboxComponent
+	if hb == null:
+		hb = HitboxComponent.new()
+		hb.name = "HitboxComponent"
+		add_child(hb)
+	
+	var shape_node = hb.get_node_or_null("CollisionShape2D") as CollisionShape2D
+	if shape_node == null:
+		shape_node = CollisionShape2D.new()
+		shape_node.name = "CollisionShape2D"
+		hb.add_child(shape_node)
+		
+	if shape_node.shape == null:
+		shape_node.shape = RectangleShape2D.new()
+		
+	(shape_node.shape as RectangleShape2D).size = size
+
 func flash(duration: float = 0.2) -> void:
 	hit_flash_timer = duration
 

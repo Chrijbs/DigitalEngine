@@ -164,8 +164,10 @@ var player_velocity: Vector2:
 	set(value): if player != null: player.velocity = value
 
 var invulnerable_time: float:
-	get: return player.invulnerable_time if player != null else 0.0
-	set(value): if player != null: player.invulnerable_time = value
+	get: return player.health_component.invulnerable_time if player != null and player.health_component != null else 0.0
+	set(value):
+		if player != null and player.health_component != null:
+			player.health_component.invulnerable_time = value
 
 var boost_catapult_time: float:
 	get: return player.boost_catapult_time if player != null else 0.0
@@ -204,8 +206,19 @@ var tutorial_active := true
 var preparation_active := false
 var game_over := false
 var paused := false
-var lives := 3
-var max_lives := 3
+var lives: int:
+	get: return player.health_component.lives if player != null and player.health_component != null else 3
+	set(value):
+		if player != null and player.health_component != null:
+			player.health_component.lives = value
+			player.health_component.lives_changed.emit(value, player.health_component.max_lives)
+
+var max_lives: int:
+	get: return player.health_component.max_lives if player != null and player.health_component != null else 3
+	set(value):
+		if player != null and player.health_component != null:
+			player.health_component.max_lives = value
+			player.health_component.lives_changed.emit(player.health_component.lives, value)
 
 var current_formation_name := ""
 var formation_cooldown := 1.5
@@ -279,6 +292,10 @@ func _ready() -> void:
 
 	if player != null and player.texture == null:
 		player.texture = player_texture
+
+	if player != null:
+		player.hurtbox.hit_received.connect(_on_player_hit_received)
+		player.graze_area.grazed.connect(_on_player_grazed)
 
 	if hud != null:
 		hud.meta_start_requested.connect(_on_meta_start_requested)
@@ -840,6 +857,7 @@ func _spawn_formation_pickup(spawn_data: Dictionary, spawn_kind: StringName) -> 
 		(entity as TimeShard).magnetized = true
 	
 	entity.position = center
+	entity.collected.connect(func(): _on_collectible_collected(entity))
 	entity_container.add_child(entity)
 
 func _spawn_time_shard() -> void:
@@ -851,6 +869,7 @@ func _spawn_time_shard() -> void:
 	var entity := TIME_SHARD_SCENE.instantiate() as TimeShard
 	entity.position = Vector2(play.end.x + 44.0, y)
 	entity.magnetized = false
+	entity.collected.connect(func(): _on_collectible_collected(entity))
 	entity_container.add_child(entity)
 
 func _spawn_time_shard_at(pos: Vector2, speed_fac: float, magnet: bool, ultimate: bool) -> void:
@@ -859,6 +878,7 @@ func _spawn_time_shard_at(pos: Vector2, speed_fac: float, magnet: bool, ultimate
 	entity.speed_factor = speed_fac
 	entity.magnetized = magnet
 	entity.ultimate_shard = ultimate
+	entity.collected.connect(func(): _on_collectible_collected(entity))
 	entity_container.add_child(entity)
 
 func _select_next_formation() -> void:
@@ -1062,17 +1082,9 @@ func _init_formations() -> void:
 	]
 
 func _update_entities(delta: float, scroll_speed: float, normal_scroll_speed: float, score_multiplier: float) -> void:
-	var player_rect := _player_rect()
 	var is_slow_mode := active_mode == SpeedMode.SLOW
 	var can_absorb_time_shards := is_slow_mode or _can_boost_absorb_time_shards()
-	var effective_player_rect := player_rect
-	if is_slow_mode:
-		effective_player_rect.size = Vector2(24.0, 18.0)
-		effective_player_rect.position = player_position - effective_player_rect.size * 0.5
 
-	var active_graze_distance := slow_graze_distance if is_slow_mode else normal_graze_distance
-
-	# Iterate over a copy of children because we might queue_free some of them
 	var active_entities = entity_container.get_children()
 
 	for entity in active_entities:
@@ -1093,44 +1105,13 @@ func _update_entities(delta: float, scroll_speed: float, normal_scroll_speed: fl
 			entity.queue_free()
 			continue
 
-		var entity_rect: Rect2
-		if entity is Hazard:
-			entity_rect = (entity as Hazard).get_rect()
-		elif entity is TimeShard:
-			entity_rect = (entity as TimeShard).get_rect()
-		elif entity is BoostGate:
-			entity_rect = (entity as BoostGate).get_rect()
-
-		if entity is Hazard:
-			if not entity.hit and invulnerable_time <= 0.0 and entity_rect.intersects(effective_player_rect):
-				entity.hit = true
-				entity.passed = true
-				_hit_hazard()
-				entity.queue_free()
-			elif not entity.passed and entity.position.x + entity_rect.size.x * 0.5 < player_position.x:
-				entity.passed = true
-				_score_hazard_pass(entity, score_multiplier)
-
-			if not entity.hit and not entity.grazed:
-				var player_size := Vector2(24.0, 18.0) if is_slow_mode else _player_size()
-				var dist_x := maxf(0.0, absf(player_position.x - entity.position.x) - (player_size.x + entity.size.x) * 0.5)
-				var dist_y := maxf(0.0, absf(player_position.y - entity.position.y) - (player_size.y + entity.size.y) * 0.5)
-				var box_distance := Vector2(dist_x, dist_y).length()
-				if box_distance <= active_graze_distance and box_distance > 0.0:
-					entity.grazed = true
-					_trigger_graze(entity, entity.position)
-		else:
-			# TimeShard or BoostGate
-			if entity_rect.intersects(player_rect):
-				if entity is TimeShard and not can_absorb_time_shards and not entity.ultimate_shard:
-					if not entity.locked_hint:
-						entity.locked_hint = true
-						_add_floaty_text("减速吸收", entity.position, Color(0.45, 0.78, 1.0))
-					continue
-				entity.hit = true
-				entity.passed = true
-				_collect_entity(entity, score_multiplier)
-				entity.queue_free()
+		# Handle scoring for passed hazards
+		if entity is Hazard and not entity.passed:
+			var hazard := entity as Hazard
+			var entity_half_width := hazard.size.x * 0.5
+			if hazard.position.x + entity_half_width < player_position.x:
+				hazard.passed = true
+				_score_hazard_pass(hazard, score_multiplier)
 
 func _score_hazard_pass(entity: Hazard, score_multiplier: float) -> void:
 	var pos := entity.position
@@ -1177,11 +1158,12 @@ func _collect_entity(entity: Node2D, score_multiplier: float) -> void:
 			add_child(p)
 
 
-func _hit_hazard() -> void:
+func _hit_hazard(hitbox: HitboxComponent = null) -> void:
 	if near_death_grace_timer > 0.0:
 		return
 
-	lives -= 1
+	if hitbox == null:
+		lives -= 1
 	
 	# Apply visual juice hit-flash shader to player
 	if player != null:
@@ -1636,3 +1618,34 @@ func _save_best_score() -> void:
 	var config := ConfigFile.new()
 	config.set_value("save", "best_score", best_score)
 	config.save(SAVE_PATH)
+
+func _on_player_hit_received(hitbox: HitboxComponent) -> void:
+	var entity = hitbox.owner_entity
+	if entity != null and not entity.hit:
+		entity.hit = true
+		entity.passed = true
+		_hit_hazard(hitbox)
+		entity.queue_free()
+
+func _on_player_grazed(hitbox: HitboxComponent) -> void:
+	var entity = hitbox.owner_entity
+	if entity != null and "grazed" in entity and not entity.grazed:
+		entity.grazed = true
+		_trigger_graze(entity, entity.position)
+
+func _on_collectible_collected(entity: Node2D) -> void:
+	if entity is TimeShard:
+		var is_slow_mode := active_mode == SpeedMode.SLOW
+		var can_absorb_time_shards := is_slow_mode or _can_boost_absorb_time_shards()
+		if not can_absorb_time_shards and not entity.ultimate_shard:
+			if not entity.locked_hint:
+				entity.locked_hint = true
+				_add_floaty_text("减速吸收", entity.position, Color(0.45, 0.78, 1.0))
+			return
+	
+	if not entity.hit:
+		entity.hit = true
+		entity.passed = true
+		var score_multiplier := _get_total_score_multiplier()
+		_collect_entity(entity, score_multiplier)
+		entity.queue_free()

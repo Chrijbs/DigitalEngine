@@ -7,8 +7,35 @@ class_name BoostGate
 @export var texture: Texture2D
 @export var boost_gate_visual_size := Vector2(54.0, 54.0)
 
+signal collected()
+
+var collectible_component: CollectibleComponent
 var passed := false
 var hit := false
+
+func _ready() -> void:
+	if Engine.is_editor_hint():
+		return
+
+	# Setup CollectibleComponent
+	collectible_component = get_node_or_null("CollectibleComponent") as CollectibleComponent
+	if collectible_component == null:
+		collectible_component = CollectibleComponent.new()
+		collectible_component.name = "CollectibleComponent"
+		collectible_component.type = "boost_gate"
+		add_child(collectible_component)
+
+	var shape_node = collectible_component.get_node_or_null("CollisionShape2D") as CollisionShape2D
+	if shape_node == null:
+		shape_node = CollisionShape2D.new()
+		shape_node.name = "CollisionShape2D"
+		collectible_component.add_child(shape_node)
+
+	if shape_node.shape == null:
+		shape_node.shape = RectangleShape2D.new()
+
+	(shape_node.shape as RectangleShape2D).size = size
+	collectible_component.collected.connect(func(): collected.emit())
 
 func get_rect() -> Rect2:
 	return Rect2(position - size * 0.5, size)

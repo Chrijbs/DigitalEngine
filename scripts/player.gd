@@ -17,6 +17,11 @@ var boost_catapult_time := 0.0
 var boost_catapult_velocity := 0.0
 var brake_drift_velocity := 0.0
 
+# Components
+@onready var health_component: HealthComponent = $HealthComponent
+@onready var hurtbox: HurtboxComponent = $HurtboxComponent
+@onready var graze_area: GrazeComponent = $GrazeComponent
+
 # Hit flash state
 var hit_flash_material: ShaderMaterial
 var hit_flash_timer := 0.0
@@ -43,6 +48,35 @@ func _ready() -> void:
 		else:
 			self.material = hit_flash_material
 
+	# Disable process on health component so main can update invulnerable_time using gameplay_delta
+	if health_component != null:
+		health_component.set_process(false)
+
+	# Initialize collision shapes if they don't have them
+	var hb_shape_node = $HurtboxComponent/CollisionShape2D
+	if hb_shape_node != null and hb_shape_node.shape == null:
+		hb_shape_node.shape = RectangleShape2D.new()
+
+	var gr_shape_node = $GrazeComponent/CollisionShape2D
+	if gr_shape_node != null and gr_shape_node.shape == null:
+		gr_shape_node.shape = RectangleShape2D.new()
+		
+	update_collision_shapes()
+
+func update_collision_shapes() -> void:
+	var hb_shape_node = $HurtboxComponent/CollisionShape2D
+	if hb_shape_node != null and hb_shape_node.shape is RectangleShape2D:
+		var is_slow_mode = active_mode == 0 # SpeedMode.SLOW
+		var current_collision_size = Vector2(24.0, 18.0) if is_slow_mode else get_size()
+		(hb_shape_node.shape as RectangleShape2D).size = current_collision_size
+
+	var gr_shape_node = $GrazeComponent/CollisionShape2D
+	if gr_shape_node != null and gr_shape_node.shape is RectangleShape2D:
+		var is_slow_mode = active_mode == 0
+		var active_graze_distance = 64.0 if is_slow_mode else 38.0
+		var current_collision_size = Vector2(24.0, 18.0) if is_slow_mode else get_size()
+		(gr_shape_node.shape as RectangleShape2D).size = current_collision_size + Vector2(active_graze_distance, active_graze_distance) * 2.0
+
 func get_size() -> Vector2:
 	var overdrive_pressure := clampf((fast_overdrive_time - fast_overdrive_grace) / 2.0, 0.0, 1.0)
 	return collision_size * (1.0 + fast_overdrive_hitbox_scale * overdrive_pressure)
@@ -63,6 +97,9 @@ func reset(start_pos: Vector2) -> void:
 	hit_flash_timer = 0.0
 	if hit_flash_material != null:
 		hit_flash_material.set_shader_parameter("flash_modifier", 0.0)
+	if health_component != null:
+		health_component.reset()
+
 
 func flash(duration: float = 0.25) -> void:
 	hit_flash_timer = duration
@@ -112,6 +149,8 @@ func update_movement(delta: float, play_rect: Rect2) -> void:
 		velocity.x = 0.0
 	if is_equal_approx(position.y, bounds.position.y) or is_equal_approx(position.y, bounds.end.y):
 		velocity.y = 0.0
+
+	update_collision_shapes()
 
 	# Request redraw because canvas draw coordinate changes depend on position
 	queue_redraw()

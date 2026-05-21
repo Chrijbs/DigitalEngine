@@ -13,6 +13,43 @@ var magnetized := false
 var ultimate_shard := false
 var locked_hint := false
 
+signal collected()
+
+var magnet_component: MagnetComponent
+var collectible_component: CollectibleComponent
+
+func _ready() -> void:
+	if Engine.is_editor_hint():
+		return
+
+	# Setup MagnetComponent
+	magnet_component = get_node_or_null("MagnetComponent") as MagnetComponent
+	if magnet_component == null:
+		magnet_component = MagnetComponent.new()
+		magnet_component.name = "MagnetComponent"
+		magnet_component.speed_factor = speed_factor
+		add_child(magnet_component)
+
+	# Setup CollectibleComponent
+	collectible_component = get_node_or_null("CollectibleComponent") as CollectibleComponent
+	if collectible_component == null:
+		collectible_component = CollectibleComponent.new()
+		collectible_component.name = "CollectibleComponent"
+		collectible_component.type = "time_shard"
+		add_child(collectible_component)
+
+	var shape_node = collectible_component.get_node_or_null("CollisionShape2D") as CollisionShape2D
+	if shape_node == null:
+		shape_node = CollisionShape2D.new()
+		shape_node.name = "CollisionShape2D"
+		collectible_component.add_child(shape_node)
+
+	if shape_node.shape == null:
+		shape_node.shape = RectangleShape2D.new()
+
+	(shape_node.shape as RectangleShape2D).size = size
+	collectible_component.collected.connect(func(): collected.emit())
+
 func get_rect() -> Rect2:
 	return Rect2(position - size * 0.5, size)
 
@@ -20,19 +57,8 @@ func update_entity(delta: float, scroll_speed: float, player_pos: Vector2, can_a
 	if Engine.is_editor_hint():
 		return
 
-	# Base movement left
-	position.x -= scroll_speed * speed_factor * delta
-
-	# Magnet attraction logic
-	if not hit:
-		var is_ultimate := ultimate_shard
-		var effective_range := magnet_range if can_absorb else 0.0
-		if effective_range > 0.0 or is_ultimate:
-			var to_player := player_pos - position
-			var dist := to_player.length()
-			if is_ultimate or dist < effective_range:
-				var speed := maxf(800.0, (400.0 - dist) * 12.0) if is_ultimate else maxf(450.0, (effective_range - dist) * 7.0)
-				position += to_player.normalized() * speed * delta
+	if magnet_component != null:
+		magnet_component.update_magnet(delta, scroll_speed, player_pos, can_absorb, magnet_range, ultimate_shard, hit)
 
 	queue_redraw()
 
