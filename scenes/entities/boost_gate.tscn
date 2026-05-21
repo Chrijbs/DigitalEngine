@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3 uid="uid://e7a2b3c4d5f2"]
 
-[ext_resource type="Script" uid="uid://cb6e5d4c3b2a1" path="res://scripts/entities/boost_gate.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://jrkxrdbni1g5" path="res://scripts/entities/boost_gate.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://bi22opde03jqe" path="res://assets/kenney/space_shooter/boost_gate.png" id="2_texture"]
 
 [node name="BoostGate" type="Node2D"]

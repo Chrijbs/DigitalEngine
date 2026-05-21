@@ -128,7 +128,10 @@ func _draw() -> void:
 		draw_circle(Vector2.ZERO, 6.0, Color(0.2, 0.8, 1.0, 0.95))
 		draw_circle(Vector2.ZERO, 2.5, Color(1.0, 1.0, 1.0, 1.0))
 
-	_draw_engine_pressure_bar()
+	# Update the PressureBar scene node if it exists
+	var bar = get_node_or_null("PlayerPressureBar")
+	if bar != null:
+		bar.update_bar(time_throttle, fast_overdrive_time, fast_overdrive_grace, boost_burst_threshold)
 
 func _draw_boost_flame() -> void:
 	var charge := clampf(time_throttle / boost_burst_threshold, 0.0, 1.0)
@@ -155,26 +158,8 @@ func _draw_boost_flame() -> void:
 			draw_line(Vector2(-30.0 - i * 5.0, y_bottom), Vector2(-30.0 - length, y_bottom * 0.2), flame_color, 5.0 + burst * 4.0)
 		draw_circle(Vector2(-46.0, 0.0), 20.0 + 9.0 * pulse, Color(1.0, 0.74, 0.22, 0.28 + 0.24 * burst))
 
-func _draw_engine_pressure_bar() -> void:
-	var width := 76.0
-	var height := 7.0
-	var pos := Vector2(-width * 0.5, -visual_size.y * 0.65)
-	var bg := Rect2(pos, Vector2(width, height))
-	var pressure := clampf(fast_overdrive_time / maxf(0.01, fast_overdrive_grace + 2.0), 0.0, 1.0)
-	var throttle_fill := clampf(time_throttle, 0.0, 1.0)
-	var fill_color := Color(1.0, 0.68, 0.18)
-	if pressure > 0.58:
-		fill_color = Color(1.0, 0.18, 0.12)
-	elif throttle_fill < boost_burst_threshold:
-		fill_color = Color(1.0, 0.86, 0.32)
-	draw_rect(bg, Color(0.04, 0.04, 0.05, 0.86))
-	draw_rect(Rect2(pos, Vector2(width * throttle_fill, height)), fill_color)
-	draw_rect(Rect2(pos, Vector2(width * pressure, height)), Color(1.0, 0.08, 0.04, 0.34))
-	draw_rect(bg, Color(1.0, 0.95, 0.72, 0.75), false, 1.0)
-	var marker_x := pos.x + width * boost_burst_threshold
-	draw_line(Vector2(marker_x, pos.y - 2.0), Vector2(marker_x, pos.y + height + 2.0), Color(1.0, 1.0, 1.0, 0.45), 1.0)
-
 func _draw_texture_centered(tex: Texture2D, center: Vector2, size: Vector2, rot: float, mod: Color) -> void:
 	draw_set_transform(center, rot, Vector2.ONE)
 	draw_texture_rect(tex, Rect2(-size * 0.5, size), false, mod)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+

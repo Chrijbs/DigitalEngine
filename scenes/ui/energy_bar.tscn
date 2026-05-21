@@ -1,0 +1,44 @@
+[gd_scene load_steps=5 format=3 uid="uid://dbx94hpv5k1ac"]
+
+[ext_resource type="Script" uid="uid://ds507kfhotij2" path="res://scripts/ui/energy_bar.gd" id="1_script"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bg"]
+bg_color = Color(0.08, 0.1, 0.13, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.24, 0.28, 0.34, 0.4)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fill"]
+bg_color = Color(0.2, 1, 0.4, 1)
+
+[node name="EnergyBar" type="Control"]
+custom_minimum_size = Vector2(1728, 32)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1728.0
+offset_bottom = 32.0
+script = ExtResource("1_script")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 4
+
+[node name="Label" type="Label" parent="VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 1, 0.4, 1)
+theme_override_font_sizes/font_size = 11
+text = "能量：0%  [ 擦边充能，满后按 E 释放时间爆发 ]"
+
+[node name="ProgressBar" type="ProgressBar" parent="VBoxContainer"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_fill")
+show_percentage = false

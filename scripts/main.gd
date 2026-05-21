@@ -19,6 +19,8 @@ const TIME_SHARD_SCENE := preload("res://scenes/entities/time_shard.tscn")
 const BOOST_GATE_SCENE := preload("res://scenes/entities/boost_gate.tscn")
 const SINEWAVE_SCENE := preload("res://scenes/entities/sinewave.tscn")
 const MISSILE_SCENE := preload("res://scenes/entities/missile.tscn")
+const FLOATY_TEXT_SCENE := preload("res://scenes/ui/floaty_text.tscn")
+
 
 @export_group("时间")
 @export var start_time_seconds := 60.0
@@ -121,7 +123,6 @@ const MISSILE_SCENE := preload("res://scenes/entities/missile.tscn")
 
 var rng := RandomNumberGenerator.new()
 var particles: Array = []
-var floaty_texts: Array = []
 var formations: Array = []
 var pending_ships: Array = []
 
@@ -215,7 +216,7 @@ var hit_flash_time := 0.0
 @onready var hud: HUD = $HUD
 @onready var entity_container: Node2D = $EntityContainer
 
-@onready var default_font: Font = hud.overlay_label.get_theme_font(&"font")
+@onready var default_font: Font = hud.time_label.get_theme_font(&"font")
 
 var near_death_grace_timer := 0.0
 var rescue_flash_time := 0.0
@@ -334,8 +335,6 @@ func _draw() -> void:
 	_draw_death_wall()
 	_draw_particles()
 	_draw_shockwave()
-	_draw_floaty_texts()
-	_draw_energy_bar()
 
 	if hit_flash_time > 0.0:
 		var play := _play_rect()
@@ -352,7 +351,6 @@ func _reset_run(show_tutorial := false) -> void:
 		child.queue_free()
 	
 	particles.clear()
-	floaty_texts.clear()
 	pending_ships.clear()
 	time_left = start_time_seconds
 	score = 0.0
@@ -525,11 +523,6 @@ func _update_fx(delta: float) -> void:
 		p["life"] = float(p["life"]) - delta
 		p["pos"] = Vector2(p["pos"]) + Vector2(p["vel"]) * delta
 	particles = particles.filter(func(p: Dictionary) -> bool: return float(p["life"]) > 0.0)
-
-	for ft in floaty_texts:
-		ft["life"] = float(ft["life"]) - delta
-		ft["pos"] = Vector2(ft["pos"]) + Vector2(0.0, -45.0 * delta)
-	floaty_texts = floaty_texts.filter(func(ft: Dictionary) -> bool: return float(ft["life"]) > 0.0)
 
 	if shockwave_active:
 		shockwave_radius += 2400.0 * delta
@@ -1125,6 +1118,7 @@ func _update_ui() -> void:
 	hud.update_mode(active_mode, time_throttle, timer_rate, overdrive_pressure, _get_score_multiplier())
 	hud.update_combo(combo_stacks, max_combo_stacks, combo_timer, combo_window_seconds, _get_combo_multiplier(), get_process_delta_time())
 	hud.update_hearts(lives)
+	hud.update_energy(energy, max_energy)
 	hud.update_near_death(near_death_grace_timer)
 
 	if tutorial_active:
@@ -1132,7 +1126,7 @@ func _update_ui() -> void:
 	elif evolution_pending:
 		hud.show_evolution_ui(evolution_choices)
 	elif game_over:
-		hud.show_game_over_ui(score)
+		hud.show_game_over_ui(score, best_score)
 	elif paused:
 		hud.show_paused_ui()
 	else:
@@ -1226,28 +1220,6 @@ func _draw_shockwave() -> void:
 	draw_arc(shockwave_center, shockwave_radius, 0.0, TAU, 64, pulse_color, 4.0)
 	draw_arc(shockwave_center, maxf(0.0, shockwave_radius - 20.0), 0.0, TAU, 64, Color(pulse_color.r, pulse_color.g, pulse_color.b, pulse_color.a * 0.4), 2.0)
 
-func _draw_floaty_texts() -> void:
-	for ft in floaty_texts:
-		var alpha := clampf(float(ft["life"]) / float(ft["max_life"]), 0.0, 1.0)
-		var base_color: Color = ft["color"]
-		var c := Color(base_color.r, base_color.g, base_color.b, base_color.a * alpha)
-		draw_string(default_font, Vector2(ft["pos"]), String(ft["text"]), HORIZONTAL_ALIGNMENT_CENTER, -1, 14, c)
-
-func _draw_energy_bar() -> void:
-	var play := _play_rect()
-	var bar_rect := Rect2(play.position.x, play.end.y + 10.0, play.size.x, 8.0)
-	draw_rect(bar_rect, Color(0.08, 0.1, 0.13, 0.9))
-	draw_rect(bar_rect, Color(0.24, 0.28, 0.34, 0.4), false, 1.0)
-	var fill_width := play.size.x * (energy / max_energy)
-	var fill_color := Color(0.2, 1.0, 0.4) if energy < max_energy else Color(1.0, 0.8, 0.2)
-	if energy >= max_energy:
-		fill_color = Color(1.0, 1.0, 1.0) if int(Time.get_ticks_msec() / 150.0) % 2 == 0 else Color(0.25, 0.95, 1.0)
-	draw_rect(Rect2(bar_rect.position, Vector2(fill_width, bar_rect.size.y)), fill_color)
-	var label_text := "能量：%d%%  [ 擦边充能，满后按 E 释放时间爆发 ]" % int(energy)
-	if energy >= max_energy:
-		label_text = "能量：100%  [ 按 E 释放时间爆发 ]"
-	draw_string(default_font, bar_rect.position + Vector2(10.0, -4.0), label_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, fill_color)
-
 func _play_rect() -> Rect2:
 	var size := get_viewport_rect().size
 	return Rect2(
@@ -1269,13 +1241,10 @@ func _player_rect() -> Rect2:
 	return player.get_rect() if player != null else Rect2()
 
 func _add_floaty_text(p_text: String, p_pos: Vector2, p_color: Color) -> void:
-	floaty_texts.append({
-		"text": p_text,
-		"pos": p_pos,
-		"color": p_color,
-		"life": 0.8,
-		"max_life": 0.8,
-	})
+	if hud != null and FLOATY_TEXT_SCENE != null:
+		var ft = FLOATY_TEXT_SCENE.instantiate() as FloatyText
+		hud.add_child(ft)
+		ft.setup(p_text, p_color, p_pos)
 
 func _spawn_particle(p_pos: Vector2, p_vel: Vector2, p_color: Color, p_life: float) -> void:
 	particles.append({

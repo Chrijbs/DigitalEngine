@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3 uid="uid://e6a2b3c4d5f1"]
 
-[ext_resource type="Script" uid="uid://cb5d4c3b2a1a0" path="res://scripts/entities/time_shard.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://b3s84b4us82xx" path="res://scripts/entities/time_shard.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://chbp5c5iyadlq" path="res://assets/kenney/space_shooter/time_shard.png" id="2_texture"]
 
 [node name="TimeShard" type="Node2D"]

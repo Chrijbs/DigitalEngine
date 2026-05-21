@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3 uid="uid://cgvk5ow68qk4r"]
+[gd_scene load_steps=4 format=3 uid="uid://cgvk5ow68qk4r"]
 
 [ext_resource type="Script" uid="uid://hvmnvifqgn1e" path="res://scripts/player.gd" id="1_hvmnv"]
 [ext_resource type="Texture2D" uid="uid://dkoypuk3klf5s" path="res://assets/kenney/space_shooter/player_ship.png" id="2_player"]
+[ext_resource type="PackedScene" uid="uid://cqw88xpv4i7ba" path="res://scenes/ui/player_pressure_bar.tscn" id="3_bar"]
 
 [node name="Player" type="Node2D" unique_id=741580622]
 script = ExtResource("1_hvmnv")
@@ -9,3 +10,10 @@ script = ExtResource("1_hvmnv")
 [node name="Sprite2D" type="Sprite2D" parent="."]
 rotation = 1.570796
 texture = ExtResource("2_player")
+
+[node name="PlayerPressureBar" parent="." instance=ExtResource("3_bar")]
+offset_left = -38.0
+offset_top = -34.0
+offset_right = 38.0
+offset_bottom = -27.0
+metadata/_edit_use_anchors_ = true
