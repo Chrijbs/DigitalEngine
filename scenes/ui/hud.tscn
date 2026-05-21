@@ -1,0 +1,190 @@
+[gd_scene load_steps=5 format=3 uid="uid://d3h7y8spbnm4t"]
+
+[ext_resource type="StyleBox" uid="uid://dgubx25oeq5w3" path="res://scenes/ui/combo_bg.tres" id="1_bg"]
+[ext_resource type="StyleBox" uid="uid://6xyon8mxn4tg" path="res://scenes/ui/combo_fill.tres" id="2_fill"]
+[ext_resource type="Material" uid="uid://dhx6b8mmmpyuh" path="res://scenes/ui/near_death_material.tres" id="3_material"]
+[ext_resource type="Script" uid="uid://c5f4e3d2c1b0a" path="res://scripts/hud.gd" id="4_script"]
+
+[node name="HUD" type="CanvasLayer"]
+script = ExtResource("4_script")
+
+[node name="TimeLabel" type="Label" parent="."]
+offset_left = 42.0
+offset_top = 24.0
+offset_right = 360.0
+offset_bottom = 66.0
+theme_override_colors/font_color = Color(0.92, 0.96, 1, 1)
+theme_override_font_sizes/font_size = 34
+text = "时间  60.00"
+
+[node name="ScoreLabel" type="Label" parent="."]
+offset_left = 42.0
+offset_top = 74.0
+offset_right = 360.0
+offset_bottom = 112.0
+theme_override_colors/font_color = Color(0.92, 0.96, 1, 1)
+theme_override_font_sizes/font_size = 30
+text = "得分  0000000"
+
+[node name="BestLabel" type="Label" parent="."]
+offset_left = 42.0
+offset_top = 116.0
+offset_right = 360.0
+offset_bottom = 146.0
+theme_override_colors/font_color = Color(0.82, 0.88, 0.96, 1)
+theme_override_font_sizes/font_size = 22
+text = "最高  0000000"
+
+[node name="ComboLabel" type="Label" parent="."]
+visible = false
+offset_left = 390.0
+offset_top = 32.0
+offset_right = 720.0
+offset_bottom = 64.0
+theme_override_colors/font_color = Color(0.64, 0.72, 0.82, 1)
+theme_override_font_sizes/font_size = 24
+text = "连锁 x1.00  [00]"
+
+[node name="ModeLabel" type="Label" parent="."]
+offset_left = 900.0
+offset_top = 28.0
+offset_right = 1878.0
+offset_bottom = 72.0
+theme_override_colors/font_color = Color(0.86, 0.9, 0.96, 1)
+theme_override_font_sizes/font_size = 26
+text = "常速"
+horizontal_alignment = 2
+
+[node name="Hearts" type="HBoxContainer" parent="."]
+offset_left = 390.0
+offset_top = 74.0
+offset_right = 820.0
+offset_bottom = 118.0
+theme_override_constants/separation = 8
+
+[node name="Heart01" type="Label" parent="Hearts"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.24, 0.22, 1)
+theme_override_font_sizes/font_size = 24
+text = "♥"
+
+[node name="Heart02" type="Label" parent="Hearts"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.24, 0.22, 1)
+theme_override_font_sizes/font_size = 24
+text = "♥"
+
+[node name="Heart03" type="Label" parent="Hearts"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.24, 0.22, 1)
+theme_override_font_sizes/font_size = 24
+text = "♥"
+
+[node name="Heart04" type="Label" parent="Hearts"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.24, 0.22, 1)
+theme_override_font_sizes/font_size = 24
+text = "♥"
+
+[node name="Heart05" type="Label" parent="Hearts"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.24, 0.22, 1)
+theme_override_font_sizes/font_size = 24
+text = "♥"
+
+[node name="Heart06" type="Label" parent="Hearts"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.24, 0.22, 1)
+theme_override_font_sizes/font_size = 24
+text = "♥"
+
+[node name="Heart07" type="Label" parent="Hearts"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.24, 0.22, 1)
+theme_override_font_sizes/font_size = 24
+text = "♥"
+
+[node name="Heart08" type="Label" parent="Hearts"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.24, 0.22, 1)
+theme_override_font_sizes/font_size = 24
+text = "♥"
+
+[node name="Heart09" type="Label" parent="Hearts"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.24, 0.22, 1)
+theme_override_font_sizes/font_size = 24
+text = "♥"
+
+[node name="Heart10" type="Label" parent="Hearts"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.24, 0.22, 1)
+theme_override_font_sizes/font_size = 24
+text = "♥"
+
+[node name="HintLabel" type="Label" parent="."]
+offset_left = 42.0
+offset_top = 1028.0
+offset_right = 1878.0
+offset_bottom = 1064.0
+theme_override_colors/font_color = Color(0.92, 0.96, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "W/S：上下移动  |  鼠标左键：线性加速  |  鼠标右键：线性减速  |  E：时间爆发  |  R：重开  |  Esc：暂停"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="PatternLabel" type="Label" parent="."]
+modulate = Color(1, 1, 1, 0)
+offset_left = 660.0
+offset_top = 96.0
+offset_right = 1260.0
+offset_bottom = 150.0
+theme_override_colors/font_color = Color(1, 0.86, 0.55, 1)
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="OverlayLabel" type="Label" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.88, 0.96, 1, 1)
+theme_override_font_sizes/font_size = 38
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="ComboUI" type="VBoxContainer" parent="."]
+custom_minimum_size = Vector2(400, 55)
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+grow_horizontal = 2
+theme_override_constants/separation = 4
+
+[node name="ComboLabel" type="Label" parent="ComboUI"]
+layout_mode = 2
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_constants/shadow_outline_size = 2
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+
+[node name="ComboProgressBar" type="ProgressBar" parent="ComboUI"]
+custom_minimum_size = Vector2(400, 10)
+layout_mode = 2
+theme_override_styles/background = ExtResource("1_bg")
+theme_override_styles/fill = ExtResource("2_fill")
+max_value = 2.2
+show_percentage = false
+
+[node name="NearDeathOverlay" type="ColorRect" parent="."]
+visible = false
+material = ExtResource("3_material")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2

@@ -1,0 +1,11 @@
+[gd_scene load_steps=3 format=3 uid="uid://e4a2b3c4d5e9"]
+
+[ext_resource type="Script" uid="uid://c5f4e3d2c1b0b" path="res://scripts/entities/hazard.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://b3b6fc2vs3v5g" path="res://assets/kenney/space_shooter/enemy_ship.png" id="2_texture"]
+
+[node name="Anchor" type="Node2D"]
+script = ExtResource("1_script")
+subtype = "anchor"
+size = Vector2(82, 48)
+speed_factor = 1.0
+texture = ExtResource("2_texture")

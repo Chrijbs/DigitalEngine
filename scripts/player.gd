@@ -90,6 +90,18 @@ func update_movement(delta: float, play_rect: Rect2) -> void:
 	# Request redraw because canvas draw coordinate changes depend on position
 	queue_redraw()
 
+func _process(_delta: float) -> void:
+	if has_node("Sprite2D"):
+		var sprite_node := $Sprite2D as Sprite2D
+		var color := Color(0.9, 0.96, 1.0)
+		if active_mode == 2: # SpeedMode.FAST
+			color = Color(1.0, 0.72, 0.3)
+		elif active_mode == 0: # SpeedMode.SLOW
+			color = Color(0.45, 0.78, 1.0)
+		if invulnerable_time > 0.0 and int(invulnerable_time * 16.0) % 2 == 0:
+			color.a = 0.35
+		sprite_node.modulate = color
+
 func _draw() -> void:
 	var color := Color(0.9, 0.96, 1.0)
 	if active_mode == 2: # SpeedMode.FAST
@@ -102,11 +114,12 @@ func _draw() -> void:
 	if time_throttle > 0.08:
 		_draw_boost_flame()
 
-	if texture != null:
-		_draw_texture_centered(texture, Vector2.ZERO, visual_size, PI / 2.0, color)
-	else:
-		draw_polygon(PackedVector2Array([Vector2(34.0, 0.0), Vector2(-26.0, -24.0), Vector2(-14.0, 0.0), Vector2(-26.0, 24.0)]), PackedColorArray([color, color, color, color]))
-		draw_circle(Vector2(-8.0, 0.0), 6.0, Color(0.08, 0.12, 0.16))
+	if not has_node("Sprite2D"):
+		if texture != null:
+			_draw_texture_centered(texture, Vector2.ZERO, visual_size, PI / 2.0, color)
+		else:
+			draw_polygon(PackedVector2Array([Vector2(34.0, 0.0), Vector2(-26.0, -24.0), Vector2(-14.0, 0.0), Vector2(-26.0, 24.0)]), PackedColorArray([color, color, color, color]))
+			draw_circle(Vector2(-8.0, 0.0), 6.0, Color(0.08, 0.12, 0.16))
 
 	if active_mode == 0: # SpeedMode.SLOW
 		var slow := -time_throttle

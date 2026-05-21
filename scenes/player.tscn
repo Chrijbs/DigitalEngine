@@ -1,6 +1,11 @@
-[gd_scene format=3 uid="uid://cgvk5ow68qk4r"]
+[gd_scene load_steps=3 format=3 uid="uid://cgvk5ow68qk4r"]
 
-[ext_resource type="Script" uid="uid://hvmnvifqgn1e" path="res://scripts/player.gd" id="1_3vyb7"]
+[ext_resource type="Script" uid="uid://hvmnvifqgn1e" path="res://scripts/player.gd" id="1_hvmnv"]
+[ext_resource type="Texture2D" uid="uid://dkoypuk3klf5s" path="res://assets/kenney/space_shooter/player_ship.png" id="2_player"]
 
 [node name="Player" type="Node2D" unique_id=741580622]
-script = ExtResource("1_3vyb7")
+script = ExtResource("1_hvmnv")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+rotation = 1.570796
+texture = ExtResource("2_player")

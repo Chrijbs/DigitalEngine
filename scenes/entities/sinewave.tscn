@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" uid="uid://cro3nx5fwxhpx" path="res://scripts/entities/hazard.gd" id="1_script"]
+
+[node name="Sinewave" type="Node2D"]
+script = ExtResource("1_script")
+subtype = "sinewave"
+size = Vector2(76, 48)

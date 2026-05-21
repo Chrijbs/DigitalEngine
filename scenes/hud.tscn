@@ -1,0 +1,190 @@
+[gd_scene format=3 uid="uid://cmlgevar8sug1"]
+
+[ext_resource type="StyleBox" path="res://scenes/combo_bg.tres" id="1_bg"]
+[ext_resource type="StyleBox" path="res://scenes/combo_fill.tres" id="2_fill"]
+[ext_resource type="Material" path="res://scenes/near_death_material.tres" id="3_material"]
+[ext_resource type="Script" uid="uid://54k7wubuxjtq" path="res://scripts/hud.gd" id="4_script"]
+
+[node name="HUD" type="CanvasLayer" unique_id=997679201]
+script = ExtResource("4_script")
+
+[node name="TimeLabel" type="Label" parent="." unique_id=1646262544]
+offset_left = 42.0
+offset_top = 24.0
+offset_right = 360.0
+offset_bottom = 66.0
+theme_override_colors/font_color = Color(0.92, 0.96, 1, 1)
+theme_override_font_sizes/font_size = 34
+text = "时间  60.00"
+
+[node name="ScoreLabel" type="Label" parent="." unique_id=1642785199]
+offset_left = 42.0
+offset_top = 74.0
+offset_right = 360.0
+offset_bottom = 112.0
+theme_override_colors/font_color = Color(0.92, 0.96, 1, 1)
+theme_override_font_sizes/font_size = 30
+text = "得分  0000000"
+
+[node name="BestLabel" type="Label" parent="." unique_id=1261446466]
+offset_left = 42.0
+offset_top = 116.0
+offset_right = 360.0
+offset_bottom = 146.0
+theme_override_colors/font_color = Color(0.82, 0.88, 0.96, 1)
+theme_override_font_sizes/font_size = 22
+text = "最高  0000000"
+
+[node name="ComboLabel" type="Label" parent="." unique_id=1855765528]
+visible = false
+offset_left = 390.0
+offset_top = 32.0
+offset_right = 720.0
+offset_bottom = 64.0
+theme_override_colors/font_color = Color(0.64, 0.72, 0.82, 1)
+theme_override_font_sizes/font_size = 24
+text = "连锁 x1.00  [00]"
+
+[node name="ModeLabel" type="Label" parent="." unique_id=826041538]
+offset_left = 900.0
+offset_top = 28.0
+offset_right = 1878.0
+offset_bottom = 72.0
+theme_override_colors/font_color = Color(0.86, 0.9, 0.96, 1)
+theme_override_font_sizes/font_size = 26
+text = "常速"
+horizontal_alignment = 2
+
+[node name="Hearts" type="HBoxContainer" parent="." unique_id=1562409130]
+offset_left = 390.0
+offset_top = 74.0
+offset_right = 820.0
+offset_bottom = 118.0
+theme_override_constants/separation = 8
+
+[node name="Heart01" type="Label" parent="Hearts" unique_id=1684442118]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.24, 0.22, 1)
+theme_override_font_sizes/font_size = 24
+text = "♥"
+
+[node name="Heart02" type="Label" parent="Hearts" unique_id=693521039]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.24, 0.22, 1)
+theme_override_font_sizes/font_size = 24
+text = "♥"
+
+[node name="Heart03" type="Label" parent="Hearts" unique_id=589744403]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.24, 0.22, 1)
+theme_override_font_sizes/font_size = 24
+text = "♥"
+
+[node name="Heart04" type="Label" parent="Hearts" unique_id=2055696777]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.24, 0.22, 1)
+theme_override_font_sizes/font_size = 24
+text = "♥"
+
+[node name="Heart05" type="Label" parent="Hearts" unique_id=1220525575]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.24, 0.22, 1)
+theme_override_font_sizes/font_size = 24
+text = "♥"
+
+[node name="Heart06" type="Label" parent="Hearts" unique_id=1735437305]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.24, 0.22, 1)
+theme_override_font_sizes/font_size = 24
+text = "♥"
+
+[node name="Heart07" type="Label" parent="Hearts" unique_id=579073303]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.24, 0.22, 1)
+theme_override_font_sizes/font_size = 24
+text = "♥"
+
+[node name="Heart08" type="Label" parent="Hearts" unique_id=839903137]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.24, 0.22, 1)
+theme_override_font_sizes/font_size = 24
+text = "♥"
+
+[node name="Heart09" type="Label" parent="Hearts" unique_id=1028196517]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.24, 0.22, 1)
+theme_override_font_sizes/font_size = 24
+text = "♥"
+
+[node name="Heart10" type="Label" parent="Hearts" unique_id=2048043839]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.24, 0.22, 1)
+theme_override_font_sizes/font_size = 24
+text = "♥"
+
+[node name="HintLabel" type="Label" parent="." unique_id=256076186]
+offset_left = 42.0
+offset_top = 1028.0
+offset_right = 1878.0
+offset_bottom = 1064.0
+theme_override_colors/font_color = Color(0.92, 0.96, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "W/S：上下移动  |  鼠标左键：线性加速  |  鼠标右键：线性减速  |  E：时间爆发  |  R：重开  |  Esc：暂停"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="PatternLabel" type="Label" parent="." unique_id=106477573]
+modulate = Color(1, 1, 1, 0)
+offset_left = 660.0
+offset_top = 96.0
+offset_right = 1260.0
+offset_bottom = 150.0
+theme_override_colors/font_color = Color(1, 0.86, 0.55, 1)
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="OverlayLabel" type="Label" parent="." unique_id=1963662409]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.88, 0.96, 1, 1)
+theme_override_font_sizes/font_size = 38
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="ComboUI" type="VBoxContainer" parent="." unique_id=538037860]
+custom_minimum_size = Vector2(400, 55)
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+grow_horizontal = 2
+theme_override_constants/separation = 4
+
+[node name="ComboLabel" type="Label" parent="ComboUI" unique_id=1287943477]
+layout_mode = 2
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_constants/shadow_outline_size = 2
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+
+[node name="ComboProgressBar" type="ProgressBar" parent="ComboUI" unique_id=617239063]
+custom_minimum_size = Vector2(400, 10)
+layout_mode = 2
+theme_override_styles/background = ExtResource("1_bg")
+theme_override_styles/fill = ExtResource("2_fill")
+max_value = 2.2
+show_percentage = false
+
+[node name="NearDeathOverlay" type="ColorRect" parent="." unique_id=235291718]
+visible = false
+material = ExtResource("3_material")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
