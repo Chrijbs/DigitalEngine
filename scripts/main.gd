@@ -1025,7 +1025,7 @@ func _get_gravity_slingshot_multiplier() -> float:
 
 func _update_entities(delta: float, scroll_speed: float, normal_scroll_speed: float) -> void:
 	var is_slow_mode := active_mode == SpeedMode.SLOW
-	var can_absorb_time_shards := is_slow_mode or _can_boost_absorb_time_shards()
+	var can_absorb_time_shards := is_slow_mode or fever_active or _can_boost_absorb_time_shards()
 
 	var active_entities = entity_container.get_children()
 
