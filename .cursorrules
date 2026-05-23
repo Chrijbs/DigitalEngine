@@ -1,0 +1,41 @@
+# Godot Development & Agent Rules for Time Throttle Traverse
+
+You are a coding agent working on the "Time Throttle Traverse" Godot 4.6 game project.
+Before making any changes, read and follow these rules.
+
+## 1. Project & Workspace Context
+- **Root Directory**: `d:/Projects/CAA/DigitalEngine/IndieGame/digital-engine`
+- **Godot Version**: Godot 4.6
+- **Godot Executable**: `D:/Godot/4.6/Godot_v4.6-stable_win64.exe`
+
+## 2. Decoupled Architecture (CRITICAL)
+The `main.gd` script has been heavily refactored and decoupled from a monolith to a coordinator.
+- **Do NOT add new gameplay logic directly to `main.gd`**.
+- All gameplay mechanics must be written in their respective manager nodes under `res://scripts/gameplay/`:
+  - `SpawnDirector`: Handles enemy formations, coin patterns, and item spawns.
+  - `RewardManager`: Handles score, combos, and fever mode.
+  - `TimeController`: Coordinates speed modes (Slow, Normal, Fast) and game clock rates.
+  - `DeathWallController`: Manages the warning/danger wall moving from the left.
+  - `CollisionRewardResolver`: Resolves player hits, grazes, collectible pickups, chain explosions, and time bursts.
+  - `FXController`: Handles particle spawning, sound queues, visual flashes, and screen shakes.
+
+## 3. Global Singletons & Autoloads
+- `EffectsManager`: Global Autoload for combining camera shakes and hit-stops.
+- `/root/Progression`: Meta upgrade and progression save state loader. Accessible in `main.gd` via `_progression()`.
+
+## 4. Reflection Compatibility Wrappers
+- The debug cheat console (`cheat_console.gd`) calls reflection-based methods on `main.gd` using `.call()`.
+- Do NOT delete or break the compatibility wrappers at the bottom of `main.gd` (e.g. `_add_floaty_text`, `_trigger_time_burst`, `_select_next_formation`). Forward them to their decentralized managers.
+
+## 5. Visual/Resource Modification Guardrails
+- **DO NOT Edit TSCN/TRES Directly**: Do not write raw text edits to `.tscn` or `.tres` files. Directly modifying them can corrupt UIDs, internal sub-resource indices, and scene dependencies. Always route these changes through the corresponding MCP tools (`scene_*`, `resource_*`).
+
+## 6. Verification
+- Validate compile correctness by running headlessly before committing:
+  `D:/Godot/4.6/Godot_v4.6-stable_win64.exe --path d:/Projects/CAA/DigitalEngine/IndieGame/digital-engine --headless --quit-after 120 res://scenes/main.tscn`
+
+## 7. Git & Version Control Guidelines
+- **Conventional Commits**: Use the Conventional Commits format (e.g., `feat(spawn): ...`, `fix(main): ...`, `refactor(time): ...`).
+- **Atomic & Clean Commits**: Make small, incremental, and descriptive commits. Commit immediately after completing and verifying a refactoring phase or fixing a bug.
+- **Validate Before Commit**: Never commit code that breaks compilation. Always run the headless check before executing `git commit`.
+- **Git Checkpoints**: Verify that the git status is clean before using scene modification tools to prevent unmanageable `.tscn` merge conflicts.
