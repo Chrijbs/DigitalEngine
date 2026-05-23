@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="TimeConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/time_config.gd" id="1_time"]
+
+[resource]
+script = ExtResource("1_time")
+start_time_seconds = 60.0
+slow_timer_rate = 2.0
+fast_timer_rate = 0.45
+max_time_seconds = 120.0
+time_throttle_acceleration = 2.8
+time_throttle_return_speed = 2.2
+fast_launch_acceleration = 2.4
+fast_launch_max_speed = 1.75
+brake_force = 5.6
+throttle_coast_drag = 2.4
+brake_forward_drift_speed = 400.0
+brake_forward_drift_decay = 600.0

@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="RunBalanceConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/run_balance_config.gd" id="1_rb"]
+
+[resource]
+script = ExtResource("1_rb")
+base_scroll_speed = 360.0
+slow_world_scale = 0.52
+fast_world_scale = 3.0
+slow_score_multiplier = 0.45
+fast_score_multiplier = 3.0
+collision_penalty_seconds = 12.0
+time_shard_bonus_seconds = 2.0
+time_shard_bonus_reduction_per_skill = 0.5
+time_shard_min_bonus_seconds = 0.5
+boost_gate_bonus_seconds = 0.5
+fast_collision_penalty_multiplier = 1.85
+slow_collision_penalty_multiplier = 0.9
+near_miss_gap = 22.0
+normal_graze_distance = 38.0
+slow_graze_distance = 64.0
+near_miss_score = 90.0
+near_miss_fast_time_bonus = 0.1
+fast_combo_time_refund_per_stack = 0.045
+perfect_column_time_bonus = 0.22
+base_score_per_second = 28.0
+gravity_resistance = 0.5
+gravity_slingshot_multiplier = 1.0
+combo_window_seconds = 2.2
+combo_bonus_per_stack = 0.16
+max_combo_stacks = 12
+unstable_explosion_radius = 190.0
+unstable_explosion_score = 650.0
+fast_overdrive_threshold = 0.72
+fast_overdrive_grace = 1.25
+fast_overdrive_damage_per_second = 4.5
+fast_overdrive_hitbox_scale = 0.22
+boost_burst_threshold = 0.68
+evolution_score_step = 100000.0
+evolution_max_stages = 3
+reset_progression_on_start = true
+initial_currency_override = -1
+play_area_margin_left = 96.0
+play_area_margin_right = 96.0
+play_area_top = 180.0
+play_area_bottom_margin = 110.0
+hazard_texture_scale = 1.15
+time_shard_visual_size = Vector2(42, 42)
+boost_gate_visual_size = Vector2(54, 54)
+speed_effect_visual_size = Vector2(42, 42)

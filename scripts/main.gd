@@ -34,152 +34,144 @@ const PARTICLES_GRAZE_SCENE := preload("res://scenes/ui/particles_graze.tscn")
 
 
 
-@export_group("时间")
-@export var start_time_seconds := 60.0
-@export var slow_timer_rate := 2.0
-@export var fast_timer_rate := 0.45
-@export var max_time_seconds := 120.0
-@export var time_throttle_acceleration := 2.8
-@export var time_throttle_return_speed := 2.2
-@export var fast_launch_acceleration := 2.4
-@export var fast_launch_max_speed := 1.75
-@export var brake_force := 5.6
-@export var throttle_coast_drag := 2.4
-@export var brake_forward_drift_speed := 400.0
-@export var brake_forward_drift_decay := 600.0
+@export_group("Configs")
+@export var run_balance: RunBalanceConfig
+@export var time_config: TimeConfig
+@export var coin_config: CoinConfig
+@export var fever_config: FeverConfig
+@export var death_wall_config: DeathWallConfig
+@export var spawn_config: SpawnConfig
 
-@export_group("速度模式")
-@export var base_scroll_speed := 360.0
-@export var slow_world_scale := 0.52
-@export var fast_world_scale := 3
-@export var slow_score_multiplier := 0.45
-@export var fast_score_multiplier := 3.0
+# Backing variables initialized in _ready from configs
+var start_time_seconds := 60.0
+var slow_timer_rate := 2.0
+var fast_timer_rate := 0.45
+var max_time_seconds := 120.0
+var time_throttle_acceleration := 2.8
+var time_throttle_return_speed := 2.2
+var fast_launch_acceleration := 2.4
+var fast_launch_max_speed := 1.75
+var brake_force := 5.6
+var throttle_coast_drag := 2.4
+var brake_forward_drift_speed := 400.0
+var brake_forward_drift_decay := 600.0
 
-@export_group("碰撞与奖励")
-@export var collision_penalty_seconds := 12.0
-@export var time_shard_bonus_seconds := 2.0
-@export var time_shard_bonus_reduction_per_skill := 0.5
-@export var time_shard_min_bonus_seconds := 0.5
-@export var boost_gate_bonus_seconds := 0.5
-@export var fast_collision_penalty_multiplier := 1.85
-@export var slow_collision_penalty_multiplier := 0.9
-@export var near_miss_gap := 22.0
-@export var normal_graze_distance := 38.0
-@export var slow_graze_distance := 64.0
-@export var near_miss_score := 90.0
-@export var near_miss_fast_time_bonus := 0.1
-@export var time_shard_spawn_min := 3.2
-@export var time_shard_spawn_max := 4.8
-@export var time_shard_edge_bias := 0.7
-@export var fast_combo_time_refund_per_stack := 0.045
-@export var perfect_column_time_bonus := 0.22
+var base_scroll_speed := 360.0
+var slow_world_scale := 0.52
+var fast_world_scale := 3.0
+var slow_score_multiplier := 0.45
+var fast_score_multiplier := 3.0
 
-@export_group("得分")
-@export var base_score_per_second := 28.0
+var collision_penalty_seconds := 12.0
+var time_shard_bonus_seconds := 2.0
+var time_shard_bonus_reduction_per_skill := 0.5
+var time_shard_min_bonus_seconds := 0.5
+var boost_gate_bonus_seconds := 0.5
+var fast_collision_penalty_multiplier := 1.85
+var slow_collision_penalty_multiplier := 0.9
+var near_miss_gap := 22.0
+var normal_graze_distance := 38.0
+var slow_graze_distance := 64.0
+var near_miss_score := 90.0
+var near_miss_fast_time_bonus := 0.1
+var time_shard_spawn_min := 3.2
+var time_shard_spawn_max := 4.8
+var time_shard_edge_bias := 0.7
+var fast_combo_time_refund_per_stack := 0.045
+var perfect_column_time_bonus := 0.22
 
-@export_group("Coins")
-@export var coin_base_value := 1
-@export var coin_score_value := 35.0
-@export var coin_magnet_range := 160.0
-@export var coin_magnet_speed_multiplier := 1.0
-@export var coin_burst_speed_range := Vector2(260.0, 620.0)
-@export var coin_burst_magnet_delay := 0.42
-@export var fast_graze_coin_min := 4
-@export var fast_graze_coin_max := 7
-@export var max_combo_coin_bonus := 7
-@export var unstable_kill_coin_amount := 1
-@export var coin_pattern_spawn_min := 4.6
-@export var coin_pattern_spawn_max := 7.2
-@export var coin_pattern_amount := 9
-@export var coin_pattern_min_time := 3.0
-@export var coin_pattern_spacing := Vector2(46.0, 42.0)
-@export var coin_collect_pitch_base := 1.0
-@export var coin_collect_pitch_step := 0.06
-@export var coin_collect_pitch_max := 1.75
-@export var coin_text_color := Color(1.0, 0.86, 0.24)
+var base_score_per_second := 28.0
 
-@export_group("Fever")
-@export var fever_enter_combo_stacks := 12
-@export var fever_exit_combo_stacks := 10
-@export var fever_min_duration := 3.0
-@export var fever_coin_multiplier := 2.0
-@export var fever_score_multiplier := 1.25
-@export var fever_coin_magnet_bonus := 120.0
-@export var fever_coin_magnet_speed_multiplier := 1.4
-@export var fever_coin_pattern_interval := 1.15
-@export var fever_coin_pattern_amount := 8
-@export var fever_text_color := Color(1.0, 0.72, 0.18)
-@export_range(0.0, 1.0, 0.01) var fever_overlay_alpha := 0.22
-@export var fever_speed_line_count := 28
-@export var fever_speed_line_alpha := 0.42
-@export var fever_exit_throttle := 0.0
+var coin_base_value := 1
+var coin_score_value := 35.0
+var coin_magnet_range := 160.0
+var coin_magnet_speed_multiplier := 1.0
+var coin_burst_speed_range := Vector2(260.0, 620.0)
+var coin_burst_magnet_delay := 0.42
+var fast_graze_coin_min := 4
+var fast_graze_coin_max := 7
+var max_combo_coin_bonus := 7
+var unstable_kill_coin_amount := 1
+var coin_pattern_spawn_min := 4.6
+var coin_pattern_spawn_max := 7.2
+var coin_pattern_amount := 9
+var coin_pattern_min_time := 3.0
+var coin_pattern_spacing := Vector2(46.0, 42.0)
+var coin_collect_pitch_base := 1.0
+var coin_collect_pitch_step := 0.06
+var coin_collect_pitch_max := 1.75
+var coin_text_color := Color(1.0, 0.86, 0.24)
 
-@export_group("Gravity Holes")
-@export_range(0.0, 0.9, 0.01) var gravity_resistance := 0.0
-@export var gravity_slingshot_multiplier := 1.0
+var fever_enter_combo_stacks := 12
+var fever_exit_combo_stacks := 10
+var fever_min_duration := 3.0
+var fever_coin_multiplier := 2.0
+var fever_score_multiplier := 1.25
+var fever_coin_magnet_bonus := 120.0
+var fever_coin_magnet_speed_multiplier := 1.4
+var fever_coin_pattern_interval := 1.15
+var fever_coin_pattern_amount := 8
+var fever_text_color := Color(1.0, 0.72, 0.18)
+var fever_overlay_alpha := 0.22
+var fever_speed_line_count := 28
+var fever_speed_line_alpha := 0.42
+var fever_exit_throttle := 0.0
 
-@export_group("连锁")
-@export var combo_window_seconds := 2.2
-@export var combo_bonus_per_stack := 0.16
-@export var max_combo_stacks := 12
-@export var unstable_explosion_radius := 190.0
-@export var unstable_explosion_score := 650.0
+var gravity_resistance := 0.0
+var gravity_slingshot_multiplier := 1.0
 
-@export_group("生成与难度")
-@export var difficulty_speed_growth := 0.024
-@export var hazard_width_range := Vector2(70.0, 118.0)
-@export var hazard_height_range := Vector2(34.0, 62.0)
-@export var hazard_speed_factor_range := Vector2(0.88, 1.18)
-@export var formation_spawn_gap_min := 2.15
-@export var formation_spawn_gap_max := 3.25
-@export var formation_gap_difficulty_reduction := 0.009
-@export var formation_min_cooldown := 0.95
-@export var skill_formation_gap_reduction_per_pick := 0.3
-@export var formation_lane_jitter := 0.0
-@export var formation_column_jitter := 0.0
-@export var skill_enemy_speed_increase_per_pick := 0.28
-@export var skill_enemy_speed_max_multiplier := 1.55
-@export var skill_timer_rate_increase_per_pick := 0.5
-@export var skill_timer_rate_max_multiplier := 3.0
+var combo_window_seconds := 2.2
+var combo_bonus_per_stack := 0.16
+var max_combo_stacks := 12
+var unstable_explosion_radius := 190.0
+var unstable_explosion_score := 650.0
 
-@export_group("激光墙")
-@export var death_wall_slow_advance_speed := 72.0
-@export var death_wall_normal_advance_speed := 10.0
-@export var death_wall_fast_retreat_speed := 175.0
-@export var death_wall_contact_grace := 0.85
-@export var death_wall_damage_per_second := 3.0
-@export var death_wall_start_offset := 110.0
-@export var skill_death_wall_speed_increase_per_pick := 0.36
-@export var skill_death_wall_speed_max_multiplier := 1.75
+var difficulty_speed_growth := 0.024
+var hazard_width_range := Vector2(70.0, 118.0)
+var hazard_height_range := Vector2(34.0, 62.0)
+var hazard_speed_factor_range := Vector2(0.88, 1.18)
+var formation_spawn_gap_min := 2.15
+var formation_spawn_gap_max := 3.25
+var formation_gap_difficulty_reduction := 0.009
+var formation_min_cooldown := 0.95
+var skill_formation_gap_reduction_per_pick := 0.3
+var formation_lane_jitter := 0.0
+var formation_column_jitter := 0.0
+var skill_enemy_speed_increase_per_pick := 0.28
+var skill_enemy_speed_max_multiplier := 1.55
+var skill_timer_rate_increase_per_pick := 0.5
+var skill_timer_rate_max_multiplier := 3.0
 
-@export_group("高速过载")
-@export var fast_overdrive_threshold := 0.72
-@export var fast_overdrive_grace := 1.25
-@export var fast_overdrive_damage_per_second := 4.5
-@export var fast_overdrive_hitbox_scale := 0.22
-@export var boost_burst_threshold := 0.68
+var death_wall_slow_advance_speed := 72.0
+var death_wall_normal_advance_speed := 10.0
+var death_wall_fast_retreat_speed := 175.0
+var death_wall_contact_grace := 0.85
+var death_wall_damage_per_second := 3.0
+var death_wall_start_offset := 110.0
+var skill_death_wall_speed_increase_per_pick := 0.36
+var skill_death_wall_speed_max_multiplier := 1.75
 
-@export_group("局内进化")
-@export var evolution_score_step := 100000.0
-@export var evolution_max_stages := 3
+var fast_overdrive_threshold := 0.72
+var fast_overdrive_grace := 1.25
+var fast_overdrive_damage_per_second := 4.5
+var fast_overdrive_hitbox_scale := 0.22
+var boost_burst_threshold := 0.68
 
-@export_group("局外成长调试")
-## Turn on and run once to clear the saved meta progression. The flag resets itself in the editor.
-@export var reset_progression_on_start := false
-## -1 means read saved currency. 0 or higher overrides currency in memory for this launch only.
-@export_range(-1, 999999, 1) var initial_currency_override := -1
+var evolution_score_step := 100000.0
+var evolution_max_stages := 3
 
-@export_group("游戏区域")
-@export var play_area_margin_left := 96.0
-@export var play_area_margin_right := 96.0
-@export var play_area_top := 180.0
-@export var play_area_bottom_margin := 110.0
+var reset_progression_on_start := false
+var initial_currency_override := -1
 
-@export_group("视觉尺寸")
-@export var hazard_texture_scale := 1.15
-@export var time_shard_visual_size := Vector2(42.0, 42.0)
-@export var boost_gate_visual_size := Vector2(54.0, 54.0)
-@export var speed_effect_visual_size := Vector2(42.0, 42.0)
+var play_area_margin_left := 96.0
+var play_area_margin_right := 96.0
+var play_area_top := 180.0
+var play_area_bottom_margin := 110.0
+
+var hazard_texture_scale := 1.15
+var time_shard_visual_size := Vector2(42.0, 42.0)
+var boost_gate_visual_size := Vector2(54.0, 54.0)
+var speed_effect_visual_size := Vector2(42.0, 42.0)
 
 @export_group("素材")
 @export var background_texture: Texture2D
@@ -197,11 +189,17 @@ var god_mode := false
 var cheat_console: CanvasLayer = null
 
 var time_left := start_time_seconds
-var score := 0.0
+var score: float:
+	get: return reward_manager.score if reward_manager != null else 0.0
+	set(value): if reward_manager != null: reward_manager.score = value
 var best_score := 0
 var survival_time := 0.0
-var combo_stacks := 0
-var combo_timer := 0.0
+var combo_stacks: int:
+	get: return reward_manager.combo_stacks if reward_manager != null else 0
+	set(value): if reward_manager != null: reward_manager.combo_stacks = value
+var combo_timer: float:
+	get: return reward_manager.combo_timer if reward_manager != null else 0.0
+	set(value): if reward_manager != null: reward_manager.combo_timer = value
 var throttle_velocity := 0.0
 
 var player_position: Vector2:
@@ -290,11 +288,19 @@ var evolution_choices: Array = []
 var available_equipment: Array = []
 var selected_equipment: Array = []
 var run_modifiers
-var earned_currency_this_run := 0
-var run_coins_collected := 0
+var earned_currency_this_run: int:
+	get: return reward_manager.run_coins_collected if reward_manager != null else 0
+	set(value): if reward_manager != null: reward_manager.run_coins_collected = value
+var run_coins_collected: int:
+	get: return reward_manager.run_coins_collected if reward_manager != null else 0
+	set(value): if reward_manager != null: reward_manager.run_coins_collected = value
 var run_recorded := false
-var fever_active := false
-var fever_elapsed := 0.0
+var fever_active: bool:
+	get: return reward_manager.fever_active if reward_manager != null else false
+	set(value): if reward_manager != null: reward_manager.fever_active = value
+var fever_elapsed: float:
+	get: return reward_manager.fever_elapsed if reward_manager != null else 0.0
+	set(value): if reward_manager != null: reward_manager.fever_elapsed = value
 var fever_coin_pattern_timer := 0.0
 var coin_pattern_timer := 4.0
 var coin_collect_pitch_steps := 0
@@ -311,6 +317,8 @@ var hit_flash_time := 0.0
 @onready var player: Player = $Player
 @onready var hud: HUD = $HUD
 @onready var entity_container: Node2D = $EntityContainer
+@onready var spawn_director: SpawnDirector = $SpawnDirector
+@onready var reward_manager: RewardManager = $RewardManager
 
 @onready var default_font: Font = hud.time_label.get_theme_font(&"font")
 
@@ -341,11 +349,11 @@ var entities: Array:
 
 func _ready() -> void:
 	rng.randomize()
+	_init_configs()
 	_apply_progression_reset()
 	_apply_initial_currency_override()
 	_capture_base_values()
 	_load_best_score()
-	_init_formations()
 
 	if player != null and player.texture == null:
 		player.texture = player_texture
@@ -359,8 +367,171 @@ func _ready() -> void:
 		hud.summary_restart_requested.connect(_on_summary_restart_requested)
 		hud.summary_meta_requested.connect(_on_summary_meta_requested)
 
+	if reward_manager != null:
+		reward_manager.fever_started.connect(_on_fever_started)
+		reward_manager.fever_ended.connect(_on_fever_ended)
+
+	if spawn_director != null:
+		spawn_director.entity_spawned.connect(_on_entity_spawned)
+		spawn_director.pattern_announced.connect(_on_pattern_announced)
+		spawn_director.particle_spawned.connect(_on_particle_spawned)
+
 	_reset_run(true)
 	_open_preparation()
+
+func _init_configs() -> void:
+	if run_balance != null:
+		base_score_per_second = run_balance.base_score_per_second
+		collision_penalty_seconds = run_balance.collision_penalty_seconds
+		time_shard_bonus_seconds = run_balance.time_shard_bonus_seconds
+		time_shard_bonus_reduction_per_skill = run_balance.time_shard_bonus_reduction_per_skill
+		time_shard_min_bonus_seconds = run_balance.time_shard_min_bonus_seconds
+		boost_gate_bonus_seconds = run_balance.boost_gate_bonus_seconds
+		fast_collision_penalty_multiplier = run_balance.fast_collision_penalty_multiplier
+		slow_collision_penalty_multiplier = run_balance.slow_collision_penalty_multiplier
+		near_miss_gap = run_balance.near_miss_gap
+		normal_graze_distance = run_balance.normal_graze_distance
+		slow_graze_distance = run_balance.slow_graze_distance
+		near_miss_score = run_balance.near_miss_score
+		near_miss_fast_time_bonus = run_balance.near_miss_fast_time_bonus
+		fast_combo_time_refund_per_stack = run_balance.fast_combo_time_refund_per_stack
+		perfect_column_time_bonus = run_balance.perfect_column_time_bonus
+		gravity_resistance = run_balance.gravity_resistance
+		gravity_slingshot_multiplier = run_balance.gravity_slingshot_multiplier
+		combo_window_seconds = run_balance.combo_window_seconds
+		combo_bonus_per_stack = run_balance.combo_bonus_per_stack
+		max_combo_stacks = run_balance.max_combo_stacks
+		unstable_explosion_radius = run_balance.unstable_explosion_radius
+		unstable_explosion_score = run_balance.unstable_explosion_score
+		fast_overdrive_threshold = run_balance.fast_overdrive_threshold
+		fast_overdrive_grace = run_balance.fast_overdrive_grace
+		fast_overdrive_damage_per_second = run_balance.fast_overdrive_damage_per_second
+		fast_overdrive_hitbox_scale = run_balance.fast_overdrive_hitbox_scale
+		boost_burst_threshold = run_balance.boost_burst_threshold
+		evolution_score_step = run_balance.evolution_score_step
+		evolution_max_stages = run_balance.evolution_max_stages
+		reset_progression_on_start = run_balance.reset_progression_on_start
+		initial_currency_override = run_balance.initial_currency_override
+		play_area_margin_left = run_balance.play_area_margin_left
+		play_area_margin_right = run_balance.play_area_margin_right
+		play_area_top = run_balance.play_area_top
+		play_area_bottom_margin = run_balance.play_area_bottom_margin
+		hazard_texture_scale = run_balance.hazard_texture_scale
+		time_shard_visual_size = run_balance.time_shard_visual_size
+		boost_gate_visual_size = run_balance.boost_gate_visual_size
+		speed_effect_visual_size = run_balance.speed_effect_visual_size
+		slow_world_scale = run_balance.slow_world_scale
+		fast_world_scale = run_balance.fast_world_scale
+		slow_score_multiplier = run_balance.slow_score_multiplier
+		fast_score_multiplier = run_balance.fast_score_multiplier
+		base_scroll_speed = run_balance.base_scroll_speed
+
+	if time_config != null:
+		start_time_seconds = time_config.start_time_seconds
+		slow_timer_rate = time_config.slow_timer_rate
+		fast_timer_rate = time_config.fast_timer_rate
+		max_time_seconds = time_config.max_time_seconds
+		time_throttle_acceleration = time_config.time_throttle_acceleration
+		time_throttle_return_speed = time_config.time_throttle_return_speed
+		fast_launch_acceleration = time_config.fast_launch_acceleration
+		fast_launch_max_speed = time_config.fast_launch_max_speed
+		brake_force = time_config.brake_force
+		throttle_coast_drag = time_config.throttle_coast_drag
+		brake_forward_drift_speed = time_config.brake_forward_drift_speed
+		brake_forward_drift_decay = time_config.brake_forward_drift_decay
+
+	if coin_config != null:
+		coin_base_value = coin_config.coin_base_value
+		coin_score_value = coin_config.coin_score_value
+		coin_magnet_range = coin_config.coin_magnet_range
+		coin_magnet_speed_multiplier = coin_config.coin_magnet_speed_multiplier
+		coin_burst_speed_range = coin_config.coin_burst_speed_range
+		coin_burst_magnet_delay = coin_config.coin_burst_magnet_delay
+		fast_graze_coin_min = coin_config.fast_graze_coin_min
+		fast_graze_coin_max = coin_config.fast_graze_coin_max
+		max_combo_coin_bonus = coin_config.max_combo_coin_bonus
+		unstable_kill_coin_amount = coin_config.unstable_kill_coin_amount
+		coin_pattern_spawn_min = coin_config.coin_pattern_spawn_min
+		coin_pattern_spawn_max = coin_config.coin_pattern_spawn_max
+		coin_pattern_amount = coin_config.coin_pattern_amount
+		coin_pattern_min_time = coin_config.coin_pattern_min_time
+		coin_pattern_spacing = coin_config.coin_pattern_spacing
+		coin_collect_pitch_base = coin_config.coin_collect_pitch_base
+		coin_collect_pitch_step = coin_config.coin_collect_pitch_step
+		coin_collect_pitch_max = coin_config.coin_collect_pitch_max
+		coin_text_color = coin_config.coin_text_color
+
+	if fever_config != null:
+		fever_enter_combo_stacks = fever_config.fever_enter_combo_stacks
+		fever_exit_combo_stacks = fever_config.fever_exit_combo_stacks
+		fever_min_duration = fever_config.fever_min_duration
+		fever_coin_multiplier = fever_config.fever_coin_multiplier
+		fever_score_multiplier = fever_config.fever_score_multiplier
+		fever_coin_magnet_bonus = fever_config.fever_coin_magnet_bonus
+		fever_coin_magnet_speed_multiplier = fever_config.fever_coin_magnet_speed_multiplier
+		fever_coin_pattern_interval = fever_config.fever_coin_pattern_interval
+		fever_coin_pattern_amount = fever_config.fever_coin_pattern_amount
+		fever_text_color = fever_config.fever_text_color
+		fever_overlay_alpha = fever_config.fever_overlay_alpha
+		fever_speed_line_count = fever_config.fever_speed_line_count
+		fever_speed_line_alpha = fever_config.fever_speed_line_alpha
+		fever_exit_throttle = fever_config.fever_exit_throttle
+
+	if death_wall_config != null:
+		death_wall_slow_advance_speed = death_wall_config.death_wall_slow_advance_speed
+		death_wall_normal_advance_speed = death_wall_config.death_wall_normal_advance_speed
+		death_wall_fast_retreat_speed = death_wall_config.death_wall_fast_retreat_speed
+		death_wall_contact_grace = death_wall_config.death_wall_contact_grace
+		death_wall_damage_per_second = death_wall_config.death_wall_damage_per_second
+		death_wall_start_offset = death_wall_config.death_wall_start_offset
+		skill_death_wall_speed_increase_per_pick = death_wall_config.skill_death_wall_speed_increase_per_pick
+		skill_death_wall_speed_max_multiplier = death_wall_config.skill_death_wall_speed_max_multiplier
+
+	if spawn_config != null:
+		difficulty_speed_growth = spawn_config.difficulty_speed_growth
+		hazard_width_range = spawn_config.hazard_width_range
+		hazard_height_range = spawn_config.hazard_height_range
+		hazard_speed_factor_range = spawn_config.hazard_speed_factor_range
+		formation_spawn_gap_min = spawn_config.formation_spawn_gap_min
+		formation_spawn_gap_max = spawn_config.formation_spawn_gap_max
+		formation_gap_difficulty_reduction = spawn_config.formation_gap_difficulty_reduction
+		formation_min_cooldown = spawn_config.formation_min_cooldown
+		skill_formation_gap_reduction_per_pick = spawn_config.skill_formation_gap_reduction_per_pick
+		formation_lane_jitter = spawn_config.formation_lane_jitter
+		formation_column_jitter = spawn_config.formation_column_jitter
+		skill_enemy_speed_increase_per_pick = spawn_config.skill_enemy_speed_increase_per_pick
+		skill_enemy_speed_max_multiplier = spawn_config.skill_enemy_speed_max_multiplier
+		skill_timer_rate_increase_per_pick = spawn_config.skill_timer_rate_increase_per_pick
+		skill_timer_rate_max_multiplier = spawn_config.skill_timer_rate_max_multiplier
+		time_shard_spawn_min = spawn_config.time_shard_spawn_min
+		time_shard_spawn_max = spawn_config.time_shard_spawn_max
+		time_shard_edge_bias = spawn_config.time_shard_edge_bias
+
+func _on_entity_spawned(entity: Node2D) -> void:
+	entity_container.add_child(entity)
+	if entity.has_signal("collected"):
+		entity.collected.connect(func(): _on_collectible_collected(entity))
+
+func _on_pattern_announced(pattern_name: String, duration: float) -> void:
+	current_formation_name = pattern_name
+	if hud != null:
+		hud.update_pattern_label(pattern_name, 1.0)
+	pattern_announcement_timer = duration
+
+func _on_particle_spawned(pos: Vector2, vel: Vector2, color: Color, life: float) -> void:
+	_spawn_particle(pos, vel, color, life)
+
+func _on_fever_started() -> void:
+	time_throttle = 1.0
+	throttle_velocity = fast_launch_max_speed
+	fast_overdrive_time = 0.0
+	active_mode = SpeedMode.FAST
+	_add_floaty_text("FEVER", player_position, fever_text_color)
+	_pulse(0.42, 18.0)
+
+func _on_fever_ended() -> void:
+	time_throttle = clampf(fever_exit_throttle, -1.0, 1.0)
+	throttle_velocity = 0.0
 
 func _process(delta: float) -> void:
 	if preparation_active or tutorial_active or paused or game_over or evolution_pending:

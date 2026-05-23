@@ -1,0 +1,195 @@
+class_name RewardManager
+extends Node
+
+signal score_changed(new_score: float)
+signal combo_changed(stacks: int, timer: float)
+signal coins_changed(coins: int)
+signal fever_state_changed(active: bool)
+signal fever_started()
+signal fever_ended()
+
+@export var config: RunBalanceConfig
+@export var coin_config: CoinConfig
+@export var fever_config: FeverConfig
+
+var score := 0.0:
+	set(value):
+		score = value
+		score_changed.emit(score)
+
+var run_coins_collected := 0:
+	set(value):
+		run_coins_collected = value
+		coins_changed.emit(run_coins_collected)
+
+var combo_stacks := 0:
+	set(value):
+		combo_stacks = value
+		combo_changed.emit(combo_stacks, combo_timer)
+
+var combo_timer := 0.0:
+	set(value):
+		combo_timer = value
+		combo_changed.emit(combo_stacks, combo_timer)
+
+var fever_active := false:
+	set(value):
+		if fever_active != value:
+			fever_active = value
+			fever_state_changed.emit(fever_active)
+			if fever_active:
+				fever_started.emit()
+			else:
+				fever_ended.emit()
+
+var fever_elapsed := 0.0
+var run_modifiers = null
+
+func reset() -> void:
+	score = 0.0
+	run_coins_collected = 0
+	combo_stacks = 0
+	combo_timer = 0.0
+	fever_active = false
+	fever_elapsed = 0.0
+
+func update(delta: float, active_mode: int) -> void:
+	# Update combo
+	if combo_stacks > 0:
+		var drain := delta
+		if active_mode == 0: # SLOW
+			drain *= 1.9
+		elif active_mode == 2: # FAST
+			drain *= 0.65
+
+		combo_timer -= drain
+		if combo_timer <= 0.0:
+			var window_secs := 2.2
+			if config != null:
+				window_secs = config.combo_window_seconds
+			
+			combo_stacks = maxi(0, combo_stacks - 1)
+			combo_timer = window_secs if combo_stacks > 0 else 0.0
+
+	# Update Fever state
+	var fever_enter_stacks := 12
+	if fever_config != null:
+		fever_enter_stacks = fever_config.fever_enter_combo_stacks
+
+	if fever_active:
+		fever_elapsed += delta
+		if fever_elapsed >= _get_fever_min_duration() and combo_stacks <= _get_fever_exit_combo_stacks():
+			fever_active = false
+	elif combo_stacks >= fever_enter_stacks:
+		fever_active = true
+
+func add_combo(amount: int) -> void:
+	var max_combo := 12
+	var window_secs := 2.2
+	if config != null:
+		max_combo = config.max_combo_stacks
+		window_secs = config.combo_window_seconds
+		
+	combo_stacks = mini(max_combo, combo_stacks + amount)
+	combo_timer = window_secs
+
+func break_combo() -> void:
+	combo_stacks = 0
+	combo_timer = 0.0
+
+func register_graze(is_slow: bool, is_fast: bool) -> void:
+	if is_slow:
+		add_combo(1)
+	score += (300.0 if is_slow else 190.0) * get_total_score_multiplier(1.0 if is_fast else (0.0 if not is_slow else -1.0))
+
+func register_time_shard_collected(time_throttle: float) -> void:
+	score += 260.0 * get_total_score_multiplier(time_throttle)
+	add_combo(1)
+
+func register_boost_gate_collected(time_throttle: float) -> void:
+	score += 500.0 * get_total_score_multiplier(time_throttle)
+	add_combo(2)
+
+func register_coin_collected(coin_value: int, time_throttle: float) -> void:
+	var collected_val := maxi(0, coin_value)
+	run_coins_collected += collected_val
+	var c_score_val := 35.0
+	if coin_config != null:
+		c_score_val = coin_config.coin_score_value
+	score += c_score_val * float(collected_val) * get_total_score_multiplier(time_throttle)
+
+func register_unstable_explosion(time_throttle: float) -> void:
+	var base_reward := 650.0
+	if config != null:
+		base_reward = config.unstable_explosion_score
+	score += base_reward * get_total_score_multiplier(time_throttle)
+
+func register_near_miss(is_fast: bool) -> void:
+	var miss_score := 90.0
+	if config != null:
+		miss_score = config.near_miss_score
+	score += miss_score * get_total_score_multiplier(1.0 if is_fast else 0.0)
+	if is_fast:
+		add_combo(1)
+
+func register_hazard_hit() -> void:
+	score = maxf(score - 120.0, 0.0)
+	break_combo()
+
+func get_combo_multiplier() -> float:
+	var bonus_per_stack := 0.16
+	if config != null:
+		bonus_per_stack = config.combo_bonus_per_stack
+	return 1.0 + float(combo_stacks) * bonus_per_stack
+
+func get_score_multiplier(time_throttle: float) -> float:
+	var slow_mult := 0.45
+	var fast_mult := 3.0
+	if config != null:
+		slow_mult = config.slow_score_multiplier
+		fast_mult = config.fast_score_multiplier
+		
+	if time_throttle > 0.0:
+		return lerpf(1.0, fast_mult, time_throttle)
+	if time_throttle < 0.0:
+		return lerpf(1.0, slow_mult, -time_throttle)
+	return 1.0
+
+func get_total_score_multiplier(time_throttle: float) -> float:
+	var fever_multiplier := 1.0
+	if fever_active:
+		if fever_config != null:
+			fever_multiplier = fever_config.fever_score_multiplier
+		else:
+			fever_multiplier = 1.25
+	return get_score_multiplier(time_throttle) * get_combo_multiplier() * fever_multiplier
+
+func get_coin_value_multiplier() -> float:
+	var progression_multiplier := 1.0
+	if run_modifiers != null and "coin_value_multiplier" in run_modifiers:
+		progression_multiplier = float(run_modifiers.coin_value_multiplier)
+		
+	var fever_bonus := 0.0
+	if run_modifiers != null and "fever_coin_multiplier_add" in run_modifiers:
+		fever_bonus = float(run_modifiers.fever_coin_multiplier_add)
+		
+	var fever_base := 2.0
+	if fever_config != null:
+		fever_base = fever_config.fever_coin_multiplier
+		
+	var active_fever_multiplier := fever_base + fever_bonus if fever_active else 1.0
+	return progression_multiplier * active_fever_multiplier
+
+func _get_fever_min_duration() -> float:
+	var base := 3.0
+	if fever_config != null:
+		base = fever_config.fever_min_duration
+	var bonus := float(run_modifiers.fever_min_duration_add) if run_modifiers != null and "fever_min_duration_add" in run_modifiers else 0.0
+	return maxf(0.0, base + bonus)
+
+func _get_fever_exit_combo_stacks() -> int:
+	var base := 10
+	if fever_config != null:
+		base = fever_config.fever_exit_combo_stacks
+	var tolerance := int(run_modifiers.fever_exit_combo_tolerance_add) if run_modifiers != null and "fever_exit_combo_tolerance_add" in run_modifiers else 0
+	return maxi(0, base - tolerance)
