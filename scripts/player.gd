@@ -11,6 +11,17 @@ class_name Player
 @export var visual_size := Vector2(64.0, 52.0)
 @export var texture: Texture2D
 
+@export_group("Flame Colors")
+@export var flame_glow_color := Color(1.0, 0.58, 0.12, 1.0)
+@export var flame_line_color := Color(1.0, 0.48, 0.08, 1.0)
+@export var flame_burst_flame_color := Color(1.0, 0.75, 0.22, 1.0)
+@export var flame_burst_circle_color := Color(1.0, 0.74, 0.22, 1.0)
+
+@export_group("Fever Flame")
+@export var fever_flame_hue_speed := 2.0
+@export var fever_flame_saturation := 0.85
+@export var fever_flame_value := 0.95
+
 var velocity := Vector2.ZERO
 var invulnerable_time: float:
 	get: return health_component.invulnerable_time if health_component != null else 0.0
@@ -38,6 +49,7 @@ var fast_overdrive_grace := 1.25
 var fast_overdrive_hitbox_scale := 0.22
 var boost_burst_threshold := 0.68
 var brake_forward_drift_decay := 300.0
+var fever_active := false
 
 func _ready() -> void:
 	var shader = load("res://scenes/ui/hit_flash.gdshader")
@@ -98,6 +110,7 @@ func reset(start_pos: Vector2) -> void:
 	time_throttle = 0.0
 	active_mode = 1
 	fast_overdrive_time = 0.0
+	fever_active = false
 	hit_flash_timer = 0.0
 	if hit_flash_material != null:
 		hit_flash_material.set_shader_parameter("flash_modifier", 0.0)
@@ -217,15 +230,32 @@ func _draw_boost_flame() -> void:
 	var burst := clampf((time_throttle - boost_burst_threshold) / maxf(0.01, 1.0 - boost_burst_threshold), 0.0, 1.0)
 	var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 45.0)
 
+	var glow_c: Color
+	var line_c: Color
+	var burst_flame_c: Color
+	var burst_circle_c: Color
+
+	if fever_active:
+		var base_hue := fmod(Time.get_ticks_msec() / 1000.0 * fever_flame_hue_speed, 1.0)
+		glow_c = Color.from_hsv(fmod(base_hue, 1.0), fever_flame_saturation, fever_flame_value)
+		line_c = Color.from_hsv(fmod(base_hue + 0.08, 1.0), fever_flame_saturation, fever_flame_value)
+		burst_flame_c = Color.from_hsv(fmod(base_hue + 0.16, 1.0), fever_flame_saturation, fever_flame_value)
+		burst_circle_c = Color.from_hsv(fmod(base_hue + 0.24, 1.0), fever_flame_saturation, fever_flame_value)
+	else:
+		glow_c = flame_glow_color
+		line_c = flame_line_color
+		burst_flame_c = flame_burst_flame_color
+		burst_circle_c = flame_burst_circle_color
+
 	if burst <= 0.0:
-		var glow := Color(1.0, 0.58, 0.12, 0.16 + 0.14 * charge)
+		var glow := Color(glow_c.r, glow_c.g, glow_c.b, glow_c.a * (0.16 + 0.14 * charge))
 		draw_circle(Vector2(-36.0, 0.0), 14.0 + 10.0 * charge + 3.0 * pulse, glow)
 		for i in range(3):
 			var length := 20.0 + charge * 34.0 + float(i) * 8.0
 			var y := -10.0 + float(i) * 10.0
-			draw_line(Vector2(-28.0, y), Vector2(-28.0 - length, y * 0.6), Color(1.0, 0.48, 0.08, 0.16 + 0.22 * charge), 3.0 + 2.0 * charge)
+			draw_line(Vector2(-28.0, y), Vector2(-28.0 - length, y * 0.6), Color(line_c.r, line_c.g, line_c.b, line_c.a * (0.16 + 0.22 * charge)), 3.0 + 2.0 * charge)
 	else:
-		var flame_color := Color(1.0, 0.75, 0.22)
+		var flame_color := Color(burst_flame_c.r, burst_flame_c.g, burst_flame_c.b)
 		for i in range(7):
 			var alpha := (0.34 - float(i) * 0.035) * (0.55 + burst * 0.75)
 			var length := 58.0 + burst * 82.0 + float(i) * 18.0
@@ -235,7 +265,7 @@ func _draw_boost_flame() -> void:
 			flame_color.a = alpha
 			draw_line(Vector2(-30.0 - i * 5.0, y_top), Vector2(-30.0 - length, y_top * 0.2), flame_color, 5.0 + burst * 4.0)
 			draw_line(Vector2(-30.0 - i * 5.0, y_bottom), Vector2(-30.0 - length, y_bottom * 0.2), flame_color, 5.0 + burst * 4.0)
-		draw_circle(Vector2(-46.0, 0.0), 20.0 + 9.0 * pulse, Color(1.0, 0.74, 0.22, 0.28 + 0.24 * burst))
+		draw_circle(Vector2(-46.0, 0.0), 20.0 + 9.0 * pulse, Color(burst_circle_c.r, burst_circle_c.g, burst_circle_c.b, burst_circle_c.a * (0.28 + 0.24 * burst)))
 
 func _draw_texture_centered(tex: Texture2D, center: Vector2, size: Vector2, rot: float, mod: Color) -> void:
 	draw_set_transform(center, rot, Vector2.ONE)

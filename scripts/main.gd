@@ -593,6 +593,7 @@ func _on_fever_started() -> void:
 	throttle_velocity = fast_launch_max_speed
 	fast_overdrive_time = 0.0
 	active_mode = SpeedMode.FAST
+	player.fever_active = true
 	if fx_controller != null:
 		fx_controller.add_floaty_text("FEVER", player_position, fever_text_color)
 		fx_controller.pulse(0.42, 18.0)
@@ -600,6 +601,7 @@ func _on_fever_started() -> void:
 func _on_fever_ended() -> void:
 	time_throttle = clampf(fever_exit_throttle, -1.0, 1.0)
 	throttle_velocity = 0.0
+	player.fever_active = false
 
 func _process(delta: float) -> void:
 	if preparation_active or tutorial_active or paused or game_over or evolution_pending:
