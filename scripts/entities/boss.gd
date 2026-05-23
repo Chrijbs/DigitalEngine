@@ -151,29 +151,36 @@ func _draw_entry_indicator() -> void:
 	var col := Color(1.0, 0.3, 0.1, 0.4)
 	var pulse := 0.6 + 0.4 * sin(Time.get_ticks_msec() / 120.0)
 	col.a *= pulse
-	draw_rect(Rect2(Vector2(position.x - 60, position.y - 120), Vector2(120, 240)), col, false, 3.0)
-	draw_string(ThemeDB.fallback_font, Vector2(position.x - 80, position.y - 140), "WARNING", HORIZONTAL_ALIGNMENT_CENTER, -1, 16, col)
+	draw_rect(Rect2(Vector2(-60.0, -120.0), Vector2(120.0, 240.0)), col, false, 3.0)
+	draw_string(ThemeDB.fallback_font, Vector2(-80.0, -140.0), "WARNING", HORIZONTAL_ALIGNMENT_CENTER, -1, 16, col)
 
 
 func _draw_boss_body() -> void:
-	# Default boss body — red diamond shape with core
+	# =================================================================
+	# ARTISTS: Modify this section to replace the placeholder rectangle
+	# with a custom Sprite2D, AnimatedSprite, or customized drawings.
+	# =================================================================
 	var half_w := graze_width * 0.4
 	var half_h := graze_height * 0.15
-	var body_rect := Rect2(Vector2(position.x - half_w, position.y - half_h), Vector2(half_w * 2.0, half_h * 2.0))
+	var body_rect := Rect2(Vector2(-half_w, -half_h), Vector2(half_w * 2.0, half_h * 2.0))
 	var body_color := Color(1.0, 1.0, 1.0, 1.0) if flash_timer > 0.0 else Color(0.85, 0.1, 0.1, 0.9)
+	
+	# Draw filled placeholder body
 	draw_rect(body_rect, body_color)
+	# Draw outline glow
 	draw_rect(body_rect.grow(4.0), Color(1.0, 0.3, 0.15, 0.5), false, 3.0)
 
-	# Core
-	draw_circle(position, 18.0, Color(1.0, 0.95, 0.2, 0.95))
-	draw_circle(position, 10.0, Color.WHITE)
+	# Draw glowing core center
+	draw_circle(Vector2.ZERO, 18.0, Color(1.0, 0.95, 0.2, 0.95))
+	draw_circle(Vector2.ZERO, 10.0, Color.WHITE)
+	# =================================================================
 
-	# Health bar background
+	# Health bar (drawn locally directly above the boss)
 	var bar_width := graze_width
 	var bar_height := 8.0
-	var bar_y := position.y - half_h - 24.0
-	draw_rect(Rect2(position.x - bar_width * 0.5, bar_y, bar_width, bar_height), Color(0.15, 0.05, 0.05, 0.8))
+	var bar_y := -half_h - 24.0
+	draw_rect(Rect2(-bar_width * 0.5, bar_y, bar_width, bar_height), Color(0.15, 0.05, 0.05, 0.8))
 
 	# Health bar fill
 	var hp_ratio := clampf(current_hp / get_max_hp(), 0.0, 1.0)
-	draw_rect(Rect2(position.x - bar_width * 0.5, bar_y, bar_width * hp_ratio, bar_height), Color(1.0, 0.2, 0.1, 0.9))
+	draw_rect(Rect2(-bar_width * 0.5, bar_y, bar_width * hp_ratio, bar_height), Color(1.0, 0.2, 0.1, 0.9))

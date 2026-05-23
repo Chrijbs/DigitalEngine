@@ -219,7 +219,7 @@ func _collect_entity(entity: Node2D) -> void:
 			fx_controller.play_collect_sound(pitch)
 			fx_controller.spawn_collect(entity.position)
 
-func _trigger_graze(entity: Hazard, at_position: Vector2) -> void:
+func _trigger_graze(entity: Node2D, at_position: Vector2) -> void:
 	if time_controller != null and time_controller.near_death_grace_timer > 0.0:
 		time_controller.near_death_grace_timer = 0.0
 		if player != null and player.health_component != null:
@@ -267,7 +267,7 @@ func _trigger_graze(entity: Hazard, at_position: Vector2) -> void:
 	if fx_controller != null:
 		fx_controller.add_floaty_text(text, at_position, Color(0.2, 1.0, 0.4) if is_slow else Color(1.0, 0.78, 0.25))
 
-	var subtype: String = entity.subtype
+	var subtype: String = entity.subtype if "subtype" in entity else ""
 	if subtype == "unstable" and active_mode == 2:
 		entity.hit = true
 		_trigger_unstable_explosion(at_position)
