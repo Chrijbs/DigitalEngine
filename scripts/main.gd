@@ -1197,7 +1197,7 @@ func _update_ui() -> void:
 		hud.show_preparation_ui()
 	elif tutorial_active:
 		hud.show_tutorial_ui()
-	elif evolution_pending:
+	elif evolution_pending and not boss_fight_active:
 		hud.show_evolution_ui(evolution_choices)
 	elif game_over:
 		var progression = _progression()
