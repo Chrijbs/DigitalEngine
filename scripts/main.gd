@@ -1411,6 +1411,7 @@ func _trigger_boss_fight() -> void:
 			spawn_director.reset(false)
 		evolution_pending = true
 		boss_fight_active = true
+		paused = false
 		if boss_controller != null:
 			boss_controller.start_boss_fight(evolution_stage)
 
