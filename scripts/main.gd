@@ -43,10 +43,18 @@ const PARTICLES_GRAZE_SCENE := preload("res://scenes/ui/particles_graze.tscn")
 @export var spawn_config: SpawnConfig
 
 # Backing variables initialized in _ready from configs
-var start_time_seconds := 60.0
-var slow_timer_rate := 2.0
-var fast_timer_rate := 0.45
-var max_time_seconds := 120.0
+var start_time_seconds: float:
+	get: return time_controller.start_time_seconds if time_controller != null else 60.0
+	set(value): if time_controller != null: time_controller.start_time_seconds = value
+var slow_timer_rate: float:
+	get: return time_controller.slow_timer_rate if time_controller != null else 2.0
+	set(value): if time_controller != null: time_controller.slow_timer_rate = value
+var fast_timer_rate: float:
+	get: return time_controller.fast_timer_rate if time_controller != null else 0.45
+	set(value): if time_controller != null: time_controller.fast_timer_rate = value
+var max_time_seconds: float:
+	get: return time_controller.max_time_seconds if time_controller != null else 120.0
+	set(value): if time_controller != null: time_controller.max_time_seconds = value
 var time_throttle_acceleration := 2.8
 var time_throttle_return_speed := 2.2
 var fast_launch_acceleration := 2.4
@@ -188,7 +196,9 @@ var pending_ships: Array:
 var god_mode := false
 var cheat_console: CanvasLayer = null
 
-var time_left := start_time_seconds
+var time_left: float:
+	get: return time_controller.time_left if time_controller != null else 60.0
+	set(value): if time_controller != null: time_controller.time_left = value
 var score: float:
 	get: return reward_manager.score if reward_manager != null else 0.0
 	set(value): if reward_manager != null: reward_manager.score = value
@@ -200,7 +210,9 @@ var combo_stacks: int:
 var combo_timer: float:
 	get: return reward_manager.combo_timer if reward_manager != null else 0.0
 	set(value): if reward_manager != null: reward_manager.combo_timer = value
-var throttle_velocity := 0.0
+var throttle_velocity: float:
+	get: return time_controller.throttle_velocity if time_controller != null else 0.0
+	set(value): if time_controller != null: time_controller.throttle_velocity = value
 
 var player_position: Vector2:
 	get: return player.position if player != null else Vector2.ZERO
@@ -229,15 +241,15 @@ var brake_drift_velocity: float:
 	set(value): if player != null: player.brake_drift_velocity = value
 
 var time_throttle: float:
-	get: return player.time_throttle if player != null else 0.0
-	set(value): if player != null: player.time_throttle = value
+	get: return time_controller.time_throttle if time_controller != null else 0.0
+	set(value): if time_controller != null: time_controller.time_throttle = value
 
 var fast_overdrive_time: float:
-	get: return player.fast_overdrive_time if player != null else 0.0
-	set(value): if player != null: player.fast_overdrive_time = value
+	get: return time_controller.fast_overdrive_time if time_controller != null else 0.0
+	set(value): if time_controller != null: time_controller.fast_overdrive_time = value
 
 var active_mode: int:
-	get: return player.active_mode if player != null else int(SpeedMode.NORMAL)
+	get: return time_controller.get_speed_mode() if time_controller != null else int(SpeedMode.NORMAL)
 	set(value): if player != null: player.active_mode = value
 
 var slow_player_speed_scale: float:
@@ -275,8 +287,12 @@ var max_energy := 80.0
 var shockwave_active := false
 var shockwave_radius := 0.0
 var shockwave_center := Vector2.ZERO
-var death_wall_x := -100.0
-var death_wall_contact_time := 0.0
+var death_wall_x: float:
+	get: return death_wall_controller.death_wall_x if death_wall_controller != null else -100.0
+	set(value): if death_wall_controller != null: death_wall_controller.death_wall_x = value
+var death_wall_contact_time: float:
+	get: return death_wall_controller.death_wall_contact_time if death_wall_controller != null else 0.0
+	set(value): if death_wall_controller != null: death_wall_controller.death_wall_contact_time = value
 
 var evolution_pending := false
 var evolution_stage := 0
@@ -316,18 +332,30 @@ var hit_flash_time := 0.0
 @onready var entity_container: Node2D = $EntityContainer
 @onready var spawn_director: SpawnDirector = $SpawnDirector
 @onready var reward_manager: RewardManager = $RewardManager
+@onready var time_controller: TimeController = $TimeController
+@onready var death_wall_controller: DeathWallController = $DeathWallController
 
 @onready var default_font: Font = hud.time_label.get_theme_font(&"font")
 
-var near_death_grace_timer := 0.0
+var near_death_grace_timer: float:
+	get: return time_controller.near_death_grace_timer if time_controller != null else 0.0
+	set(value): if time_controller != null: time_controller.near_death_grace_timer = value
 var rescue_flash_time := 0.0
-var rescue_slowmo_timer := 0.0
+var rescue_slowmo_timer: float:
+	get: return time_controller.rescue_slowmo_timer if time_controller != null else 0.0
+	set(value): if time_controller != null: time_controller.rescue_slowmo_timer = value
 
-var base_start_time_seconds := 60.0
-var base_max_time_seconds := 120.0
+var base_start_time_seconds: float:
+	get: return time_controller.base_start_time_seconds if time_controller != null else 60.0
+	set(value): if time_controller != null: time_controller.base_start_time_seconds = value
+var base_max_time_seconds: float:
+	get: return time_controller.base_max_time_seconds if time_controller != null else 120.0
+	set(value): if time_controller != null: time_controller.base_max_time_seconds = value
 var base_time_shard_bonus_seconds := 2.0
 var base_time_shard_magnet_range := 220.0
-var base_slow_timer_rate := 2.0
+var base_slow_timer_rate: float:
+	get: return time_controller.base_slow_timer_rate if time_controller != null else 2.0
+	set(value): if time_controller != null: time_controller.base_slow_timer_rate = value
 var base_fast_score_multiplier := 3.0
 var base_collision_penalty_seconds := 12.0
 var base_score_rate := 28.0
@@ -372,6 +400,13 @@ func _ready() -> void:
 		spawn_director.entity_spawned.connect(_on_entity_spawned)
 		spawn_director.pattern_announced.connect(_on_pattern_announced)
 		spawn_director.particle_spawned.connect(_on_particle_spawned)
+
+	if time_controller != null:
+		time_controller.player = player
+	if death_wall_controller != null:
+		death_wall_controller.damage_dealt.connect(func(amt): time_left -= amt)
+		death_wall_controller.pulse_requested.connect(_pulse)
+		death_wall_controller.particle_spawned.connect(_spawn_particle)
 
 	_reset_run(true)
 	_open_preparation()
@@ -556,7 +591,8 @@ func _process(delta: float) -> void:
 		rescue_slowmo_timer = maxf(rescue_slowmo_timer - delta, 0.0)
 		gameplay_delta = delta * 0.15 # 15% speed slow-mo for recovery satisfaction
 
-	_update_time_throttle(gameplay_delta)
+	if time_controller != null:
+		time_controller.update(gameplay_delta, fever_active)
 	active_mode = _get_speed_mode()
 
 	var world_scale := _get_world_scale()
@@ -579,7 +615,20 @@ func _process(delta: float) -> void:
 	_update_player(gameplay_delta)
 	if reward_manager != null:
 		reward_manager.update(gameplay_delta, active_mode)
-	_update_death_wall(gameplay_delta)
+	if death_wall_controller != null:
+		var player_left_edge := player_position.x - _player_size().x * 0.5
+		death_wall_controller.update(
+			gameplay_delta,
+			_play_rect(),
+			active_mode,
+			time_throttle,
+			death_wall_fast_retreat_bonus,
+			player_left_edge,
+			player_position,
+			god_mode,
+			near_death_grace_timer > 0.0,
+			skill_difficulty_level
+		)
 	_update_fx(gameplay_delta)
 	if spawn_director != null:
 		spawn_director.update(
@@ -691,15 +740,12 @@ func _reset_run(show_tutorial := false) -> void:
 	_apply_run_modifiers(run_modifiers)
 	earned_currency_this_run = 0
 	run_recorded = false
-	time_left = minf(base_start_time_seconds + run_modifiers.start_time_bonus, max_time_seconds)
 	survival_time = 0.0
 	var start_pos := Vector2(_play_rect().position.x + 180.0, _play_rect().get_center().y)
 	if player != null:
 		player.reset(start_pos)
-	throttle_velocity = 0.0
-	time_throttle = 0.0
-	active_mode = SpeedMode.NORMAL
-	fast_overdrive_time = 0.0
+	if time_controller != null:
+		time_controller.reset()
 	shake_time = 0.0
 	shake_strength = 0.0
 	position = Vector2.ZERO
@@ -713,8 +759,9 @@ func _reset_run(show_tutorial := false) -> void:
 	max_energy = base_max_energy + run_modifiers.max_energy_bonus
 	shockwave_active = false
 	shockwave_radius = 0.0
-	death_wall_x = -100.0
-	death_wall_contact_time = 0.0
+	if death_wall_controller != null:
+		death_wall_controller.reset(_play_rect())
+
 	evolution_pending = false
 	evolution_stage = 0
 	skill_difficulty_level = 0
@@ -778,10 +825,11 @@ func _reset_tunable_values() -> void:
 		player.slow_speed_scale = base_player_slow_speed_scale
 		player.fast_speed_scale = base_player_fast_speed_scale
 		player.modulate = Color.WHITE
-
 func _apply_run_modifiers(modifiers) -> void:
 	if modifiers == null:
 		return
+	if time_controller != null:
+		time_controller.apply_run_modifiers(modifiers)
 	if reward_manager != null:
 		reward_manager.run_modifiers = modifiers
 	max_lives = maxi(1, modifiers.max_lives)
@@ -878,68 +926,33 @@ func _end_run() -> void:
 		best_score = score_int
 	_save_best_score()
 
-func _update_time_throttle(delta: float) -> void:
-	if fever_active:
-		throttle_velocity = fast_launch_max_speed
-		time_throttle = 1.0
-		fast_overdrive_time = 0.0
-		return
-
-	var fast_pressed := Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
-	var slow_pressed := Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
-
-	if fast_pressed and not slow_pressed:
-		throttle_velocity = minf(throttle_velocity + fast_launch_acceleration * delta, fast_launch_max_speed)
-		time_throttle = minf(1.0, time_throttle + throttle_velocity * delta)
-	elif slow_pressed and not fast_pressed:
-		if time_throttle > 0.08:
-			brake_drift_velocity = maxf(brake_drift_velocity, brake_forward_drift_speed * clampf(time_throttle, 0.0, 1.0))
-		throttle_velocity = minf(throttle_velocity, 0.0)
-		time_throttle = move_toward(time_throttle, -1.0, brake_force * delta)
-	else:
-		throttle_velocity = move_toward(throttle_velocity, 0.0, throttle_coast_drag * delta)
-		time_throttle = move_toward(time_throttle, 0.0, time_throttle_return_speed * delta)
-
-	time_throttle = clampf(time_throttle, -1.0, 1.0)
-
-	if time_throttle > fast_overdrive_threshold:
-		fast_overdrive_time += delta * ((time_throttle - fast_overdrive_threshold) / maxf(0.01, 1.0 - fast_overdrive_threshold))
-	else:
-		fast_overdrive_time = maxf(fast_overdrive_time - delta * 1.35, 0.0)
-
 func _update_player(delta: float) -> void:
 	if player != null:
 		player.update_movement(delta, _play_rect())
 
 func _get_speed_mode() -> int:
-	if time_throttle > 0.25:
-		return SpeedMode.FAST
-	if time_throttle < -0.25:
-		return SpeedMode.SLOW
+	if time_controller != null:
+		return time_controller.get_speed_mode()
 	return SpeedMode.NORMAL
 
 func _get_world_scale() -> float:
-	if time_throttle > 0.0:
-		return lerpf(1.0, fast_world_scale, time_throttle)
-	if time_throttle < 0.0:
-		return lerpf(1.0, slow_world_scale, -time_throttle)
+	if time_controller != null:
+		return time_controller.get_world_scale()
 	return 1.0
 
 func _get_timer_rate() -> float:
-	if time_throttle > 0.0:
-		return lerpf(1.0, fast_timer_rate, time_throttle)
-	if time_throttle < 0.0:
-		return lerpf(1.0, slow_timer_rate, -time_throttle)
+	if time_controller != null:
+		return time_controller.get_timer_rate()
 	return 1.0
 
 func _get_total_timer_rate() -> float:
-	return _get_timer_rate() * _get_skill_timer_rate_multiplier()
+	if time_controller != null:
+		return time_controller.get_total_timer_rate(skill_difficulty_level)
+	return 1.0
 
 func _get_score_multiplier() -> float:
-	if time_throttle > 0.0:
-		return lerpf(1.0, fast_score_multiplier, time_throttle)
-	if time_throttle < 0.0:
-		return lerpf(1.0, slow_score_multiplier, -time_throttle)
+	if time_controller != null:
+		return time_controller.get_score_multiplier()
 	return 1.0
 
 func _get_total_score_multiplier() -> float:
@@ -959,9 +972,9 @@ func _get_skill_death_wall_speed_multiplier() -> float:
 	return 1.0 + (max_val - 1.0) * (level / (level + 3.0))
 
 func _get_skill_timer_rate_multiplier() -> float:
-	var max_val := skill_timer_rate_max_multiplier
-	var level := float(skill_difficulty_level)
-	return 1.0 + (max_val - 1.0) * (level / (level + 3.0))
+	if time_controller != null:
+		return time_controller.get_skill_timer_rate_multiplier(skill_difficulty_level)
+	return 1.0
 
 func _can_boost_absorb_time_shards() -> bool:
 	return boost_catapult_time > 0.0
@@ -1001,32 +1014,7 @@ func _get_gravity_slingshot_multiplier() -> float:
 	var bonus := float(run_modifiers.gravity_slingshot_multiplier) if run_modifiers != null else 1.0
 	return gravity_slingshot_multiplier * bonus
 
-func _update_death_wall(delta: float) -> void:
-	var play := _play_rect()
-	if death_wall_x == -100.0:
-		death_wall_x = play.position.x - death_wall_start_offset
 
-	var wall_pressure := _get_skill_death_wall_speed_multiplier()
-	if active_mode == SpeedMode.SLOW:
-		death_wall_x += lerpf(death_wall_normal_advance_speed, death_wall_slow_advance_speed, -time_throttle) * wall_pressure * delta
-	elif active_mode == SpeedMode.FAST:
-		death_wall_x = maxf(play.position.x - death_wall_start_offset, death_wall_x - (death_wall_fast_retreat_speed + death_wall_fast_retreat_bonus) * time_throttle * delta)
-	else:
-		death_wall_x += death_wall_normal_advance_speed * wall_pressure * delta
-
-	death_wall_x = clampf(death_wall_x, play.position.x - death_wall_start_offset, play.end.x)
-	var player_left_edge := player_position.x - _player_size().x * 0.5
-	if player_left_edge <= death_wall_x:
-		death_wall_contact_time += delta
-		var pressure := clampf(death_wall_contact_time / death_wall_contact_grace, 0.0, 1.0)
-		_pulse(0.12, lerpf(3.0, 10.0, pressure))
-		if death_wall_contact_time >= death_wall_contact_grace:
-			if not god_mode:
-				time_left -= death_wall_damage_per_second * delta
-		if rng.randf() < 0.35:
-			_spawn_particle(player_position + Vector2(rng.randf_range(-12.0, 12.0), rng.randf_range(-12.0, 12.0)), Vector2(-rng.randf_range(80.0, 200.0), rng.randf_range(-60.0, 60.0)), Color(1.0, 0.2, 0.2, 0.9), 0.35)
-	else:
-		death_wall_contact_time = maxf(death_wall_contact_time - delta * 2.0, 0.0)
 
 func _update_fx(delta: float) -> void:
 	coin_collect_pitch_timer = maxf(coin_collect_pitch_timer - delta, 0.0)
