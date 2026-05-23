@@ -25,15 +25,6 @@ const SINEWAVE_SCENE := preload("res://scenes/entities/sinewave.tscn")
 const MISSILE_SCENE := preload("res://scenes/entities/missile.tscn")
 const GRAVITY_HOLE_SCENE := preload("res://scenes/entities/gravity_hole.tscn")
 const COIN_SCENE := preload("res://scenes/entities/coin.tscn")
-const FLOATY_TEXT_SCENE := preload("res://scenes/ui/floaty_text.tscn")
-
-# Preload visual juice particle scenes
-const PARTICLES_EXPLOSION_SCENE := preload("res://scenes/ui/particles_explosion.tscn")
-const PARTICLES_COLLECT_SCENE := preload("res://scenes/ui/particles_collect.tscn")
-const PARTICLES_GRAZE_SCENE := preload("res://scenes/ui/particles_graze.tscn")
-
-
-
 @export_group("Configs")
 @export var run_balance: RunBalanceConfig
 @export var time_config: TimeConfig
@@ -187,7 +178,6 @@ var speed_effect_visual_size := Vector2(42.0, 42.0)
 @export var boost_gate_texture: Texture2D
 @export var speed_effect_texture: Texture2D
 
-var rng := RandomNumberGenerator.new()
 var particles: Array:
 	get: return fx_controller.particles if fx_controller != null else []
 	set(value): if fx_controller != null: fx_controller.particles = value
@@ -399,7 +389,6 @@ var entities: Array:
 	get: return entity_container.get_children() if entity_container != null else []
 
 func _ready() -> void:
-	rng.randomize()
 	_init_configs()
 	_apply_progression_reset()
 	_apply_initial_currency_override()
@@ -431,13 +420,14 @@ func _ready() -> void:
 		time_controller.player = player
 	if death_wall_controller != null:
 		death_wall_controller.damage_dealt.connect(func(amt): time_left -= amt)
-		death_wall_controller.pulse_requested.connect(_pulse)
-		death_wall_controller.particle_spawned.connect(_spawn_particle)
+		death_wall_controller.pulse_requested.connect(_on_pulse_requested)
+		death_wall_controller.particle_spawned.connect(_on_particle_spawned)
 
 	if fx_controller != null:
 		fx_controller.collect_sound = collect_sound
 		fx_controller.hit_sound = hit_sound
 		fx_controller.hud = hud
+		fx_controller.shake_target = self
 
 	if collision_reward_resolver != null:
 		collision_reward_resolver.player = player
@@ -446,6 +436,7 @@ func _ready() -> void:
 		collision_reward_resolver.reward_manager = reward_manager
 		collision_reward_resolver.time_controller = time_controller
 		collision_reward_resolver.fx_controller = fx_controller
+		collision_reward_resolver.skill_difficulty_level = skill_difficulty_level
 		collision_reward_resolver.energy_changed.connect(func(gain): energy = minf(max_energy, energy + gain))
 		collision_reward_resolver.game_over_requested.connect(_end_run)
 
@@ -590,15 +581,21 @@ func _on_pattern_announced(pattern_name: String, duration: float) -> void:
 	pattern_announcement_timer = duration
 
 func _on_particle_spawned(pos: Vector2, vel: Vector2, color: Color, life: float) -> void:
-	_spawn_particle(pos, vel, color, life)
+	if fx_controller != null:
+		fx_controller.spawn_particle(pos, vel, color, life)
+
+func _on_pulse_requested(duration: float, strength: float) -> void:
+	if fx_controller != null:
+		fx_controller.pulse(duration, strength)
 
 func _on_fever_started() -> void:
 	time_throttle = 1.0
 	throttle_velocity = fast_launch_max_speed
 	fast_overdrive_time = 0.0
 	active_mode = SpeedMode.FAST
-	_add_floaty_text("FEVER", player_position, fever_text_color)
-	_pulse(0.42, 18.0)
+	if fx_controller != null:
+		fx_controller.add_floaty_text("FEVER", player_position, fever_text_color)
+		fx_controller.pulse(0.42, 18.0)
 
 func _on_fever_ended() -> void:
 	time_throttle = clampf(fever_exit_throttle, -1.0, 1.0)
@@ -633,6 +630,8 @@ func _process(delta: float) -> void:
 	if time_controller != null:
 		time_controller.update(gameplay_delta, fever_active)
 	active_mode = _get_speed_mode()
+	if collision_reward_resolver != null:
+		collision_reward_resolver.skill_difficulty_level = skill_difficulty_level
 
 	var world_scale := _get_world_scale()
 	var timer_rate := _get_total_timer_rate()
@@ -669,7 +668,7 @@ func _process(delta: float) -> void:
 			skill_difficulty_level
 		)
 	if fx_controller != null:
-		fx_controller.update(gameplay_delta, fever_active, fast_overdrive_time, fast_overdrive_grace, self)
+		fx_controller.update(gameplay_delta, fever_active, fast_overdrive_time, fast_overdrive_grace)
 	if pattern_announcement_timer > 0.0:
 		pattern_announcement_timer -= gameplay_delta
 		hud.update_pattern_label(current_formation_name, minf(pattern_announcement_timer, 1.0))
@@ -687,7 +686,6 @@ func _process(delta: float) -> void:
 	_update_entities(gameplay_delta, scroll_speed, normal_scroll_speed)
 	invulnerable_time = maxf(invulnerable_time - gameplay_delta, 0.0)
 	hit_flash_time = maxf(hit_flash_time - gameplay_delta, 0.0)
-	_update_screen_shake(gameplay_delta)
 	_check_evolution()
 
 	if time_left <= 0.0:
@@ -778,7 +776,8 @@ func _reset_run(show_tutorial := false) -> void:
 	for child in entity_container.get_children():
 		child.queue_free()
 	
-	particles.clear()
+	if fx_controller != null:
+		fx_controller.reset()
 	pending_ships.clear()
 	_reset_tunable_values()
 	var progression = _progression()
@@ -792,9 +791,6 @@ func _reset_run(show_tutorial := false) -> void:
 		player.reset(start_pos)
 	if time_controller != null:
 		time_controller.reset()
-	shake_time = 0.0
-	shake_strength = 0.0
-	position = Vector2.ZERO
 	preparation_active = false
 	tutorial_active = show_tutorial
 	game_over = false
@@ -811,6 +807,8 @@ func _reset_run(show_tutorial := false) -> void:
 	evolution_pending = false
 	evolution_stage = 0
 	skill_difficulty_level = 0
+	if collision_reward_resolver != null:
+		collision_reward_resolver.skill_difficulty_level = skill_difficulty_level
 	next_evolution_score = evolution_score_step
 	available_equipment = EquipmentLibraryScript.all_items()
 	selected_equipment.clear()
@@ -819,12 +817,8 @@ func _reset_run(show_tutorial := false) -> void:
 	unstable_radius_scale = 1.0
 	unstable_score_scale = 1.0
 	death_wall_fast_retreat_bonus = 0.0
-	hit_flash_time = 0.0
 	near_death_grace_timer = 0.0
-	rescue_flash_time = 0.0
 	rescue_slowmo_timer = 0.0
-	coin_collect_pitch_steps = 0
-	coin_collect_pitch_timer = 0.0
 	
 	if reward_manager != null:
 		reward_manager.reset()
@@ -1111,7 +1105,8 @@ func _check_evolution() -> void:
 
 	evolution_pending = true
 	evolution_choices = _roll_evolution_choices()
-	_pulse(0.28, 9.0)
+	if fx_controller != null:
+		fx_controller.pulse(0.28, 9.0)
 
 func _roll_evolution_choices() -> Array:
 	var pool := available_equipment.duplicate()
@@ -1160,6 +1155,8 @@ func _apply_equipment_choice(index: int) -> void:
 	var chosen_name := String(chosen["name"])
 	evolution_stage += 1
 	skill_difficulty_level = evolution_stage
+	if collision_reward_resolver != null:
+		collision_reward_resolver.skill_difficulty_level = skill_difficulty_level
 	next_evolution_score += evolution_score_step
 	evolution_pending = false
 	selected_equipment.append(choice_id)
@@ -1168,8 +1165,9 @@ func _apply_equipment_choice(index: int) -> void:
 	if death_wall_controller != null:
 		wall_speed_percent = int(round((death_wall_controller.get_skill_death_wall_speed_multiplier(skill_difficulty_level) - 1.0) * 100.0))
 	var timer_rate_percent := int(round((_get_skill_timer_rate_multiplier() - 1.0) * 100.0))
-	_add_floaty_text(chosen_name, player_position, Color(1.0, 0.86, 0.55))
-	_add_floaty_text("威胁升级：敌速 +%d%% / 墙速 +%d%% / 计时 +%d%%" % [enemy_speed_percent, wall_speed_percent, timer_rate_percent], player_position + Vector2(0.0, 28.0), Color(1.0, 0.34, 0.22))
+	if fx_controller != null:
+		fx_controller.add_floaty_text(chosen_name, player_position, Color(1.0, 0.86, 0.55))
+		fx_controller.add_floaty_text("威胁升级：敌速 +%d%% / 墙速 +%d%% / 计时 +%d%%" % [enemy_speed_percent, wall_speed_percent, timer_rate_percent], player_position + Vector2(0.0, 28.0), Color(1.0, 0.34, 0.22))
 
 func _apply_evolution_choice(index: int) -> void:
 	if index < 0 or index >= evolution_choices.size():
@@ -1332,53 +1330,6 @@ func _player_size() -> Vector2:
 func _player_rect() -> Rect2:
 	return player.get_rect() if player != null else Rect2()
 
-func _add_floaty_text(p_text: String, p_pos: Vector2, p_color: Color) -> void:
-	if hud != null and FLOATY_TEXT_SCENE != null:
-		var ft = FLOATY_TEXT_SCENE.instantiate() as FloatyText
-		hud.add_child(ft)
-		ft.setup(p_text, p_color, p_pos)
-
-func _spawn_particle(p_pos: Vector2, p_vel: Vector2, p_color: Color, p_life: float) -> void:
-	particles.append({
-		"pos": p_pos,
-		"vel": p_vel,
-		"color": p_color,
-		"life": p_life,
-		"max_life": p_life,
-	})
-
-func _pulse(duration: float, strength: float) -> void:
-	shake_time = maxf(shake_time, duration)
-	shake_strength = maxf(shake_strength, strength)
-
-func _update_screen_shake(delta: float) -> void:
-	var base_shake := 0.0
-	if shake_time > 0.0:
-		shake_time -= delta
-		base_shake = shake_strength * clampf(shake_time / 0.16, 0.0, 1.0)
-
-	var overdrive_shake := 0.0
-	if not fever_active and fast_overdrive_time > fast_overdrive_grace:
-		var overdrive_pressure := clampf((fast_overdrive_time - fast_overdrive_grace) / 2.0, 0.0, 1.0)
-		overdrive_shake = overdrive_pressure * 6.8
-	elif fever_active:
-		overdrive_shake = 4.0
-
-	var total_shake := base_shake + overdrive_shake
-	# Feed main's shake into EffectsManager so both sources combine correctly
-	if EffectsManager != null:
-		EffectsManager.extra_shake_amplitude = total_shake
-	elif total_shake > 0.0:
-		position = Vector2(rng.randf_range(-total_shake, total_shake), rng.randf_range(-total_shake, total_shake))
-	else:
-		position = Vector2.ZERO
-
-func _play_sound(sound_player: AudioStreamPlayer) -> void:
-	if sound_player == null or sound_player.stream == null:
-		return
-	sound_player.stop()
-	sound_player.play()
-
 func _load_best_score() -> void:
 	var config := ConfigFile.new()
 	var err := config.load(SAVE_PATH)
@@ -1417,6 +1368,10 @@ func _toggle_cheat_console() -> void:
 		cheat_console.visible = not cheat_console.visible
 
 # Backward compatibility wrappers for cheat console
+func _add_floaty_text(p_text: String, p_pos: Vector2, p_color: Color) -> void:
+	if fx_controller != null:
+		fx_controller.add_floaty_text(p_text, p_pos, p_color)
+
 func _trigger_time_burst() -> void:
 	if collision_reward_resolver != null:
 		energy = collision_reward_resolver.trigger_time_burst(energy, _play_rect())
@@ -1424,3 +1379,4 @@ func _trigger_time_burst() -> void:
 func _select_next_formation() -> void:
 	if spawn_director != null:
 		spawn_director._select_next_formation(survival_time, skill_difficulty_level)
+

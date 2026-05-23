@@ -106,7 +106,8 @@ func _update_time_throttle(delta: float, fever_active: bool) -> void:
 		throttle_coast_drag = time_config.throttle_coast_drag
 		time_throttle_return_speed = time_config.time_throttle_return_speed
 		brake_forward_drift_speed = time_config.brake_forward_drift_speed
-		fast_overdrive_threshold = time_config.fast_overdrive_threshold
+	if run_balance != null:
+		fast_overdrive_threshold = run_balance.fast_overdrive_threshold
 
 	if fast_pressed and not slow_pressed:
 		throttle_velocity = minf(throttle_velocity + fast_launch_acceleration * delta, fast_launch_max_speed)

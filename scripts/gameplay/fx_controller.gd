@@ -4,6 +4,7 @@ extends Node
 @export var collect_sound: AudioStreamPlayer
 @export var hit_sound: AudioStreamPlayer
 @export var hud: HUD
+@export var shake_target: Node2D
 
 # Preload visual juice particle scenes
 const PARTICLES_EXPLOSION_SCENE := preload("res://scenes/ui/particles_explosion.tscn")
@@ -38,8 +39,10 @@ func reset() -> void:
 	shake_strength = 0.0
 	coin_collect_pitch_steps = 0
 	coin_collect_pitch_timer = 0.0
+	if shake_target != null:
+		shake_target.position = Vector2.ZERO
 
-func update(delta: float, fever_active: bool, fast_overdrive_time: float, fast_overdrive_grace: float, main_node: Node2D) -> void:
+func update(delta: float, fever_active: bool, fast_overdrive_time: float, fast_overdrive_grace: float) -> void:
 	# Decrement pitch scale cooldown
 	coin_collect_pitch_timer = maxf(coin_collect_pitch_timer - delta, 0.0)
 	if coin_collect_pitch_timer <= 0.0:
@@ -58,9 +61,9 @@ func update(delta: float, fever_active: bool, fast_overdrive_time: float, fast_o
 			shockwave_active = false
 
 	# Update screen shake
-	_update_screen_shake(delta, fever_active, fast_overdrive_time, fast_overdrive_grace, main_node)
+	_update_screen_shake(delta, fever_active, fast_overdrive_time, fast_overdrive_grace)
 
-func _update_screen_shake(delta: float, fever_active: bool, fast_overdrive_time: float, fast_overdrive_grace: float, main_node: Node2D) -> void:
+func _update_screen_shake(delta: float, fever_active: bool, fast_overdrive_time: float, fast_overdrive_grace: float) -> void:
 	var base_shake := 0.0
 	if shake_time > 0.0:
 		shake_time -= delta
@@ -76,10 +79,11 @@ func _update_screen_shake(delta: float, fever_active: bool, fast_overdrive_time:
 	var total_shake := base_shake + overdrive_shake
 	if EffectsManager != null:
 		EffectsManager.extra_shake_amplitude = total_shake
-	elif total_shake > 0.0:
-		main_node.position = Vector2(rng.randf_range(-total_shake, total_shake), rng.randf_range(-total_shake, total_shake))
-	else:
-		main_node.position = Vector2.ZERO
+	elif shake_target != null:
+		if total_shake > 0.0:
+			shake_target.position = Vector2(rng.randf_range(-total_shake, total_shake), rng.randf_range(-total_shake, total_shake))
+		else:
+			shake_target.position = Vector2.ZERO
 
 func play_collect_sound(pitch_scale: float = 1.0) -> void:
 	if collect_sound != null:

@@ -18,6 +18,7 @@ signal game_over_requested()
 var god_mode := false
 var unstable_radius_scale := 1.0
 var unstable_score_scale := 1.0
+var skill_difficulty_level := 0
 
 var rng := RandomNumberGenerator.new()
 
@@ -173,21 +174,7 @@ func _collect_entity(entity: Node2D) -> void:
 	var time_throttle := time_controller.time_throttle if time_controller != null else 0.0
 
 	if entity is TimeShard:
-		# Retrieve skill difficulty level from reward_manager or other source
-		# Since skill_difficulty_level is determined by evolution stage, we can read it from main/reward_manager
-		# But wait, skill_difficulty_level in main starts at 0 and grows. We can read it from reward_manager.unstable_kill_coin_amount or progression
-		# Let's pass it from main to _collect_entity, or we can just read it from reward_manager if we set it.
-		# Wait! Let's get it by querying evolution_stage in reward_manager or checking the main script.
-		# To keep the resolver detached, let's query reward_manager if it exists, or just read the value.
-		var level := 0
-		if reward_manager != null and "skill_difficulty_level" in reward_manager:
-			level = reward_manager.skill_difficulty_level
-		# Wait, let's look at get_parent().skill_difficulty_level as a fallback. 
-		# But since it is better not to access main, let's check:
-		# In main.gd: evolution_stage = skill_difficulty_level.
-		# We can pass skill_difficulty_level as a parameter or just read it from a property on the resolver.
-		# Let's define a var skill_difficulty_level := 0 on resolver, and main syncs it!
-		var shard_bonus := _get_time_shard_bonus_seconds(reward_manager.skill_difficulty_level if reward_manager != null else 0)
+		var shard_bonus := _get_time_shard_bonus_seconds(skill_difficulty_level)
 		
 		if time_controller != null:
 			time_controller.time_left = minf(time_controller.time_left + shard_bonus, max_time_seconds)
