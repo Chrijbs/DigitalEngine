@@ -1124,6 +1124,8 @@ func _check_evolution() -> void:
 
 	evolution_pending = true
 	boss_fight_active = true
+	preparation_active = false
+	tutorial_active = false
 	if spawn_director != null:
 		spawn_director.clear_queues()
 	for child in entity_container.get_children():
@@ -1422,6 +1424,8 @@ func _trigger_boss_fight() -> void:
 			child.queue_free()
 		evolution_pending = true
 		boss_fight_active = true
+		preparation_active = false
+		tutorial_active = false
 		paused = false
 		if boss_controller != null:
 			boss_controller.start_boss_fight(evolution_stage)

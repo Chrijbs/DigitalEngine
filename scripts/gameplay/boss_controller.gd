@@ -85,6 +85,7 @@ func update(delta: float, player_pos: Vector2, fever_active: bool, speed_mode: i
 	if not active:
 		return
 	if boss == null or not is_instance_valid(boss):
+		_update_loot(delta, player_pos)
 		return
 
 	last_play_rect = play_rect
