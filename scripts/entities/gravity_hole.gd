@@ -3,13 +3,13 @@ extends Hazard
 class_name GravityHole
 
 @export_group("Gravity")
-@export var gravity_radius := 360.0
-@export var pull_strength := 980.0
-@export var slow_pull_multiplier := 2.25
-@export var fast_pull_multiplier := 0.85
-@export var slingshot_y_force := 1450.0
-@export var slingshot_x_force := 260.0
-@export var minimum_pull_ratio := 0.22
+@export var gravity_radius := 450.0
+@export var pull_strength := 1300.0
+@export var slow_pull_multiplier := 2.8
+@export var fast_pull_multiplier := 1.0
+@export var slingshot_y_force := 1800.0
+@export var slingshot_x_force := 320.0
+@export var minimum_pull_ratio := 0.28
 
 func _ready() -> void:
 	subtype = "gravity_hole"
