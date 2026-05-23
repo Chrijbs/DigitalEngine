@@ -15,6 +15,7 @@ signal collected()
 
 var landed: bool = false
 var spawn_time: float = 0.0
+var _last_player_pos: Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
@@ -26,6 +27,7 @@ func _process(delta: float) -> void:
 
 
 func update_pickup(delta: float, player_pos: Vector2) -> void:
+	_last_player_pos = player_pos
 	if not landed:
 		position.y += fall_speed * delta
 		if position.y >= _land_y():
@@ -76,4 +78,4 @@ func _draw() -> void:
 
 	if landed:
 		# Glow indicator for pickup range
-		draw_arc(player_pos - position, magnet_range, 0.0, TAU, 32, Color(1.0, 0.85, 0.2, 0.08), 1.0)
+		draw_arc(_last_player_pos - position, magnet_range, 0.0, TAU, 32, Color(1.0, 0.85, 0.2, 0.08), 1.0)
