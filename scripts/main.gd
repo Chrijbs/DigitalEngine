@@ -2,29 +2,10 @@ extends Node2D
 
 enum SpeedMode { SLOW, NORMAL, FAST }
 
-const HAZARD := &"hazard"
-const TIME_SHARD := &"time_shard"
-const BOOST_GATE := &"boost_gate"
-const COIN := &"coin"
 const SAVE_PATH := "user://time_throttle_traverse.cfg"
 const VERTICAL_SLOTS := 6
 const EquipmentLibraryScript := preload("res://scripts/equipment_library.gd")
-const EnemyDataClass := preload("res://scripts/data/enemy_data.gd")
-const WaveDataClass := preload("res://scripts/data/wave_data.gd")
-const WaveSpawnElementClass := preload("res://scripts/data/wave_spawn_element.gd")
 
-# Preload entity scenes for spawning
-const GRUNT_SCENE := preload("res://scenes/entities/grunt.tscn")
-const BLOCKER_SCENE := preload("res://scenes/entities/blocker.tscn")
-const RUSHER_SCENE := preload("res://scenes/entities/rusher.tscn")
-const ANCHOR_SCENE := preload("res://scenes/entities/anchor.tscn")
-const UNSTABLE_SCENE := preload("res://scenes/entities/unstable.tscn")
-const TIME_SHARD_SCENE := preload("res://scenes/entities/time_shard.tscn")
-const BOOST_GATE_SCENE := preload("res://scenes/entities/boost_gate.tscn")
-const SINEWAVE_SCENE := preload("res://scenes/entities/sinewave.tscn")
-const MISSILE_SCENE := preload("res://scenes/entities/missile.tscn")
-const GRAVITY_HOLE_SCENE := preload("res://scenes/entities/gravity_hole.tscn")
-const COIN_SCENE := preload("res://scenes/entities/coin.tscn")
 @export_group("Configs")
 @export var run_balance: RunBalanceConfig
 @export var time_config: TimeConfig
@@ -982,11 +963,6 @@ func _get_world_scale() -> float:
 		return time_controller.get_world_scale()
 	return 1.0
 
-func _get_timer_rate() -> float:
-	if time_controller != null:
-		return time_controller.get_timer_rate()
-	return 1.0
-
 func _get_total_timer_rate() -> float:
 	if time_controller != null:
 		return time_controller.get_total_timer_rate(skill_difficulty_level)
@@ -1015,10 +991,6 @@ func _get_skill_timer_rate_multiplier() -> float:
 
 func _can_boost_absorb_time_shards() -> bool:
 	return boost_catapult_time > 0.0
-
-func _get_time_shard_bonus_seconds() -> float:
-	var reduced_bonus := time_shard_bonus_seconds - float(skill_difficulty_level) * time_shard_bonus_reduction_per_skill
-	return maxf(time_shard_min_bonus_seconds, reduced_bonus)
 
 func _get_combo_multiplier() -> float:
 	if reward_manager != null:
@@ -1086,14 +1058,8 @@ func _update_entities(delta: float, scroll_speed: float, normal_scroll_speed: fl
 			var entity_half_width := hazard.size.x * 0.5
 			if hazard.position.x + entity_half_width < player_position.x:
 				hazard.passed = true
-				_score_hazard_pass(hazard)
-
-func _score_hazard_pass(entity: Hazard) -> void:
-	if collision_reward_resolver != null:
-		collision_reward_resolver.score_hazard_pass(entity, skill_difficulty_level)
-
-
-
+				if collision_reward_resolver != null:
+					collision_reward_resolver.score_hazard_pass(hazard, skill_difficulty_level)
 
 func _check_evolution() -> void:
 	if evolution_pending:
@@ -1328,9 +1294,6 @@ func _slot_y(slot: int) -> float:
 
 func _player_size() -> Vector2:
 	return player.get_size() if player != null else Vector2.ZERO
-
-func _player_rect() -> Rect2:
-	return player.get_rect() if player != null else Rect2()
 
 func _load_best_score() -> void:
 	var config := ConfigFile.new()
