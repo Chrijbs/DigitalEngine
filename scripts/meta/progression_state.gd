@@ -4,9 +4,6 @@ class_name ProgressionState
 signal changed
 
 const SAVE_PATH := "user://progression.cfg"
-const PLAYER_VARIANT_DIR := "res://data/player_variants"
-const MODULE_DIR := "res://data/modules"
-const SKILL_NODE_DIR := "res://data/skill_nodes"
 const RunModifiersScript := preload("res://scripts/meta/run_modifiers.gd")
 
 var currency := 0
@@ -213,41 +210,49 @@ func _apply_default_unlocks() -> void:
 		selected_player_variant_id = "standard"
 
 func _load_player_variants() -> Array[Resource]:
+	const PATHS := [
+		"res://data/player_variants/standard.tres",
+		"res://data/player_variants/light.tres",
+		"res://data/player_variants/heavy.tres",
+	]
 	var result: Array[Resource] = []
-	for resource in _load_resources_in_dir(PLAYER_VARIANT_DIR):
+	for path in PATHS:
+		var resource := load(path)
 		if resource != null and resource.get("id") != null:
 			result.append(resource)
 	result.sort_custom(func(a: Resource, b: Resource) -> bool: return int(a.get("cost")) < int(b.get("cost")))
 	return result
 
 func _load_modules() -> Array[Resource]:
+	const PATHS := [
+		"res://data/modules/graze_core.tres",
+		"res://data/modules/risk_combo.tres",
+		"res://data/modules/shard_focus.tres",
+		"res://data/modules/stable_loop.tres",
+	]
 	var result: Array[Resource] = []
-	for resource in _load_resources_in_dir(MODULE_DIR):
+	for path in PATHS:
+		var resource := load(path)
 		if resource != null and resource.get("id") != null:
 			result.append(resource)
 	result.sort_custom(func(a: Resource, b: Resource) -> bool: return int(a.get("cost")) < int(b.get("cost")))
 	return result
 
 func _load_skill_nodes() -> Array[Resource]:
+	const PATHS := [
+		"res://data/skill_nodes/echo_01.tres",
+		"res://data/skill_nodes/echo_02.tres",
+		"res://data/skill_nodes/kinetic_01.tres",
+		"res://data/skill_nodes/kinetic_02.tres",
+		"res://data/skill_nodes/phase_01.tres",
+		"res://data/skill_nodes/phase_02.tres",
+	]
 	var result: Array[Resource] = []
-	for resource in _load_resources_in_dir(SKILL_NODE_DIR):
+	for path in PATHS:
+		var resource := load(path)
 		if resource != null and resource.get("id") != null:
 			result.append(resource)
 	result.sort_custom(func(a: Resource, b: Resource) -> bool: return Vector2(a.get("map_position")).x < Vector2(b.get("map_position")).x)
-	return result
-
-func _load_resources_in_dir(directory_path: String) -> Array[Resource]:
-	var result: Array[Resource] = []
-	var directory := DirAccess.open(directory_path)
-	if directory == null:
-		return result
-	for file_name in directory.get_files():
-		if not file_name.ends_with(".tres") and not file_name.ends_with(".res"):
-			continue
-		var resource_path := "%s/%s" % [directory_path, file_name]
-		var resource := load(resource_path)
-		if resource is Resource:
-			result.append(resource as Resource)
 	return result
 
 func _to_packed_string_array(value: Variant) -> PackedStringArray:

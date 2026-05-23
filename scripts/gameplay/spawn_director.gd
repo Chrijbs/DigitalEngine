@@ -407,39 +407,47 @@ func _slot_y(slot: int, play_rect: Rect2) -> float:
 	var t := (float(slot) + 0.5) / float(VERTICAL_SLOTS)
 	return lerpf(play_rect.position.y, play_rect.end.y, t)
 
+const WAVE_PATHS := [
+	"res://data/waves/wave_00_双门阵.tres",
+	"res://data/waves/wave_01_波纹箭阵.tres",
+	"res://data/waves/wave_02_上压墙.tres",
+	"res://data/waves/wave_03_时空圆环.tres",
+	"res://data/waves/wave_04_锚定柱.tres",
+	"res://data/waves/wave_05_交错冲刺.tres",
+	"res://data/waves/wave_06_连锁路.tres",
+	"res://data/waves/wave_07_精确打击.tres",
+	"res://data/waves/wave_08_冲刺排.tres",
+	"res://data/waves/wave_09_冲刺夹击.tres",
+	"res://data/waves/wave_10_多重弹道.tres",
+	"res://data/waves/wave_11_外侧夹.tres",
+	"res://data/waves/wave_12_弹射冲刺.tres",
+	"res://data/waves/wave_13_gravity_sling.tres",
+]
+
 func _init_formations() -> void:
 	formations = []
-	var path := "res://data/waves/"
-	var dir := DirAccess.open(path)
-	if dir:
-		dir.list_dir_begin()
-		var file_name := dir.get_next()
-		var loaded_waves: Array = []
-		while file_name != "":
-			if not dir.current_is_dir() and file_name.ends_with(".tres"):
-				var full_path := path + file_name
-				var wave_data = load(full_path) as WaveData
-				if wave_data:
-					loaded_waves.append(wave_data)
-			file_name = dir.get_next()
-		dir.list_dir_end()
-		
-		loaded_waves.sort_custom(func(a, b): return a.min_time < b.min_time)
-		
-		for wave_data in loaded_waves:
-			var ships_arr := []
-			for el in wave_data.spawn_elements:
-				ships_arr.append({
-					"kind": el.kind,
-					"subtype": el.subtype,
-					"slot": el.slot,
-					"delay": el.delay
-				})
-			formations.append({
-				"name": wave_data.wave_name,
-				"min_time": wave_data.min_time,
-				"ships": ships_arr
+	var loaded_waves: Array = []
+	for wave_path in WAVE_PATHS:
+		var wave_data = load(wave_path) as WaveData
+		if wave_data:
+			loaded_waves.append(wave_data)
+
+	loaded_waves.sort_custom(func(a, b): return a.min_time < b.min_time)
+
+	for wave_data in loaded_waves:
+		var ships_arr := []
+		for el in wave_data.spawn_elements:
+			ships_arr.append({
+				"kind": el.kind,
+				"subtype": el.subtype,
+				"slot": el.slot,
+				"delay": el.delay
 			})
+		formations.append({
+			"name": wave_data.wave_name,
+			"min_time": wave_data.min_time,
+			"ships": ships_arr
+		})
 
 	if formations.is_empty():
 		formations = [
