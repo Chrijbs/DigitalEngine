@@ -256,3 +256,146 @@ func _emit_summary_restart_requested() -> void:
 
 func _emit_summary_meta_requested() -> void:
 	summary_meta_requested.emit()
+
+
+var boss_hearts_container: HBoxContainer = null
+var boss_label: Label = null
+var boss_heart_nodes: Array[Control] = []
+
+func show_boss_health(show: bool, max_hp: float = 8.0) -> void:
+	if show:
+		if boss_hearts_container != null and is_instance_valid(boss_hearts_container):
+			boss_hearts_container.queue_free()
+		if boss_label != null and is_instance_valid(boss_label):
+			boss_label.queue_free()
+		boss_heart_nodes.clear()
+
+		# Setup Name Label above the hearts
+		boss_label = Label.new()
+		boss_label.name = "BossLabel"
+		boss_label.text = "BOSS - TIME ANOMALY OUTPOST"
+		boss_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		boss_label.custom_minimum_size = Vector2(800.0, 30.0)
+		boss_label.position = Vector2((1920.0 - 800.0) * 0.5, 14.0)
+		
+		var label_settings := LabelSettings.new()
+		label_settings.font_color = Color(1.0, 0.25, 0.2)
+		label_settings.font_size = 18
+		label_settings.outline_color = Color(1.0, 0.1, 0.0, 0.3)
+		label_settings.outline_size = 4
+		boss_label.label_settings = label_settings
+		add_child(boss_label)
+
+		# Setup HBoxContainer for hearts
+		boss_hearts_container = HBoxContainer.new()
+		boss_hearts_container.name = "BossHeartsContainer"
+		boss_hearts_container.alignment = BoxContainer.ALIGNMENT_CENTER
+		var heart_count := int(ceil(max_hp))
+		var heart_size := Vector2(36.0, 36.0)
+		var spacing := 6.0
+		boss_hearts_container.add_theme_constant_override("separation", int(spacing))
+		var total_width := float(heart_count) * heart_size.x + float(heart_count - 1) * spacing
+		boss_hearts_container.custom_minimum_size = Vector2(total_width, heart_size.y)
+		boss_hearts_container.position = Vector2((1920.0 - total_width) * 0.5, 48.0)
+		add_child(boss_hearts_container)
+
+		# Add hearts
+		for i in range(heart_count):
+			var heart := BossHeart.new(heart_size)
+			boss_hearts_container.add_child(heart)
+			boss_heart_nodes.append(heart)
+
+	else:
+		if boss_hearts_container != null and is_instance_valid(boss_hearts_container):
+			boss_hearts_container.queue_free()
+			boss_hearts_container = null
+		if boss_label != null and is_instance_valid(boss_label):
+			boss_label.queue_free()
+			boss_label = null
+		boss_heart_nodes.clear()
+
+func update_boss_health(current_hp: float) -> void:
+	for i in range(boss_heart_nodes.size()):
+		var heart := boss_heart_nodes[i]
+		if heart != null and is_instance_valid(heart):
+			var fill_ratio := clampf(current_hp - float(i), 0.0, 1.0)
+			heart.fill_ratio = fill_ratio
+
+
+class BossHeart extends Control:
+	var fill_ratio: float = 1.0:
+		set(val):
+			fill_ratio = clampf(val, 0.0, 1.0)
+			if fill_clip != null:
+				fill_clip.size = Vector2(heart_size.x * fill_ratio, heart_size.y)
+				fill_clip.queue_redraw()
+			queue_redraw()
+
+	var fill_clip: Control
+	var fill_graphic: Control
+	var heart_size: Vector2
+
+	func _init(p_size: Vector2) -> void:
+		heart_size = p_size
+		custom_minimum_size = heart_size
+		
+		# Create the clipping child
+		fill_clip = Control.new()
+		fill_clip.name = "FillClip"
+		fill_clip.clip_contents = true
+		fill_clip.custom_minimum_size = heart_size
+		fill_clip.size = heart_size
+		fill_clip.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		add_child(fill_clip)
+		
+		# Create the grandchild to prevent clipping of draw() relative coordinates
+		fill_graphic = Control.new()
+		fill_graphic.name = "FillGraphic"
+		fill_graphic.custom_minimum_size = heart_size
+		fill_graphic.size = heart_size
+		fill_graphic.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		fill_clip.add_child(fill_graphic)
+		
+		# Connect the draw signal of fill_graphic to draw the foreground heart
+		fill_graphic.draw.connect(_draw_foreground)
+
+	func _draw() -> void:
+		# Draw the background/empty heart
+		var dark_color := Color(0.22, 0.06, 0.08, 0.85)
+		var outline_color := Color(1.0, 0.25, 0.2, 0.35)
+		_draw_heart_shape(self, dark_color)
+		_draw_heart_outline(self, outline_color, 2.0)
+
+	func _draw_foreground() -> void:
+		# Draw the foreground/filled heart
+		var fill_color := Color(1.0, 0.24, 0.15)
+		_draw_heart_shape(fill_graphic, fill_color)
+		_draw_heart_outline(fill_graphic, Color(1.0, 0.65, 0.2, 0.8), 1.5)
+
+	func _draw_heart_shape(canvas: CanvasItem, color: Color) -> void:
+		var center := heart_size * 0.5
+		var scale := minf(heart_size.x, heart_size.y)
+		var points := PackedVector2Array()
+		var steps := 28
+		for i in range(steps):
+			var t := float(i) / float(steps) * TAU
+			var x := 16.0 * pow(sin(t), 3.0)
+			var y := -(13.0 * cos(t) - 5.0 * cos(2.0*t) - 2.0 * cos(3.0*t) - cos(4.0*t))
+			var px := center.x + x * (scale * 0.026)
+			var py := center.y + (y + 2.5) * (scale * 0.026)
+			points.append(Vector2(px, py))
+		canvas.draw_polygon(points, PackedColorArray([color]))
+
+	func _draw_heart_outline(canvas: CanvasItem, color: Color, width: float) -> void:
+		var center := heart_size * 0.5
+		var scale := minf(heart_size.x, heart_size.y)
+		var points := PackedVector2Array()
+		var steps := 28
+		for i in range(steps + 1):
+			var t := float(i % steps) / float(steps) * TAU
+			var x := 16.0 * pow(sin(t), 3.0)
+			var y := -(13.0 * cos(t) - 5.0 * cos(2.0*t) - 2.0 * cos(3.0*t) - cos(4.0*t))
+			var px := center.x + x * (scale * 0.026)
+			var py := center.y + (y + 2.5) * (scale * 0.026)
+			points.append(Vector2(px, py))
+		canvas.draw_polyline(points, color, width)

@@ -9,8 +9,8 @@ signal defeated()
 signal damaged(current_hp: float, max_hp: float)
 
 @export_group("Health")
-@export var max_hp: float = 1000.0
-@export var base_hp_per_stage: float = 350.0
+@export var max_hp: float = 8.0
+@export var base_hp_per_stage: float = 2.0
 
 @export_group("Graze Zone")
 @export var graze_width: float = 180.0
@@ -18,8 +18,8 @@ signal damaged(current_hp: float, max_hp: float)
 @export var graze_dps_base: float = 120.0
 
 @export_group("Position")
-@export var entry_x: float = 1000.0
-@export var rest_x: float = 780.0
+@export var entry_x: float = 1850.0
+@export var rest_x: float = 1420.0
 @export var entry_speed: float = 600.0
 
 var current_hp: float
@@ -27,6 +27,9 @@ var stage: int = 0
 var arrived: bool = false
 var alive: bool = true
 var flash_timer: float = 0.0
+var movement_time: float = 0.0
+@export var move_amplitude_y: float = 160.0
+@export var move_speed_y: float = 1.2
 
 ## Attack state
 var phase_index: int = 0
@@ -67,6 +70,10 @@ func update_boss(delta: float, player_pos: Vector2) -> void:
 			arrived = true
 		return
 
+	# Smooth vertical movement (sine wave)
+	movement_time += delta
+	position.y = 360.0 + sin(movement_time * move_speed_y) * move_amplitude_y
+
 	_update_phase(delta, player_pos)
 
 
@@ -77,39 +84,30 @@ func _update_phase(_delta: float, _player_pos: Vector2) -> void:
 
 ## Graze damage — called each frame the player is within graze range
 func apply_graze_damage(speed_mode: int, fever_active: bool, delta: float) -> float:
+	# Proximity graze damage is disabled in favor of bullet graze damage
+	return 0.0
+
+
+## Graze damage from bullet graze - deducts fractional hearts
+func apply_graze_damage_heart(hearts_damage: float) -> void:
 	if not alive or not arrived:
-		return 0.0
-
-	var multiplier: float
-	match speed_mode:
-		0: multiplier = 1.0   # SLOW
-		1: multiplier = 2.0   # NORMAL
-		2: multiplier = 3.0   # FAST
-
-	if fever_active:
-		# Fever = auto-damage without needing graze proximity
-		# Called unconditionally during fever
-		multiplier *= 1.5
-
-	var damage := graze_dps_base * multiplier * delta
-	current_hp = maxf(current_hp - damage, 0.0)
+		return
+	current_hp = maxf(current_hp - hearts_damage, 0.0)
 	damaged.emit(current_hp, get_max_hp())
-
+	
 	flash_timer = 0.1
 	queue_redraw()
-
+	
 	if current_hp <= 0.0:
 		alive = false
 		defeated.emit()
 
-	return damage
 
-
-## Time Burst damage
-func apply_burst_damage(damage_amount: float) -> void:
+## Time Burst damage - deducts hearts
+func apply_burst_damage(hearts_damage: float) -> void:
 	if not alive or not arrived:
 		return
-	current_hp = maxf(current_hp - damage_amount, 0.0)
+	current_hp = maxf(current_hp - hearts_damage, 0.0)
 	damaged.emit(current_hp, get_max_hp())
 	
 	flash_timer = 0.1
@@ -174,13 +172,3 @@ func _draw_boss_body() -> void:
 	draw_circle(Vector2.ZERO, 18.0, Color(1.0, 0.95, 0.2, 0.95))
 	draw_circle(Vector2.ZERO, 10.0, Color.WHITE)
 	# =================================================================
-
-	# Health bar (drawn locally directly above the boss)
-	var bar_width := graze_width
-	var bar_height := 8.0
-	var bar_y := -half_h - 24.0
-	draw_rect(Rect2(-bar_width * 0.5, bar_y, bar_width, bar_height), Color(0.15, 0.05, 0.05, 0.8))
-
-	# Health bar fill
-	var hp_ratio := clampf(current_hp / get_max_hp(), 0.0, 1.0)
-	draw_rect(Rect2(-bar_width * 0.5, bar_y, bar_width * hp_ratio, bar_height), Color(1.0, 0.2, 0.1, 0.9))

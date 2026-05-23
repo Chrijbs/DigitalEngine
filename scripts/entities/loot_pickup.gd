@@ -8,7 +8,7 @@ extends Node2D
 signal collected()
 
 @export var magnet_range: float = 9999.0
-@export var magnet_speed: float = 350.0
+@export var magnet_speed: float = 850.0
 @export var fall_speed: float = 120.0
 @export var bob_amplitude: float = 8.0
 @export var bob_frequency: float = 3.0
@@ -28,12 +28,6 @@ func _process(delta: float) -> void:
 
 func update_pickup(delta: float, player_pos: Vector2) -> void:
 	_last_player_pos = player_pos
-	if not landed:
-		position.y += fall_speed * delta
-		if position.y >= _land_y():
-			position.y = _land_y()
-			landed = true
-		return
 
 	var offset := player_pos - position
 	var dist := offset.length()

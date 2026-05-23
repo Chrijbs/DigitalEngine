@@ -435,6 +435,8 @@ func _ready() -> void:
 	boss_controller.collision_reward_resolver = collision_reward_resolver
 	boss_controller.loot_collected.connect(_on_loot_collected)
 	add_child(boss_controller)
+	if collision_reward_resolver != null:
+		collision_reward_resolver.boss_controller = boss_controller
 	_reset_run(true)
 	_open_preparation()
 
@@ -763,7 +765,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			if not game_over and not tutorial_active:
 				paused = not paused
 		elif key == KEY_E:
-			if not game_over and not tutorial_active and not paused and energy >= max_energy:
+			if not game_over and not tutorial_active and not paused and energy >= max_energy and not boss_fight_active:
 				if collision_reward_resolver != null:
 					energy = collision_reward_resolver.trigger_time_burst(energy, _play_rect())
 
@@ -1118,6 +1120,20 @@ func _check_evolution() -> void:
 	if boss_controller != null:
 		boss_controller.start_boss_fight(evolution_stage)
 
+	# Reset time throttle and speed mode when boss fight starts
+	if time_controller != null:
+		time_controller.time_throttle = 0.0
+		time_controller.throttle_velocity = 0.0
+		time_controller.fast_overdrive_time = 0.0
+	active_mode = SpeedMode.NORMAL
+	if player != null:
+		player.time_throttle = 0.0
+		player.active_mode = 1
+		player.fast_overdrive_time = 0.0
+
+	if hud != null and boss_controller != null and boss_controller.boss != null:
+		hud.show_boss_health(true, boss_controller.boss.get_max_hp())
+
 func _roll_evolution_choices() -> Array:
 	var pool := available_equipment.duplicate()
 	pool.shuffle()
@@ -1395,4 +1411,18 @@ func _trigger_boss_fight() -> void:
 		boss_fight_active = true
 		if boss_controller != null:
 			boss_controller.start_boss_fight(evolution_stage)
+
+		# Reset time throttle and speed mode when boss fight starts
+		if time_controller != null:
+			time_controller.time_throttle = 0.0
+			time_controller.throttle_velocity = 0.0
+			time_controller.fast_overdrive_time = 0.0
+		active_mode = SpeedMode.NORMAL
+		if player != null:
+			player.time_throttle = 0.0
+			player.active_mode = 1
+			player.fast_overdrive_time = 0.0
+
+		if hud != null and boss_controller != null and boss_controller.boss != null:
+			hud.show_boss_health(true, boss_controller.boss.get_max_hp())
 

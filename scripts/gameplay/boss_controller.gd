@@ -53,8 +53,14 @@ func _spawn_boss() -> void:
 	boss = BossScript.new()
 	boss._init_for_stage(stage)
 	boss.defeated.connect(_on_boss_defeated)
-	boss.position = Vector2(1200.0, 360.0)
+	boss.damaged.connect(_on_boss_damaged)
+	boss.position = Vector2(1850.0, 360.0)
 	entity_container.add_child(boss)
+
+
+func _on_boss_damaged(current_hp: float, max_hp: float) -> void:
+	if fx_controller != null and fx_controller.hud != null:
+		fx_controller.hud.update_boss_health(current_hp)
 
 
 func stop_boss_fight() -> void:
@@ -67,6 +73,8 @@ func stop_boss_fight() -> void:
 	if loot != null and is_instance_valid(loot):
 		loot.queue_free()
 		loot = null
+	if fx_controller != null and fx_controller.hud != null:
+		fx_controller.hud.show_boss_health(false)
 	queue_redraw()
 
 
@@ -86,9 +94,7 @@ func update(delta: float, player_pos: Vector2, fever_active: bool, speed_mode: i
 	if not boss.arrived:
 		return
 
-	# Graze damage
-	if fever_active or boss.is_in_graze_range(player_pos):
-		boss.apply_graze_damage(speed_mode, fever_active, delta)
+	# Proximity graze damage is removed, boss only takes damage from bullet graze and bursts.
 
 	_update_attacks(delta, player_pos, play_rect)
 	_update_laser(delta, player_pos)
@@ -204,6 +210,8 @@ func _on_boss_defeated() -> void:
 		fx_controller.trigger_shockwave(boss.position)
 		fx_controller.add_floaty_text("BOSS DEFEATED!", boss.position, Color(1.0, 0.9, 0.2))
 		fx_controller.pulse(0.5, 30.0)
+		if fx_controller.hud != null:
+			fx_controller.hud.show_boss_health(false)
 
 	boss.queue_free()
 	boss = null

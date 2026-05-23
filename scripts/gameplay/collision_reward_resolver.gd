@@ -18,6 +18,7 @@ var god_mode := false
 var unstable_radius_scale := 1.0
 var unstable_score_scale := 1.0
 var skill_difficulty_level := 0
+var boss_controller = null
 
 var rng := RandomNumberGenerator.new()
 
@@ -120,6 +121,9 @@ func trigger_time_burst(current_energy: float, play_rect: Rect2) -> float:
 				entity.magnetized = true
 				entity.ultimate_shard = true
 
+	if boss_controller != null and boss_controller.active and boss_controller.boss != null:
+		boss_controller.boss.apply_burst_damage(1.0)
+
 	return 0.0 # Returns the cleared energy value
 
 func _hit_hazard(hitbox: HitboxComponent = null) -> void:
@@ -220,6 +224,9 @@ func _collect_entity(entity: Node2D) -> void:
 			fx_controller.spawn_collect(entity.position)
 
 func _trigger_graze(entity: Node2D, at_position: Vector2) -> void:
+	if boss_controller != null and boss_controller.active and boss_controller.boss != null:
+		boss_controller.boss.apply_graze_damage_heart(0.25)
+
 	if time_controller != null and time_controller.near_death_grace_timer > 0.0:
 		time_controller.near_death_grace_timer = 0.0
 		if player != null and player.health_component != null:
