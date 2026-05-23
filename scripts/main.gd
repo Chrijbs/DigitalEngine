@@ -5,6 +5,7 @@ enum SpeedMode { SLOW, NORMAL, FAST }
 const SAVE_PATH := "user://time_throttle_traverse.cfg"
 const VERTICAL_SLOTS := 6
 const EquipmentLibraryScript := preload("res://scripts/equipment_library.gd")
+const BossControllerScript := preload("res://scripts/gameplay/boss_controller.gd")
 
 @export_group("Configs")
 @export var run_balance: RunBalanceConfig
@@ -278,6 +279,7 @@ var death_wall_contact_time: float:
 	set(value): if death_wall_controller != null: death_wall_controller.death_wall_contact_time = value
 
 var evolution_pending := false
+var boss_fight_active := false
 var evolution_stage := 0
 var skill_difficulty_level := 0
 var next_evolution_score := 100000.0
@@ -329,6 +331,8 @@ var hit_flash_time: float:
 @onready var death_wall_controller: DeathWallController = $DeathWallController
 @onready var fx_controller: FXController = $FXController
 @onready var collision_reward_resolver: CollisionRewardResolver = $CollisionRewardResolver
+
+var boss_controller: BossController
 
 @onready var default_font: Font = hud.time_label.get_theme_font(&"font")
 
@@ -420,6 +424,16 @@ func _ready() -> void:
 		collision_reward_resolver.skill_difficulty_level = skill_difficulty_level
 		collision_reward_resolver.energy_changed.connect(func(gain): energy = minf(max_energy, energy + gain))
 
+
+	boss_controller = BossControllerScript.new()
+	boss_controller.entity_container = entity_container
+	boss_controller.player = player
+	boss_controller.fx_controller = fx_controller
+	boss_controller.spawn_director = spawn_director
+	boss_controller.reward_manager = reward_manager
+	boss_controller.time_controller = time_controller
+	boss_controller.loot_collected.connect(_on_loot_collected)
+	add_child(boss_controller)
 	_reset_run(true)
 	_open_preparation()
 
@@ -584,7 +598,7 @@ func _on_fever_ended() -> void:
 	player.fever_active = false
 
 func _process(delta: float) -> void:
-	if preparation_active or tutorial_active or paused or game_over or evolution_pending:
+	if preparation_active or tutorial_active or paused or game_over or (evolution_pending and not boss_fight_active):
 		_update_ui()
 		queue_redraw()
 		return
@@ -594,6 +608,17 @@ func _process(delta: float) -> void:
 
 	# Handle Near-Death Grace desaturation overlay and countdown
 	var gameplay_delta := delta
+	# Boss fight mode — skip normal gameplay systems
+	if boss_controller != null and boss_controller.active:
+		var speed_mode := _get_speed_mode()
+		_update_player(gameplay_delta)
+		boss_controller.update(gameplay_delta, player_position, fever_active, speed_mode, _play_rect())
+		if fx_controller != null:
+			fx_controller.update(gameplay_delta, fever_active, fast_overdrive_time, fast_overdrive_grace)
+		_update_ui()
+		queue_redraw()
+		return
+
 	if near_death_grace_timer > 0.0:
 		near_death_grace_timer = maxf(near_death_grace_timer - delta, 0.0)
 		if near_death_grace_timer <= 0.0:
@@ -755,6 +780,10 @@ func _reset_run(show_tutorial := false) -> void:
 	if EffectsManager != null:
 		EffectsManager.reset_effects()
 
+	boss_fight_active = false
+	if boss_controller != null:
+		boss_controller.stop_boss_fight()
+
 	for child in entity_container.get_children():
 		child.queue_free()
 	
@@ -908,6 +937,10 @@ func _on_meta_start_requested() -> void:
 
 func _on_summary_restart_requested() -> void:
 	_reset_run(false)
+
+func _on_loot_collected() -> void:
+	boss_fight_active = false
+	evolution_choices = _roll_evolution_choices()
 
 func _on_summary_meta_requested() -> void:
 	_reset_run(false)
@@ -1071,9 +1104,9 @@ func _check_evolution() -> void:
 		return
 
 	evolution_pending = true
-	evolution_choices = _roll_evolution_choices()
-	if fx_controller != null:
-		fx_controller.pulse(0.28, 9.0)
+	boss_fight_active = true
+	if boss_controller != null:
+		boss_controller.start_boss_fight(evolution_stage)
 
 func _roll_evolution_choices() -> Array:
 	var pool := available_equipment.duplicate()
