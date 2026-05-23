@@ -11,6 +11,7 @@ var full_energy_btn: Button
 var add_time_btn: Button
 var trigger_ult_btn: Button
 var skip_wave_btn: Button
+var trigger_boss_btn: Button
 var diff_up_btn: Button
 var diff_down_btn: Button
 var diff_label: Label
@@ -40,7 +41,7 @@ func _ready() -> void:
 
 	panel = PanelContainer.new()
 	panel.add_theme_stylebox_override("panel", style_box)
-	panel.custom_minimum_size = Vector2(300, 520)
+	panel.custom_minimum_size = Vector2(300, 560)
 	# Position at the right side of the screen
 	panel.position = Vector2(1580, 80)
 	add_child(panel)
@@ -94,6 +95,11 @@ func _ready() -> void:
 	skip_wave_btn = _create_styled_button("Skip Wave (跳过波次)", Color(0.9, 0.5, 0.1))
 	skip_wave_btn.pressed.connect(_on_skip_wave_pressed)
 	layout.add_child(skip_wave_btn)
+
+	# 6.5. Trigger Boss Fight Button
+	trigger_boss_btn = _create_styled_button("Trigger Boss (开启Boss战)", Color(1.0, 0.35, 0.35))
+	trigger_boss_btn.pressed.connect(_on_trigger_boss_pressed)
+	layout.add_child(trigger_boss_btn)
 
 	# 7. Difficulty adjustments container
 	var diff_box := HBoxContainer.new()
@@ -242,6 +248,11 @@ func _on_skip_wave_pressed() -> void:
 	if main_ref != null:
 		main_ref.call("_select_next_formation")
 		main_ref.call("_add_floaty_text", "跳过波次", main_ref.player_position, Color(0.9, 0.5, 0.1))
+
+func _on_trigger_boss_pressed() -> void:
+	if main_ref != null:
+		main_ref.call("_trigger_boss_fight")
+		main_ref.call("_add_floaty_text", "BOSS战开启!", main_ref.player_position, Color(1.0, 0.35, 0.35))
 
 func _on_diff_down_pressed() -> void:
 	if main_ref != null:

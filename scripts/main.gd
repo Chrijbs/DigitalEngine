@@ -1387,3 +1387,12 @@ func _select_next_formation() -> void:
 	if spawn_director != null:
 		spawn_director._select_next_formation(survival_time, skill_difficulty_level)
 
+func _trigger_boss_fight() -> void:
+	if not boss_fight_active:
+		if spawn_director != null:
+			spawn_director.reset(false)
+		evolution_pending = true
+		boss_fight_active = true
+		if boss_controller != null:
+			boss_controller.start_boss_fight(evolution_stage)
+
