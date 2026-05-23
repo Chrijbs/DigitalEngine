@@ -7,7 +7,7 @@ extends Node2D
 
 signal collected()
 
-@export var magnet_range: float = 200.0
+@export var magnet_range: float = 9999.0
 @export var magnet_speed: float = 350.0
 @export var fall_speed: float = 120.0
 @export var bob_amplitude: float = 8.0
@@ -76,6 +76,6 @@ func _draw() -> void:
 	# Diamond center
 	draw_rect(Rect2(draw_pos.x - 6.0, draw_pos.y - 6.0, 12.0, 12.0), Color.WHITE)
 
-	if landed:
+	if landed and magnet_range < 1000.0:
 		# Glow indicator for pickup range
 		draw_arc(_last_player_pos - position, magnet_range, 0.0, TAU, 32, Color(1.0, 0.85, 0.2, 0.08), 1.0)

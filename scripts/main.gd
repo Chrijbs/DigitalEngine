@@ -616,6 +616,7 @@ func _process(delta: float) -> void:
 		boss_controller.update(gameplay_delta, player_position, fever_active, speed_mode, _play_rect())
 		
 		# Update active entities (minions, coins, shards) so they move and clean up
+		survival_time += gameplay_delta
 		var world_scale := _get_world_scale()
 		var difficulty := minf(1.6, 1.0 + survival_time * difficulty_speed_growth) * _get_skill_enemy_speed_multiplier()
 		var scroll_speed := base_scroll_speed * world_scale * difficulty
