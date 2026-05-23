@@ -419,7 +419,6 @@ func _ready() -> void:
 		collision_reward_resolver.fx_controller = fx_controller
 		collision_reward_resolver.skill_difficulty_level = skill_difficulty_level
 		collision_reward_resolver.energy_changed.connect(func(gain): energy = minf(max_energy, energy + gain))
-		collision_reward_resolver.game_over_requested.connect(_end_run)
 
 	_reset_run(true)
 	_open_preparation()

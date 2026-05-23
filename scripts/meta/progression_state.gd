@@ -200,9 +200,6 @@ func buy_skill_node(id: String) -> bool:
 	save_state()
 	return true
 
-func _calculate_currency_reward(score: int) -> int:
-	return maxi(0, int(floor(float(score) / 1200.0)))
-
 func _apply_default_unlocks() -> void:
 	for variant in player_variants:
 		var variant_id := String(variant.get("id"))

@@ -20,7 +20,6 @@ var death_wall_fast_retreat_speed := 210.0
 var death_wall_contact_grace := 0.22
 var death_wall_damage_per_second := 14.0
 var death_wall_start_offset := 340.0
-var skill_death_wall_speed_increase_per_pick := 0.25
 var skill_death_wall_speed_max_multiplier := 1.75
 
 func _ready() -> void:
@@ -35,8 +34,6 @@ func _init_configs() -> void:
 		death_wall_contact_grace = config.death_wall_contact_grace
 		death_wall_damage_per_second = config.death_wall_damage_per_second
 		death_wall_start_offset = config.death_wall_start_offset
-		skill_death_wall_speed_increase_per_pick = config.skill_death_wall_speed_increase_per_pick
-		skill_death_wall_speed_max_multiplier = config.skill_death_wall_speed_max_multiplier
 
 func reset(play_rect: Rect2) -> void:
 	death_wall_x = play_rect.position.x - death_wall_start_offset

@@ -2,7 +2,6 @@ class_name CollisionRewardResolver
 extends Node
 
 signal energy_changed(new_value: float)
-signal game_over_requested()
 
 @export var player: Player
 @export var entity_container: Node2D
