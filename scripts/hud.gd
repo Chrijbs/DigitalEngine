@@ -345,7 +345,6 @@ class BossHeart extends Control:
 		fill_clip.clip_contents = true
 		fill_clip.custom_minimum_size = heart_size
 		fill_clip.size = heart_size
-		fill_clip.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		add_child(fill_clip)
 		
 		# Create the grandchild to prevent clipping of draw() relative coordinates
@@ -353,7 +352,6 @@ class BossHeart extends Control:
 		fill_graphic.name = "FillGraphic"
 		fill_graphic.custom_minimum_size = heart_size
 		fill_graphic.size = heart_size
-		fill_graphic.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		fill_clip.add_child(fill_graphic)
 		
 		# Connect the draw signal of fill_graphic to draw the foreground heart

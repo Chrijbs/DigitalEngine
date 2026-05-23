@@ -613,6 +613,8 @@ func _process(delta: float) -> void:
 	var gameplay_delta := delta
 	# Boss fight mode — skip normal gameplay systems
 	if boss_controller != null and boss_controller.active:
+		if time_controller != null:
+			time_controller.update(gameplay_delta, fever_active)
 		var speed_mode := _get_speed_mode()
 		_update_player(gameplay_delta)
 		boss_controller.update(gameplay_delta, player_position, fever_active, speed_mode, _play_rect())
@@ -765,7 +767,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			if not game_over and not tutorial_active:
 				paused = not paused
 		elif key == KEY_E:
-			if not game_over and not tutorial_active and not paused and energy >= max_energy and not boss_fight_active:
+			if not game_over and not tutorial_active and not paused and energy >= max_energy:
 				if collision_reward_resolver != null:
 					energy = collision_reward_resolver.trigger_time_burst(energy, _play_rect())
 

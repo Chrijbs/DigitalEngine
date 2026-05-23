@@ -5,7 +5,7 @@ extends Node2D
 ## Moves in a set direction, damages player on contact.
 
 var velocity: Vector2 = Vector2.LEFT * 200.0
-var lifetime: float = 4.0
+var lifetime: float = 20.0
 var damage: float = 1.0
 @export var radius: float = 8.0
 
@@ -30,12 +30,18 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	lifetime -= delta
+	var world_scale := 1.0
+	var main_node = get_tree().current_scene
+	if main_node != null and main_node.has_method("_get_world_scale"):
+		world_scale = main_node._get_world_scale()
+
+	var scaled_delta := delta * world_scale
+	lifetime -= scaled_delta
 	if lifetime <= 0.0:
 		queue_free()
 		return
 
-	position += velocity * delta
+	position += velocity * scaled_delta
 	queue_redraw()
 
 

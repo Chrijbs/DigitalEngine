@@ -161,7 +161,17 @@ func update_movement(delta: float, play_rect: Rect2) -> void:
 		brake_drift_velocity = maxf(brake_drift_velocity - brake_forward_drift_decay * delta, 0.0)
 
 	var bounds := play_rect.grow(-18.0)
-	position.x = clampf(position.x, bounds.position.x, bounds.end.x)
+	var is_boss_fight := false
+	var parent = get_parent()
+	if parent != null and "boss_fight_active" in parent:
+		is_boss_fight = parent.boss_fight_active
+
+	if is_boss_fight:
+		position.x = home_x
+		velocity.x = 0.0
+		brake_drift_velocity = 0.0
+	else:
+		position.x = clampf(position.x, bounds.position.x, bounds.end.x)
 	position.y = clampf(position.y, bounds.position.y, bounds.end.y)
 	if is_equal_approx(position.x, bounds.position.x) or is_equal_approx(position.x, bounds.end.x):
 		velocity.x = 0.0
