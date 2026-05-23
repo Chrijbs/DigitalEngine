@@ -1,5 +1,5 @@
 class_name BossController
-extends Node
+extends Node2D
 
 ## Coordinates boss fight lifecycle: spawn, phases, victory, and cleanup.
 ## Connected from main.gd during boss_fight_active state.
@@ -18,6 +18,7 @@ var fx_controller: FXController
 var spawn_director: SpawnDirector
 var reward_manager: RewardManager
 var time_controller: TimeController
+var collision_reward_resolver: CollisionRewardResolver
 
 var active: bool = false
 var minion_wave_cooldown: float = 0.0
@@ -25,6 +26,14 @@ var bullet_cooldown: float = 0.0
 var laser_cooldown: float = 0.0
 var energy_fragment_cooldown: float = 0.0
 var stage: int = 0
+
+# Laser attack state variables
+var laser_active: bool = false
+var laser_state: int = 0 # 0 = none, 1 = warning, 2 = firing
+var laser_y: float = 0.0
+var laser_timer: float = 0.0
+var last_play_rect: Rect2
+const LASER_THICKNESS: float = 40.0
 
 
 func start_boss_fight(p_stage: int) -> void:
@@ -34,6 +43,8 @@ func start_boss_fight(p_stage: int) -> void:
 	bullet_cooldown = 0.0
 	laser_cooldown = 8.0
 	energy_fragment_cooldown = 3.0
+	laser_active = false
+	laser_state = 0
 
 	_spawn_boss()
 
@@ -48,12 +59,15 @@ func _spawn_boss() -> void:
 
 func stop_boss_fight() -> void:
 	active = false
+	laser_active = false
+	laser_state = 0
 	if boss != null and is_instance_valid(boss):
 		boss.queue_free()
 		boss = null
 	if loot != null and is_instance_valid(loot):
 		loot.queue_free()
 		loot = null
+	queue_redraw()
 
 
 func update(delta: float, player_pos: Vector2, fever_active: bool, speed_mode: int, play_rect: Rect2) -> void:
@@ -62,6 +76,7 @@ func update(delta: float, player_pos: Vector2, fever_active: bool, speed_mode: i
 	if boss == null or not is_instance_valid(boss):
 		return
 
+	last_play_rect = play_rect
 	boss.update_boss(delta, player_pos)
 
 	if not boss.alive:
@@ -76,7 +91,9 @@ func update(delta: float, player_pos: Vector2, fever_active: bool, speed_mode: i
 		boss.apply_graze_damage(speed_mode, fever_active, delta)
 
 	_update_attacks(delta, player_pos, play_rect)
+	_update_laser(delta, player_pos)
 	_update_energy_fragments(delta, player_pos, play_rect)
+	queue_redraw()
 
 
 func _update_attacks(delta: float, player_pos: Vector2, play_rect: Rect2) -> void:
@@ -118,8 +135,39 @@ func _spawn_bullet_wave(player_pos: Vector2, play_rect: Rect2) -> void:
 
 
 func _spawn_laser(play_rect: Rect2) -> void:
-	if fx_controller != null and boss != null:
+	if boss == null or player == null:
+		return
+	laser_active = true
+	laser_state = 1 # warning
+	laser_timer = 1.0 # 1 second warning
+	laser_y = player.position.y # Target the player's current Y position
+	
+	if fx_controller != null:
 		fx_controller.add_floaty_text("!", boss.position + Vector2(-60.0, -40.0), Color(1.0, 0.2, 0.1))
+
+
+func _update_laser(delta: float, player_pos: Vector2) -> void:
+	if not laser_active:
+		return
+		
+	laser_timer -= delta
+	if laser_state == 1:
+		# Warning phase
+		if laser_timer <= 0.0:
+			laser_state = 2 # fire!
+			laser_timer = 0.8 # fires for 0.8 seconds
+			if fx_controller != null:
+				fx_controller.pulse(0.2, 10.0)
+	elif laser_state == 2:
+		# Firing phase - check collision with player
+		if player != null and player.health_component != null and not player.health_component.is_invulnerable():
+			if absf(player_pos.y - laser_y) < (LASER_THICKNESS * 0.5 + player.get_size().y * 0.5):
+				if collision_reward_resolver != null:
+					collision_reward_resolver._hit_hazard(null)
+		
+		if laser_timer <= 0.0:
+			laser_active = false
+			laser_state = 0
 
 
 func _spawn_minion_wave(play_rect: Rect2) -> void:
@@ -134,8 +182,6 @@ func _spawn_minion_wave(play_rect: Rect2) -> void:
 		minion.speed_factor = 0.85 + float(stage) * 0.08
 		minion.position = boss.position + Vector2(-80.0 - float(i) * 60.0, randf_range(-120.0, 120.0))
 		entity_container.add_child(minion)
-		# Ensure it gets a hitbox
-		minion._ready()
 
 
 func _update_energy_fragments(delta: float, player_pos: Vector2, play_rect: Rect2) -> void:
@@ -145,7 +191,7 @@ func _update_energy_fragments(delta: float, player_pos: Vector2, play_rect: Rect
 		if spawn_director != null:
 			var y := randf_range(play_rect.position.y + 40.0, play_rect.end.y - 40.0)
 			var x := play_rect.position.x + play_rect.size.x * 0.65
-			spawn_director.spawn_time_shard_at(Vector2(x, y))
+			spawn_director.spawn_time_shard_at(Vector2(x, y), 1.0, true, false)
 
 
 func _on_boss_defeated() -> void:
@@ -161,6 +207,8 @@ func _on_boss_defeated() -> void:
 
 	boss.queue_free()
 	boss = null
+	laser_active = false
+	laser_state = 0
 
 
 func _update_loot(delta: float, player_pos: Vector2) -> void:
@@ -179,3 +227,29 @@ func _on_loot_collected() -> void:
 		loot = null
 	active = false
 	loot_collected.emit()
+
+
+func _draw() -> void:
+	if not active or not laser_active:
+		return
+
+	var start_x := last_play_rect.position.x
+	var end_x := last_play_rect.end.x
+
+	if laser_state == 1:
+		# Warning line: draw a thin dotted or semi-transparent red line
+		var col := Color(1.0, 0.2, 0.1, 0.45 + 0.25 * sin(Time.get_ticks_msec() / 30.0))
+		draw_line(Vector2(start_x, laser_y), Vector2(end_x, laser_y), col, 2.0)
+		draw_line(Vector2(start_x, laser_y - 8.0), Vector2(end_x, laser_y - 8.0), col * 0.5, 1.0)
+		draw_line(Vector2(start_x, laser_y + 8.0), Vector2(end_x, laser_y + 8.0), col * 0.5, 1.0)
+	elif laser_state == 2:
+		# Firing beam: draw a thick glowing laser beam
+		var pulse := 0.85 + 0.15 * sin(Time.get_ticks_msec() / 15.0)
+		var thickness := LASER_THICKNESS * pulse
+		var beam_color := Color(1.0, 0.1, 0.05, 0.85)
+		var core_color := Color(1.0, 0.9, 0.85, 0.95)
+		# Outer beam
+		draw_line(Vector2(start_x, laser_y), Vector2(end_x, laser_y), beam_color, thickness)
+		draw_line(Vector2(start_x, laser_y), Vector2(end_x, laser_y), beam_color * 1.2, thickness * 0.6)
+		# Inner core
+		draw_line(Vector2(start_x, laser_y), Vector2(end_x, laser_y), core_color, thickness * 0.22)

@@ -432,6 +432,7 @@ func _ready() -> void:
 	boss_controller.spawn_director = spawn_director
 	boss_controller.reward_manager = reward_manager
 	boss_controller.time_controller = time_controller
+	boss_controller.collision_reward_resolver = collision_reward_resolver
 	boss_controller.loot_collected.connect(_on_loot_collected)
 	add_child(boss_controller)
 	_reset_run(true)
@@ -613,6 +614,14 @@ func _process(delta: float) -> void:
 		var speed_mode := _get_speed_mode()
 		_update_player(gameplay_delta)
 		boss_controller.update(gameplay_delta, player_position, fever_active, speed_mode, _play_rect())
+		
+		# Update active entities (minions, coins, shards) so they move and clean up
+		var world_scale := _get_world_scale()
+		var difficulty := minf(1.6, 1.0 + survival_time * difficulty_speed_growth) * _get_skill_enemy_speed_multiplier()
+		var scroll_speed := base_scroll_speed * world_scale * difficulty
+		var normal_scroll_speed := base_scroll_speed * difficulty
+		_update_entities(gameplay_delta, scroll_speed, normal_scroll_speed)
+		
 		if fx_controller != null:
 			fx_controller.update(gameplay_delta, fever_active, fast_overdrive_time, fast_overdrive_grace)
 		_update_ui()

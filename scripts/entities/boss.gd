@@ -26,6 +26,7 @@ var current_hp: float
 var stage: int = 0
 var arrived: bool = false
 var alive: bool = true
+var flash_timer: float = 0.0
 
 ## Attack state
 var phase_index: int = 0
@@ -54,6 +55,10 @@ func _init_for_stage(p_stage: int) -> void:
 func update_boss(delta: float, player_pos: Vector2) -> void:
 	if not alive:
 		return
+
+	if flash_timer > 0.0:
+		flash_timer -= delta
+		queue_redraw()
 
 	# Entry animation
 	if not arrived:
@@ -90,6 +95,9 @@ func apply_graze_damage(speed_mode: int, fever_active: bool, delta: float) -> fl
 	current_hp = maxf(current_hp - damage, 0.0)
 	damaged.emit(current_hp, get_max_hp())
 
+	flash_timer = 0.1
+	queue_redraw()
+
 	if current_hp <= 0.0:
 		alive = false
 		defeated.emit()
@@ -103,6 +111,10 @@ func apply_burst_damage(damage_amount: float) -> void:
 		return
 	current_hp = maxf(current_hp - damage_amount, 0.0)
 	damaged.emit(current_hp, get_max_hp())
+	
+	flash_timer = 0.1
+	queue_redraw()
+	
 	if current_hp <= 0.0:
 		alive = false
 		defeated.emit()
@@ -148,7 +160,8 @@ func _draw_boss_body() -> void:
 	var half_w := graze_width * 0.4
 	var half_h := graze_height * 0.15
 	var body_rect := Rect2(Vector2(position.x - half_w, position.y - half_h), Vector2(half_w * 2.0, half_h * 2.0))
-	draw_rect(body_rect, Color(0.85, 0.1, 0.1, 0.9))
+	var body_color := Color(1.0, 1.0, 1.0, 1.0) if flash_timer > 0.0 else Color(0.85, 0.1, 0.1, 0.9)
+	draw_rect(body_rect, body_color)
 	draw_rect(body_rect.grow(4.0), Color(1.0, 0.3, 0.15, 0.5), false, 3.0)
 
 	# Core

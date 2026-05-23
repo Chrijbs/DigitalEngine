@@ -9,6 +9,25 @@ var lifetime: float = 4.0
 var damage: float = 1.0
 @export var radius: float = 8.0
 
+var hit := false
+var grazed := false
+var passed := false
+
+
+func _ready() -> void:
+	# Programmatically setup HitboxComponent
+	var hb = HitboxComponent.new()
+	hb.name = "HitboxComponent"
+	hb.damage = int(damage)
+	add_child(hb)
+	
+	var shape_node = CollisionShape2D.new()
+	shape_node.name = "CollisionShape2D"
+	var circle = CircleShape2D.new()
+	circle.radius = radius
+	shape_node.shape = circle
+	hb.add_child(shape_node)
+
 
 func _process(delta: float) -> void:
 	lifetime -= delta
