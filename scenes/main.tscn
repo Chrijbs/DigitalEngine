@@ -11,18 +11,18 @@
 [ext_resource type="AudioStream" uid="uid://d0cle0le7obp4" path="res://assets/kenney/space_shooter/sfx_hit.ogg" id="9_hit"]
 [ext_resource type="PackedScene" uid="uid://cgvk5ow68qk4r" path="res://scenes/player.tscn" id="13_muem4"]
 [ext_resource type="PackedScene" uid="uid://d3h7y8spbnm4t" path="res://scenes/ui/hud.tscn" id="15_hud"]
-[ext_resource type="Script" path="res://scripts/gameplay/spawn_director.gd" id="spawn_director_script"]
-[ext_resource type="Script" path="res://scripts/gameplay/reward_manager.gd" id="reward_manager_script"]
-[ext_resource type="Script" path="res://scripts/gameplay/time_controller.gd" id="time_controller_script"]
-[ext_resource type="Script" path="res://scripts/gameplay/death_wall_controller.gd" id="death_wall_controller_script"]
-[ext_resource type="Script" path="res://scripts/gameplay/fx_controller.gd" id="fx_controller_script"]
-[ext_resource type="Script" path="res://scripts/gameplay/collision_reward_resolver.gd" id="collision_reward_resolver_script"]
-[ext_resource type="Resource" path="res://data/config/run_balance.tres" id="run_balance_res"]
-[ext_resource type="Resource" path="res://data/config/time_config.tres" id="time_config_res"]
 [ext_resource type="Resource" path="res://data/config/coin_config.tres" id="coin_config_res"]
-[ext_resource type="Resource" path="res://data/config/fever_config.tres" id="fever_config_res"]
+[ext_resource type="Script" uid="uid://q3tl8nbqpplq" path="res://scripts/gameplay/collision_reward_resolver.gd" id="collision_reward_resolver_script"]
 [ext_resource type="Resource" path="res://data/config/death_wall_config.tres" id="death_wall_config_res"]
+[ext_resource type="Script" uid="uid://cblha4bf5ph2b" path="res://scripts/gameplay/death_wall_controller.gd" id="death_wall_controller_script"]
+[ext_resource type="Resource" path="res://data/config/fever_config.tres" id="fever_config_res"]
+[ext_resource type="Script" uid="uid://bqipm3hc8rp7" path="res://scripts/gameplay/fx_controller.gd" id="fx_controller_script"]
+[ext_resource type="Script" uid="uid://cmiuo4vntjow4" path="res://scripts/gameplay/reward_manager.gd" id="reward_manager_script"]
+[ext_resource type="Resource" path="res://data/config/run_balance.tres" id="run_balance_res"]
 [ext_resource type="Resource" path="res://data/config/spawn_config.tres" id="spawn_config_res"]
+[ext_resource type="Script" uid="uid://c7hf38ww6wkdj" path="res://scripts/gameplay/spawn_director.gd" id="spawn_director_script"]
+[ext_resource type="Resource" path="res://data/config/time_config.tres" id="time_config_res"]
+[ext_resource type="Script" uid="uid://c1bdwn63k3ui" path="res://scripts/gameplay/time_controller.gd" id="time_controller_script"]
 
 [node name="Main" type="Node2D" unique_id=277846674]
 script = ExtResource("1_xm7ho")
@@ -32,8 +32,6 @@ coin_config = ExtResource("coin_config_res")
 fever_config = ExtResource("fever_config_res")
 death_wall_config = ExtResource("death_wall_config_res")
 spawn_config = ExtResource("spawn_config_res")
-gravity_resistance = 0.5
-reset_progression_on_start = true
 background_texture = ExtResource("2_bg")
 player_texture = ExtResource("3_player")
 hazard_texture = ExtResource("4_enemy")
@@ -55,33 +53,33 @@ volume_db = -8.0
 
 [node name="Player" parent="." unique_id=741580622 instance=ExtResource("13_muem4")]
 
-[node name="SpawnDirector" type="Node" parent="."]
+[node name="SpawnDirector" type="Node" parent="." unique_id=1810687531]
 script = ExtResource("spawn_director_script")
 config = ExtResource("spawn_config_res")
 coin_config = ExtResource("coin_config_res")
 fever_config = ExtResource("fever_config_res")
 
-[node name="RewardManager" type="Node" parent="."]
+[node name="RewardManager" type="Node" parent="." unique_id=1367856519]
 script = ExtResource("reward_manager_script")
 config = ExtResource("run_balance_res")
 coin_config = ExtResource("coin_config_res")
 fever_config = ExtResource("fever_config_res")
 
-[node name="TimeController" type="Node" parent="."]
+[node name="TimeController" type="Node" parent="." unique_id=135524195]
 script = ExtResource("time_controller_script")
 run_balance = ExtResource("run_balance_res")
 time_config = ExtResource("time_config_res")
 fever_config = ExtResource("fever_config_res")
 spawn_config = ExtResource("spawn_config_res")
 
-[node name="DeathWallController" type="Node" parent="."]
+[node name="DeathWallController" type="Node" parent="." unique_id=920610687]
 script = ExtResource("death_wall_controller_script")
 config = ExtResource("death_wall_config_res")
 
-[node name="FXController" type="Node" parent="."]
+[node name="FXController" type="Node" parent="." unique_id=1750573353]
 script = ExtResource("fx_controller_script")
 
-[node name="CollisionRewardResolver" type="Node" parent="."]
+[node name="CollisionRewardResolver" type="Node" parent="." unique_id=1665856567]
 script = ExtResource("collision_reward_resolver_script")
 run_balance = ExtResource("run_balance_res")
 coin_config = ExtResource("coin_config_res")
