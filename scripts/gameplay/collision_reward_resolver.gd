@@ -1,0 +1,365 @@
+class_name CollisionRewardResolver
+extends Node
+
+signal energy_changed(new_value: float)
+signal game_over_requested()
+
+@export var player: Player
+@export var entity_container: Node2D
+@export var spawn_director: SpawnDirector
+@export var reward_manager: RewardManager
+@export var time_controller: TimeController
+@export var fx_controller: FXController
+
+@export var run_balance: RunBalanceConfig
+@export var coin_config: CoinConfig
+@export var fever_config: FeverConfig
+
+var god_mode := false
+var unstable_radius_scale := 1.0
+var unstable_score_scale := 1.0
+
+var rng := RandomNumberGenerator.new()
+
+func _ready() -> void:
+	rng.randomize()
+
+func on_player_hit_received(hitbox: HitboxComponent) -> void:
+	var entity = hitbox.owner_entity
+	if entity != null and "hit" in entity and not entity.hit:
+		entity.hit = true
+		if "passed" in entity:
+			entity.passed = true
+		_hit_hazard(hitbox)
+		entity.queue_free()
+
+func on_player_grazed(hitbox: HitboxComponent) -> void:
+	var entity = hitbox.owner_entity
+	if entity != null and "grazed" in entity and not entity.grazed:
+		entity.grazed = true
+		_trigger_graze(entity, entity.position)
+
+func on_collectible_collected(entity: Node2D) -> void:
+	if entity is TimeShard:
+		var is_slow_mode := time_controller.get_speed_mode() == 0 if time_controller != null else false
+		var can_absorb := is_slow_mode or (player != null and player.boost_catapult_time > 0.0)
+		if not can_absorb and not entity.ultimate_shard:
+			if not entity.locked_hint:
+				entity.locked_hint = true
+				if fx_controller != null:
+					fx_controller.add_floaty_text("减速吸收", entity.position, Color(0.45, 0.78, 1.0))
+			return
+	
+	if entity != null and "hit" in entity and not entity.hit:
+		entity.hit = true
+		if "passed" in entity:
+			entity.passed = true
+		_collect_entity(entity)
+		entity.queue_free()
+
+func score_hazard_pass(entity: Hazard, skill_difficulty_level: int) -> void:
+	var perfect_column_time_bonus := 0.22
+	var near_miss_gap := 22.0
+	var near_miss_fast_time_bonus := 0.1
+	if run_balance != null:
+		perfect_column_time_bonus = run_balance.perfect_column_time_bonus
+		near_miss_gap = run_balance.near_miss_gap
+		near_miss_fast_time_bonus = run_balance.near_miss_fast_time_bonus
+
+	var active_mode := time_controller.get_speed_mode() if time_controller != null else 1
+	var max_time_seconds := time_controller.max_time_seconds if time_controller != null else 120.0
+
+	if not entity.hit:
+		if time_controller != null:
+			time_controller.time_left = minf(time_controller.time_left + perfect_column_time_bonus, max_time_seconds)
+	
+	if player != null:
+		var pos := entity.position
+		var size := entity.size
+		var vertical_gap := absf(pos.y - player.position.y) - (size.y + player.get_size().y) * 0.5
+		if vertical_gap < near_miss_gap:
+			if reward_manager != null:
+				reward_manager.register_near_miss(active_mode == 2)
+			if active_mode == 2: # SpeedMode.FAST
+				if time_controller != null:
+					time_controller.time_left = minf(time_controller.time_left + near_miss_fast_time_bonus, max_time_seconds)
+
+func trigger_time_burst(current_energy: float, play_rect: Rect2) -> float:
+	if time_controller != null:
+		if time_controller.near_death_grace_timer > 0.0:
+			time_controller.near_death_grace_timer = 0.0
+			if player != null and player.health_component != null:
+				player.health_component.lives = 1
+			if fx_controller != null:
+				fx_controller.add_floaty_text("时空复苏!", player.position if player != null else Vector2.ZERO, Color(0.2, 1.0, 0.4))
+				fx_controller.trigger_rescue_flash(0.45)
+			time_controller.rescue_slowmo_timer = 0.6
+
+	if player != null and player.health_component != null:
+		player.health_component.lives = player.health_component.max_lives
+
+	if fx_controller != null:
+		fx_controller.play_hit_sound(0.55)
+		fx_controller.pulse(0.75, 22.0)
+		fx_controller.spawn_explosion(player.position if player != null else Vector2.ZERO, Color(0.25, 0.95, 1.0), 40, 14.0)
+		fx_controller.trigger_shockwave(player.position if player != null else Vector2.ZERO)
+		fx_controller.add_floaty_text("TIME BURST!", player.position if player != null else Vector2.ZERO, Color(0.25, 0.95, 1.0))
+		fx_controller.add_floaty_text("♥♥♥ 生命恢复", (player.position if player != null else Vector2.ZERO) + Vector2(0.0, -38.0), Color(1.0, 0.35, 0.35))
+
+	var entities = entity_container.get_children() if entity_container != null else []
+	for entity in entities:
+		var pos: Vector2 = entity.position
+		if pos.x > play_rect.position.x - 50.0:
+			if entity is Hazard:
+				entity.queue_free()
+				if spawn_director != null:
+					spawn_director.spawn_time_shard_at(pos, 0.15, true, true)
+				if fx_controller != null:
+					fx_controller.spawn_explosion(pos, Color(0.25, 0.95, 1.0), 15)
+			elif entity is TimeShard and not entity.hit:
+				entity.magnetized = true
+				entity.ultimate_shard = true
+
+	return 0.0 # Returns the cleared energy value
+
+func _hit_hazard(hitbox: HitboxComponent = null) -> void:
+	if god_mode:
+		return
+	if time_controller != null and time_controller.near_death_grace_timer > 0.0:
+		return
+
+	if player != null and player.health_component != null:
+		var health := player.health_component
+		health.lives -= 1
+		
+		# Apply visual juice hit-flash shader to player
+		player.flash(0.3 if health.lives <= 0 else 0.25)
+
+		# Apply screen shake and hit stop via EffectsManager
+		if EffectsManager != null:
+			if health.lives <= 0:
+				EffectsManager.shake(0.5, 20.0)
+				EffectsManager.hit_stop(0.18)
+			else:
+				EffectsManager.shake(0.35, 12.0)
+				EffectsManager.hit_stop(0.12)
+
+		if fx_controller != null:
+			fx_controller.spawn_explosion(player.position, Color(1.0, 0.25, 0.2))
+			fx_controller.play_hit_sound()
+
+		if health.lives <= 0:
+			health.lives = 0
+			if time_controller != null:
+				time_controller.near_death_grace_timer = 3.0
+			if fx_controller != null:
+				fx_controller.add_floaty_text("濒死挣扎!", player.position, Color(1.0, 0.2, 0.2))
+				fx_controller.pulse(0.5, 30.0)
+				fx_controller.trigger_hit_flash(0.3)
+		else:
+			if reward_manager != null:
+				reward_manager.register_hazard_hit()
+			health.invulnerable_time = 0.9
+			if fx_controller != null:
+				fx_controller.trigger_hit_flash(0.25)
+				fx_controller.pulse(0.48, 28.0)
+
+func _collect_entity(entity: Node2D) -> void:
+	var coin_text_color := Color(1.0, 0.86, 0.24)
+	if coin_config != null:
+		coin_text_color = coin_config.coin_text_color
+
+	var max_time_seconds := time_controller.max_time_seconds if time_controller != null else 120.0
+	var time_throttle := time_controller.time_throttle if time_controller != null else 0.0
+
+	if entity is TimeShard:
+		# Retrieve skill difficulty level from reward_manager or other source
+		# Since skill_difficulty_level is determined by evolution stage, we can read it from main/reward_manager
+		# But wait, skill_difficulty_level in main starts at 0 and grows. We can read it from reward_manager.unstable_kill_coin_amount or progression
+		# Let's pass it from main to _collect_entity, or we can just read it from reward_manager if we set it.
+		# Wait! Let's get it by querying evolution_stage in reward_manager or checking the main script.
+		# To keep the resolver detached, let's query reward_manager if it exists, or just read the value.
+		var level := 0
+		if reward_manager != null and "skill_difficulty_level" in reward_manager:
+			level = reward_manager.skill_difficulty_level
+		# Wait, let's look at get_parent().skill_difficulty_level as a fallback. 
+		# But since it is better not to access main, let's check:
+		# In main.gd: evolution_stage = skill_difficulty_level.
+		# We can pass skill_difficulty_level as a parameter or just read it from a property on the resolver.
+		# Let's define a var skill_difficulty_level := 0 on resolver, and main syncs it!
+		var shard_bonus := _get_time_shard_bonus_seconds(reward_manager.skill_difficulty_level if reward_manager != null else 0)
+		
+		if time_controller != null:
+			time_controller.time_left = minf(time_controller.time_left + shard_bonus, max_time_seconds)
+		if reward_manager != null:
+			reward_manager.register_time_shard_collected(time_throttle)
+		
+		if fx_controller != null:
+			fx_controller.add_floaty_text("+%.1fs" % shard_bonus, entity.position, Color(0.25, 0.95, 1.0))
+			fx_controller.play_collect_sound(1.0)
+			fx_controller.pulse(0.08, 2.0)
+			fx_controller.spawn_collect(entity.position)
+			
+	elif entity is BoostGate:
+		if time_controller != null:
+			time_controller.time_left = minf(time_controller.time_left + 1.8, max_time_seconds)
+		if reward_manager != null:
+			reward_manager.register_boost_gate_collected(time_throttle)
+		if player != null:
+			player.boost_catapult_time = 0.7
+			player.boost_catapult_velocity = 950.0
+		
+		if fx_controller != null:
+			fx_controller.add_floaty_text("BOOST!", entity.position, Color(1.0, 0.72, 0.18))
+			fx_controller.play_collect_sound(1.0)
+			fx_controller.pulse(0.15, 6.0)
+			fx_controller.spawn_explosion(entity.position, Color(1.0, 0.72, 0.18))
+			
+	elif entity is Coin:
+		var coin := entity as Coin
+		var collected_value := maxi(0, coin.value)
+		if reward_manager != null:
+			reward_manager.register_coin_collected(collected_value, time_throttle)
+		
+		if fx_controller != null:
+			fx_controller.coin_collect_pitch_steps += 1
+			fx_controller.coin_collect_pitch_timer = 0.35
+			var pitch_max := coin_config.coin_collect_pitch_max if coin_config != null else 1.75
+			var pitch_base := coin_config.coin_collect_pitch_base if coin_config != null else 1.0
+			var pitch_step := coin_config.coin_collect_pitch_step if coin_config != null else 0.06
+			var pitch := minf(pitch_max, pitch_base + float(fx_controller.coin_collect_pitch_steps) * pitch_step)
+			
+			fx_controller.add_floaty_text("+%d" % collected_value, entity.position, coin_text_color)
+			fx_controller.play_collect_sound(pitch)
+			fx_controller.spawn_collect(entity.position)
+
+func _trigger_graze(entity: Hazard, at_position: Vector2) -> void:
+	if time_controller != null and time_controller.near_death_grace_timer > 0.0:
+		time_controller.near_death_grace_timer = 0.0
+		if player != null and player.health_component != null:
+			player.health_component.lives = 1
+		if fx_controller != null:
+			fx_controller.add_floaty_text("极限生还!", player.position if player != null else Vector2.ZERO, Color(0.2, 1.0, 0.4))
+			fx_controller.trigger_rescue_flash(0.45)
+		if time_controller != null:
+			time_controller.rescue_slowmo_timer = 0.6
+
+	var active_mode := time_controller.get_speed_mode() if time_controller != null else 1
+	var is_slow := active_mode == 0
+	var base_gain := 0.0
+	match active_mode:
+		0: # SpeedMode.SLOW
+			base_gain = 8.0
+		1: # SpeedMode.NORMAL
+			base_gain = 16.0
+		2: # SpeedMode.FAST
+			base_gain = 24.0
+
+	var graze_gain_scale := 1.0
+	if reward_manager != null and reward_manager.run_modifiers != null:
+		graze_gain_scale = reward_manager.run_modifiers.graze_gain_multiplier
+
+	var gain := base_gain * graze_gain_scale
+	if gain > 0.0:
+		# Emit signal so main can update energy
+		energy_changed.emit(gain)
+
+	if reward_manager != null:
+		reward_manager.register_graze(is_slow, active_mode == 2)
+
+	var time_throttle := time_controller.time_throttle if time_controller != null else 0.0
+
+	if active_mode == 2: # SpeedMode.FAST
+		if spawn_director != null:
+			var coin_val_mult := reward_manager.get_coin_value_multiplier() if reward_manager != null else 1.0
+			var magnet_delay := coin_config.coin_burst_magnet_delay if coin_config != null else 0.42
+			spawn_director.spawn_coin_burst_deferred(at_position, _get_fast_graze_coin_amount(), coin_val_mult, 1.15, magnet_delay)
+		if fx_controller != null:
+			fx_controller.pulse(0.12, 4.5)
+
+	var text := "充能 +%d" % int(gain) if gain > 0.0 else "擦边得分"
+	if fx_controller != null:
+		fx_controller.add_floaty_text(text, at_position, Color(0.2, 1.0, 0.4) if is_slow else Color(1.0, 0.78, 0.25))
+
+	var subtype: String = entity.subtype
+	if subtype == "unstable" and active_mode == 2:
+		entity.hit = true
+		_trigger_unstable_explosion(at_position)
+		entity.queue_free()
+
+	# Trigger camera micro-shake
+	if EffectsManager != null:
+		EffectsManager.shake(0.12, 4.0)
+
+	# Spawn CPUParticles2D graze sparks
+	if fx_controller != null:
+		fx_controller.spawn_graze(at_position, is_slow)
+
+	# Flash hazard visual when grazed as visual feedback
+	if entity != null and entity.has_method("flash"):
+		entity.flash(0.15)
+
+	if fx_controller != null:
+		fx_controller.play_collect_sound(1.8 if is_slow else 1.5)
+
+func _trigger_unstable_explosion(center: Vector2) -> void:
+	var base_radius := 190.0
+	var base_score := 650.0
+	if run_balance != null:
+		base_radius = run_balance.unstable_explosion_radius
+		base_score = run_balance.unstable_explosion_score
+
+	var radius := base_radius * unstable_radius_scale
+	var time_throttle := time_controller.time_throttle if time_controller != null else 0.0
+
+	if reward_manager != null:
+		reward_manager.register_unstable_explosion(time_throttle)
+		if unstable_score_scale != 1.0:
+			reward_manager.score += base_score * (unstable_score_scale - 1.0) * reward_manager.get_total_score_multiplier(time_throttle)
+		reward_manager.add_combo(3)
+		
+	if fx_controller != null:
+		fx_controller.add_floaty_text("CHAIN!", center, Color(1.0, 0.55, 0.95))
+		fx_controller.pulse(0.22, 14.0)
+		fx_controller.spawn_explosion(center, Color(1.0, 0.35, 0.8), 30, 12.0)
+		fx_controller.trigger_shockwave(center)
+	
+	if EffectsManager != null:
+		EffectsManager.shake(0.4, 15.0)
+		EffectsManager.hit_stop(0.08)
+
+	var entities = entity_container.get_children() if entity_container != null else []
+	for entity in entities:
+		if entity is Hazard and not entity.hit:
+			var pos: Vector2 = entity.position
+			if pos.distance_to(center) <= radius:
+				entity.queue_free()
+				if spawn_director != null:
+					spawn_director.spawn_time_shard_at_deferred(pos, 0.18, true, false)
+					var coin_val_mult := reward_manager.get_coin_value_multiplier() if reward_manager != null else 1.0
+					spawn_director.spawn_coin_burst_deferred(pos, 1, coin_val_mult) # unstable_kill_coin_amount := 1
+				
+				if fx_controller != null:
+					fx_controller.spawn_explosion(pos, Color(1.0, 0.45, 0.9), 12)
+
+func _get_time_shard_bonus_seconds(skill_level: int) -> float:
+	var bonus_sec := 2.0
+	var reduction := 0.5
+	var min_bonus := 0.5
+	if run_balance != null:
+		bonus_sec = run_balance.time_shard_bonus_seconds
+		reduction = run_balance.time_shard_bonus_reduction_per_skill
+		min_bonus = run_balance.time_shard_min_bonus_seconds
+	var reduced_bonus := bonus_sec - float(skill_level) * reduction
+	return maxf(min_bonus, reduced_bonus)
+
+func _get_fast_graze_coin_amount() -> int:
+	var combo_st := reward_manager.combo_stacks if reward_manager != null else 0
+	var max_combo := run_balance.max_combo_stacks if run_balance != null else 12
+	var min_coin := coin_config.fast_graze_coin_min if coin_config != null else 4
+	var max_coin := coin_config.fast_graze_coin_max if coin_config != null else 7
+	var max_bonus := coin_config.max_combo_coin_bonus if coin_config != null else 7
+
+	var ratio := clampf(float(combo_st) / maxf(1.0, float(max_combo)), 0.0, 1.0)
+	var base_amount := rng.randi_range(min_coin, max_coin)
+	return base_amount + int(round(float(max_bonus) * ratio))

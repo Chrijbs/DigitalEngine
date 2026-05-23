@@ -188,10 +188,14 @@ var speed_effect_visual_size := Vector2(42.0, 42.0)
 @export var speed_effect_texture: Texture2D
 
 var rng := RandomNumberGenerator.new()
-var particles: Array = []
+var particles: Array:
+	get: return fx_controller.particles if fx_controller != null else []
+	set(value): if fx_controller != null: fx_controller.particles = value
 var pending_ships: Array:
 	get: return spawn_director.pending_ships if spawn_director != null else []
-var god_mode := false
+var god_mode := false:
+	get: return collision_reward_resolver.god_mode if collision_reward_resolver != null else false
+	set(value): if collision_reward_resolver != null: collision_reward_resolver.god_mode = value
 var cheat_console: CanvasLayer = null
 
 var time_left: float:
@@ -257,8 +261,12 @@ var slow_player_speed_scale: float:
 var fast_player_speed_scale: float:
 	get: return player.fast_speed_scale if player != null else 2.0
 	set(value): if player != null: player.fast_speed_scale = value
-var shake_time := 0.0
-var shake_strength := 0.0
+var shake_time: float:
+	get: return fx_controller.shake_time if fx_controller != null else 0.0
+	set(value): if fx_controller != null: fx_controller.shake_time = value
+var shake_strength: float:
+	get: return fx_controller.shake_strength if fx_controller != null else 0.0
+	set(value): if fx_controller != null: fx_controller.shake_strength = value
 var tutorial_active := true
 var preparation_active := false
 var game_over := false
@@ -282,9 +290,15 @@ var pattern_announcement_timer := 0.0
 
 var energy := 0.0
 var max_energy := 80.0
-var shockwave_active := false
-var shockwave_radius := 0.0
-var shockwave_center := Vector2.ZERO
+var shockwave_active: bool:
+	get: return fx_controller.shockwave_active if fx_controller != null else false
+	set(value): if fx_controller != null: fx_controller.shockwave_active = value
+var shockwave_radius: float:
+	get: return fx_controller.shockwave_radius if fx_controller != null else 0.0
+	set(value): if fx_controller != null: fx_controller.shockwave_radius = value
+var shockwave_center: Vector2:
+	get: return fx_controller.shockwave_center if fx_controller != null else Vector2.ZERO
+	set(value): if fx_controller != null: fx_controller.shockwave_center = value
 var death_wall_x: float:
 	get: return death_wall_controller.death_wall_x if death_wall_controller != null else -100.0
 	set(value): if death_wall_controller != null: death_wall_controller.death_wall_x = value
@@ -314,14 +328,24 @@ var fever_elapsed: float:
 	get: return reward_manager.fever_elapsed if reward_manager != null else 0.0
 	set(value): if reward_manager != null: reward_manager.fever_elapsed = value
 
-var coin_collect_pitch_steps := 0
-var coin_collect_pitch_timer := 0.0
+var coin_collect_pitch_steps: int:
+	get: return fx_controller.coin_collect_pitch_steps if fx_controller != null else 0
+	set(value): if fx_controller != null: fx_controller.coin_collect_pitch_steps = value
+var coin_collect_pitch_timer: float:
+	get: return fx_controller.coin_collect_pitch_timer if fx_controller != null else 0.0
+	set(value): if fx_controller != null: fx_controller.coin_collect_pitch_timer = value
 var time_shard_magnet_range := 100
 var graze_gain_scale := 1.0
-var unstable_radius_scale := 1.0
-var unstable_score_scale := 1.0
+var unstable_radius_scale: float:
+	get: return collision_reward_resolver.unstable_radius_scale if collision_reward_resolver != null else 1.0
+	set(value): if collision_reward_resolver != null: collision_reward_resolver.unstable_radius_scale = value
+var unstable_score_scale: float:
+	get: return collision_reward_resolver.unstable_score_scale if collision_reward_resolver != null else 1.0
+	set(value): if collision_reward_resolver != null: collision_reward_resolver.unstable_score_scale = value
 var death_wall_fast_retreat_bonus := 0.0
-var hit_flash_time := 0.0
+var hit_flash_time: float:
+	get: return fx_controller.hit_flash_time if fx_controller != null else 0.0
+	set(value): if fx_controller != null: fx_controller.hit_flash_time = value
 
 @onready var collect_sound: AudioStreamPlayer = $CollectSound
 @onready var hit_sound: AudioStreamPlayer = $HitSound
@@ -332,13 +356,17 @@ var hit_flash_time := 0.0
 @onready var reward_manager: RewardManager = $RewardManager
 @onready var time_controller: TimeController = $TimeController
 @onready var death_wall_controller: DeathWallController = $DeathWallController
+@onready var fx_controller: FXController = $FXController
+@onready var collision_reward_resolver: CollisionRewardResolver = $CollisionRewardResolver
 
 @onready var default_font: Font = hud.time_label.get_theme_font(&"font")
 
 var near_death_grace_timer: float:
 	get: return time_controller.near_death_grace_timer if time_controller != null else 0.0
 	set(value): if time_controller != null: time_controller.near_death_grace_timer = value
-var rescue_flash_time := 0.0
+var rescue_flash_time: float:
+	get: return fx_controller.rescue_flash_time if fx_controller != null else 0.0
+	set(value): if fx_controller != null: fx_controller.rescue_flash_time = value
 var rescue_slowmo_timer: float:
 	get: return time_controller.rescue_slowmo_timer if time_controller != null else 0.0
 	set(value): if time_controller != null: time_controller.rescue_slowmo_timer = value
@@ -405,6 +433,21 @@ func _ready() -> void:
 		death_wall_controller.damage_dealt.connect(func(amt): time_left -= amt)
 		death_wall_controller.pulse_requested.connect(_pulse)
 		death_wall_controller.particle_spawned.connect(_spawn_particle)
+
+	if fx_controller != null:
+		fx_controller.collect_sound = collect_sound
+		fx_controller.hit_sound = hit_sound
+		fx_controller.hud = hud
+
+	if collision_reward_resolver != null:
+		collision_reward_resolver.player = player
+		collision_reward_resolver.entity_container = entity_container
+		collision_reward_resolver.spawn_director = spawn_director
+		collision_reward_resolver.reward_manager = reward_manager
+		collision_reward_resolver.time_controller = time_controller
+		collision_reward_resolver.fx_controller = fx_controller
+		collision_reward_resolver.energy_changed.connect(func(gain): energy = minf(max_energy, energy + gain))
+		collision_reward_resolver.game_over_requested.connect(_end_run)
 
 	_reset_run(true)
 	_open_preparation()
@@ -625,7 +668,13 @@ func _process(delta: float) -> void:
 			near_death_grace_timer > 0.0,
 			skill_difficulty_level
 		)
-	_update_fx(gameplay_delta)
+	if fx_controller != null:
+		fx_controller.update(gameplay_delta, fever_active, fast_overdrive_time, fast_overdrive_grace, self)
+	if pattern_announcement_timer > 0.0:
+		pattern_announcement_timer -= gameplay_delta
+		hud.update_pattern_label(current_formation_name, minf(pattern_announcement_timer, 1.0))
+	else:
+		hud.update_pattern_label("", 0.0)
 	if spawn_director != null:
 		spawn_director.update(
 			gameplay_delta,
@@ -700,7 +749,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				paused = not paused
 		elif key == KEY_E:
 			if not game_over and not tutorial_active and not paused and energy >= max_energy:
-				_trigger_time_burst()
+				if collision_reward_resolver != null:
+					energy = collision_reward_resolver.trigger_time_burst(energy, _play_rect())
 
 func _draw() -> void:
 	_draw_background()
@@ -1006,33 +1056,6 @@ func _get_gravity_slingshot_multiplier() -> float:
 	return gravity_slingshot_multiplier * bonus
 
 
-
-func _update_fx(delta: float) -> void:
-	coin_collect_pitch_timer = maxf(coin_collect_pitch_timer - delta, 0.0)
-	if coin_collect_pitch_timer <= 0.0:
-		coin_collect_pitch_steps = 0
-
-	for p in particles:
-		p["life"] = float(p["life"]) - delta
-		p["pos"] = Vector2(p["pos"]) + Vector2(p["vel"]) * delta
-	particles = particles.filter(func(p: Dictionary) -> bool: return float(p["life"]) > 0.0)
-
-	if shockwave_active:
-		shockwave_radius += 2400.0 * delta
-		if shockwave_radius >= 1200.0:
-			shockwave_active = false
-
-	if pattern_announcement_timer > 0.0:
-		pattern_announcement_timer -= delta
-		hud.update_pattern_label(current_formation_name, minf(pattern_announcement_timer, 1.0))
-	else:
-		hud.update_pattern_label("", 0.0)
-
-func _get_fast_graze_coin_amount() -> int:
-	var ratio := clampf(float(combo_stacks) / maxf(1.0, float(max_combo_stacks)), 0.0, 1.0)
-	var base_amount := rng.randi_range(fast_graze_coin_min, fast_graze_coin_max)
-	return base_amount + int(round(float(max_combo_coin_bonus) * ratio))
-
 func _update_entities(delta: float, scroll_speed: float, normal_scroll_speed: float) -> void:
 	var is_slow_mode := active_mode == SpeedMode.SLOW
 	var can_absorb_time_shards := is_slow_mode or _can_boost_absorb_time_shards()
@@ -1070,274 +1093,10 @@ func _update_entities(delta: float, scroll_speed: float, normal_scroll_speed: fl
 				_score_hazard_pass(hazard)
 
 func _score_hazard_pass(entity: Hazard) -> void:
-	var pos := entity.position
-	var size := entity.size
-	var vertical_gap := absf(pos.y - player_position.y) - (size.y + _player_size().y) * 0.5
-	if not entity.hit:
-		time_left = minf(time_left + perfect_column_time_bonus, max_time_seconds)
-	if vertical_gap < near_miss_gap:
-		if reward_manager != null:
-			reward_manager.register_near_miss(active_mode == SpeedMode.FAST)
-		if active_mode == SpeedMode.FAST:
-			time_left = minf(time_left + near_miss_fast_time_bonus, max_time_seconds)
-
-func _collect_entity(entity: Node2D) -> void:
-	if entity is TimeShard:
-		var shard_bonus := _get_time_shard_bonus_seconds()
-		time_left = minf(time_left + shard_bonus, max_time_seconds)
-		if reward_manager != null:
-			reward_manager.register_time_shard_collected(time_throttle)
-		_add_floaty_text("+%.1fs" % shard_bonus, entity.position, Color(0.25, 0.95, 1.0))
-		if collect_sound != null:
-			collect_sound.pitch_scale = 1.0
-		_play_sound(collect_sound)
-		_pulse(0.08, 2.0)
-		
-		# Spawn cyan collection particles
-		if PARTICLES_COLLECT_SCENE != null:
-			var p = PARTICLES_COLLECT_SCENE.instantiate() as CPUParticles2D
-			p.position = entity.position
-			add_child(p)
-	elif entity is BoostGate:
-		time_left = minf(time_left + 1.8, max_time_seconds)
-		if reward_manager != null:
-			reward_manager.register_boost_gate_collected(time_throttle)
-		boost_catapult_time = 0.7
-		boost_catapult_velocity = 950.0
-		_add_floaty_text("BOOST!", entity.position, Color(1.0, 0.72, 0.18))
-		if collect_sound != null:
-			collect_sound.pitch_scale = 1.0
-		_play_sound(collect_sound)
-		_pulse(0.15, 6.0)
-		
-		# Spawn orange explosion particles
-		if PARTICLES_EXPLOSION_SCENE != null:
-			var p = PARTICLES_EXPLOSION_SCENE.instantiate() as CPUParticles2D
-			p.position = entity.position
-			p.color = Color(1.0, 0.72, 0.18)
-			add_child(p)
-	elif entity is Coin:
-		var coin := entity as Coin
-		var collected_value := maxi(0, coin.value)
-		if reward_manager != null:
-			reward_manager.register_coin_collected(collected_value, time_throttle)
-		earned_currency_this_run = run_coins_collected
-		_add_floaty_text("+%d" % collected_value, entity.position, coin_text_color)
-		if collect_sound != null:
-			coin_collect_pitch_steps += 1
-			coin_collect_pitch_timer = 0.35
-			collect_sound.pitch_scale = minf(coin_collect_pitch_max, coin_collect_pitch_base + float(coin_collect_pitch_steps) * coin_collect_pitch_step)
-		_play_sound(collect_sound)
-		if PARTICLES_COLLECT_SCENE != null:
-			var p_coin = PARTICLES_COLLECT_SCENE.instantiate() as CPUParticles2D
-			p_coin.position = entity.position
-			add_child(p_coin)
+	if collision_reward_resolver != null:
+		collision_reward_resolver.score_hazard_pass(entity, skill_difficulty_level)
 
 
-func _hit_hazard(hitbox: HitboxComponent = null) -> void:
-	if god_mode:
-		return
-	if near_death_grace_timer > 0.0:
-		return
-
-	lives -= 1
-	
-	# Apply visual juice hit-flash shader to player
-	if player != null:
-		player.flash(0.3 if lives <= 0 else 0.25)
-
-	# Apply screen shake and hit stop via EffectsManager
-	if EffectsManager != null:
-		if lives <= 0:
-			EffectsManager.shake(0.5, 20.0)
-			EffectsManager.hit_stop(0.18)
-		else:
-			EffectsManager.shake(0.35, 12.0)
-			EffectsManager.hit_stop(0.12)
-
-	# Spawn explosion particles at player position
-	if PARTICLES_EXPLOSION_SCENE != null:
-		var p = PARTICLES_EXPLOSION_SCENE.instantiate() as CPUParticles2D
-		p.position = player_position
-		p.color = Color(1.0, 0.25, 0.2)
-		add_child(p)
-
-	if lives <= 0:
-		lives = 0
-		near_death_grace_timer = 3.0
-		_add_floaty_text("濒死挣扎!", player_position, Color(1.0, 0.2, 0.2))
-		_play_sound(hit_sound)
-		_pulse(0.5, 30.0)
-		hit_flash_time = 0.3
-	else:
-		if reward_manager != null:
-			reward_manager.register_hazard_hit()
-		invulnerable_time = 0.9
-		hit_flash_time = 0.25
-		_play_sound(hit_sound)
-		_pulse(0.48, 28.0)
-
-
-func _trigger_graze(entity: Hazard, at_position: Vector2) -> void:
-	if near_death_grace_timer > 0.0:
-		near_death_grace_timer = 0.0
-		lives = 1
-		_add_floaty_text("极限生还!", player_position, Color(0.2, 1.0, 0.4))
-		invulnerable_time = 1.2
-		rescue_flash_time = 0.45
-		rescue_slowmo_timer = 0.6
-
-	var is_slow := active_mode == SpeedMode.SLOW
-	var base_gain := 0.0
-	match active_mode:
-		SpeedMode.SLOW:
-			base_gain = 8.0
-		SpeedMode.NORMAL:
-			base_gain = 16.0
-		SpeedMode.FAST:
-			base_gain = 24.0
-	var gain := base_gain * graze_gain_scale
-	if gain > 0.0:
-		energy = minf(max_energy, energy + gain)
-
-	if reward_manager != null:
-		reward_manager.register_graze(is_slow, active_mode == SpeedMode.FAST)
-
-	if active_mode == SpeedMode.FAST:
-		if spawn_director != null:
-			spawn_director.spawn_coin_burst_deferred(at_position, _get_fast_graze_coin_amount(), _get_coin_value_multiplier(), 1.15, coin_burst_magnet_delay)
-		_pulse(0.12, 4.5)
-
-	var text := "充能 +%d" % int(gain) if gain > 0.0 else "擦边得分"
-	_add_floaty_text(text, at_position, Color(0.2, 1.0, 0.4) if is_slow else Color(1.0, 0.78, 0.25))
-
-	var subtype: String = entity.subtype
-	if subtype == "unstable" and active_mode == SpeedMode.FAST:
-		entity.hit = true
-		_trigger_unstable_explosion(at_position)
-		entity.queue_free()
-
-	# Trigger camera micro-shake
-	if EffectsManager != null:
-		EffectsManager.shake(0.12, 4.0)
-
-	# Spawn CPUParticles2D graze sparks
-	if PARTICLES_GRAZE_SCENE != null:
-		var gp = PARTICLES_GRAZE_SCENE.instantiate() as CPUParticles2D
-		gp.position = at_position
-		gp.amount = 12 if is_slow else 8
-		add_child(gp)
-
-	# Flash hazard visual when grazed as visual feedback
-	if entity != null and entity.has_method("flash"):
-		entity.flash(0.15)
-
-	if collect_sound != null:
-		collect_sound.pitch_scale = 1.8 if is_slow else 1.5
-		_play_sound(collect_sound)
-
-
-func _trigger_unstable_explosion(center: Vector2) -> void:
-	var radius := unstable_explosion_radius * unstable_radius_scale
-	if reward_manager != null:
-		reward_manager.register_unstable_explosion(time_throttle)
-		if unstable_score_scale != 1.0:
-			var base_reward := unstable_explosion_score
-			reward_manager.score += base_reward * (unstable_score_scale - 1.0) * reward_manager.get_total_score_multiplier(time_throttle)
-		reward_manager.add_combo(3)
-		
-	_add_floaty_text("CHAIN!", center, Color(1.0, 0.55, 0.95))
-	_pulse(0.22, 14.0)
-	
-	if EffectsManager != null:
-		EffectsManager.shake(0.4, 15.0)
-		EffectsManager.hit_stop(0.08)
-
-	# Spawn a big pink/purple explosion at center
-	if PARTICLES_EXPLOSION_SCENE != null:
-		var p_center = PARTICLES_EXPLOSION_SCENE.instantiate() as CPUParticles2D
-		p_center.position = center
-		p_center.color = Color(1.0, 0.35, 0.8)
-		p_center.amount = 30
-		p_center.scale_amount_max = 12.0
-		add_child(p_center)
-
-	shockwave_active = true
-	shockwave_radius = 0.0
-	shockwave_center = center
-
-	for entity in entities:
-		if entity is Hazard and not entity.hit:
-			var pos: Vector2 = entity.position
-			if pos.distance_to(center) <= radius:
-				entity.queue_free()
-				if spawn_director != null:
-					spawn_director.spawn_time_shard_at_deferred(pos, 0.18, true, false)
-					spawn_director.spawn_coin_burst_deferred(pos, unstable_kill_coin_amount, _get_coin_value_multiplier())
-				
-				# Spawn smaller pink explosion particles at destroyed hazard position
-				if PARTICLES_EXPLOSION_SCENE != null:
-					var p = PARTICLES_EXPLOSION_SCENE.instantiate() as CPUParticles2D
-					p.position = pos
-					p.color = Color(1.0, 0.45, 0.9)
-					p.amount = 12
-					add_child(p)
-
-
-func _trigger_time_burst() -> void:
-	if near_death_grace_timer > 0.0:
-		near_death_grace_timer = 0.0
-		lives = 1
-		_add_floaty_text("时空复苏!", player_position, Color(0.2, 1.0, 0.4))
-		invulnerable_time = 1.5
-		rescue_flash_time = 0.45
-		rescue_slowmo_timer = 0.6
-
-	energy = 0.0
-	lives = max_lives
-	if hit_sound != null:
-		hit_sound.pitch_scale = 0.55
-		_play_sound(hit_sound)
-	_pulse(0.75, 22.0)
-	
-	if EffectsManager != null:
-		EffectsManager.shake(0.6, 25.0)
-		EffectsManager.hit_stop(0.15)
-
-	# Spawn a big cyan explosion at player position
-	if PARTICLES_EXPLOSION_SCENE != null:
-		var p_player = PARTICLES_EXPLOSION_SCENE.instantiate() as CPUParticles2D
-		p_player.position = player_position
-		p_player.color = Color(0.25, 0.95, 1.0)
-		p_player.amount = 40
-		p_player.scale_amount_max = 14.0
-		add_child(p_player)
-
-	shockwave_active = true
-	shockwave_radius = 0.0
-	shockwave_center = player_position
-	_add_floaty_text("TIME BURST!", player_position, Color(0.25, 0.95, 1.0))
-	_add_floaty_text("♥♥♥ 生命恢复", player_position + Vector2(0.0, -38.0), Color(1.0, 0.35, 0.35))
-
-	var play := _play_rect()
-	for entity in entities:
-		var pos: Vector2 = entity.position
-		if pos.x > play.position.x - 50.0:
-			if entity is Hazard:
-				entity.queue_free()
-				if spawn_director != null:
-					spawn_director.spawn_time_shard_at(pos, 0.15, true, true)
-				
-				# Spawn cyan explosion at destroyed hazard position
-				if PARTICLES_EXPLOSION_SCENE != null:
-					var p_haz = PARTICLES_EXPLOSION_SCENE.instantiate() as CPUParticles2D
-					p_haz.position = pos
-					p_haz.color = Color(0.25, 0.95, 1.0)
-					p_haz.amount = 15
-					add_child(p_haz)
-			elif entity is TimeShard and not entity.hit:
-				entity.magnetized = true
-				entity.ultimate_shard = true
 
 
 func _check_evolution() -> void:
@@ -1635,36 +1394,18 @@ func _save_best_score() -> void:
 	config.save(SAVE_PATH)
 
 func _on_player_hit_received(hitbox: HitboxComponent) -> void:
-	var entity = hitbox.owner_entity
-	if entity != null and "hit" in entity and not entity.hit:
-		entity.hit = true
-		if "passed" in entity:
-			entity.passed = true
-		_hit_hazard(hitbox)
-		entity.queue_free()
+	if collision_reward_resolver != null:
+		collision_reward_resolver.on_player_hit_received(hitbox)
 
 func _on_player_grazed(hitbox: HitboxComponent) -> void:
-	var entity = hitbox.owner_entity
-	if entity != null and "grazed" in entity and not entity.grazed:
-		entity.grazed = true
-		_trigger_graze(entity, entity.position)
+	if collision_reward_resolver != null:
+		collision_reward_resolver.on_player_grazed(hitbox)
 
 func _on_collectible_collected(entity: Node2D) -> void:
-	if entity is TimeShard:
-		var is_slow_mode := active_mode == SpeedMode.SLOW
-		var can_absorb_time_shards := is_slow_mode or _can_boost_absorb_time_shards()
-		if not can_absorb_time_shards and not entity.ultimate_shard:
-			if not entity.locked_hint:
-				entity.locked_hint = true
-				_add_floaty_text("减速吸收", entity.position, Color(0.45, 0.78, 1.0))
-			return
-	
-	if entity != null and "hit" in entity and not entity.hit:
-		entity.hit = true
-		if "passed" in entity:
-			entity.passed = true
-		_collect_entity(entity)
-		entity.queue_free()
+	if collision_reward_resolver != null:
+		collision_reward_resolver.on_collectible_collected(entity)
+
+
 
 func _toggle_cheat_console() -> void:
 	if cheat_console == null:
@@ -1674,3 +1415,12 @@ func _toggle_cheat_console() -> void:
 		add_child(cheat_console)
 	else:
 		cheat_console.visible = not cheat_console.visible
+
+# Backward compatibility wrappers for cheat console
+func _trigger_time_burst() -> void:
+	if collision_reward_resolver != null:
+		energy = collision_reward_resolver.trigger_time_burst(energy, _play_rect())
+
+func _select_next_formation() -> void:
+	if spawn_director != null:
+		spawn_director._select_next_formation(survival_time, skill_difficulty_level)

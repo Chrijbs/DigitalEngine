@@ -15,6 +15,8 @@
 [ext_resource type="Script" path="res://scripts/gameplay/reward_manager.gd" id="reward_manager_script"]
 [ext_resource type="Script" path="res://scripts/gameplay/time_controller.gd" id="time_controller_script"]
 [ext_resource type="Script" path="res://scripts/gameplay/death_wall_controller.gd" id="death_wall_controller_script"]
+[ext_resource type="Script" path="res://scripts/gameplay/fx_controller.gd" id="fx_controller_script"]
+[ext_resource type="Script" path="res://scripts/gameplay/collision_reward_resolver.gd" id="collision_reward_resolver_script"]
 [ext_resource type="Resource" path="res://data/config/run_balance.tres" id="run_balance_res"]
 [ext_resource type="Resource" path="res://data/config/time_config.tres" id="time_config_res"]
 [ext_resource type="Resource" path="res://data/config/coin_config.tres" id="coin_config_res"]
@@ -75,3 +77,12 @@ spawn_config = ExtResource("spawn_config_res")
 [node name="DeathWallController" type="Node" parent="."]
 script = ExtResource("death_wall_controller_script")
 config = ExtResource("death_wall_config_res")
+
+[node name="FXController" type="Node" parent="."]
+script = ExtResource("fx_controller_script")
+
+[node name="CollisionRewardResolver" type="Node" parent="."]
+script = ExtResource("collision_reward_resolver_script")
+run_balance = ExtResource("run_balance_res")
+coin_config = ExtResource("coin_config_res")
+fever_config = ExtResource("fever_config_res")

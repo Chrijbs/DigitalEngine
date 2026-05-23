@@ -1,0 +1,150 @@
+class_name FXController
+extends Node
+
+@export var collect_sound: AudioStreamPlayer
+@export var hit_sound: AudioStreamPlayer
+@export var hud: HUD
+
+# Preload visual juice particle scenes
+const PARTICLES_EXPLOSION_SCENE := preload("res://scenes/ui/particles_explosion.tscn")
+const PARTICLES_COLLECT_SCENE := preload("res://scenes/ui/particles_collect.tscn")
+const PARTICLES_GRAZE_SCENE := preload("res://scenes/ui/particles_graze.tscn")
+const FLOATY_TEXT_SCENE := preload("res://scenes/ui/floaty_text.tscn")
+
+var particles: Array = []
+var shockwave_active := false
+var shockwave_radius := 0.0
+var shockwave_center := Vector2.ZERO
+var hit_flash_time := 0.0
+var rescue_flash_time := 0.0
+var shake_time := 0.0
+var shake_strength := 0.0
+var coin_collect_pitch_steps := 0
+var coin_collect_pitch_timer := 0.0
+
+var rng := RandomNumberGenerator.new()
+
+func _ready() -> void:
+	rng.randomize()
+
+func reset() -> void:
+	particles.clear()
+	shockwave_active = false
+	shockwave_radius = 0.0
+	shockwave_center = Vector2.ZERO
+	hit_flash_time = 0.0
+	rescue_flash_time = 0.0
+	shake_time = 0.0
+	shake_strength = 0.0
+	coin_collect_pitch_steps = 0
+	coin_collect_pitch_timer = 0.0
+
+func update(delta: float, fever_active: bool, fast_overdrive_time: float, fast_overdrive_grace: float, main_node: Node2D) -> void:
+	# Decrement pitch scale cooldown
+	coin_collect_pitch_timer = maxf(coin_collect_pitch_timer - delta, 0.0)
+	if coin_collect_pitch_timer <= 0.0:
+		coin_collect_pitch_steps = 0
+
+	# Update custom drawn particles
+	for p in particles:
+		p["life"] = float(p["life"]) - delta
+		p["pos"] = Vector2(p["pos"]) + Vector2(p["vel"]) * delta
+	particles = particles.filter(func(p: Dictionary) -> bool: return float(p["life"]) > 0.0)
+
+	# Update shockwave
+	if shockwave_active:
+		shockwave_radius += 2400.0 * delta
+		if shockwave_radius >= 1200.0:
+			shockwave_active = false
+
+	# Update screen shake
+	_update_screen_shake(delta, fever_active, fast_overdrive_time, fast_overdrive_grace, main_node)
+
+func _update_screen_shake(delta: float, fever_active: bool, fast_overdrive_time: float, fast_overdrive_grace: float, main_node: Node2D) -> void:
+	var base_shake := 0.0
+	if shake_time > 0.0:
+		shake_time -= delta
+		base_shake = shake_strength * clampf(shake_time / 0.16, 0.0, 1.0)
+
+	var overdrive_shake := 0.0
+	if not fever_active and fast_overdrive_time > fast_overdrive_grace:
+		var overdrive_pressure := clampf((fast_overdrive_time - fast_overdrive_grace) / 2.0, 0.0, 1.0)
+		overdrive_shake = overdrive_pressure * 6.8
+	elif fever_active:
+		overdrive_shake = 4.0
+
+	var total_shake := base_shake + overdrive_shake
+	if EffectsManager != null:
+		EffectsManager.extra_shake_amplitude = total_shake
+	elif total_shake > 0.0:
+		main_node.position = Vector2(rng.randf_range(-total_shake, total_shake), rng.randf_range(-total_shake, total_shake))
+	else:
+		main_node.position = Vector2.ZERO
+
+func play_collect_sound(pitch_scale: float = 1.0) -> void:
+	if collect_sound != null:
+		collect_sound.pitch_scale = pitch_scale
+		_play_sound(collect_sound)
+
+func play_hit_sound(pitch_scale: float = 1.0) -> void:
+	if hit_sound != null:
+		hit_sound.pitch_scale = pitch_scale
+		_play_sound(hit_sound)
+
+func _play_sound(sound_player: AudioStreamPlayer) -> void:
+	if sound_player == null or sound_player.stream == null:
+		return
+	sound_player.stop()
+	sound_player.play()
+
+func spawn_particle(p_pos: Vector2, p_vel: Vector2, p_color: Color, p_life: float) -> void:
+	particles.append({
+		"pos": p_pos,
+		"vel": p_vel,
+		"color": p_color,
+		"life": p_life,
+		"max_life": p_life,
+	})
+
+func spawn_explosion(pos: Vector2, color: Color, amount := 20, scale_max := 8.0) -> void:
+	if PARTICLES_EXPLOSION_SCENE != null:
+		var p = PARTICLES_EXPLOSION_SCENE.instantiate() as CPUParticles2D
+		p.position = pos
+		p.color = color
+		p.amount = amount
+		p.scale_amount_max = scale_max
+		get_parent().add_child(p)
+
+func spawn_collect(pos: Vector2) -> void:
+	if PARTICLES_COLLECT_SCENE != null:
+		var p = PARTICLES_COLLECT_SCENE.instantiate() as CPUParticles2D
+		p.position = pos
+		get_parent().add_child(p)
+
+func spawn_graze(pos: Vector2, is_slow: bool) -> void:
+	if PARTICLES_GRAZE_SCENE != null:
+		var gp = PARTICLES_GRAZE_SCENE.instantiate() as CPUParticles2D
+		gp.position = pos
+		gp.amount = 12 if is_slow else 8
+		get_parent().add_child(gp)
+
+func add_floaty_text(p_text: String, p_pos: Vector2, p_color: Color) -> void:
+	if hud != null and FLOATY_TEXT_SCENE != null:
+		var ft = FLOATY_TEXT_SCENE.instantiate() as FloatyText
+		hud.add_child(ft)
+		ft.setup(p_text, p_color, p_pos)
+
+func pulse(duration: float, strength: float) -> void:
+	shake_time = maxf(shake_time, duration)
+	shake_strength = maxf(shake_strength, strength)
+
+func trigger_hit_flash(duration: float) -> void:
+	hit_flash_time = duration
+
+func trigger_rescue_flash(duration: float) -> void:
+	rescue_flash_time = duration
+
+func trigger_shockwave(center: Vector2) -> void:
+	shockwave_active = true
+	shockwave_radius = 0.0
+	shockwave_center = center
