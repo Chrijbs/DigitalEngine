@@ -53,6 +53,11 @@ func _ready() -> void:
 		near_death_overlay.hide()
 			
 	clear_overlay()
+	if pause_screen != null:
+		pause_screen.menu_requested.connect(func() -> void:
+			clear_overlay()
+			summary_meta_requested.emit()
+		)
 
 func update_time(time_left: float) -> void:
 	time_label.text = "时间  %05.2f" % maxf(time_left, 0.0)
@@ -160,6 +165,7 @@ func show_game_over_ui(score: float, best_score: int) -> void:
 		clear_overlay()
 		active_overlay = "game_over"
 	_set_gameplay_hud_visible(false)
+	show_boss_health(false)
 	if game_over_screen != null:
 		game_over_screen.set_scores(score, best_score)
 		game_over_screen.show()
@@ -171,11 +177,13 @@ func show_run_summary_ui(score: float, best_score: int, earned_currency: int, to
 		if run_summary_screen != null:
 			run_summary_screen.set_result(int(score), best_score, earned_currency, total_currency)
 	_set_gameplay_hud_visible(false)
+	show_boss_health(false)
 	if run_summary_screen != null:
 		run_summary_screen.fit_to_viewport()
 
 func show_preparation_ui() -> void:
 	_set_gameplay_hud_visible(false)
+	show_boss_health(false)
 	if preparation_screen != null:
 		if active_overlay != "preparation":
 			clear_overlay()
@@ -225,8 +233,10 @@ func _set_gameplay_hud_visible(is_visible: bool) -> void:
 		combo_ui_container,
 		energy_bar,
 		hearts_container,
+		boss_hearts_container,
+		boss_label,
 	]:
-		if node != null:
+		if node != null and is_instance_valid(node):
 			node.visible = is_visible
 
 func _init_heart_labels() -> void:

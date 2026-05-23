@@ -26,6 +26,9 @@ var bullet_cooldown: float = 0.0
 var laser_cooldown: float = 0.0
 var energy_fragment_cooldown: float = 0.0
 var stage: int = 0
+var current_pattern: int = 0
+var sweeping_angle_offset: float = 0.0
+var sweeping_direction: float = 1.0
 
 # Laser attack state variables
 var laser_active: bool = false
@@ -98,7 +101,7 @@ func update(delta: float, player_pos: Vector2, fever_active: bool, speed_mode: i
 
 	_update_attacks(delta, player_pos, play_rect)
 	_update_laser(delta, player_pos)
-	_update_energy_fragments(delta, player_pos, play_rect)
+	# _update_energy_fragments(delta, player_pos, play_rect)
 	queue_redraw()
 
 
@@ -127,6 +130,18 @@ func _spawn_bullet_wave(player_pos: Vector2, play_rect: Rect2) -> void:
 	if entity_container == null or boss == null:
 		return
 
+	match current_pattern:
+		0:
+			_pattern_fan_spread(player_pos, play_rect)
+		1:
+			_pattern_targeted_burst(player_pos, play_rect)
+		2:
+			_pattern_sweeping_fan(player_pos, play_rect)
+
+	current_pattern = (current_pattern + 1) % 3
+
+
+func _pattern_fan_spread(_player_pos: Vector2, _play_rect: Rect2) -> void:
 	var count := 5 + stage * 2
 	var spread := PI * 0.35
 	var base_angle := -PI
@@ -136,7 +151,44 @@ func _spawn_bullet_wave(player_pos: Vector2, play_rect: Rect2) -> void:
 		var bullet: BossBullet = BulletScript.new()
 		bullet.position = boss.position + Vector2(-40.0, 0.0)
 		bullet.velocity = Vector2.RIGHT.rotated(angle) * (220.0 + float(stage) * 30.0)
-		bullet.lifetime = 4.0
+		entity_container.add_child(bullet)
+
+
+func _pattern_targeted_burst(player_pos: Vector2, _play_rect: Rect2) -> void:
+	# Calculate angle towards player
+	var dir_to_player := (player_pos - boss.position).normalized()
+	var base_angle := dir_to_player.angle()
+
+	# Fire a tight 3-5 bullet stream with speed variations (staggered targeted burst)
+	var count := 3 + stage
+	for i in range(count):
+		var bullet: BossBullet = BulletScript.new()
+		bullet.position = boss.position + Vector2(-40.0, 0.0)
+		# Spread angles slightly around the targeted direction
+		var angle_offset := 0.08 * (float(i) - float(count - 1) * 0.5)
+		var angle := base_angle + angle_offset
+		# Vary speed to stagger them in a line/cluster
+		var speed := (200.0 + float(stage) * 25.0) * (1.0 + float(i) * 0.1)
+		bullet.velocity = Vector2.RIGHT.rotated(angle) * speed
+		entity_container.add_child(bullet)
+
+
+func _pattern_sweeping_fan(_player_pos: Vector2, _play_rect: Rect2) -> void:
+	# Sweep the angle back and forth between -PI - 0.6 and -PI + 0.6
+	sweeping_angle_offset += 0.15 * sweeping_direction
+	if absf(sweeping_angle_offset) > 0.6:
+		sweeping_direction *= -1.0
+		sweeping_angle_offset = clampf(sweeping_angle_offset, -0.6, 0.6)
+
+	var count := 3 + stage
+	var spread := PI * 0.25
+	var base_angle := -PI + sweeping_angle_offset
+
+	for i in range(count):
+		var angle := base_angle + spread * (float(i) / float(count - 1) - 0.5)
+		var bullet: BossBullet = BulletScript.new()
+		bullet.position = boss.position + Vector2(-40.0, 0.0)
+		bullet.velocity = Vector2.RIGHT.rotated(angle) * (240.0 + float(stage) * 25.0)
 		entity_container.add_child(bullet)
 
 

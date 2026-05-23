@@ -391,6 +391,8 @@ func _ready() -> void:
 		hud.meta_start_requested.connect(_on_meta_start_requested)
 		hud.summary_restart_requested.connect(_on_summary_restart_requested)
 		hud.summary_meta_requested.connect(_on_summary_meta_requested)
+		if hud.evolution_screen != null:
+			hud.evolution_screen.choice_selected.connect(_apply_evolution_choice)
 
 	if reward_manager != null:
 		reward_manager.fever_started.connect(_on_fever_started)
@@ -613,6 +615,9 @@ func _process(delta: float) -> void:
 	var gameplay_delta := delta
 	# Boss fight mode — skip normal gameplay systems
 	if boss_controller != null and boss_controller.active:
+		invulnerable_time = maxf(invulnerable_time - gameplay_delta, 0.0)
+		hit_flash_time = maxf(hit_flash_time - gameplay_delta, 0.0)
+		rescue_flash_time = maxf(rescue_flash_time - gameplay_delta, 0.0)
 		if time_controller != null:
 			time_controller.update(gameplay_delta, fever_active)
 		var speed_mode := _get_speed_mode()
@@ -752,7 +757,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_reset_run(false)
 			return
 
-		if evolution_pending:
+		if evolution_pending and not boss_fight_active:
 			if key == KEY_1:
 				_apply_evolution_choice(0)
 			elif key == KEY_2:
@@ -1094,7 +1099,7 @@ func _update_entities(delta: float, scroll_speed: float, normal_scroll_speed: fl
 			(entity as Coin).update_entity(delta, scroll_speed, player_position, true, _get_coin_magnet_range(), _get_coin_magnet_speed_multiplier())
 
 		# Check off-screen cleanup
-		if entity.position.x <= _play_rect().position.x - 180.0 or (entity is Coin and (entity as Coin).expired()):
+		if not (entity is BossBullet) and (entity.position.x <= _play_rect().position.x - 180.0 or (entity is Coin and (entity as Coin).expired())):
 			entity.queue_free()
 			continue
 
@@ -1119,6 +1124,10 @@ func _check_evolution() -> void:
 
 	evolution_pending = true
 	boss_fight_active = true
+	if spawn_director != null:
+		spawn_director.clear_queues()
+	for child in entity_container.get_children():
+		child.queue_free()
 	if boss_controller != null:
 		boss_controller.start_boss_fight(evolution_stage)
 
@@ -1403,12 +1412,14 @@ func _trigger_time_burst() -> void:
 
 func _select_next_formation() -> void:
 	if spawn_director != null:
-		spawn_director._select_next_formation(survival_time, skill_difficulty_level)
+		spawn_director._select_next_formation(survival_time, skill_difficulty_level, fever_active)
 
 func _trigger_boss_fight() -> void:
 	if not boss_fight_active:
 		if spawn_director != null:
-			spawn_director.reset(false)
+			spawn_director.clear_queues()
+		for child in entity_container.get_children():
+			child.queue_free()
 		evolution_pending = true
 		boss_fight_active = true
 		paused = false

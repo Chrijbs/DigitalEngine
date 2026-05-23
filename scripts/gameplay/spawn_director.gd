@@ -59,6 +59,10 @@ func reset(show_tutorial: bool) -> void:
 	if not show_tutorial:
 		_select_next_formation(0.0, 0)
 
+func clear_queues() -> void:
+	pending_ships.clear()
+	current_formation_name = ""
+
 func update(
 	delta: float,
 	survival_time: float,
@@ -77,7 +81,7 @@ func update(
 	if pending_ships.is_empty():
 		formation_cooldown -= delta
 		if formation_cooldown <= 0.0:
-			_select_next_formation(survival_time, skill_difficulty_level)
+			_select_next_formation(survival_time, skill_difficulty_level, fever_active)
 
 	# Update time shard spawner
 	time_shard_spawn_timer -= delta
@@ -118,7 +122,7 @@ func update(
 			_spawn_coin_ribbon(play_rect, coin_value_multiplier, fever_pattern_amount, true, survival_time)
 			fever_coin_pattern_timer = fever_interval
 
-func _select_next_formation(survival_time: float, skill_difficulty_level: int) -> void:
+func _select_next_formation(survival_time: float, skill_difficulty_level: int, fever_active: bool = false) -> void:
 	if formations.is_empty():
 		_init_formations()
 
@@ -133,6 +137,18 @@ func _select_next_formation(survival_time: float, skill_difficulty_level: int) -
 	)
 	if possible.is_empty():
 		possible = eligible
+
+	# If in Fever mode, filter out formations containing boost_gate or time_shard to focus on hazards
+	if fever_active:
+		var hazard_only_formations = possible.filter(func(f: Dictionary) -> bool:
+			for ship in f.get("ships", []):
+				var kind = String(ship.get("kind", "hazard"))
+				if kind == "boost_gate" or kind == "time_shard":
+					return false
+			return true
+		)
+		if not hazard_only_formations.is_empty():
+			possible = hazard_only_formations
 
 	var chosen: Dictionary = possible[rng.randi() % possible.size()]
 	current_formation_name = String(chosen["name"])
@@ -167,6 +183,10 @@ func _select_next_formation(survival_time: float, skill_difficulty_level: int) -
 	var difficulty_reduction := minf(0.7, survival_time * gap_diff_reduction)
 	var skill_gap_reduction := float(skill_difficulty_level) * skill_gap_reduction_rate
 	formation_cooldown = maxf(min_cooldown, base_gap - difficulty_reduction - skill_gap_reduction)
+	
+	if fever_active:
+		# Speed up spawning by reducing the cooldown by 40% (1.67x spawn rate)
+		formation_cooldown = maxf(0.5, formation_cooldown * 0.6)
 	
 	pattern_announced.emit(current_formation_name, 2.2)
 

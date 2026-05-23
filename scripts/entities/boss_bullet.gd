@@ -36,13 +36,12 @@ func _process(delta: float) -> void:
 		world_scale = main_node._get_world_scale()
 
 	var scaled_delta := delta * world_scale
-	lifetime -= scaled_delta
-	if lifetime <= 0.0:
-		queue_free()
-		return
-
 	position += velocity * scaled_delta
 	queue_redraw()
+
+	# Clean up if completely off-screen (left, right, top, bottom)
+	if position.x < -150.0 or position.x > 2100.0 or position.y < -150.0 or position.y > 1200.0:
+		queue_free()
 
 
 func _draw() -> void:
