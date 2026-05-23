@@ -26,8 +26,8 @@ func set_result(score: int, best_score: int, earned_currency: int, total_currenc
 	fit_to_viewport()
 	title_label.text = "本局结算"
 	score_label.text = "得分 %07d    最高 %07d" % [score, best_score]
-	reward_label.text = "获得时间残片 +%d" % earned_currency
-	currency_label.text = "当前时间残片 %d" % total_currency
+	reward_label.text = "获得金币 +%d" % earned_currency
+	currency_label.text = "当前金币 %d" % total_currency
 	show()
 	restart_button.grab_focus()
 

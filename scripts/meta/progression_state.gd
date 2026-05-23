@@ -69,13 +69,17 @@ func reset_state() -> void:
 	_apply_default_unlocks()
 	save_state()
 
-func record_run(score: int) -> int:
-	var earned := _calculate_currency_reward(score)
+func record_run(score: int, collected_currency: int = 0) -> int:
+	var earned := maxi(0, collected_currency)
 	currency += earned
 	if score > best_score:
 		best_score = score
 	save_state()
 	return earned
+
+func add_currency(amount: int) -> void:
+	currency += maxi(0, amount)
+	save_state()
 
 func get_selected_player_variant() -> Resource:
 	var selected: Resource = get_player_variant(selected_player_variant_id)

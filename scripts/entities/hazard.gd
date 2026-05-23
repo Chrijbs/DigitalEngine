@@ -85,8 +85,11 @@ func _ready() -> void:
 		
 	if shape_node.shape == null:
 		shape_node.shape = RectangleShape2D.new()
-		
-	(shape_node.shape as RectangleShape2D).size = size
+
+	if shape_node.shape is RectangleShape2D:
+		(shape_node.shape as RectangleShape2D).size = size
+	elif shape_node.shape is CircleShape2D:
+		(shape_node.shape as CircleShape2D).radius = maxf(size.x, size.y) * 0.5
 
 func flash(duration: float = 0.2) -> void:
 	hit_flash_timer = duration

@@ -1,0 +1,32 @@
+[gd_scene format=3 uid="uid://bsiugw30jp7o3"]
+
+[ext_resource type="Script" uid="uid://c3viqv4km1x3u" path="res://scripts/entities/gravity_hole.gd" id="1_e30u5"]
+[ext_resource type="Script" uid="uid://ovmuudqgs0rt" path="res://scripts/components/hitbox_component.gd" id="2_3gpr6"]
+[ext_resource type="Shape2D" uid="uid://cccyjatgxh321" path="res://scenes/entities/gravity_hole_hitbox_shape.tres" id="3_erdbq"]
+
+[node name="GravityHole" type="Node2D" unique_id=1924497276]
+script = ExtResource("1_e30u5")
+minimum_pull_ratio = null
+subtype = "gravity_hole"
+size = Vector2(86, 86)
+speed_factor = 0.82
+
+[node name="VisualRoot" type="Node2D" parent="." unique_id=868424553]
+
+[node name="GravityField" type="Polygon2D" parent="VisualRoot" unique_id=609939324]
+color = Color(0.3882353, 0.1882353, 1, 0.22745098)
+polygon = PackedVector2Array(0, -82, 40, -70, 70, -40, 82, 0, 70, 40, 40, 70, 0, 82, -40, 70, -70, 40, -82, 0, -70, -40, -40, -70)
+
+[node name="EventHorizon" type="Polygon2D" parent="VisualRoot" unique_id=1062001041]
+color = Color(0.08627451, 0.03529412, 0.12156863, 1)
+polygon = PackedVector2Array(0, -36, 25, -25, 36, 0, 25, 25, 0, 36, -25, 25, -36, 0, -25, -25)
+
+[node name="Core" type="Polygon2D" parent="VisualRoot" unique_id=251940118]
+color = Color(0.84705883, 0.7647059, 1, 1)
+polygon = PackedVector2Array(0, -14, 10, -10, 14, 0, 10, 10, 0, 14, -10, 10, -14, 0, -10, -10)
+
+[node name="HitboxComponent" type="Area2D" parent="." unique_id=373266263]
+script = ExtResource("2_3gpr6")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HitboxComponent" unique_id=1353210793]
+shape = ExtResource("3_erdbq")

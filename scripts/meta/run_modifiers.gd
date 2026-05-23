@@ -21,6 +21,13 @@ var fast_score_multiplier_add := 0.0
 var slow_timer_rate_multiplier := 1.0
 var collision_penalty_multiplier := 1.0
 var base_score_multiplier := 1.0
+var coin_magnet_add := 0.0
+var coin_value_multiplier := 1.0
+var fever_min_duration_add := 0.0
+var fever_coin_multiplier_add := 0.0
+var fever_exit_combo_tolerance_add := 0
+var gravity_resistance := 0.0
+var gravity_slingshot_multiplier := 1.0
 
 func apply_player_variant(variant: Resource) -> void:
 	if variant == null:
@@ -50,6 +57,13 @@ func apply_module(module: Resource) -> void:
 	fast_score_multiplier_add += float(module.get("fast_score_multiplier_add"))
 	slow_timer_rate_multiplier *= float(module.get("slow_timer_rate_multiplier"))
 	collision_penalty_multiplier *= float(module.get("collision_penalty_multiplier"))
+	coin_magnet_add += float(module.get("coin_magnet_add"))
+	coin_value_multiplier *= float(module.get("coin_value_multiplier"))
+	fever_min_duration_add += float(module.get("fever_min_duration_add"))
+	fever_coin_multiplier_add += float(module.get("fever_coin_multiplier_add"))
+	fever_exit_combo_tolerance_add += int(module.get("fever_exit_combo_tolerance_add"))
+	gravity_resistance += float(module.get("gravity_resistance"))
+	gravity_slingshot_multiplier *= float(module.get("gravity_slingshot_multiplier"))
 
 func apply_skill(skill: Resource) -> void:
 	if skill == null:
@@ -63,3 +77,10 @@ func apply_skill(skill: Resource) -> void:
 	fast_score_multiplier_add += float(skill.get("fast_score_multiplier_add"))
 	base_score_multiplier *= float(skill.get("base_score_multiplier"))
 	collision_penalty_multiplier *= float(skill.get("collision_penalty_multiplier"))
+	coin_magnet_add += float(skill.get("coin_magnet_add"))
+	coin_value_multiplier *= float(skill.get("coin_value_multiplier"))
+	fever_min_duration_add += float(skill.get("fever_min_duration_add"))
+	fever_coin_multiplier_add += float(skill.get("fever_coin_multiplier_add"))
+	fever_exit_combo_tolerance_add += int(skill.get("fever_exit_combo_tolerance_add"))
+	gravity_resistance += float(skill.get("gravity_resistance"))
+	gravity_slingshot_multiplier *= float(skill.get("gravity_slingshot_multiplier"))

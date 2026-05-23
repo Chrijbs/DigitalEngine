@@ -5,6 +5,7 @@ enum SpeedMode { SLOW, NORMAL, FAST }
 const HAZARD := &"hazard"
 const TIME_SHARD := &"time_shard"
 const BOOST_GATE := &"boost_gate"
+const COIN := &"coin"
 const SAVE_PATH := "user://time_throttle_traverse.cfg"
 const VERTICAL_SLOTS := 6
 const EquipmentLibraryScript := preload("res://scripts/equipment_library.gd")
@@ -22,6 +23,8 @@ const TIME_SHARD_SCENE := preload("res://scenes/entities/time_shard.tscn")
 const BOOST_GATE_SCENE := preload("res://scenes/entities/boost_gate.tscn")
 const SINEWAVE_SCENE := preload("res://scenes/entities/sinewave.tscn")
 const MISSILE_SCENE := preload("res://scenes/entities/missile.tscn")
+const GRAVITY_HOLE_SCENE := preload("res://scenes/entities/gravity_hole.tscn")
+const COIN_SCENE := preload("res://scenes/entities/coin.tscn")
 const FLOATY_TEXT_SCENE := preload("res://scenes/ui/floaty_text.tscn")
 
 # Preload visual juice particle scenes
@@ -42,7 +45,7 @@ const PARTICLES_GRAZE_SCENE := preload("res://scenes/ui/particles_graze.tscn")
 @export var fast_launch_max_speed := 1.75
 @export var brake_force := 5.6
 @export var throttle_coast_drag := 2.4
-@export var brake_forward_drift_speed := 280.0
+@export var brake_forward_drift_speed := 400.0
 @export var brake_forward_drift_decay := 600.0
 
 @export_group("速度模式")
@@ -73,6 +76,47 @@ const PARTICLES_GRAZE_SCENE := preload("res://scenes/ui/particles_graze.tscn")
 
 @export_group("得分")
 @export var base_score_per_second := 28.0
+
+@export_group("Coins")
+@export var coin_base_value := 1
+@export var coin_score_value := 35.0
+@export var coin_magnet_range := 160.0
+@export var coin_magnet_speed_multiplier := 1.0
+@export var coin_burst_speed_range := Vector2(260.0, 620.0)
+@export var coin_burst_magnet_delay := 0.42
+@export var fast_graze_coin_min := 4
+@export var fast_graze_coin_max := 7
+@export var max_combo_coin_bonus := 7
+@export var unstable_kill_coin_amount := 1
+@export var coin_pattern_spawn_min := 4.6
+@export var coin_pattern_spawn_max := 7.2
+@export var coin_pattern_amount := 9
+@export var coin_pattern_min_time := 3.0
+@export var coin_pattern_spacing := Vector2(46.0, 42.0)
+@export var coin_collect_pitch_base := 1.0
+@export var coin_collect_pitch_step := 0.06
+@export var coin_collect_pitch_max := 1.75
+@export var coin_text_color := Color(1.0, 0.86, 0.24)
+
+@export_group("Fever")
+@export var fever_enter_combo_stacks := 12
+@export var fever_exit_combo_stacks := 10
+@export var fever_min_duration := 3.0
+@export var fever_coin_multiplier := 2.0
+@export var fever_score_multiplier := 1.25
+@export var fever_coin_magnet_bonus := 120.0
+@export var fever_coin_magnet_speed_multiplier := 1.4
+@export var fever_coin_pattern_interval := 1.15
+@export var fever_coin_pattern_amount := 8
+@export var fever_text_color := Color(1.0, 0.72, 0.18)
+@export_range(0.0, 1.0, 0.01) var fever_overlay_alpha := 0.22
+@export var fever_speed_line_count := 28
+@export var fever_speed_line_alpha := 0.42
+@export var fever_exit_throttle := 0.0
+
+@export_group("Gravity Holes")
+@export_range(0.0, 0.9, 0.01) var gravity_resistance := 0.0
+@export var gravity_slingshot_multiplier := 1.0
 
 @export_group("连锁")
 @export var combo_window_seconds := 2.2
@@ -247,6 +291,14 @@ var available_equipment: Array = []
 var selected_equipment: Array = []
 var run_modifiers
 var earned_currency_this_run := 0
+var run_coins_collected := 0
+var run_recorded := false
+var fever_active := false
+var fever_elapsed := 0.0
+var fever_coin_pattern_timer := 0.0
+var coin_pattern_timer := 4.0
+var coin_collect_pitch_steps := 0
+var coin_collect_pitch_timer := 0.0
 var time_shard_magnet_range := 100
 var graze_gain_scale := 1.0
 var unstable_radius_scale := 1.0
@@ -352,16 +404,18 @@ func _process(delta: float) -> void:
 		var flow_refund := minf(0.55, float(combo_stacks) * fast_combo_time_refund_per_stack)
 		time_left = minf(time_left + gameplay_delta * flow_refund, max_time_seconds)
 	score += gameplay_delta * base_score_per_second * score_multiplier * world_scale
-	if fast_overdrive_time > fast_overdrive_grace:
+	if not fever_active and fast_overdrive_time > fast_overdrive_grace:
 		var overdrive_pressure := minf(2.0, fast_overdrive_time - fast_overdrive_grace)
 		time_left -= fast_overdrive_damage_per_second * overdrive_pressure * gameplay_delta
 
 	_update_player(gameplay_delta)
 	_update_combo(gameplay_delta)
+	_update_fever(gameplay_delta)
 	_update_death_wall(gameplay_delta)
 	_update_fx(gameplay_delta)
 	_update_formation_spawner(gameplay_delta)
 	_update_time_shard_spawner(gameplay_delta)
+	_update_coin_pattern_spawner(gameplay_delta)
 	_update_entities(gameplay_delta, scroll_speed, normal_scroll_speed, score_multiplier)
 	invulnerable_time = maxf(invulnerable_time - gameplay_delta, 0.0)
 	hit_flash_time = maxf(hit_flash_time - gameplay_delta, 0.0)
@@ -462,6 +516,8 @@ func _reset_run(show_tutorial := false) -> void:
 	run_modifiers = progression.call("get_run_modifiers") if progression != null else null
 	_apply_run_modifiers(run_modifiers)
 	earned_currency_this_run = 0
+	run_coins_collected = 0
+	run_recorded = false
 	time_left = minf(base_start_time_seconds + run_modifiers.start_time_bonus, max_time_seconds)
 	score = 0.0
 	survival_time = 0.0
@@ -507,6 +563,12 @@ func _reset_run(show_tutorial := false) -> void:
 	near_death_grace_timer = 0.0
 	rescue_flash_time = 0.0
 	rescue_slowmo_timer = 0.0
+	fever_active = false
+	fever_elapsed = 0.0
+	fever_coin_pattern_timer = 0.0
+	coin_pattern_timer = rng.randf_range(coin_pattern_spawn_min, coin_pattern_spawn_max)
+	coin_collect_pitch_steps = 0
+	coin_collect_pitch_timer = 0.0
 	
 	if hud != null:
 		hud.update_pattern_label("", 0.0)
@@ -640,8 +702,9 @@ func _end_run() -> void:
 	time_left = 0.0
 	var score_int := int(score)
 	var progression = _progression()
-	if earned_currency_this_run <= 0 and progression != null:
-		earned_currency_this_run = int(progression.call("record_run", score_int))
+	if not run_recorded and progression != null:
+		earned_currency_this_run = int(progression.call("record_run", score_int, run_coins_collected))
+		run_recorded = true
 	if progression != null:
 		best_score = maxi(best_score, int(progression.best_score))
 	if score_int > best_score:
@@ -649,6 +712,12 @@ func _end_run() -> void:
 	_save_best_score()
 
 func _update_time_throttle(delta: float) -> void:
+	if fever_active:
+		throttle_velocity = fast_launch_max_speed
+		time_throttle = 1.0
+		fast_overdrive_time = 0.0
+		return
+
 	var fast_pressed := Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
 	var slow_pressed := Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
 
@@ -707,7 +776,8 @@ func _get_score_multiplier() -> float:
 	return 1.0
 
 func _get_total_score_multiplier() -> float:
-	return _get_score_multiplier() * _get_combo_multiplier()
+	var fever_multiplier := fever_score_multiplier if fever_active else 1.0
+	return _get_score_multiplier() * _get_combo_multiplier() * fever_multiplier
 
 func _get_skill_enemy_speed_multiplier() -> float:
 	var max_val := skill_enemy_speed_max_multiplier
@@ -758,6 +828,68 @@ func _break_combo() -> void:
 	combo_stacks = 0
 	combo_timer = 0.0
 
+func _update_fever(delta: float) -> void:
+	if fever_active:
+		fever_elapsed += delta
+		fever_coin_pattern_timer -= delta
+		if fever_coin_pattern_timer <= 0.0:
+			_spawn_fever_coin_pattern()
+			fever_coin_pattern_timer = fever_coin_pattern_interval
+
+		if fever_elapsed >= _get_fever_min_duration() and combo_stacks <= _get_fever_exit_combo_stacks():
+			_end_fever()
+	elif combo_stacks >= fever_enter_combo_stacks:
+		_start_fever()
+
+func _start_fever() -> void:
+	fever_active = true
+	fever_elapsed = 0.0
+	fever_coin_pattern_timer = 0.0
+	time_throttle = 1.0
+	throttle_velocity = fast_launch_max_speed
+	fast_overdrive_time = 0.0
+	active_mode = SpeedMode.FAST
+	_add_floaty_text("FEVER", player_position, fever_text_color)
+	_pulse(0.42, 18.0)
+
+func _end_fever() -> void:
+	fever_active = false
+	fever_elapsed = 0.0
+	fever_coin_pattern_timer = 0.0
+	time_throttle = clampf(fever_exit_throttle, -1.0, 1.0)
+	throttle_velocity = 0.0
+	fast_overdrive_time = 0.0
+
+func _get_fever_min_duration() -> float:
+	var bonus := float(run_modifiers.fever_min_duration_add) if run_modifiers != null else 0.0
+	return maxf(0.0, fever_min_duration + bonus)
+
+func _get_fever_exit_combo_stacks() -> int:
+	var tolerance := int(run_modifiers.fever_exit_combo_tolerance_add) if run_modifiers != null else 0
+	return maxi(0, fever_exit_combo_stacks - tolerance)
+
+func _get_coin_magnet_range() -> float:
+	var bonus := float(run_modifiers.coin_magnet_add) if run_modifiers != null else 0.0
+	var fever_bonus := fever_coin_magnet_bonus if fever_active else 0.0
+	return coin_magnet_range + bonus + fever_bonus
+
+func _get_coin_magnet_speed_multiplier() -> float:
+	return coin_magnet_speed_multiplier * (fever_coin_magnet_speed_multiplier if fever_active else 1.0)
+
+func _get_coin_value_multiplier() -> float:
+	var progression_multiplier := float(run_modifiers.coin_value_multiplier) if run_modifiers != null else 1.0
+	var fever_bonus := float(run_modifiers.fever_coin_multiplier_add) if run_modifiers != null else 0.0
+	var active_fever_multiplier := fever_coin_multiplier + fever_bonus if fever_active else 1.0
+	return progression_multiplier * active_fever_multiplier
+
+func _get_gravity_resistance() -> float:
+	var bonus := float(run_modifiers.gravity_resistance) if run_modifiers != null else 0.0
+	return clampf(gravity_resistance + bonus, 0.0, 0.9)
+
+func _get_gravity_slingshot_multiplier() -> float:
+	var bonus := float(run_modifiers.gravity_slingshot_multiplier) if run_modifiers != null else 1.0
+	return gravity_slingshot_multiplier * bonus
+
 func _update_death_wall(delta: float) -> void:
 	var play := _play_rect()
 	if death_wall_x == -100.0:
@@ -786,6 +918,10 @@ func _update_death_wall(delta: float) -> void:
 		death_wall_contact_time = maxf(death_wall_contact_time - delta * 2.0, 0.0)
 
 func _update_fx(delta: float) -> void:
+	coin_collect_pitch_timer = maxf(coin_collect_pitch_timer - delta, 0.0)
+	if coin_collect_pitch_timer <= 0.0:
+		coin_collect_pitch_steps = 0
+
 	for p in particles:
 		p["life"] = float(p["life"]) - delta
 		p["pos"] = Vector2(p["pos"]) + Vector2(p["vel"]) * delta
@@ -820,6 +956,14 @@ func _update_time_shard_spawner(delta: float) -> void:
 	if time_shard_spawn_timer <= 0.0:
 		_spawn_time_shard()
 		time_shard_spawn_timer = rng.randf_range(time_shard_spawn_min, time_shard_spawn_max)
+
+func _update_coin_pattern_spawner(delta: float) -> void:
+	if survival_time < coin_pattern_min_time:
+		return
+	coin_pattern_timer -= delta
+	if coin_pattern_timer <= 0.0:
+		_spawn_coin_pattern()
+		coin_pattern_timer = rng.randf_range(coin_pattern_spawn_min, coin_pattern_spawn_max)
 
 func _spawn_formation_ship(ship_data: Dictionary) -> void:
 	var spawn_kind: StringName = StringName(String(ship_data.get("kind", "hazard")))
@@ -869,6 +1013,8 @@ func _spawn_formation_ship(ship_data: Dictionary) -> void:
 				entity = SINEWAVE_SCENE.instantiate() as Hazard
 			"missile":
 				entity = MISSILE_SCENE.instantiate() as Hazard
+			"gravity_hole":
+				entity = GRAVITY_HOLE_SCENE.instantiate() as Hazard
 			_:
 				entity = GRUNT_SCENE.instantiate() as Hazard
 
@@ -912,6 +1058,109 @@ func _spawn_time_shard_at(pos: Vector2, speed_fac: float, magnet: bool, ultimate
 	entity.ultimate_shard = ultimate
 	entity.collected.connect(func(): _on_collectible_collected(entity))
 	entity_container.add_child(entity)
+
+func _spawn_time_shard_at_deferred(pos: Vector2, speed_fac: float, magnet: bool, ultimate: bool) -> void:
+	call_deferred("_spawn_time_shard_at", pos, speed_fac, magnet, ultimate)
+
+func _spawn_coin_burst(center: Vector2, amount: int, speed_scale := 1.0, magnet_delay := -1.0) -> void:
+	if COIN_SCENE == null or amount <= 0:
+		return
+
+	var value := maxi(1, int(round(float(coin_base_value) * _get_coin_value_multiplier())))
+	for i in range(amount):
+		var coin := COIN_SCENE.instantiate() as Coin
+		if coin == null:
+			continue
+		var angle := rng.randf_range(-PI * 0.9, PI * 0.9)
+		var speed := rng.randf_range(coin_burst_speed_range.x, coin_burst_speed_range.y) * speed_scale
+		var initial_velocity := Vector2(cos(angle), sin(angle)) * speed
+		initial_velocity.x -= speed * 0.55
+		coin.value = value
+		coin.position = center + Vector2(rng.randf_range(-10.0, 10.0), rng.randf_range(-10.0, 10.0))
+		coin.magnet_delay = coin_burst_magnet_delay if magnet_delay < 0.0 else magnet_delay
+		coin.launch(initial_velocity)
+		coin.collected.connect(func(): _on_collectible_collected(coin))
+		entity_container.add_child(coin)
+
+	for i in range(10):
+		var particle_angle := float(i) / 10.0 * TAU
+		var particle_velocity := Vector2(cos(particle_angle), sin(particle_angle)) * rng.randf_range(160.0, 320.0)
+		_spawn_particle(center, particle_velocity, coin_text_color, 0.42)
+
+func _spawn_coin_burst_deferred(center: Vector2, amount: int, speed_scale := 1.0, magnet_delay := -1.0) -> void:
+	call_deferred("_spawn_coin_burst", center, amount, speed_scale, magnet_delay)
+
+func _spawn_fever_coin_pattern() -> void:
+	if not fever_active:
+		return
+	_spawn_coin_ribbon(fever_coin_pattern_amount, true)
+
+func _spawn_coin_pattern() -> void:
+	var roll := rng.randi_range(0, 2)
+	match roll:
+		0:
+			_spawn_coin_ribbon(coin_pattern_amount, false)
+		1:
+			_spawn_coin_arc(coin_pattern_amount)
+		_:
+			_spawn_coin_diamond(coin_pattern_amount)
+
+func _spawn_coin_ribbon(amount: int, is_fever_pattern: bool) -> void:
+	var play := _play_rect()
+	amount = maxi(1, amount)
+	var value := maxi(1, int(round(float(coin_base_value) * _get_coin_value_multiplier())))
+	var lane_height := play.size.y / float(VERTICAL_SLOTS)
+	var base_y := rng.randf_range(play.position.y + lane_height * 1.2, play.end.y - lane_height * 1.2)
+	for i in range(amount):
+		var x := play.end.x + 70.0 + float(i % 4) * 46.0
+		var wave_t := float(i) / maxf(1.0, float(amount - 1))
+		var y := (play.get_center().y if is_fever_pattern else base_y) + sin(wave_t * TAU + survival_time * 2.0) * lane_height * (1.8 if is_fever_pattern else 1.05)
+		_spawn_coin_at(Vector2(x, clampf(y, play.position.y + 28.0, play.end.y - 28.0)), value, Vector2(-70.0, 0.0), 0.0)
+
+func _spawn_coin_arc(amount: int) -> void:
+	var play := _play_rect()
+	amount = maxi(3, amount)
+	var value := maxi(1, int(round(float(coin_base_value) * _get_coin_value_multiplier())))
+	var center := Vector2(play.end.x + 150.0, rng.randf_range(play.position.y + 120.0, play.end.y - 120.0))
+	var radius := coin_pattern_spacing.y * 1.8
+	for i in range(amount):
+		var t := float(i) / maxf(1.0, float(amount - 1))
+		var angle := lerpf(-PI * 0.72, PI * 0.72, t)
+		var pos := center + Vector2(cos(angle) * radius, sin(angle) * radius)
+		_spawn_coin_at(pos, value, Vector2(-55.0, 0.0), 0.0)
+
+func _spawn_coin_diamond(amount: int) -> void:
+	var play := _play_rect()
+	var value := maxi(1, int(round(float(coin_base_value) * _get_coin_value_multiplier())))
+	var center := Vector2(play.end.x + 150.0, rng.randf_range(play.position.y + 115.0, play.end.y - 115.0))
+	var points := [
+		Vector2(0.0, -coin_pattern_spacing.y * 1.35),
+		Vector2(coin_pattern_spacing.x, 0.0),
+		Vector2(0.0, coin_pattern_spacing.y * 1.35),
+		Vector2(-coin_pattern_spacing.x, 0.0),
+		Vector2.ZERO,
+		Vector2(coin_pattern_spacing.x * 2.0, 0.0),
+		Vector2(coin_pattern_spacing.x * 3.0, -coin_pattern_spacing.y),
+		Vector2(coin_pattern_spacing.x * 3.0, coin_pattern_spacing.y),
+	]
+	for i in range(mini(amount, points.size())):
+		_spawn_coin_at(center + points[i], value, Vector2(-60.0, 0.0), 0.0)
+
+func _spawn_coin_at(pos: Vector2, value: int, initial_velocity: Vector2, magnet_delay: float) -> void:
+	var coin := COIN_SCENE.instantiate() as Coin
+	if coin == null:
+		return
+	coin.value = value
+	coin.position = pos
+	coin.magnet_delay = magnet_delay
+	coin.launch(initial_velocity)
+	coin.collected.connect(func(): _on_collectible_collected(coin))
+	entity_container.add_child(coin)
+
+func _get_fast_graze_coin_amount() -> int:
+	var ratio := clampf(float(combo_stacks) / maxf(1.0, float(max_combo_stacks)), 0.0, 1.0)
+	var base_amount := rng.randi_range(fast_graze_coin_min, fast_graze_coin_max)
+	return base_amount + int(round(float(max_combo_coin_bonus) * ratio))
 
 func _select_next_formation() -> void:
 	if formations.is_empty():
@@ -1019,13 +1268,17 @@ func _update_entities(delta: float, scroll_speed: float, normal_scroll_speed: fl
 		# Update node positions and internal logic
 		if entity is Hazard:
 			entity.update_entity(delta, scroll_speed, normal_scroll_speed, player_position)
+			if entity is GravityHole:
+				(entity as GravityHole).apply_gravity_to_player(player, active_mode, time_throttle, delta, _get_gravity_resistance(), _get_gravity_slingshot_multiplier())
 		elif entity is TimeShard:
 			entity.update_entity(delta, scroll_speed, player_position, can_absorb_time_shards, time_shard_magnet_range)
 		elif entity is BoostGate:
 			entity.update_entity(delta, scroll_speed)
+		elif entity is Coin:
+			(entity as Coin).update_entity(delta, scroll_speed, player_position, true, _get_coin_magnet_range(), _get_coin_magnet_speed_multiplier())
 
 		# Check off-screen cleanup
-		if entity.position.x <= _play_rect().position.x - 180.0:
+		if entity.position.x <= _play_rect().position.x - 180.0 or (entity is Coin and (entity as Coin).expired()):
 			entity.queue_free()
 			continue
 
@@ -1056,6 +1309,8 @@ func _collect_entity(entity: Node2D, score_multiplier: float) -> void:
 		score += 260.0 * score_multiplier
 		_add_combo(1)
 		_add_floaty_text("+%.1fs" % shard_bonus, entity.position, Color(0.25, 0.95, 1.0))
+		if collect_sound != null:
+			collect_sound.pitch_scale = 1.0
 		_play_sound(collect_sound)
 		_pulse(0.08, 2.0)
 		
@@ -1071,6 +1326,8 @@ func _collect_entity(entity: Node2D, score_multiplier: float) -> void:
 		boost_catapult_time = 0.7
 		boost_catapult_velocity = 950.0
 		_add_floaty_text("BOOST!", entity.position, Color(1.0, 0.72, 0.18))
+		if collect_sound != null:
+			collect_sound.pitch_scale = 1.0
 		_play_sound(collect_sound)
 		_pulse(0.15, 6.0)
 		
@@ -1080,6 +1337,22 @@ func _collect_entity(entity: Node2D, score_multiplier: float) -> void:
 			p.position = entity.position
 			p.color = Color(1.0, 0.72, 0.18)
 			add_child(p)
+	elif entity is Coin:
+		var coin := entity as Coin
+		var collected_value := maxi(0, coin.value)
+		run_coins_collected += collected_value
+		earned_currency_this_run = run_coins_collected
+		score += coin_score_value * float(collected_value) * score_multiplier
+		_add_floaty_text("+%d" % collected_value, entity.position, coin_text_color)
+		if collect_sound != null:
+			coin_collect_pitch_steps += 1
+			coin_collect_pitch_timer = 0.35
+			collect_sound.pitch_scale = minf(coin_collect_pitch_max, coin_collect_pitch_base + float(coin_collect_pitch_steps) * coin_collect_pitch_step)
+		_play_sound(collect_sound)
+		if PARTICLES_COLLECT_SCENE != null:
+			var p_coin = PARTICLES_COLLECT_SCENE.instantiate() as CPUParticles2D
+			p_coin.position = entity.position
+			add_child(p_coin)
 
 
 func _hit_hazard(hitbox: HitboxComponent = null) -> void:
@@ -1149,6 +1422,9 @@ func _trigger_graze(entity: Hazard, at_position: Vector2) -> void:
 		energy = minf(max_energy, energy + gain)
 	if is_slow:
 		_add_combo(1)
+	elif active_mode == SpeedMode.FAST:
+		_spawn_coin_burst_deferred(at_position, _get_fast_graze_coin_amount(), 1.15, coin_burst_magnet_delay)
+		_pulse(0.12, 4.5)
 	score += (300.0 if is_slow else 190.0) * _get_total_score_multiplier()
 	var text := "充能 +%d" % int(gain) if gain > 0.0 else "擦边得分"
 	_add_floaty_text(text, at_position, Color(0.2, 1.0, 0.4) if is_slow else Color(1.0, 0.78, 0.25))
@@ -1208,7 +1484,8 @@ func _trigger_unstable_explosion(center: Vector2) -> void:
 			var pos: Vector2 = entity.position
 			if pos.distance_to(center) <= radius:
 				entity.queue_free()
-				_spawn_time_shard_at(pos, 0.18, true, false)
+				_spawn_time_shard_at_deferred(pos, 0.18, true, false)
+				_spawn_coin_burst_deferred(pos, unstable_kill_coin_amount)
 				
 				# Spawn smaller pink explosion particles at destroyed hazard position
 				if PARTICLES_EXPLOSION_SCENE != null:
@@ -1354,13 +1631,16 @@ func _update_ui() -> void:
 		return
 		
 	var overdrive_pressure := clampf((fast_overdrive_time - fast_overdrive_grace) / 2.0, 0.0, 1.0)
+	if fever_active:
+		overdrive_pressure = 0.0
 	var timer_rate := _get_total_timer_rate()
 	var score_multiplier := _get_total_score_multiplier()
 	
 	hud.update_time(time_left)
 	hud.update_score(score, best_score)
+	hud.update_coins(run_coins_collected)
 	hud.update_mode(active_mode, time_throttle, timer_rate, overdrive_pressure, _get_score_multiplier())
-	hud.update_combo(combo_stacks, max_combo_stacks, combo_timer, combo_window_seconds, _get_combo_multiplier(), get_process_delta_time())
+	hud.update_combo(combo_stacks, max_combo_stacks, combo_timer, combo_window_seconds, _get_combo_multiplier(), get_process_delta_time(), fever_active)
 	hud.update_hearts(lives, max_lives)
 	hud.update_energy(energy, max_energy)
 	hud.update_near_death(near_death_grace_timer)
@@ -1402,6 +1682,20 @@ func _draw_background() -> void:
 
 func _draw_time_overlay() -> void:
 	var size := get_viewport_rect().size
+	if fever_active:
+		draw_rect(Rect2(Vector2.ZERO, size), Color(fever_text_color.r, fever_text_color.g, fever_text_color.b, fever_overlay_alpha))
+		var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 55.0)
+		var border_alpha := 0.45 + 0.25 * pulse
+		draw_rect(Rect2(Vector2.ZERO, size), Color(fever_text_color.r, fever_text_color.g, fever_text_color.b, border_alpha), false, 8.0)
+		for i in range(fever_speed_line_count):
+			var y := fmod(float(i) * 42.0 + survival_time * 980.0, size.y + 160.0) - 80.0
+			var x_offset := fmod(float(i) * 97.0 + survival_time * 680.0, size.x + 260.0)
+			draw_line(
+				Vector2(size.x - x_offset + 180.0, y),
+				Vector2(size.x - x_offset - 170.0, y + 34.0),
+				Color(fever_text_color.r, fever_text_color.g, fever_text_color.b, fever_speed_line_alpha),
+				3.0
+			)
 	if time_throttle > 0.02:
 		var a := 0.12 * time_throttle
 		draw_rect(Rect2(Vector2.ZERO, size), Color(1.0, 0.42, 0.08, a))
@@ -1514,9 +1808,11 @@ func _update_screen_shake(delta: float) -> void:
 		base_shake = shake_strength * clampf(shake_time / 0.16, 0.0, 1.0)
 
 	var overdrive_shake := 0.0
-	if fast_overdrive_time > fast_overdrive_grace:
+	if not fever_active and fast_overdrive_time > fast_overdrive_grace:
 		var overdrive_pressure := clampf((fast_overdrive_time - fast_overdrive_grace) / 2.0, 0.0, 1.0)
 		overdrive_shake = overdrive_pressure * 6.8
+	elif fever_active:
+		overdrive_shake = 4.0
 
 	var total_shake := base_shake + overdrive_shake
 	# Feed main's shake into EffectsManager so both sources combine correctly

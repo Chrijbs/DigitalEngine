@@ -1,13 +1,13 @@
 [gd_resource type="Resource" script_class="PlayerVariantData" format=3 uid="uid://p4xumq2pamqn"]
 
-[ext_resource type="Script" path="res://scripts/data/player_variant_data.gd" id="1_nv4sw"]
+[ext_resource type="Script" uid="uid://dgn3ixexoy4a2" path="res://scripts/data/player_variant_data.gd" id="1_nv4sw"]
 
 [resource]
 script = ExtResource("1_nv4sw")
 id = "heavy"
 display_name = "重装型"
 description = "生命更多、判定更大、机动更慢，容错高但吃高分路线更困难。"
-cost = 160
+cost = 2400
 max_lives = 4
 max_energy_bonus = 15.0
 move_speed_multiplier = 0.88

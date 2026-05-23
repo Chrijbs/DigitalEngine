@@ -1,14 +1,14 @@
 [gd_resource type="Resource" script_class="MetaModuleData" format=3 uid="uid://fu14vo37n6fx"]
 
-[ext_resource type="Script" path="res://scripts/data/meta_module_data.gd" id="1_1g0wa"]
+[ext_resource type="Script" uid="uid://dmb8i5uq5kk8w" path="res://scripts/data/meta_module_data.gd" id="1_1g0wa"]
 
 [resource]
 script = ExtResource("1_1g0wa")
 id = "risk_combo"
 display_name = "危险投资"
 description = "高速得分更高，但碰撞惩罚也更重。适合主动冲高分。"
-cost = 90
+cost = 900
 unlocked_by_default = true
-tags = PackedStringArray("speed", "combo")
 fast_score_multiplier_add = 0.3
 collision_penalty_multiplier = 1.15
+fever_coin_multiplier_add = 0.35

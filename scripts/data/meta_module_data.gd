@@ -18,6 +18,13 @@ class_name MetaModuleData
 @export var fast_score_multiplier_add := 0.0
 @export var slow_timer_rate_multiplier := 1.0
 @export var collision_penalty_multiplier := 1.0
+@export var coin_magnet_add := 0.0
+@export var coin_value_multiplier := 1.0
+@export var fever_min_duration_add := 0.0
+@export var fever_coin_multiplier_add := 0.0
+@export var fever_exit_combo_tolerance_add := 0
+@export_range(0.0, 0.9, 0.01) var gravity_resistance := 0.0
+@export var gravity_slingshot_multiplier := 1.0
 
 func get_summary() -> String:
 	var tag_text := ", ".join(tags)

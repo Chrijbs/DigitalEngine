@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="SkillNodeData" format=3 uid="uid://c0h55fuxbkgir"]
 
-[ext_resource type="Script" path="res://scripts/data/skill_node_data.gd" id="1_ylkpu"]
+[ext_resource type="Script" uid="uid://dcxv6x22q2his" path="res://scripts/data/skill_node_data.gd" id="1_ylkpu"]
 
 [resource]
 script = ExtResource("1_ylkpu")
@@ -8,7 +8,7 @@ id = "phase_01"
 display_name = "相位感知"
 description = "时间碎片吸收范围提高。"
 branch = "相位"
-cost = 80
-prerequisite_ids = PackedStringArray()
+cost = 600
 map_position = Vector2(160, 380)
 time_shard_magnet_add = 35.0
+fever_min_duration_add = 0.5

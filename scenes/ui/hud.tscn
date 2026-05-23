@@ -1,19 +1,19 @@
-[gd_scene load_steps=10 format=3 uid="uid://d3h7y8spbnm4t"]
+[gd_scene format=3 uid="uid://d3h7y8spbnm4t"]
 
 [ext_resource type="StyleBox" uid="uid://dgubx25oeq5w3" path="res://scenes/ui/combo_bg.tres" id="1_bg"]
 [ext_resource type="StyleBox" uid="uid://6xyon8mxn4tg" path="res://scenes/ui/combo_fill.tres" id="2_fill"]
 [ext_resource type="Material" uid="uid://dhx6b8mmmpyuh" path="res://scenes/ui/near_death_material.tres" id="3_material"]
 [ext_resource type="Script" uid="uid://54k7wubuxjtq" path="res://scripts/hud.gd" id="4_script"]
-[ext_resource type="PackedScene" uid="uid://dbx94hpv5k1ac" path="res://scenes/ui/energy_bar.tscn" id="5_energy_bar"]
+[ext_resource type="PackedScene" uid="uid://dbya4hpv5k1ac" path="res://scenes/ui/energy_bar.tscn" id="5_energy_bar"]
 [ext_resource type="PackedScene" path="res://scenes/ui/screens/tutorial_screen.tscn" id="6_tutorial_screen"]
 [ext_resource type="PackedScene" path="res://scenes/ui/screens/pause_screen.tscn" id="7_pause_screen"]
-[ext_resource type="PackedScene" path="res://scenes/ui/screens/game_over_screen.tscn" id="8_game_over_screen"]
+[ext_resource type="PackedScene" uid="uid://qkq0ek2bpo51" path="res://scenes/ui/screens/game_over_screen.tscn" id="8_game_over_screen"]
 [ext_resource type="PackedScene" path="res://scenes/ui/screens/evolution_screen.tscn" id="9_evolution_screen"]
 
-[node name="HUD" type="CanvasLayer"]
+[node name="HUD" type="CanvasLayer" unique_id=1827212610]
 script = ExtResource("4_script")
 
-[node name="TimeLabel" type="Label" parent="."]
+[node name="TimeLabel" type="Label" parent="." unique_id=1659608504]
 offset_left = 42.0
 offset_top = 24.0
 offset_right = 360.0
@@ -22,7 +22,7 @@ theme_override_colors/font_color = Color(0.92, 0.96, 1, 1)
 theme_override_font_sizes/font_size = 34
 text = "时间  60.00"
 
-[node name="ScoreLabel" type="Label" parent="."]
+[node name="ScoreLabel" type="Label" parent="." unique_id=1659325775]
 offset_left = 42.0
 offset_top = 74.0
 offset_right = 360.0
@@ -31,7 +31,7 @@ theme_override_colors/font_color = Color(0.92, 0.96, 1, 1)
 theme_override_font_sizes/font_size = 30
 text = "得分  0000000"
 
-[node name="BestLabel" type="Label" parent="."]
+[node name="BestLabel" type="Label" parent="." unique_id=1002358057]
 offset_left = 42.0
 offset_top = 116.0
 offset_right = 360.0
@@ -40,7 +40,7 @@ theme_override_colors/font_color = Color(0.82, 0.88, 0.96, 1)
 theme_override_font_sizes/font_size = 22
 text = "最高  0000000"
 
-[node name="ComboLabel" type="Label" parent="."]
+[node name="ComboLabel" type="Label" parent="." unique_id=1554001913]
 visible = false
 offset_left = 390.0
 offset_top = 32.0
@@ -50,7 +50,7 @@ theme_override_colors/font_color = Color(0.64, 0.72, 0.82, 1)
 theme_override_font_sizes/font_size = 24
 text = "连锁 x1.00  [00]"
 
-[node name="ModeLabel" type="Label" parent="."]
+[node name="ModeLabel" type="Label" parent="." unique_id=431010925]
 offset_left = 900.0
 offset_top = 28.0
 offset_right = 1878.0
@@ -60,74 +60,74 @@ theme_override_font_sizes/font_size = 26
 text = "常速"
 horizontal_alignment = 2
 
-[node name="Hearts" type="HBoxContainer" parent="."]
+[node name="Hearts" type="HBoxContainer" parent="." unique_id=1419315821]
 offset_left = 390.0
 offset_top = 74.0
 offset_right = 820.0
 offset_bottom = 118.0
 theme_override_constants/separation = 8
 
-[node name="Heart01" type="Label" parent="Hearts"]
+[node name="Heart01" type="Label" parent="Hearts" unique_id=585686285]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.24, 0.22, 1)
 theme_override_font_sizes/font_size = 24
 text = "♥"
 
-[node name="Heart02" type="Label" parent="Hearts"]
+[node name="Heart02" type="Label" parent="Hearts" unique_id=1542125165]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.24, 0.22, 1)
 theme_override_font_sizes/font_size = 24
 text = "♥"
 
-[node name="Heart03" type="Label" parent="Hearts"]
+[node name="Heart03" type="Label" parent="Hearts" unique_id=924243145]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.24, 0.22, 1)
 theme_override_font_sizes/font_size = 24
 text = "♥"
 
-[node name="Heart04" type="Label" parent="Hearts"]
+[node name="Heart04" type="Label" parent="Hearts" unique_id=1813629013]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.24, 0.22, 1)
 theme_override_font_sizes/font_size = 24
 text = "♥"
 
-[node name="Heart05" type="Label" parent="Hearts"]
+[node name="Heart05" type="Label" parent="Hearts" unique_id=79936833]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.24, 0.22, 1)
 theme_override_font_sizes/font_size = 24
 text = "♥"
 
-[node name="Heart06" type="Label" parent="Hearts"]
+[node name="Heart06" type="Label" parent="Hearts" unique_id=1281471143]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.24, 0.22, 1)
 theme_override_font_sizes/font_size = 24
 text = "♥"
 
-[node name="Heart07" type="Label" parent="Hearts"]
+[node name="Heart07" type="Label" parent="Hearts" unique_id=1512668677]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.24, 0.22, 1)
 theme_override_font_sizes/font_size = 24
 text = "♥"
 
-[node name="Heart08" type="Label" parent="Hearts"]
+[node name="Heart08" type="Label" parent="Hearts" unique_id=1461725719]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.24, 0.22, 1)
 theme_override_font_sizes/font_size = 24
 text = "♥"
 
-[node name="Heart09" type="Label" parent="Hearts"]
+[node name="Heart09" type="Label" parent="Hearts" unique_id=123759265]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.24, 0.22, 1)
 theme_override_font_sizes/font_size = 24
 text = "♥"
 
-[node name="Heart10" type="Label" parent="Hearts"]
+[node name="Heart10" type="Label" parent="Hearts" unique_id=692948856]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.24, 0.22, 1)
 theme_override_font_sizes/font_size = 24
 text = "♥"
 
-[node name="HintLabel" type="Label" parent="."]
+[node name="HintLabel" type="Label" parent="." unique_id=1570876102]
 offset_left = 42.0
 offset_top = 1028.0
 offset_right = 1878.0
@@ -138,7 +138,7 @@ text = "W/S：上下移动  |  鼠标左键：线性加速  |  鼠标右键：�
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="PatternLabel" type="Label" parent="."]
+[node name="PatternLabel" type="Label" parent="." unique_id=998692860]
 modulate = Color(1, 1, 1, 0)
 offset_left = 660.0
 offset_top = 96.0
@@ -149,7 +149,7 @@ theme_override_font_sizes/font_size = 24
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="ComboUI" type="VBoxContainer" parent="."]
+[node name="ComboUI" type="VBoxContainer" parent="." unique_id=1687926127]
 custom_minimum_size = Vector2(400, 55)
 anchors_preset = 5
 anchor_left = 0.5
@@ -157,7 +157,7 @@ anchor_right = 0.5
 grow_horizontal = 2
 theme_override_constants/separation = 4
 
-[node name="ComboLabel" type="Label" parent="ComboUI"]
+[node name="ComboLabel" type="Label" parent="ComboUI" unique_id=733763231]
 layout_mode = 2
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
 theme_override_constants/shadow_offset_x = 1
@@ -166,7 +166,7 @@ theme_override_constants/shadow_outline_size = 2
 theme_override_font_sizes/font_size = 22
 horizontal_alignment = 1
 
-[node name="ComboProgressBar" type="ProgressBar" parent="ComboUI"]
+[node name="ComboProgressBar" type="ProgressBar" parent="ComboUI" unique_id=634109824]
 custom_minimum_size = Vector2(400, 10)
 layout_mode = 2
 theme_override_styles/background = ExtResource("1_bg")
@@ -174,13 +174,13 @@ theme_override_styles/fill = ExtResource("2_fill")
 max_value = 2.2
 show_percentage = false
 
-[node name="EnergyBar" parent="." instance=ExtResource("5_energy_bar")]
+[node name="EnergyBar" parent="." unique_id=2055157992 instance=ExtResource("5_energy_bar")]
 offset_left = 96.0
 offset_top = 980.0
 offset_right = 1824.0
 offset_bottom = 1012.0
 
-[node name="NearDeathOverlay" type="ColorRect" parent="."]
+[node name="NearDeathOverlay" type="ColorRect" parent="." unique_id=1134220188]
 visible = false
 material = ExtResource("3_material")
 anchors_preset = 15
@@ -188,30 +188,22 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="TutorialScreen" parent="." instance=ExtResource("6_tutorial_screen")]
+[node name="TutorialScreen" parent="." unique_id=1255389523 instance=ExtResource("6_tutorial_screen")]
 visible = false
-layout_mode = 3
-anchors_preset = 15
-grow_horizontal = 2
-grow_vertical = 2
 
-[node name="PauseScreen" parent="." instance=ExtResource("7_pause_screen")]
+[node name="PauseScreen" parent="." unique_id=944233019 instance=ExtResource("7_pause_screen")]
 visible = false
-layout_mode = 3
-anchors_preset = 15
-grow_horizontal = 2
-grow_vertical = 2
 
-[node name="GameOverScreen" parent="." instance=ExtResource("8_game_over_screen")]
+[node name="GameOverScreen" parent="." unique_id=1087299791 instance=ExtResource("8_game_over_screen")]
 visible = false
-layout_mode = 3
-anchors_preset = 15
-grow_horizontal = 2
-grow_vertical = 2
 
-[node name="EvolutionScreen" parent="." instance=ExtResource("9_evolution_screen")]
+[node name="EvolutionScreen" parent="." unique_id=1226484384 instance=ExtResource("9_evolution_screen")]
 visible = false
-layout_mode = 3
-anchors_preset = 15
-grow_horizontal = 2
-grow_vertical = 2
+
+[node name="CoinLabel" type="Label" parent="." unique_id=2123467940]
+offset_left = 38.0
+offset_top = 120.0
+offset_right = 39.0
+offset_bottom = 143.0
+theme_override_font_sizes/font_size = 20
+text = "金币  00000"

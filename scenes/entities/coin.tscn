@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://dphv0jwbn121j"]
+
+[ext_resource type="Script" path="res://scripts/entities/coin.gd" id="1_6b0am"]
+[ext_resource type="Script" uid="uid://dl7akanba6y5k" path="res://scripts/components/collectible_component.gd" id="2_83qlk"]
+[ext_resource type="Shape2D" uid="uid://cpmnq40dfcon5" path="res://scenes/entities/coin_collision_shape.tres" id="3_okj2o"]
+
+[node name="Coin" type="Node2D" unique_id=434501553]
+script = ExtResource("1_6b0am")
+
+[node name="VisualRoot" type="Node2D" parent="." unique_id=568791635]
+
+[node name="OuterDiamond" type="Polygon2D" parent="VisualRoot" unique_id=798012512]
+color = Color(1, 0.8117647, 0.23921569, 1)
+polygon = PackedVector2Array(0, -15, 15, 0, 0, 15, -15, 0)
+
+[node name="InnerDiamond" type="Polygon2D" parent="VisualRoot" unique_id=216712704]
+color = Color(1, 0.9529412, 0.65882355, 1)
+polygon = PackedVector2Array(0, -8, 8, 0, 0, 8, -8, 0)
+
+[node name="CollectibleComponent" type="Area2D" parent="." unique_id=1325348349]
+script = ExtResource("2_83qlk")
+type = "coin"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CollectibleComponent" unique_id=1065795143]
+shape = ExtResource("3_okj2o")

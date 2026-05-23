@@ -1,13 +1,12 @@
 [gd_resource type="Resource" script_class="MetaModuleData" format=3 uid="uid://yw8jsx1hkl7v"]
 
-[ext_resource type="Script" path="res://scripts/data/meta_module_data.gd" id="1_whvgn"]
+[ext_resource type="Script" uid="uid://dmb8i5uq5kk8w" path="res://scripts/data/meta_module_data.gd" id="1_whvgn"]
 
 [resource]
 script = ExtResource("1_whvgn")
 id = "shard_focus"
 display_name = "碎片收束"
 description = "吸收范围更大，但单个时间碎片回复更少。适合路线规划。"
-cost = 120
-tags = PackedStringArray("shard", "survival")
+cost = 1200
 time_shard_bonus_add = -0.35
 time_shard_magnet_add = 70.0

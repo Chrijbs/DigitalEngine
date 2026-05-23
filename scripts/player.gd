@@ -37,7 +37,7 @@ var fast_overdrive_time := 0.0
 var fast_overdrive_grace := 1.25
 var fast_overdrive_hitbox_scale := 0.22
 var boost_burst_threshold := 0.68
-var brake_forward_drift_decay := 600.0
+var brake_forward_drift_decay := 300.0
 
 func _ready() -> void:
 	var shader = load("res://scenes/ui/hit_flash.gdshader")

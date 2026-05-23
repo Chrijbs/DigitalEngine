@@ -55,10 +55,10 @@ func _refresh() -> void:
 
 	var progression = _progression()
 	if progression == null:
-		currency_label.text = "时间残片  0"
+		currency_label.text = "金币  0"
 		return
 
-	currency_label.text = "时间残片  %d" % int(progression.currency)
+	currency_label.text = "金币  %d" % int(progression.currency)
 	_refresh_variants(progression)
 	_refresh_modules(progression)
 	_refresh_skills(progression)

@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="SkillNodeData" format=3 uid="uid://cfsiu77up23up"]
 
-[ext_resource type="Script" path="res://scripts/data/skill_node_data.gd" id="1_eii4l"]
+[ext_resource type="Script" uid="uid://dcxv6x22q2his" path="res://scripts/data/skill_node_data.gd" id="1_eii4l"]
 
 [resource]
 script = ExtResource("1_eii4l")
@@ -8,7 +8,6 @@ id = "phase_02"
 display_name = "残片回收"
 description = "时间碎片基础回复提高。"
 branch = "相位"
-cost = 150
-prerequisite_ids = PackedStringArray("phase_01")
+cost = 1800
 map_position = Vector2(360, 380)
 time_shard_bonus_add = 0.25

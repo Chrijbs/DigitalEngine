@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://cdqbxwr1vh1ct"]
+
+[ext_resource type="PackedScene" uid="uid://bsiugw30jp7o3" path="res://scenes/entities/gravity_hole.tscn" id="1_8y6uo"]
+[ext_resource type="Script" uid="uid://daqshxcntqa54" path="res://scripts/data/enemy_data.gd" id="2_yqm7h"]
+
+[resource]
+script = ExtResource("2_yqm7h")
+subtype = "gravity_hole"
+scene = ExtResource("1_8y6uo")
+base_size = Vector2(118, 118)
+base_speed_factor = 0.82
+score_reward = 260

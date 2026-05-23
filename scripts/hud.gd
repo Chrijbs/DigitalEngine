@@ -11,6 +11,7 @@ const RUN_SUMMARY_SCREEN_SCENE := preload("res://scenes/ui/meta/run_summary_scre
 @onready var time_label: Label = $TimeLabel
 @onready var score_label: Label = $ScoreLabel
 @onready var best_label: Label = $BestLabel
+@onready var coin_label: Label = get_node_or_null("CoinLabel") as Label
 @onready var mode_label: Label = $ModeLabel
 @onready var hint_label: Label = $HintLabel
 @onready var pattern_label: Label = $PatternLabel
@@ -41,6 +42,8 @@ var heart_labels: Array[Label] = []
 @export var fast_mode_color := Color(1.0, 0.68, 0.26)
 @export var heart_full_color := Color(1.0, 0.24, 0.22)
 @export var heart_empty_color := Color(0.22, 0.08, 0.1)
+@export var coin_color := Color(1.0, 0.86, 0.24)
+@export var fever_combo_color := Color(1.0, 0.72, 0.18)
 
 func _ready() -> void:
 	_init_meta_screens()
@@ -58,6 +61,11 @@ func update_score(score: float, best_score: int) -> void:
 	score_label.text = "得分  %07d" % int(score)
 	best_label.text = "最高  %07d" % best_score
 
+func update_coins(coins: int) -> void:
+	if coin_label != null:
+		coin_label.text = "金币  %05d" % coins
+		coin_label.add_theme_color_override("font_color", coin_color)
+
 func update_mode(active_mode: int, time_throttle: float, timer_rate: float, overdrive_pressure: float, score_multiplier: float) -> void:
 	var mode_text := "常速  油门 %.0f%%" % (time_throttle * 100.0)
 	var mode_color := normal_mode_color
@@ -71,7 +79,7 @@ func update_mode(active_mode: int, time_throttle: float, timer_rate: float, over
 	mode_label.text = mode_text
 	mode_label.add_theme_color_override("font_color", mode_color)
 
-func update_combo(combo_stacks: int, max_combo_stacks: int, combo_timer: float, combo_window_seconds: float, combo_multiplier: float, delta: float) -> void:
+func update_combo(combo_stacks: int, max_combo_stacks: int, combo_timer: float, combo_window_seconds: float, combo_multiplier: float, delta: float, fever_active := false) -> void:
 	if combo_ui_container == null:
 		return
 	
@@ -94,6 +102,9 @@ func update_combo(combo_stacks: int, max_combo_stacks: int, combo_timer: float, 
 		if combo_stacks == max_combo_stacks:
 			var pulse := (sin(Time.get_ticks_msec() * 0.015) + 1.0) * 0.5
 			combo_color = Color(1.0, 0.3, 0.1).lerp(Color(1.0, 0.85, 0.2), pulse)
+		if fever_active:
+			combo_color = fever_combo_color
+			combo_ui_label.text = "FEVER  x%.2f  [%d/%d]" % [combo_multiplier, combo_stacks, max_combo_stacks]
 		
 		combo_ui_label.add_theme_color_override("font_color", combo_color)
 		if combo_ui_fill_style != null:
@@ -207,6 +218,7 @@ func _set_gameplay_hud_visible(is_visible: bool) -> void:
 		time_label,
 		score_label,
 		best_label,
+		coin_label,
 		mode_label,
 		hint_label,
 		pattern_label,
