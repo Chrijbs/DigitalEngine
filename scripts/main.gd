@@ -156,8 +156,6 @@ var death_wall_fast_retreat_speed := 175.0
 var death_wall_contact_grace := 0.85
 var death_wall_damage_per_second := 3.0
 var death_wall_start_offset := 110.0
-var skill_death_wall_speed_increase_per_pick := 0.36
-var skill_death_wall_speed_max_multiplier := 1.75
 
 var fast_overdrive_threshold := 0.72
 var fast_overdrive_grace := 1.25
@@ -516,8 +514,6 @@ func _init_configs() -> void:
 		death_wall_contact_grace = death_wall_config.death_wall_contact_grace
 		death_wall_damage_per_second = death_wall_config.death_wall_damage_per_second
 		death_wall_start_offset = death_wall_config.death_wall_start_offset
-		skill_death_wall_speed_increase_per_pick = death_wall_config.skill_death_wall_speed_increase_per_pick
-		skill_death_wall_speed_max_multiplier = death_wall_config.skill_death_wall_speed_max_multiplier
 
 	if spawn_config != null:
 		difficulty_speed_growth = spawn_config.difficulty_speed_growth
@@ -966,11 +962,6 @@ func _get_skill_enemy_speed_multiplier() -> float:
 	var level := float(skill_difficulty_level)
 	return 1.0 + (max_val - 1.0) * (level / (level + 3.0))
 
-func _get_skill_death_wall_speed_multiplier() -> float:
-	var max_val := skill_death_wall_speed_max_multiplier
-	var level := float(skill_difficulty_level)
-	return 1.0 + (max_val - 1.0) * (level / (level + 3.0))
-
 func _get_skill_timer_rate_multiplier() -> float:
 	if time_controller != null:
 		return time_controller.get_skill_timer_rate_multiplier(skill_difficulty_level)
@@ -1414,7 +1405,9 @@ func _apply_equipment_choice(index: int) -> void:
 	evolution_pending = false
 	selected_equipment.append(choice_id)
 	var enemy_speed_percent := int(round((_get_skill_enemy_speed_multiplier() - 1.0) * 100.0))
-	var wall_speed_percent := int(round((_get_skill_death_wall_speed_multiplier() - 1.0) * 100.0))
+	var wall_speed_percent := 0
+	if death_wall_controller != null:
+		wall_speed_percent = int(round((death_wall_controller.get_skill_death_wall_speed_multiplier(skill_difficulty_level) - 1.0) * 100.0))
 	var timer_rate_percent := int(round((_get_skill_timer_rate_multiplier() - 1.0) * 100.0))
 	_add_floaty_text(chosen_name, player_position, Color(1.0, 0.86, 0.55))
 	_add_floaty_text("威胁升级：敌速 +%d%% / 墙速 +%d%% / 计时 +%d%%" % [enemy_speed_percent, wall_speed_percent, timer_rate_percent], player_position + Vector2(0.0, 28.0), Color(1.0, 0.34, 0.22))

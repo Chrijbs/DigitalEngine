@@ -57,7 +57,7 @@ func update(
 	if death_wall_x == -100.0:
 		death_wall_x = play_rect.position.x - death_wall_start_offset
 
-	var wall_pressure := _get_skill_death_wall_speed_multiplier(skill_difficulty_level)
+	var wall_pressure := get_skill_death_wall_speed_multiplier(skill_difficulty_level)
 	if active_mode == 0: # SpeedMode.SLOW
 		death_wall_x += lerpf(death_wall_normal_advance_speed, death_wall_slow_advance_speed, -time_throttle) * wall_pressure * delta
 	elif active_mode == 2: # SpeedMode.FAST
@@ -81,7 +81,7 @@ func update(
 	else:
 		death_wall_contact_time = maxf(death_wall_contact_time - delta * 2.0, 0.0)
 
-func _get_skill_death_wall_speed_multiplier(skill_difficulty_level: int) -> float:
+func get_skill_death_wall_speed_multiplier(skill_difficulty_level: int) -> float:
 	var max_val := skill_death_wall_speed_max_multiplier
 	var level := float(skill_difficulty_level)
 	return 1.0 + (max_val - 1.0) * (level / (level + 3.0))
