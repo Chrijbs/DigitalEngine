@@ -12,6 +12,8 @@ var damage: float = 1.0
 var hit := false
 var grazed := false
 var passed := false
+var dying := false
+var fade_timer := 0.3
 
 
 func _ready() -> void:
@@ -29,7 +31,27 @@ func _ready() -> void:
 	hb.add_child(shape_node)
 
 
+func mark_dying() -> void:
+	if dying:
+		return
+	dying = true
+	# Disable hitbox immediately so bullet can no longer damage player
+	var hb := get_node_or_null("HitboxComponent") as HitboxComponent
+	if hb:
+		var shape_node := hb.get_node_or_null("CollisionShape2D") as CollisionShape2D
+		if shape_node:
+			shape_node.set_deferred("disabled", true)
+
+
 func _process(delta: float) -> void:
+	if dying:
+		fade_timer -= delta
+		modulate.a = clampf(fade_timer / 0.3, 0.0, 1.0)
+		if fade_timer <= 0.0:
+			queue_free()
+		queue_redraw()
+		return
+
 	var world_scale := 1.0
 	var main_node = get_tree().current_scene
 	if main_node != null and main_node.has_method("_get_world_scale"):

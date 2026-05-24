@@ -221,7 +221,7 @@ func update_pattern_label(text: String, alpha: float) -> void:
 		pattern_label.text = text
 		pattern_label.modulate.a = alpha
 
-func _set_gameplay_hud_visible(is_visible: bool) -> void:
+func _set_gameplay_hud_visible(p_visible: bool) -> void:
 	for node in [
 		time_label,
 		score_label,
@@ -237,7 +237,7 @@ func _set_gameplay_hud_visible(is_visible: bool) -> void:
 		boss_label,
 	]:
 		if node != null and is_instance_valid(node):
-			node.visible = is_visible
+			node.visible = p_visible
 
 func _init_heart_labels() -> void:
 	heart_labels.clear()
@@ -272,8 +272,8 @@ var boss_hearts_container: HBoxContainer = null
 var boss_label: Label = null
 var boss_heart_nodes: Array[Control] = []
 
-func show_boss_health(show: bool, max_hp: float = 8.0) -> void:
-	if show:
+func show_boss_health(p_show: bool, max_hp: float = 8.0) -> void:
+	if p_show:
 		if boss_hearts_container != null and is_instance_valid(boss_hearts_container):
 			boss_hearts_container.queue_free()
 		if boss_label != null and is_instance_valid(boss_label):
@@ -382,28 +382,28 @@ class BossHeart extends Control:
 
 	func _draw_heart_shape(canvas: CanvasItem, color: Color) -> void:
 		var center := heart_size * 0.5
-		var scale := minf(heart_size.x, heart_size.y)
+		var heart_scale := minf(heart_size.x, heart_size.y)
 		var points := PackedVector2Array()
 		var steps := 28
 		for i in range(steps):
 			var t := float(i) / float(steps) * TAU
 			var x := 16.0 * pow(sin(t), 3.0)
 			var y := -(13.0 * cos(t) - 5.0 * cos(2.0*t) - 2.0 * cos(3.0*t) - cos(4.0*t))
-			var px := center.x + x * (scale * 0.026)
-			var py := center.y + (y + 2.5) * (scale * 0.026)
+			var px := center.x + x * (heart_scale * 0.026)
+			var py := center.y + (y + 2.5) * (heart_scale * 0.026)
 			points.append(Vector2(px, py))
 		canvas.draw_polygon(points, PackedColorArray([color]))
 
 	func _draw_heart_outline(canvas: CanvasItem, color: Color, width: float) -> void:
 		var center := heart_size * 0.5
-		var scale := minf(heart_size.x, heart_size.y)
+		var heart_scale := minf(heart_size.x, heart_size.y)
 		var points := PackedVector2Array()
 		var steps := 28
 		for i in range(steps + 1):
 			var t := float(i % steps) / float(steps) * TAU
 			var x := 16.0 * pow(sin(t), 3.0)
 			var y := -(13.0 * cos(t) - 5.0 * cos(2.0*t) - 2.0 * cos(3.0*t) - cos(4.0*t))
-			var px := center.x + x * (scale * 0.026)
-			var py := center.y + (y + 2.5) * (scale * 0.026)
+			var px := center.x + x * (heart_scale * 0.026)
+			var py := center.y + (y + 2.5) * (heart_scale * 0.026)
 			points.append(Vector2(px, py))
 		canvas.draw_polyline(points, color, width)

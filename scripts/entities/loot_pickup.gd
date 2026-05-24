@@ -5,6 +5,7 @@ extends Node2D
 ## Player must collect this to trigger the evolution choice UI.
 ## Attracted to player via magnet when in range.
 
+@warning_ignore("unused_signal")
 signal collected()
 
 @export var magnet_range: float = 9999.0
@@ -22,7 +23,7 @@ func _ready() -> void:
 	spawn_time = Time.get_ticks_msec() / 1000.0
 
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	queue_redraw()
 
 

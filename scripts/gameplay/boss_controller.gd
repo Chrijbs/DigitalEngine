@@ -4,6 +4,7 @@ extends Node2D
 ## Coordinates boss fight lifecycle: spawn, phases, victory, and cleanup.
 ## Connected from main.gd during boss_fight_active state.
 
+@warning_ignore("unused_signal")
 signal boss_defeated()
 signal loot_collected()
 
@@ -61,7 +62,7 @@ func _spawn_boss() -> void:
 	entity_container.add_child(boss)
 
 
-func _on_boss_damaged(current_hp: float, max_hp: float) -> void:
+func _on_boss_damaged(current_hp: float, _max_hp: float) -> void:
 	if fx_controller != null and fx_controller.hud != null:
 		fx_controller.hud.update_boss_health(current_hp)
 
@@ -81,7 +82,7 @@ func stop_boss_fight() -> void:
 	queue_redraw()
 
 
-func update(delta: float, player_pos: Vector2, fever_active: bool, speed_mode: int, play_rect: Rect2) -> void:
+func update(delta: float, player_pos: Vector2, _fever_active: bool, _speed_mode: int, play_rect: Rect2) -> void:
 	if not active:
 		return
 	if boss == null or not is_instance_valid(boss):
@@ -193,7 +194,7 @@ func _pattern_sweeping_fan(_player_pos: Vector2, _play_rect: Rect2) -> void:
 		entity_container.add_child(bullet)
 
 
-func _spawn_laser(play_rect: Rect2) -> void:
+func _spawn_laser(_play_rect: Rect2) -> void:
 	if boss == null or player == null:
 		return
 	laser_active = true
@@ -229,11 +230,11 @@ func _update_laser(delta: float, player_pos: Vector2) -> void:
 			laser_state = 0
 
 
-func _spawn_minion_wave(play_rect: Rect2) -> void:
+func _spawn_minion_wave(_play_rect: Rect2) -> void:
 	if entity_container == null or boss == null:
 		return
 
-	var count := 2 + int(stage / 2)
+	var count := 2 + int(float(stage) / 2.0)
 	for i in range(count):
 		var minion := Hazard.new()
 		minion.subtype = "grunt"
@@ -243,7 +244,7 @@ func _spawn_minion_wave(play_rect: Rect2) -> void:
 		entity_container.add_child(minion)
 
 
-func _update_energy_fragments(delta: float, player_pos: Vector2, play_rect: Rect2) -> void:
+func _update_energy_fragments(delta: float, _player_pos: Vector2, play_rect: Rect2) -> void:
 	energy_fragment_cooldown -= delta
 	if energy_fragment_cooldown <= 0.0:
 		energy_fragment_cooldown = maxf(4.0 - float(stage) * 0.3, 1.8)
@@ -270,6 +271,12 @@ func _on_boss_defeated() -> void:
 	boss = null
 	laser_active = false
 	laser_state = 0
+
+	# Mark all boss bullets as dying — they fade out and become harmless
+	if entity_container != null:
+		for child in entity_container.get_children():
+			if child is BossBullet:
+				child.mark_dying()
 
 
 func _update_loot(delta: float, player_pos: Vector2) -> void:

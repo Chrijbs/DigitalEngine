@@ -58,7 +58,7 @@ func on_collectible_collected(entity: Node2D) -> void:
 		_collect_entity(entity)
 		entity.queue_free()
 
-func score_hazard_pass(entity: Hazard, skill_difficulty_level: int) -> void:
+func score_hazard_pass(entity: Hazard, _skill_difficulty_level: int) -> void:
 	var perfect_column_time_bonus := 0.22
 	var near_miss_gap := 22.0
 	var near_miss_fast_time_bonus := 0.1
@@ -85,7 +85,7 @@ func score_hazard_pass(entity: Hazard, skill_difficulty_level: int) -> void:
 				if time_controller != null:
 					time_controller.time_left = minf(time_controller.time_left + near_miss_fast_time_bonus, max_time_seconds)
 
-func trigger_time_burst(current_energy: float, play_rect: Rect2) -> float:
+func trigger_time_burst(_current_energy: float, play_rect: Rect2) -> float:
 	if time_controller != null:
 		if time_controller.near_death_grace_timer > 0.0:
 			time_controller.near_death_grace_timer = 0.0
@@ -126,7 +126,7 @@ func trigger_time_burst(current_energy: float, play_rect: Rect2) -> float:
 
 	return 0.0 # Returns the cleared energy value
 
-func _hit_hazard(hitbox: HitboxComponent = null) -> void:
+func _hit_hazard(_hitbox: HitboxComponent = null) -> void:
 	if god_mode:
 		return
 	if time_controller != null and time_controller.near_death_grace_timer > 0.0:
@@ -260,7 +260,7 @@ func _trigger_graze(entity: Node2D, at_position: Vector2) -> void:
 	if reward_manager != null:
 		reward_manager.register_graze(is_slow, active_mode == 2)
 
-	var time_throttle := time_controller.time_throttle if time_controller != null else 0.0
+	var _time_throttle := time_controller.time_throttle if time_controller != null else 0.0
 
 	if active_mode == 2: # SpeedMode.FAST
 		if spawn_director != null:

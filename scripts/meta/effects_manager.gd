@@ -22,7 +22,7 @@ func _ready() -> void:
 	noise.fractal_octaves = 2
 	last_ticks_msec = float(Time.get_ticks_msec())
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	# Compute unscaled delta time using system ticks since get_process_delta_time() is scaled by Engine.time_scale (meaning it becomes 0 when time_scale = 0)
 	var current_ticks := float(Time.get_ticks_msec())
 	var real_delta := (current_ticks - last_ticks_msec) / 1000.0
@@ -42,7 +42,7 @@ func _process(delta: float) -> void:
 		shake_timer -= real_delta
 		em_shake = shake_amplitude
 
-	var combined := em_shake + extra_shake_amplitude
+	var _combined := em_shake + extra_shake_amplitude
 	var cam := _get_or_create_camera()
 	if cam != null:
 		var shake_scale := 1.0

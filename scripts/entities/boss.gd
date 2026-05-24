@@ -83,7 +83,7 @@ func _update_phase(_delta: float, _player_pos: Vector2) -> void:
 
 
 ## Graze damage — called each frame the player is within graze range
-func apply_graze_damage(speed_mode: int, fever_active: bool, delta: float) -> float:
+func apply_graze_damage(_speed_mode: int, _fever_active: bool, _delta: float) -> float:
 	# Proximity graze damage is disabled in favor of bullet graze damage
 	return 0.0
 

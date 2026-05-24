@@ -279,7 +279,9 @@ var death_wall_contact_time: float:
 	set(value): if death_wall_controller != null: death_wall_controller.death_wall_contact_time = value
 
 var evolution_pending := false
+var evolution_screen_active := false
 var boss_fight_active := false
+var boss_entrance_phase := false
 var evolution_stage := 0
 var skill_difficulty_level := 0
 var next_evolution_score := 100000.0
@@ -603,10 +605,18 @@ func _on_fever_ended() -> void:
 	player.fever_active = false
 
 func _process(delta: float) -> void:
-	if preparation_active or tutorial_active or paused or game_over or (evolution_pending and not boss_fight_active):
+	if preparation_active or tutorial_active or paused or game_over or evolution_screen_active:
 		_update_ui()
 		queue_redraw()
 		return
+
+	# Boss entrance phase — stop spawning, wait for existing enemies to clear
+	if boss_entrance_phase:
+		if entity_container.get_child_count() == 0:
+			_start_boss_fight()
+			queue_redraw()
+			return
+		# Run normal game loop below, but spawn_director is gated
 
 	# Decrement screen flash timer using real delta
 	rescue_flash_time = maxf(rescue_flash_time - delta, 0.0)
@@ -626,11 +636,27 @@ func _process(delta: float) -> void:
 		
 		# Update active entities (minions, coins, shards) so they move and clean up
 		survival_time += gameplay_delta
-		var world_scale := _get_world_scale()
-		var difficulty := minf(1.6, 1.0 + survival_time * difficulty_speed_growth) * _get_skill_enemy_speed_multiplier()
-		var scroll_speed := base_scroll_speed * world_scale * difficulty
-		var normal_scroll_speed := base_scroll_speed * difficulty
-		_update_entities(gameplay_delta, scroll_speed, normal_scroll_speed)
+		var _world_scale := _get_world_scale()
+		var _difficulty := minf(1.6, 1.0 + survival_time * difficulty_speed_growth) * _get_skill_enemy_speed_multiplier()
+		var _scroll_speed := base_scroll_speed * _world_scale * _difficulty
+		var _normal_scroll_speed := base_scroll_speed * _difficulty
+		_update_entities(gameplay_delta, _scroll_speed, _normal_scroll_speed)
+		
+		# Death wall is active during boss fights to prevent slow-mode cheese
+		if death_wall_controller != null:
+			var player_left_edge := player_position.x - _player_size().x * 0.5
+			death_wall_controller.update(
+				gameplay_delta,
+				_play_rect(),
+				speed_mode,
+				time_throttle,
+				death_wall_fast_retreat_bonus,
+				player_left_edge,
+				player_position,
+				god_mode,
+				near_death_grace_timer > 0.0,
+				skill_difficulty_level
+			)
 		
 		if fx_controller != null:
 			fx_controller.update(gameplay_delta, fever_active, fast_overdrive_time, fast_overdrive_grace)
@@ -700,7 +726,7 @@ func _process(delta: float) -> void:
 		hud.update_pattern_label(current_formation_name, minf(pattern_announcement_timer, 1.0))
 	else:
 		hud.update_pattern_label("", 0.0)
-	if spawn_director != null:
+	if spawn_director != null and not boss_entrance_phase:
 		spawn_director.update(
 			gameplay_delta,
 			survival_time,
@@ -712,6 +738,14 @@ func _process(delta: float) -> void:
 	_update_entities(gameplay_delta, scroll_speed, normal_scroll_speed)
 	invulnerable_time = maxf(invulnerable_time - gameplay_delta, 0.0)
 	hit_flash_time = maxf(hit_flash_time - gameplay_delta, 0.0)
+
+	# Boss entrance phase transition — check if all enemies are cleared
+	if boss_entrance_phase and entity_container.get_child_count() == 0:
+		_start_boss_fight()
+		_update_ui()
+		queue_redraw()
+		return
+
 	_check_evolution()
 
 	if time_left <= 0.0:
@@ -757,7 +791,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_reset_run(false)
 			return
 
-		if evolution_pending and not boss_fight_active:
+		if evolution_screen_active:
 			if key == KEY_1:
 				_apply_evolution_choice(0)
 			elif key == KEY_2:
@@ -835,6 +869,7 @@ func _reset_run(show_tutorial := false) -> void:
 		death_wall_controller.reset(_play_rect())
 
 	evolution_pending = false
+	evolution_screen_active = false
 	evolution_stage = 0
 	skill_difficulty_level = 0
 	if collision_reward_resolver != null:
@@ -926,6 +961,7 @@ func _open_preparation() -> void:
 	game_over = false
 	paused = false
 	evolution_pending = false
+	evolution_screen_active = false
 	if hud != null:
 		hud.show_preparation_ui()
 	queue_redraw()
@@ -959,6 +995,7 @@ func _on_summary_restart_requested() -> void:
 
 func _on_loot_collected() -> void:
 	boss_fight_active = false
+	evolution_screen_active = true
 	evolution_choices = _roll_evolution_choices()
 
 func _on_summary_meta_requested() -> void:
@@ -1123,13 +1160,19 @@ func _check_evolution() -> void:
 		return
 
 	evolution_pending = true
-	boss_fight_active = true
+	boss_entrance_phase = true
 	preparation_active = false
 	tutorial_active = false
 	if spawn_director != null:
 		spawn_director.clear_queues()
-	for child in entity_container.get_children():
-		child.queue_free()
+
+	# End fever if active, so the speed override doesn't persist through boss fight
+	if fever_active:
+		fever_active = false
+
+func _start_boss_fight() -> void:
+	boss_entrance_phase = false
+	boss_fight_active = true
 	if boss_controller != null:
 		boss_controller.start_boss_fight(evolution_stage)
 
@@ -1142,6 +1185,7 @@ func _check_evolution() -> void:
 	if player != null:
 		player.time_throttle = 0.0
 		player.active_mode = 1
+		player.fever_active = false
 		player.fast_overdrive_time = 0.0
 
 	if hud != null and boss_controller != null and boss_controller.boss != null:
@@ -1198,6 +1242,7 @@ func _apply_equipment_choice(index: int) -> void:
 		collision_reward_resolver.skill_difficulty_level = skill_difficulty_level
 	next_evolution_score += evolution_score_step
 	evolution_pending = false
+	evolution_screen_active = false
 	selected_equipment.append(choice_id)
 	var enemy_speed_percent := int(round((_get_skill_enemy_speed_multiplier() - 1.0) * 100.0))
 	var wall_speed_percent := 0
@@ -1221,7 +1266,6 @@ func _update_ui() -> void:
 	if fever_active:
 		overdrive_pressure = 0.0
 	var timer_rate := _get_total_timer_rate()
-	var score_multiplier := _get_total_score_multiplier()
 	
 	hud.update_time(time_left)
 	hud.update_score(score, best_score)
@@ -1236,7 +1280,7 @@ func _update_ui() -> void:
 		hud.show_preparation_ui()
 	elif tutorial_active:
 		hud.show_tutorial_ui()
-	elif evolution_pending and not boss_fight_active:
+	elif evolution_screen_active:
 		hud.show_evolution_ui(evolution_choices)
 	elif game_over:
 		var progression = _progression()
