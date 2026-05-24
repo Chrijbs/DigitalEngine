@@ -2,6 +2,7 @@ class_name CollisionRewardResolver
 extends Node
 
 signal energy_changed(new_value: float)
+signal time_burst_cooldown_changed(remaining: float, total: float)
 
 @export var player: Player
 @export var entity_container: Node2D
@@ -14,6 +15,7 @@ signal energy_changed(new_value: float)
 @export var run_balance: RunBalanceConfig
 @export var coin_config: CoinConfig
 @export var fever_config: FeverConfig
+@export var time_burst_cooldown: float = 60.0
 
 const InteractionContextScript := preload("res://scripts/gameplay/interaction/interaction_context.gd")
 
@@ -22,6 +24,7 @@ var unstable_radius_scale := 1.0
 var unstable_score_scale := 1.0
 var skill_difficulty_level := 0
 var boss_controller = null
+var time_burst_cooldown_remaining := 0.0
 
 var rng := RandomNumberGenerator.new()
 
@@ -97,6 +100,9 @@ func score_hazard_pass(entity: Hazard, _skill_difficulty_level: int) -> void:
 					time_controller.time_left = minf(time_controller.time_left + near_miss_fast_time_bonus, max_time_seconds)
 
 func trigger_time_burst(_current_energy: float, play_rect: Rect2) -> float:
+	if time_burst_cooldown_remaining > 0.0:
+		return _current_energy
+	
 	if time_controller != null:
 		if time_controller.near_death_grace_timer > 0.0:
 			time_controller.near_death_grace_timer = 0.0
@@ -135,6 +141,9 @@ func trigger_time_burst(_current_energy: float, play_rect: Rect2) -> float:
 	if boss_controller != null and boss_controller.active and boss_controller.boss != null:
 		boss_controller.boss.apply_burst_damage(1.0)
 
+	time_burst_cooldown_remaining = time_burst_cooldown
+	time_burst_cooldown_changed.emit(time_burst_cooldown_remaining, time_burst_cooldown)
+
 	return 0.0 # Returns the cleared energy value
 
 func _hit_hazard(_hitbox: HitboxComponent = null) -> void:
@@ -146,6 +155,10 @@ func _hit_hazard(_hitbox: HitboxComponent = null) -> void:
 	if player != null and player.health_component != null:
 		var health := player.health_component
 		health.lives -= 1
+		
+		# Time Backlash: hit during Fever triggers backlash
+		if reward_manager != null and reward_manager.fever_active:
+			reward_manager.trigger_time_backlash()
 		
 		# Apply visual juice hit-flash shader to player
 		player.flash(0.3 if health.lives <= 0 else 0.25)
@@ -381,3 +394,8 @@ func _get_fast_graze_coin_amount() -> int:
 	var ratio := clampf(float(combo_st) / maxf(1.0, float(max_combo)), 0.0, 1.0)
 	var base_amount := rng.randi_range(min_coin, max_coin)
 	return base_amount + int(round(float(max_bonus) * ratio))
+
+func _process(delta: float) -> void:
+	if time_burst_cooldown_remaining > 0.0:
+		time_burst_cooldown_remaining = maxf(0.0, time_burst_cooldown_remaining - delta)
+		time_burst_cooldown_changed.emit(time_burst_cooldown_remaining, time_burst_cooldown)

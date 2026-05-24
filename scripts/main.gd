@@ -400,6 +400,8 @@ func _ready() -> void:
 		hud.summary_meta_requested.connect(_on_summary_meta_requested)
 		if hud.evolution_screen != null:
 			hud.evolution_screen.choice_selected.connect(_apply_evolution_choice)
+		if time_controller != null and collision_reward_resolver != null:
+			hud.setup_graphical_hud(time_controller, collision_reward_resolver)
 
 	if reward_manager != null:
 		reward_manager.fever_started.connect(_on_fever_started)
@@ -412,6 +414,7 @@ func _ready() -> void:
 
 	if time_controller != null:
 		time_controller.player = player
+		time_controller.time_snap_energy_consumed.connect(func(amount: float): energy = maxf(0.0, energy - amount))
 	if death_wall_controller != null:
 		death_wall_controller.damage_dealt.connect(func(amt): time_left -= amt)
 		death_wall_controller.pulse_requested.connect(_on_pulse_requested)
@@ -648,6 +651,8 @@ func _process(delta: float) -> void:
 		hit_flash_time = maxf(hit_flash_time - gameplay_delta, 0.0)
 		rescue_flash_time = maxf(rescue_flash_time - gameplay_delta, 0.0)
 		if time_controller != null:
+			time_controller.energy = energy
+			time_controller.max_energy = max_energy
 			time_controller.update(gameplay_delta, fever_active)
 		var speed_mode := _get_speed_mode()
 		_update_player(gameplay_delta)
@@ -699,6 +704,8 @@ func _process(delta: float) -> void:
 		gameplay_delta = delta * 0.15 # 15% speed slow-mo for recovery satisfaction
 
 	if time_controller != null:
+		time_controller.energy = energy
+		time_controller.max_energy = max_energy
 		time_controller.update(gameplay_delta, fever_active)
 	active_mode = _get_speed_mode()
 	if collision_reward_resolver != null:

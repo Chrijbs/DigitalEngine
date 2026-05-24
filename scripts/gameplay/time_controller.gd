@@ -7,6 +7,12 @@ extends Node
 @export var spawn_config: SpawnConfig
 @export var player: Player
 
+# Time Snap exported parameters
+@export var time_snap_duration: float = 0.3
+@export var time_snap_cooldown: float = 15.0
+@export var time_snap_energy_cost_ratio: float = 0.5
+@export var time_snap_double_click_window: float = 0.2
+
 # Timing variables
 var time_left := 60.0
 var time_throttle := 0.0
@@ -16,6 +22,20 @@ var near_death_grace_timer := 0.0
 var rescue_slowmo_timer := 0.0
 
 var run_modifiers = null
+
+# Time Snap state
+signal time_snap_activated()
+signal time_snap_ended()
+signal time_snap_cooldown_changed(remaining: float, total: float)
+signal time_snap_energy_consumed(amount: float)
+
+var energy := 0.0
+var max_energy := 60.0
+var time_snap_cooldown_remaining := 0.0
+var time_snap_active := false
+var time_snap_timer := 0.0
+var _right_mouse_was_pressed := false
+var _right_mouse_released_at := -1.0
 
 # Configured parameters (read/copied from config resources)
 var start_time_seconds := 60.0
@@ -59,6 +79,9 @@ func reset() -> void:
 	fast_overdrive_time = 0.0
 	near_death_grace_timer = 0.0
 	rescue_slowmo_timer = 0.0
+	time_snap_cooldown_remaining = 0.0
+	time_snap_active = false
+	time_snap_timer = 0.0
 	
 	if player != null:
 		player.time_throttle = 0.0
@@ -66,7 +89,9 @@ func reset() -> void:
 		player.fast_overdrive_time = 0.0
 
 func update(delta: float, fever_active: bool) -> void:
+	_track_right_click(delta)
 	_update_time_throttle(delta, fever_active)
+	_update_time_snap(delta, fever_active)
 	
 	# Sync player fields
 	if player != null:
@@ -184,3 +209,60 @@ func get_score_multiplier() -> float:
 	if time_throttle < 0.0:
 		return lerpf(1.0, slow_score_multiplier, -time_throttle)
 	return 1.0
+
+# ── Time Snap ──
+
+func _track_right_click(_delta: float) -> void:
+	var right_pressed := Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
+	if not right_pressed and _right_mouse_was_pressed:
+		_right_mouse_released_at = Time.get_ticks_msec() / 1000.0
+	elif right_pressed and not _right_mouse_was_pressed:
+		if _right_mouse_released_at > 0.0:
+			var elapsed := Time.get_ticks_msec() / 1000.0 - _right_mouse_released_at
+			if elapsed > 0.0 and elapsed < time_snap_double_click_window:
+				_try_time_snap()
+	_right_mouse_was_pressed = right_pressed
+
+func _update_time_snap(delta: float, fever_active: bool) -> void:
+	if time_snap_active:
+		time_snap_timer -= delta
+		if time_snap_timer <= 0.0:
+			time_snap_active = false
+			_restore_time_scale()
+			time_snap_ended.emit()
+		return
+	
+	if time_snap_cooldown_remaining > 0.0:
+		time_snap_cooldown_remaining = maxf(time_snap_cooldown_remaining - delta, 0.0)
+		time_snap_cooldown_changed.emit(time_snap_cooldown_remaining, time_snap_cooldown)
+		if time_snap_cooldown_remaining <= 0.0:
+			time_snap_cooldown_changed.emit(0.0, time_snap_cooldown)
+
+func _try_time_snap() -> void:
+	if time_snap_active:
+		return
+	if time_snap_cooldown_remaining > 0.0:
+		return
+	var is_slow := get_speed_mode() == 0
+	if not is_slow:
+		return
+	if energy < max_energy * time_snap_energy_cost_ratio:
+		return
+	
+	# Activate Time Snap
+	var cost := floor(energy * time_snap_energy_cost_ratio)
+	time_snap_energy_consumed.emit(cost)
+	
+	time_snap_active = true
+	time_snap_timer = time_snap_duration
+	time_snap_cooldown_remaining = time_snap_cooldown
+	time_snap_cooldown_changed.emit(time_snap_cooldown_remaining, time_snap_cooldown)
+	
+	Engine.time_scale = 0.05
+	time_snap_activated.emit()
+
+func _restore_time_scale() -> void:
+	match get_speed_mode():
+		0: Engine.time_scale = 0.5 if slow_timer_rate > 1.5 else slow_timer_rate
+		2: Engine.time_scale = 1.5 if fast_timer_rate < 0.5 else fast_timer_rate
+		_: Engine.time_scale = 1.0

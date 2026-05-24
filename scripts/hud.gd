@@ -37,6 +37,26 @@ var module_tree_screen: Control
 var run_summary_screen: Control
 var active_overlay := ""
 
+# ── Graphical HUD state ──
+var _time_controller: TimeController
+var _collision_reward_resolver: CollisionRewardResolver
+var _hud_time_left := 0.0
+var _hud_lives := 3
+var _hud_max_lives := 3
+var _hud_energy := 0.0
+var _hud_max_energy := 60.0
+var _hud_coins := 0
+var _hud_mode := 1
+var _hud_throttle := 0.0
+var _hud_combo := 0
+var _hud_max_combo := 12
+var _hud_fever := false
+var _snap_cooldown_frac := 1.0
+var _burst_cooldown_frac := 1.0
+var _hud_time_pulse := 0.0
+var _coin_bounce := 0.0
+var _last_coin_count := 0
+
 var heart_labels: Array[Label] = []
 
 @export var normal_mode_color := Color(0.86, 0.9, 0.96)
@@ -62,6 +82,7 @@ func _ready() -> void:
 		)
 
 func update_time(time_left: float) -> void:
+	_hud_time_left = time_left
 	time_label.text = "时间  %05.2f" % maxf(time_left, 0.0)
 
 func update_score(score: float, best_score: int) -> void:
@@ -69,11 +90,17 @@ func update_score(score: float, best_score: int) -> void:
 	best_label.text = "最高  %07d" % best_score
 
 func update_coins(coins: int) -> void:
+	if coins != _last_coin_count:
+		_coin_bounce = 1.0
+		_last_coin_count = coins
+	_hud_coins = coins
 	if coin_label != null:
 		coin_label.text = "金币  %05d" % coins
 		coin_label.add_theme_color_override("font_color", coin_color)
 
 func update_mode(active_mode: int, time_throttle: float, timer_rate: float, overdrive_pressure: float, score_multiplier: float) -> void:
+	_hud_mode = active_mode
+	_hud_throttle = time_throttle
 	var mode_text := "常速  油门 %.0f%%" % (time_throttle * 100.0)
 	var mode_color := normal_mode_color
 	if active_mode == 0: # SpeedMode.SLOW
@@ -87,6 +114,9 @@ func update_mode(active_mode: int, time_throttle: float, timer_rate: float, over
 	mode_label.add_theme_color_override("font_color", mode_color)
 
 func update_combo(combo_stacks: int, max_combo_stacks: int, combo_timer: float, combo_window_seconds: float, combo_multiplier: float, delta: float, fever_active := false) -> void:
+	_hud_combo = combo_stacks
+	_hud_max_combo = max_combo_stacks
+	_hud_fever = fever_active
 	if combo_ui_container == null:
 		return
 	
@@ -120,6 +150,8 @@ func update_combo(combo_stacks: int, max_combo_stacks: int, combo_timer: float, 
 		combo_ui_container.hide()
 
 func update_hearts(lives: int, max_lives: int = 3) -> void:
+	_hud_lives = lives
+	_hud_max_lives = max_lives
 	for i in range(heart_labels.size()):
 		var label := heart_labels[i]
 		label.visible = i < max_lives
@@ -131,6 +163,8 @@ func update_hearts(lives: int, max_lives: int = 3) -> void:
 			label.add_theme_color_override("font_color", heart_empty_color)
 
 func update_energy(energy: float, max_energy: float) -> void:
+	_hud_energy = energy
+	_hud_max_energy = max_energy
 	if energy_bar != null:
 		energy_bar.update_energy(energy, max_energy)
 
@@ -424,3 +458,203 @@ class BossHeart extends Control:
 			var py := center.y + (y + 2.5) * (heart_scale * 0.026)
 			points.append(Vector2(px, py))
 		canvas.draw_polyline(points, color, width)
+
+# ── Graphical HUD ──
+
+func setup_graphical_hud(tc: TimeController, crr: CollisionRewardResolver) -> void:
+	_time_controller = tc
+	_collision_reward_resolver = crr
+	if _time_controller != null:
+		_time_controller.time_snap_cooldown_changed.connect(_on_snap_cooldown)
+	if _collision_reward_resolver != null:
+		_collision_reward_resolver.time_burst_cooldown_changed.connect(_on_burst_cooldown)
+	# Hide old text-based UI elements being replaced
+	if score_label: score_label.visible = false
+	if best_label: best_label.visible = false
+	if pattern_label: pattern_label.visible = false
+	if combo_ui_label: combo_ui_label.visible = false
+
+func _on_snap_cooldown(remaining: float, total: float) -> void:
+	_snap_cooldown_frac = 0.0 if total <= 0.0 else (remaining / total)
+
+func _on_burst_cooldown(remaining: float, total: float) -> void:
+	_burst_cooldown_frac = 0.0 if total <= 0.0 else (remaining / total)
+
+func _process(delta: float) -> void:
+	_hud_time_pulse += delta
+	if _coin_bounce > 0.0:
+		_coin_bounce = maxf(0.0, _coin_bounce - delta * 3.0)
+	queue_redraw()
+
+func _draw() -> void:
+	var base_y := get_viewport_rect().size.y - 90.0
+	var center_x := get_viewport_rect().size.x / 2.0
+	_draw_skill_rings(center_x - 240, base_y - 20)
+	_draw_lives(20, base_y - 5)
+	_draw_time_ring(center_x + 240, base_y - 15)
+	_draw_energy_bar(center_x, base_y + 24)
+	_draw_coins(center_x + 140, base_y + 42)
+	_draw_mode_icon(center_x - 340, base_y - 15)
+	_draw_combo_meter(center_x - 160, base_y - 20)
+
+func _draw_skill_rings(x: float, y: float) -> void:
+	var radius_outer := 32.0
+	var radius_inner := 20.0
+	var center := Vector2(x, y)
+	
+	# Outer ring: Time Burst (gold)
+	if _burst_cooldown_frac > 0.0:
+		_draw_ring_arc(center, radius_outer, 4.0, _burst_cooldown_frac, Color(0.3, 0.3, 0.3))
+		_draw_ring_arc(center, radius_outer, 4.0, 1.0 - _burst_cooldown_frac, Color(0.9, 0.72, 0.18), 1.0)
+	else:
+		draw_arc(center, radius_outer, 0, TAU, 64, Color(0.9, 0.72, 0.18, 0.85), 4.0)
+	
+	# Inner ring: Time Snap (light blue)
+	if _snap_cooldown_frac > 0.0:
+		_draw_ring_arc(center, radius_inner, 3.0, _snap_cooldown_frac, Color(0.25, 0.25, 0.25))
+		_draw_ring_arc(center, radius_inner, 3.0, 1.0 - _snap_cooldown_frac, Color(0.35, 0.75, 1.0), 1.0)
+	else:
+		draw_arc(center, radius_inner, 0, TAU, 64, Color(0.35, 0.75, 1.0, 0.85), 3.0)
+	
+	# Icons: ⚡⚡ (burst) / ❄ (snap)
+	draw_string(ThemeDB.fallback_font, center + Vector2(-6, -4), "⚡", HORIZONTAL_ALIGNMENT_CENTER, 14, 14)
+	draw_string(ThemeDB.fallback_font, center + Vector2(-6, -20), "❄", HORIZONTAL_ALIGNMENT_CENTER, 10, 10)
+
+func _draw_ring_arc(center: Vector2, radius: float, width: float, fraction: float, color: Color, end_offset: float = 0.0) -> void:
+	if fraction <= 0.0:
+		return
+	var from := -PI / 2.0
+	var to := from - TAU * fraction
+	draw_arc(center, radius, to, from, 48, color, width)
+
+func _draw_lives(x: float, y: float) -> void:
+	var heart_sz := 28.0
+	for i in range(_hud_max_lives):
+		var hx := x + float(i) * (heart_sz + 6.0)
+		var c := heart_full_color if i < _hud_lives else heart_empty_color
+		# Simple diamond heart shape
+		var pts := PackedVector2Array([
+			Vector2(hx + heart_sz * 0.5, y),
+			Vector2(hx + heart_sz, y + heart_sz * 0.38),
+			Vector2(hx + heart_sz * 0.5, y + heart_sz),
+			Vector2(hx, y + heart_sz * 0.38),
+		])
+		draw_polygon(pts, PackedColorArray([c, c, c, c]))
+		draw_polyline(pts, Color(1.0, 1.0, 1.0, 0.3), true)
+		# Heart break anim for lost lives
+		if i == _hud_lives and _hud_lives < _hud_max_lives and _hud_time_pulse < 0.4:
+			var t := _hud_time_pulse / 0.4
+			draw_line(Vector2(hx + heart_sz * 0.2, y + heart_sz * 0.3), Vector2(hx + heart_sz * 0.8, y + heart_sz * 0.7), Color(1.0, 0.3, 0.3, 1.0 - t), 2.0)
+
+func _draw_time_ring(x: float, y: float) -> void:
+	var radius := 36.0
+	var max_time := 120.0
+	var frac := clampf(_hud_time_left / max_time, 0.0, 1.0)
+	
+	# Color: green → yellow → red → blinking red
+	var col: Color
+	if _hud_time_left > 40.0:
+		col = Color(0.25, 0.85, 0.35)
+	elif _hud_time_left > 15.0:
+		col = Color(0.95, 0.85, 0.2)
+	elif _hud_time_left > 5.0:
+		col = Color(0.95, 0.2, 0.15)
+	else:
+		var blink := sin(_hud_time_pulse * 8.0) * 0.5 + 0.5
+		col = Color(1.0, 0.1, 0.05, 0.5 + blink * 0.5)
+	
+	# Background
+	draw_arc(Vector2(x, y), radius, 0, TAU, 64, Color(0.15, 0.15, 0.15, 0.6), 5.0)
+	# Foreground
+	var angle_from := -PI / 2.0
+	var angle_to := angle_from - TAU * frac
+	draw_arc(Vector2(x, y), radius, angle_to, angle_from, 48, col, 5.0)
+	
+	# Center text: seconds
+	var secs := int(ceil(_hud_time_left))
+	var tcol := col
+	if _hud_time_left <= 5.0:
+		tcol = Color(1.0, 0.2, 0.1)
+	draw_string(ThemeDB.fallback_font, Vector2(x - 14, y - 8), "%d" % secs, HORIZONTAL_ALIGNMENT_CENTER, 18, 18)
+
+func _draw_energy_bar(x: float, y: float) -> void:
+	var bar_w := 180.0
+	var bar_h := 12.0
+	var left := x - bar_w * 0.5
+	var frac := _hud_energy / maxf(1.0, _hud_max_energy)
+	
+	# Background
+	draw_rect(Rect2(left, y, bar_w, bar_h), Color(0.1, 0.1, 0.12, 0.7))
+	
+	# State-based color
+	var col: Color
+	if frac >= 1.0 and _burst_cooldown_frac <= 0.0:
+		# Time Burst ready — gold pulsing
+		var pulse := sin(_hud_time_pulse * 4.0) * 0.3 + 0.7
+		col = Color(0.95, 0.78, 0.15, pulse)
+	elif frac >= 1.0:
+		# Full but Burst on cooldown — gold no pulse
+		col = Color(0.8, 0.65, 0.1)
+	elif frac >= 0.5:
+		# Time Snap available — light blue
+		col = Color(0.3, 0.7, 0.95)
+	else:
+		col = Color(0.25, 0.25, 0.3)
+	
+	draw_rect(Rect2(left, y, bar_w * frac, bar_h), col)
+	draw_rect(Rect2(left, y, bar_w, bar_h), Color(0.5, 0.5, 0.5, 0.4), false)
+	
+	# Lightning icon
+	draw_string(ThemeDB.fallback_font, Vector2(left - 20, y - 2), "⚡", HORIZONTAL_ALIGNMENT_RIGHT, 12, 12)
+
+func _draw_coins(x: float, y: float) -> void:
+	var scale := 1.0 + _coin_bounce * 0.3
+	draw_string(ThemeDB.fallback_font, Vector2(x, y), "🪙 %d" % _hud_coins, HORIZONTAL_ALIGNMENT_LEFT, 14 * scale, 14)
+
+func _draw_mode_icon(x: float, y: float) -> void:
+	var fill := absf(_hud_throttle)
+	var col: Color
+	var icon: String
+	match _hud_mode:
+		0:  # SLOW
+			col = slow_mode_color
+			icon = "🐢"
+		2:  # FAST
+			col = fast_mode_color
+			icon = "🐇"
+		_:  # NORMAL
+			col = normal_mode_color
+			icon = "●"
+	
+	draw_string(ThemeDB.fallback_font, Vector2(x, y), icon, HORIZONTAL_ALIGNMENT_CENTER, 22, 22)
+	# Fill bar below icon
+	if fill > 0.0:
+		var bw := 24.0
+		draw_rect(Rect2(x - bw * 0.5, y + 12, bw, 6.0), Color(0.1, 0.1, 0.1, 0.5))
+		draw_rect(Rect2(x - bw * 0.5, y + 12, bw * fill, 6.0), col)
+
+func _draw_combo_meter(x: float, y: float) -> void:
+	var seg_h := 4.0
+	var seg_w := 14.0
+	var gap := 2.0
+	for i in range(_hud_max_combo):
+		var sy := y - float(i) * (seg_h + gap)
+		var col: Color
+		if i >= _hud_combo:
+			col = Color(0.2, 0.2, 0.2, 0.4)
+		elif i >= 9:
+			col = Color(0.95, 0.78, 0.15)  # gold
+		elif i >= 6:
+			col = Color(0.65, 0.2, 0.85)   # purple
+		elif i >= 3:
+			col = Color(0.2, 0.5, 0.95)     # blue
+		else:
+			col = Color(0.5, 0.5, 0.55)     # gray
+		
+		# Pulse if full and fever available
+		if i == 11 and _hud_combo >= _hud_max_combo:
+			var pulse := sin(_hud_time_pulse * 6.0) * 0.3 + 0.7
+			col.a = pulse
+		
+		draw_rect(Rect2(x, sy, seg_w, seg_h), col)
+

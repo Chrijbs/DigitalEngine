@@ -27,6 +27,7 @@ const COIN_SCENE := preload("res://scenes/entities/coin.tscn")
 @export var config: SpawnConfig
 @export var coin_config: CoinConfig
 @export var fever_config: FeverConfig
+@export var reward_manager: RewardManager
 
 var rng := RandomNumberGenerator.new()
 var formations: Array = []
@@ -37,10 +38,14 @@ var formation_cooldown := 1.5
 var time_shard_spawn_timer := 3.4
 var coin_pattern_timer := 4.0
 var fever_coin_pattern_timer := 0.0
+var backlash_spawn_multiplier := 1.0
 
 func _ready() -> void:
 	rng.randomize()
 	_init_formations()
+	if reward_manager != null:
+		reward_manager.time_backlash_entered.connect(_on_backlash_entered)
+		reward_manager.time_backlash_ended.connect(_on_backlash_ended)
 
 func reset(show_tutorial: bool) -> void:
 	pending_ships.clear()
@@ -48,6 +53,7 @@ func reset(show_tutorial: bool) -> void:
 	formation_cooldown = 1.5
 	time_shard_spawn_timer = 3.4
 	fever_coin_pattern_timer = 0.0
+	backlash_spawn_multiplier = 1.0
 	
 	var min_spawn := 4.6
 	var max_spawn := 7.2
@@ -79,27 +85,28 @@ func update(
 			pending_ships.remove_at(i)
 
 	if pending_ships.is_empty():
-		formation_cooldown -= delta
+		formation_cooldown -= delta * backlash_spawn_multiplier
 		if formation_cooldown <= 0.0:
 			_select_next_formation(survival_time, skill_difficulty_level, fever_active)
 
-	# Update time shard spawner
-	time_shard_spawn_timer -= delta
-	if time_shard_spawn_timer <= 0.0:
-		_spawn_time_shard(play_rect)
-		var shard_min := 3.2
-		var shard_max := 4.8
-		if config != null:
-			shard_min = config.time_shard_spawn_min
-			shard_max = config.time_shard_spawn_max
-		time_shard_spawn_timer = rng.randf_range(shard_min, shard_max)
+	# Update time shard spawner — suppressed during Backlash
+	if backlash_spawn_multiplier == 1.0:
+		time_shard_spawn_timer -= delta
+		if time_shard_spawn_timer <= 0.0:
+			_spawn_time_shard(play_rect)
+			var shard_min := 3.2
+			var shard_max := 4.8
+			if config != null:
+				shard_min = config.time_shard_spawn_min
+				shard_max = config.time_shard_spawn_max
+			time_shard_spawn_timer = rng.randf_range(shard_min, shard_max)
 
 	# Update coin pattern spawner
 	var coin_pattern_min_time := 3.0
 	if coin_config != null:
 		coin_pattern_min_time = coin_config.coin_pattern_min_time
 	
-	if survival_time >= coin_pattern_min_time:
+	if survival_time >= coin_pattern_min_time and backlash_spawn_multiplier == 1.0:
 		coin_pattern_timer -= delta
 		if coin_pattern_timer <= 0.0:
 			_spawn_coin_pattern(play_rect, coin_value_multiplier)
@@ -111,7 +118,7 @@ func update(
 			coin_pattern_timer = rng.randf_range(spawn_min, spawn_max)
 
 	# Update fever coin pattern spawner
-	if fever_active:
+	if fever_active and backlash_spawn_multiplier == 1.0:
 		fever_coin_pattern_timer -= delta
 		if fever_coin_pattern_timer <= 0.0:
 			var fever_pattern_amount := 8
@@ -253,6 +260,8 @@ func _spawn_formation_ship(ship_data: Dictionary, play_rect: Rect2) -> void:
 	entity_spawned.emit(entity)
 
 func _spawn_formation_pickup(spawn_data: Dictionary, spawn_kind: StringName, play_rect: Rect2) -> void:
+	if backlash_spawn_multiplier > 1.0:
+		return
 	var slot: int = int(spawn_data["slot"])
 	var spawn_offset: float = float(spawn_data.get("spawn_offset", 28.0))
 	var center := Vector2(play_rect.end.x + spawn_offset, _slot_y(slot, play_rect))
@@ -462,3 +471,10 @@ func _init_formations() -> void:
 				]
 			}
 		]
+
+func _on_backlash_entered() -> void:
+	if reward_manager != null:
+		backlash_spawn_multiplier = reward_manager.time_backlash_spawn_rate_multiplier
+
+func _on_backlash_ended() -> void:
+	backlash_spawn_multiplier = 1.0

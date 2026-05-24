@@ -7,10 +7,14 @@ signal coins_changed(coins: int)
 signal fever_state_changed(active: bool)
 signal fever_started()
 signal fever_ended()
+signal time_backlash_entered()
+signal time_backlash_ended()
 
 @export var config: RunBalanceConfig
 @export var coin_config: CoinConfig
 @export var fever_config: FeverConfig
+@export var time_backlash_duration: float = 5.0
+@export var time_backlash_spawn_rate_multiplier: float = 3.0
 
 var score := 0.0:
 	set(value):
@@ -43,6 +47,8 @@ var fever_active := false:
 				fever_ended.emit()
 
 var fever_elapsed := 0.0
+var time_backlash_active := false
+var time_backlash_timer := 0.0
 var run_modifiers = null
 
 func reset() -> void:
@@ -52,8 +58,11 @@ func reset() -> void:
 	combo_timer = 0.0
 	fever_active = false
 	fever_elapsed = 0.0
+	time_backlash_active = false
+	time_backlash_timer = 0.0
 
 func update(delta: float, active_mode: int) -> void:
+	_update_time_backlash(delta)
 	# Update combo
 	if combo_stacks > 0:
 		var drain := delta
@@ -193,3 +202,20 @@ func _get_fever_exit_combo_stacks() -> int:
 		base = fever_config.fever_exit_combo_stacks
 	var tolerance := int(run_modifiers.fever_exit_combo_tolerance_add) if run_modifiers != null and "fever_exit_combo_tolerance_add" in run_modifiers else 0
 	return maxi(0, base - tolerance)
+
+func trigger_time_backlash() -> void:
+	if not fever_active:
+		return
+	fever_active = false
+	time_backlash_active = true
+	time_backlash_timer = time_backlash_duration
+	time_backlash_entered.emit()
+
+func _update_time_backlash(delta: float) -> void:
+	if not time_backlash_active:
+		return
+	time_backlash_timer -= delta
+	if time_backlash_timer <= 0.0:
+		time_backlash_active = false
+		time_backlash_timer = 0.0
+		time_backlash_ended.emit()

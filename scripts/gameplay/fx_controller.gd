@@ -5,6 +5,8 @@ extends Node
 @export var hit_sound: AudioStreamPlayer
 @export var hud: HUD
 @export var shake_target: Node2D
+@export var time_controller: TimeController
+@export var reward_manager: RewardManager
 
 # Preload visual juice particle scenes
 const PARTICLES_EXPLOSION_SCENE := preload("res://scenes/ui/particles_explosion.tscn")
@@ -22,11 +24,21 @@ var shake_time := 0.0
 var shake_strength := 0.0
 var coin_collect_pitch_steps := 0
 var coin_collect_pitch_timer := 0.0
+var backlash_shake_intensity := 0.0
+var backlash_vignette_intensity := 0.0
+var time_snap_desaturation := 0.0
+var snap_frost_applied := false
 
 var rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	rng.randomize()
+	if reward_manager != null:
+		reward_manager.time_backlash_entered.connect(_on_backlash_entered)
+		reward_manager.time_backlash_ended.connect(_on_backlash_ended)
+	if time_controller != null:
+		time_controller.time_snap_activated.connect(_on_snap_activated)
+		time_controller.time_snap_ended.connect(_on_snap_ended)
 
 func reset() -> void:
 	particles.clear()
@@ -39,6 +51,10 @@ func reset() -> void:
 	shake_strength = 0.0
 	coin_collect_pitch_steps = 0
 	coin_collect_pitch_timer = 0.0
+	backlash_shake_intensity = 0.0
+	backlash_vignette_intensity = 0.0
+	time_snap_desaturation = 0.0
+	snap_frost_applied = false
 	if shake_target != null:
 		shake_target.position = Vector2.ZERO
 
@@ -62,6 +78,8 @@ func update(delta: float, fever_active: bool, fast_overdrive_time: float, fast_o
 
 	# Update screen shake
 	_update_screen_shake(delta, fever_active, fast_overdrive_time, fast_overdrive_grace)
+	_update_backlash_visuals(delta)
+	_update_snap_visuals(delta)
 
 func _update_screen_shake(delta: float, fever_active: bool, fast_overdrive_time: float, fast_overdrive_grace: float) -> void:
 	var base_shake := 0.0
@@ -152,3 +170,37 @@ func trigger_shockwave(center: Vector2) -> void:
 	shockwave_active = true
 	shockwave_radius = 0.0
 	shockwave_center = center
+
+# ── Time Backlash visuals ──
+func _on_backlash_entered() -> void:
+	backlash_vignette_intensity = 1.0
+	backlash_shake_intensity = 4.0
+
+func _on_backlash_ended() -> void:
+	backlash_vignette_intensity = 0.0
+	backlash_shake_intensity = 0.0
+
+func _update_backlash_visuals(delta: float) -> void:
+	if backlash_vignette_intensity > 0.0:
+		backlash_vignette_intensity = maxf(0.0, backlash_vignette_intensity - delta * 0.4)
+	if backlash_shake_intensity > 0.0:
+		backlash_shake_intensity = maxf(0.0, backlash_shake_intensity - delta * 0.5)
+	if backlash_shake_intensity > 0.0 and EffectsManager != null:
+		EffectsManager.extra_shake_amplitude = maxf(
+			EffectsManager.extra_shake_amplitude,
+			backlash_shake_intensity * (0.85 + 0.15 * sin(Time.get_ticks_msec() / 80.0))
+		)
+
+# ── Time Snap visuals ──
+
+func _on_snap_activated() -> void:
+	time_snap_desaturation = 1.0
+	snap_frost_applied = true
+
+func _on_snap_ended() -> void:
+	time_snap_desaturation = 0.0
+	snap_frost_applied = false
+
+func _update_snap_visuals(delta: float) -> void:
+	if time_snap_desaturation > 0.0:
+		time_snap_desaturation = maxf(0.0, time_snap_desaturation - delta * 4.0)
