@@ -1,6 +1,8 @@
 class_name DeathWallConfig
 extends Resource
 
+@export_multiline var description := ""
+
 @export_group("激光墙")
 @export var death_wall_slow_advance_speed := 72.0
 @export var death_wall_normal_advance_speed := 10.0

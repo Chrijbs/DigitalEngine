@@ -68,8 +68,6 @@ func _draw() -> void:
 		var main = get_tree().current_scene
 		if main != null and "active_mode" in main:
 			can_absorb = main.active_mode == 0
-		if main != null and "boost_catapult_time" in main:
-			can_absorb = can_absorb or main.boost_catapult_time > 0.0
 
 	var alpha := 1.0 if can_absorb else 0.4
 	if texture != null:

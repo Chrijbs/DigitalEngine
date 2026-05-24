@@ -87,6 +87,7 @@ func update(delta: float, player_pos: Vector2, _fever_active: bool, _speed_mode:
 		return
 	if boss == null or not is_instance_valid(boss):
 		_update_loot(delta, player_pos)
+		queue_redraw()
 		return
 
 	last_play_rect = play_rect
@@ -271,6 +272,7 @@ func _on_boss_defeated() -> void:
 	boss = null
 	laser_active = false
 	laser_state = 0
+	queue_redraw()
 
 	# Mark all boss bullets as dying — they fade out and become harmless
 	if entity_container != null:
@@ -294,6 +296,7 @@ func _on_loot_collected() -> void:
 		loot.queue_free()
 		loot = null
 	active = false
+	queue_redraw()
 	loot_collected.emit()
 
 

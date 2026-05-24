@@ -5,4 +5,5 @@
 
 [resource]
 script = ExtResource("2_rxody")
+description = "基础敌人：最常见的标准障碍，用于构成阵型主体和基础躲避压力。"
 scene = ExtResource("1_vnjg2")

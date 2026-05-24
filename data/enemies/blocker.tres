@@ -5,6 +5,7 @@
 
 [resource]
 script = ExtResource("2_nyd6h")
+description = "封锁敌人：体型更大，用于压缩通道和制造换位压力。"
 subtype = "blocker"
 scene = ExtResource("1_gvo41")
 base_size = Vector2(90, 90)

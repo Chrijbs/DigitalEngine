@@ -1,0 +1,99 @@
+[gd_scene format=3 uid="uid://yegtn7f5sspt"]
+
+[ext_resource type="Script" uid="uid://d1imn4mhyhglk" path="res://scripts/ui/meta/module_tree_screen.gd" id="1_cmlsw"]
+
+[node name="ModuleTreeScreen" type="Control" unique_id=2105005401]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_cmlsw")
+
+[node name="Dim" type="ColorRect" parent="." unique_id=1106265466]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.01, 0.014, 0.02, 0.92)
+
+[node name="Panel" type="PanelContainer" parent="." unique_id=212714210]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 180.0
+offset_top = 90.0
+offset_right = -180.0
+offset_bottom = -90.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="Panel" unique_id=1139097135]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 24
+
+[node name="Root" type="VBoxContainer" parent="Panel/Margin" unique_id=1430988381]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Header" type="HBoxContainer" parent="Panel/Margin/Root" unique_id=666927334]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="TitleBlock" type="VBoxContainer" parent="Panel/Margin/Root/Header" unique_id=138185166]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="TitleLabel" type="Label" parent="Panel/Margin/Root/Header/TitleBlock" unique_id=1517577348]
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+text = "辅助模块树"
+
+[node name="SubtitleLabel" type="Label" parent="Panel/Margin/Root/Header/TitleBlock" unique_id=585341428]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "辅助模块是永久加成。"
+
+[node name="CurrencyLabel" type="Label" parent="Panel/Margin/Root/Header" unique_id=28428691]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "金币 0"
+horizontal_alignment = 2
+
+[node name="Body" type="PanelContainer" parent="Panel/Margin/Root" unique_id=240980934]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="BodyMargin" type="MarginContainer" parent="Panel/Margin/Root/Body" unique_id=468080039]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 14
+
+[node name="ModuleList" type="VBoxContainer" parent="Panel/Margin/Root/Body/BodyMargin" unique_id=283773369]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Footer" type="HBoxContainer" parent="Panel/Margin/Root" unique_id=1510916380]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="BackButton" type="Button" parent="Panel/Margin/Root/Footer" unique_id=1524517711]
+custom_minimum_size = Vector2(180, 58)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "返回"
+
+[node name="FooterHint" type="Label" parent="Panel/Margin/Root/Footer" unique_id=1800953909]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "解锁后每局自动生效，不需要开局装备。"
+vertical_alignment = 1

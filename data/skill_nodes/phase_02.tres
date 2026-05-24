@@ -6,7 +6,7 @@
 script = ExtResource("1_eii4l")
 id = "phase_02"
 display_name = "残片回收"
-description = "时间碎片基础回复提高。"
+description = "技能树节点：相位分支进阶强化，增强 Fever 持续或稳定性。"
 branch = "相位"
 cost = 1800
 map_position = Vector2(360, 380)

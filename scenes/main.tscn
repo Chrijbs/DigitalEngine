@@ -11,6 +11,8 @@
 [ext_resource type="AudioStream" uid="uid://d0cle0le7obp4" path="res://assets/kenney/space_shooter/sfx_hit.ogg" id="9_hit"]
 [ext_resource type="PackedScene" uid="uid://cgvk5ow68qk4r" path="res://scenes/player.tscn" id="13_muem4"]
 [ext_resource type="PackedScene" uid="uid://d3h7y8spbnm4t" path="res://scenes/ui/hud.tscn" id="15_hud"]
+[ext_resource type="Script" uid="uid://oduml6y62kcu" path="res://scripts/gameplay/boss_controller.gd" id="24_y6deb"]
+[ext_resource type="Script" path="res://scripts/gameplay/interaction/interaction_manager.gd" id="25_og1vs"]
 [ext_resource type="Resource" path="res://data/config/coin_config.tres" id="coin_config_res"]
 [ext_resource type="Script" uid="uid://q3tl8nbqpplq" path="res://scripts/gameplay/collision_reward_resolver.gd" id="collision_reward_resolver_script"]
 [ext_resource type="Resource" path="res://data/config/death_wall_config.tres" id="death_wall_config_res"]
@@ -84,3 +86,9 @@ script = ExtResource("collision_reward_resolver_script")
 run_balance = ExtResource("run_balance_res")
 coin_config = ExtResource("coin_config_res")
 fever_config = ExtResource("fever_config_res")
+
+[node name="BossController" type="Node2D" parent="." unique_id=505871352]
+script = ExtResource("24_y6deb")
+
+[node name="InteractionManager" type="Node" parent="." unique_id=1500172527]
+script = ExtResource("25_og1vs")

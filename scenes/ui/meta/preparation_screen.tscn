@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://7h25t6b5k0eb"]
 
-[ext_resource type="Script" path="res://scripts/ui/meta/preparation_screen.gd" id="1_w2m0n"]
+[ext_resource type="Script" uid="uid://d2dhcis05h6xm" path="res://scripts/ui/meta/preparation_screen.gd" id="1_w2m0n"]
 
 [node name="PreparationScreen" type="Control" unique_id=379228273]
 layout_mode = 3
@@ -12,15 +12,25 @@ grow_vertical = 2
 script = ExtResource("1_w2m0n")
 
 [node name="Dim" type="ColorRect" parent="." unique_id=1245256254]
-layout_mode = 0
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 color = Color(0.01, 0.014, 0.02, 0.92)
 
 [node name="Panel" type="PanelContainer" parent="." unique_id=150441617]
-layout_mode = 0
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 offset_left = 90.0
 offset_top = 70.0
 offset_right = -90.0
 offset_bottom = -70.0
+grow_horizontal = 2
+grow_vertical = 2
 
 [node name="Margin" type="MarginContainer" parent="Panel" unique_id=757456147]
 layout_mode = 2
@@ -131,12 +141,6 @@ custom_minimum_size = Vector2(220, 58)
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
 text = "开始本局"
-
-[node name="ClearModuleButton" type="Button" parent="Panel/Margin/Root/Footer" unique_id=1117466332]
-custom_minimum_size = Vector2(180, 58)
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-text = "卸下模块"
 
 [node name="FooterHint" type="Label" parent="Panel/Margin/Root/Footer" unique_id=1520860179]
 layout_mode = 2

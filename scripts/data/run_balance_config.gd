@@ -1,6 +1,8 @@
 class_name RunBalanceConfig
 extends Resource
 
+@export_multiline var description := ""
+
 @export_group("速度模式")
 @export var base_scroll_speed := 360.0
 @export var slow_world_scale := 0.52

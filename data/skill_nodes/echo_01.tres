@@ -6,7 +6,7 @@
 script = ExtResource("1_nds0l")
 id = "echo_01"
 display_name = "回响护层"
-description = "碰撞惩罚降低。"
+description = "技能树节点：回响分支初级强化，提升引力抗性或特殊环境适应力。"
 branch = "回响"
 cost = 700
 map_position = Vector2(160, 570)

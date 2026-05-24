@@ -6,7 +6,7 @@
 script = ExtResource("1_ylkpu")
 id = "phase_01"
 display_name = "相位感知"
-description = "时间碎片吸收范围提高。"
+description = "技能树节点：相位分支初级强化，提升 Fever 或时间操控相关能力。"
 branch = "相位"
 cost = 600
 map_position = Vector2(160, 380)

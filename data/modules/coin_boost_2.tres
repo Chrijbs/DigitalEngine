@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="MetaModuleData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/meta_module_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "coin_boost_2"
+display_name = "金币增值 Lv2"
+description = "所有金币价值累计 +25%（每级乘算）。"
+cost = 800
+parent_id = "coin_boost"
+level = 2
+prerequisite_id = "coin_boost_1"
+branch = "收益"
+coin_value_multiplier = 1.12

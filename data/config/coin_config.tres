@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_coin")
+description = "金币系统配置：调整金币价值、吸附范围、擦边爆金币、金币阵型生成频率和拾取音效音高。"
 coin_base_value = 1
 coin_score_value = 35.0
 coin_magnet_range = 160.0

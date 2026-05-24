@@ -5,37 +5,44 @@
 
 [sub_resource type="Resource" id="Resource_f14eo"]
 script = ExtResource("2_gy5hx")
+description = "波次阵型：波纹形压力，训练玩家观察延迟生成和连续移动。"
 subtype = "sinewave"
 slot = 2
 
 [sub_resource type="Resource" id="Resource_3wavs"]
 script = ExtResource("2_gy5hx")
+description = "波次阵型：波纹形压力，训练玩家观察延迟生成和连续移动。"
 subtype = "sinewave"
 slot = 3
 
 [sub_resource type="Resource" id="Resource_cb6gc"]
 script = ExtResource("2_gy5hx")
+description = "波次阵型：波纹形压力，训练玩家观察延迟生成和连续移动。"
 subtype = "sinewave"
 slot = 1
 delay = 0.22
 
 [sub_resource type="Resource" id="Resource_a4v8v"]
 script = ExtResource("2_gy5hx")
+description = "波次阵型：波纹形压力，训练玩家观察延迟生成和连续移动。"
 subtype = "sinewave"
 slot = 4
 delay = 0.22
 
 [sub_resource type="Resource" id="Resource_0ucjh"]
 script = ExtResource("2_gy5hx")
+description = "波次阵型：波纹形压力，训练玩家观察延迟生成和连续移动。"
 delay = 0.44
 
 [sub_resource type="Resource" id="Resource_7wods"]
 script = ExtResource("2_gy5hx")
+description = "波次阵型：波纹形压力，训练玩家观察延迟生成和连续移动。"
 slot = 5
 delay = 0.44
 
 [resource]
 script = ExtResource("1_v4bh2")
+description = "波次阵型：波纹形压力，训练玩家观察延迟生成和连续移动。"
 wave_name = "波纹箭阵"
 min_time = 4.0
 spawn_elements = Array[ExtResource("2_gy5hx")]([SubResource("Resource_f14eo"), SubResource("Resource_3wavs"), SubResource("Resource_cb6gc"), SubResource("Resource_a4v8v"), SubResource("Resource_0ucjh"), SubResource("Resource_7wods")])

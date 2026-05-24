@@ -5,33 +5,40 @@
 
 [sub_resource type="Resource" id="Resource_df03g"]
 script = ExtResource("2_nnnf6")
+description = "波次阵型：从上方压迫的墙阵，迫使玩家向下转移。"
 
 [sub_resource type="Resource" id="Resource_60niv"]
 script = ExtResource("2_nnnf6")
+description = "波次阵型：从上方压迫的墙阵，迫使玩家向下转移。"
 slot = 1
 
 [sub_resource type="Resource" id="Resource_vxt6v"]
 script = ExtResource("2_nnnf6")
+description = "波次阵型：从上方压迫的墙阵，迫使玩家向下转移。"
 slot = 2
 
 [sub_resource type="Resource" id="Resource_t03kk"]
 script = ExtResource("2_nnnf6")
+description = "波次阵型：从上方压迫的墙阵，迫使玩家向下转移。"
 kind = "time_shard"
 slot = 5
 delay = 0.36
 
 [sub_resource type="Resource" id="Resource_h62cu"]
 script = ExtResource("2_nnnf6")
+description = "波次阵型：从上方压迫的墙阵，迫使玩家向下转移。"
 slot = 3
 delay = 0.9
 
 [sub_resource type="Resource" id="Resource_don50"]
 script = ExtResource("2_nnnf6")
+description = "波次阵型：从上方压迫的墙阵，迫使玩家向下转移。"
 slot = 4
 delay = 0.9
 
 [resource]
 script = ExtResource("1_6mi3j")
+description = "波次阵型：从上方压迫的墙阵，迫使玩家向下转移。"
 wave_name = "上压墙"
 min_time = 8.0
 spawn_elements = Array[ExtResource("2_nnnf6")]([SubResource("Resource_df03g"), SubResource("Resource_60niv"), SubResource("Resource_vxt6v"), SubResource("Resource_t03kk"), SubResource("Resource_h62cu"), SubResource("Resource_don50")])

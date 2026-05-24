@@ -5,6 +5,7 @@
 
 [resource]
 script = ExtResource("2_yqm7h")
+description = "引力黑洞：对玩家施加吸引，减速时更危险，高速时可形成弹弓位移。"
 subtype = "gravity_hole"
 scene = ExtResource("1_8y6uo")
 base_size = Vector2(118, 118)

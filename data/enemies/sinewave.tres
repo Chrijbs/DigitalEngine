@@ -5,6 +5,7 @@
 
 [resource]
 script = ExtResource("2_jfi8m")
+description = "波形敌人：沿曲线移动，制造非直线躲避压力和阵型变化。"
 subtype = "sinewave"
 scene = ExtResource("1_lgnpm")
 base_size = Vector2(50, 40)

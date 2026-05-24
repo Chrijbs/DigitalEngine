@@ -6,7 +6,12 @@ class_name MetaModuleData
 @export_multiline var description := ""
 @export var cost := 0
 @export var unlocked_by_default := false
-@export var tags: PackedStringArray = []
+
+# ── Module tree fields ──
+@export var parent_id := ""
+@export var level := 1
+@export var prerequisite_id := ""
+@export var branch := ""
 
 @export_group("Stat Modifiers")
 @export var start_time_bonus := 0.0
@@ -27,7 +32,5 @@ class_name MetaModuleData
 @export var gravity_slingshot_multiplier := 1.0
 
 func get_summary() -> String:
-	var tag_text := ", ".join(tags)
-	if tag_text.is_empty():
-		tag_text = "通用"
-	return "%s [%s]" % [display_name, tag_text]
+	var branch_text := branch if not branch.is_empty() else "通用"
+	return "%s [%s]" % [display_name, branch_text]

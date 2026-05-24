@@ -5,6 +5,7 @@
 
 [resource]
 script = ExtResource("2_xxmou")
+description = "不稳定能量体：高速擦边可触发连锁爆炸，用于主动清场和风险收益操作。"
 subtype = "unstable"
 scene = ExtResource("1_adyeg")
 base_size = Vector2(40, 40)

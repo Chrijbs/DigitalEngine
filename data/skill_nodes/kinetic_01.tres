@@ -6,7 +6,7 @@
 script = ExtResource("1_jresc")
 id = "kinetic_01"
 display_name = "动能校准"
-description = "基础得分提高 5%。"
+description = "技能树节点：动能分支初级强化，提升金币或高速相关收益。"
 branch = "动能"
 cost = 500
 map_position = Vector2(160, 190)

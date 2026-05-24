@@ -6,7 +6,7 @@
 script = ExtResource("1_nv4sw")
 id = "heavy"
 display_name = "重装型"
-description = "生命更多、判定更大、机动更慢，容错高但吃高分路线更困难。"
+description = "重型飞船：生命和容错更高但机动性较弱，适合稳健生存。"
 cost = 2400
 max_lives = 4
 max_energy_bonus = 15.0

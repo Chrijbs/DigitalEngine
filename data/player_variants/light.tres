@@ -6,7 +6,7 @@
 script = ExtResource("1_t5hpd")
 id = "light"
 display_name = "轻骑型"
-description = "移动和起步更快，但生命更少，适合高风险擦边打法。"
+description = "轻型飞船：移动更灵活但容错更低，适合熟练玩家追求高分。"
 cost = 1800
 max_lives = 2
 move_speed_multiplier = 1.16

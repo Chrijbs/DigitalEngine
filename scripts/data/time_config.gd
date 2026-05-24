@@ -1,6 +1,8 @@
 class_name TimeConfig
 extends Resource
 
+@export_multiline var description := ""
+
 @export_group("时间")
 @export var start_time_seconds := 60.0
 @export var slow_timer_rate := 2.0

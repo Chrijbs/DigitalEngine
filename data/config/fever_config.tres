@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_fever")
+description = "狂热模式配置：调整进入和退出条件、持续时间、金币和分数倍率、磁吸强化和视觉表现参数。"
 fever_enter_combo_stacks = 12
 fever_exit_combo_stacks = 10
 fever_min_duration = 3.0

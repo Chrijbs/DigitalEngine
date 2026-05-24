@@ -7,6 +7,7 @@ signal summary_meta_requested
 
 const PREPARATION_SCREEN_SCENE := preload("res://scenes/ui/meta/preparation_screen.tscn")
 const RUN_SUMMARY_SCREEN_SCENE := preload("res://scenes/ui/meta/run_summary_screen.tscn")
+const MODULE_TREE_SCREEN_SCENE := preload("res://scenes/ui/meta/module_tree_screen.tscn")
 
 @onready var time_label: Label = $TimeLabel
 @onready var score_label: Label = $ScoreLabel
@@ -32,6 +33,7 @@ const RUN_SUMMARY_SCREEN_SCENE := preload("res://scenes/ui/meta/run_summary_scre
 @onready var evolution_screen: EvolutionScreen = $EvolutionScreen
 
 var preparation_screen: Control
+var module_tree_screen: Control
 var run_summary_screen: Control
 var active_overlay := ""
 
@@ -189,8 +191,15 @@ func show_preparation_ui() -> void:
 			clear_overlay()
 			active_overlay = "preparation"
 			preparation_screen.open()
-		else:
-			preparation_screen.fit_to_viewport()
+
+func show_module_tree_ui() -> void:
+	_set_gameplay_hud_visible(false)
+	show_boss_health(false)
+	if module_tree_screen != null:
+		if active_overlay != "module_tree":
+			clear_overlay()
+			active_overlay = "module_tree"
+			module_tree_screen.call("open")
 
 func show_paused_ui() -> void:
 	if active_overlay != "paused":
@@ -213,6 +222,8 @@ func clear_overlay() -> void:
 		evolution_screen.hide()
 	if preparation_screen != null:
 		preparation_screen.hide()
+	if module_tree_screen != null:
+		module_tree_screen.hide()
 	if run_summary_screen != null:
 		run_summary_screen.hide()
 
@@ -254,6 +265,12 @@ func _init_meta_screens() -> void:
 		add_child(preparation_screen)
 		preparation_screen.hide()
 		preparation_screen.start_requested.connect(func() -> void: meta_start_requested.emit())
+		preparation_screen.connect("module_tree_requested", Callable(self, "show_module_tree_ui"))
+	if module_tree_screen == null:
+		module_tree_screen = MODULE_TREE_SCREEN_SCENE.instantiate() as Control
+		add_child(module_tree_screen)
+		module_tree_screen.hide()
+		module_tree_screen.connect("back_requested", Callable(self, "show_preparation_ui"))
 	if run_summary_screen == null:
 		run_summary_screen = RUN_SUMMARY_SCREEN_SCENE.instantiate() as Control
 		add_child(run_summary_screen)

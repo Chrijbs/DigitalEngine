@@ -1,6 +1,8 @@
 class_name CoinConfig
 extends Resource
 
+@export_multiline var description := ""
+
 @export_group("Coins")
 @export var coin_base_value := 1
 @export var coin_score_value := 35.0

@@ -6,6 +6,6 @@
 script = ExtResource("1_8lbls")
 id = "standard"
 display_name = "标准型"
-description = "均衡配置，适合作为调参基准。"
+description = "标准飞船：均衡属性，作为默认飞船和数值基准。"
 unlocked_by_default = true
 tint = Color(0.9, 0.96, 1, 1)

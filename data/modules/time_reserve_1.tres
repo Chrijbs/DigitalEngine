@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MetaModuleData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/meta_module_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "time_reserve_1"
+display_name = "时间储备 Lv1"
+description = "开局额外 +3 秒。"
+cost = 500
+parent_id = "time_reserve"
+level = 1
+branch = "生存"
+start_time_bonus = 3.0

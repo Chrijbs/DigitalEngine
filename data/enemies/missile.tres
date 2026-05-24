@@ -5,6 +5,7 @@
 
 [resource]
 script = ExtResource("2_ey3i4")
+description = "导弹敌人：先追踪锁定再高速冲刺，用于制造定点压迫和节奏变化。"
 subtype = "missile"
 scene = ExtResource("1_o04i4")
 base_size = Vector2(45, 20)

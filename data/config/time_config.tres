@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_time")
+description = "时间控制配置：调整开局时间、最大时间、快慢速时间倍率、加速起跑、急刹和刹车漂移手感。"
 start_time_seconds = 60.0
 slow_timer_rate = 2.0
 fast_timer_rate = 0.45

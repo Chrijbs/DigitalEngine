@@ -1,6 +1,8 @@
 extends Resource
 class_name EnemyData
 
+@export_multiline var description := ""
+
 @export var subtype: String = "grunt"
 @export var scene: PackedScene
 @export var base_size: Vector2 = Vector2(70.0, 40.0)

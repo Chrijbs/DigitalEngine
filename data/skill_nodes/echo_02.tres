@@ -6,7 +6,7 @@
 script = ExtResource("1_a6prd")
 id = "echo_02"
 display_name = "过载电容"
-description = "能量上限提高。"
+description = "技能树节点：回响分支进阶强化，进一步强化特殊机制和生存能力。"
 branch = "回响"
 cost = 1900
 map_position = Vector2(360, 570)

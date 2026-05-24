@@ -5,6 +5,7 @@
 
 [resource]
 script = ExtResource("2_7rd8j")
+description = "锚定敌人：抗时间控制的特殊威胁，用于打破无脑减速策略。"
 subtype = "anchor"
 scene = ExtResource("1_qyf1q")
 base_size = Vector2(60, 60)

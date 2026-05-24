@@ -1,6 +1,8 @@
 class_name FeverConfig
 extends Resource
 
+@export_multiline var description := ""
+
 @export_group("Fever")
 @export var fever_enter_combo_stacks := 12
 @export var fever_exit_combo_stacks := 10

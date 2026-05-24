@@ -17,6 +17,7 @@ var unlocked_skill_node_ids: PackedStringArray = []
 var player_variants: Array[Resource] = []
 var modules: Array[Resource] = []
 var skill_nodes: Array[Resource] = []
+var run_buffs: Array[Resource] = []
 
 func _ready() -> void:
 	reload_catalogs()
@@ -28,6 +29,7 @@ func reload_catalogs() -> void:
 	player_variants = _load_player_variants()
 	modules = _load_modules()
 	skill_nodes = _load_skill_nodes()
+	run_buffs = _load_run_buffs()
 
 func load_state() -> void:
 	var config := ConfigFile.new()
@@ -102,9 +104,26 @@ func get_skill_node(id: String) -> Resource:
 			return skill_node
 	return null
 
+func get_run_buff_by_id(id: String) -> Resource:
+	for buff in run_buffs:
+		if String(buff.get("id")) == id:
+			return buff
+	return null
+
+func get_run_buffs_pool() -> Array[Resource]:
+	return run_buffs.duplicate()
+
 func get_equipped_modules() -> Array[Resource]:
 	var result: Array[Resource] = []
 	for module_id in equipped_module_ids:
+		var module := get_module(module_id)
+		if module != null:
+			result.append(module)
+	return result
+
+func get_unlocked_modules() -> Array[Resource]:
+	var result: Array[Resource] = []
+	for module_id in unlocked_module_ids:
 		var module := get_module(module_id)
 		if module != null:
 			result.append(module)
@@ -121,7 +140,7 @@ func get_unlocked_skill_nodes() -> Array[Resource]:
 func get_run_modifiers() -> RefCounted:
 	var modifiers: RefCounted = RunModifiersScript.new()
 	modifiers.apply_player_variant(get_selected_player_variant())
-	for module in get_equipped_modules():
+	for module in get_unlocked_modules():
 		modifiers.apply_module(module)
 	for skill_node in get_unlocked_skill_nodes():
 		modifiers.apply_skill(skill_node)
@@ -161,6 +180,11 @@ func buy_module(id: String) -> bool:
 	var module: Resource = get_module(id)
 	if module == null or has_module(id):
 		return false
+
+	var prereq := String(module.get("prerequisite_id"))
+	if not prereq.is_empty() and not has_module(prereq):
+		return false
+
 	var cost := int(module.get("cost"))
 	if currency < cost:
 		return false
@@ -170,18 +194,10 @@ func buy_module(id: String) -> bool:
 	return true
 
 func equip_module(id: String) -> bool:
-	if not has_module(id):
-		return false
-	if get_module(id) == null:
-		return false
-	equipped_module_ids.clear()
-	equipped_module_ids.append(id)
-	save_state()
-	return true
+	return has_module(id) and get_module(id) != null
 
 func clear_module() -> void:
-	equipped_module_ids.clear()
-	save_state()
+	pass
 
 func buy_skill_node(id: String) -> bool:
 	var skill_node: Resource = get_skill_node(id)
@@ -206,7 +222,7 @@ func _apply_default_unlocks() -> void:
 		var module_id := String(module.get("id"))
 		if bool(module.get("unlocked_by_default")) and not unlocked_module_ids.has(module_id):
 			unlocked_module_ids.append(module_id)
-	if get_selected_player_variant() == null:
+	if get_player_variant(selected_player_variant_id) == null:
 		selected_player_variant_id = "standard"
 
 func _load_player_variants() -> Array[Resource]:
@@ -225,10 +241,21 @@ func _load_player_variants() -> Array[Resource]:
 
 func _load_modules() -> Array[Resource]:
 	const PATHS := [
-		"res://data/modules/graze_core.tres",
-		"res://data/modules/risk_combo.tres",
-		"res://data/modules/shard_focus.tres",
-		"res://data/modules/stable_loop.tres",
+		"res://data/modules/time_reserve_1.tres",
+		"res://data/modules/time_reserve_2.tres",
+		"res://data/modules/time_reserve_3.tres",
+		"res://data/modules/coin_boost_1.tres",
+		"res://data/modules/coin_boost_2.tres",
+		"res://data/modules/coin_boost_3.tres",
+		"res://data/modules/fever_up_1.tres",
+		"res://data/modules/fever_up_2.tres",
+		"res://data/modules/shard_recycle_1.tres",
+		"res://data/modules/magnet_field_1.tres",
+		"res://data/modules/magnet_field_2.tres",
+		"res://data/modules/magnet_field_3.tres",
+		"res://data/modules/graze_master_1.tres",
+		"res://data/modules/graze_master_2.tres",
+		"res://data/modules/fast_mastery_1.tres",
 	]
 	var result: Array[Resource] = []
 	for path in PATHS:
@@ -236,6 +263,26 @@ func _load_modules() -> Array[Resource]:
 		if resource != null and resource.get("id") != null:
 			result.append(resource)
 	result.sort_custom(func(a: Resource, b: Resource) -> bool: return int(a.get("cost")) < int(b.get("cost")))
+	return result
+
+func _load_run_buffs() -> Array[Resource]:
+	const PATHS := [
+		"res://data/run_buffs/heart_restore.tres",
+		"res://data/run_buffs/max_hp_up.tres",
+		"res://data/run_buffs/magnet.tres",
+		"res://data/run_buffs/shard_boost.tres",
+		"res://data/run_buffs/speed_up.tres",
+		"res://data/run_buffs/graze_boost.tres",
+		"res://data/run_buffs/coin_value.tres",
+		"res://data/run_buffs/shield.tres",
+		"res://data/run_buffs/slow_resist.tres",
+		"res://data/run_buffs/fever_extend.tres",
+	]
+	var result: Array[Resource] = []
+	for path in PATHS:
+		var resource := load(path)
+		if resource != null and resource.get("id") != null:
+			result.append(resource)
 	return result
 
 func _load_skill_nodes() -> Array[Resource]:

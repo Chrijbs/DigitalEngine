@@ -9,10 +9,13 @@ signal energy_changed(new_value: float)
 @export var reward_manager: RewardManager
 @export var time_controller: TimeController
 @export var fx_controller: FXController
+@export var interaction_manager: Node
 
 @export var run_balance: RunBalanceConfig
 @export var coin_config: CoinConfig
 @export var fever_config: FeverConfig
+
+const InteractionContextScript := preload("res://scripts/gameplay/interaction/interaction_context.gd")
 
 var god_mode := false
 var unstable_radius_scale := 1.0
@@ -28,6 +31,14 @@ func _ready() -> void:
 func on_player_hit_received(hitbox: HitboxComponent) -> void:
 	var entity = hitbox.owner_entity
 	if entity != null and "hit" in entity and not entity.hit:
+		var context = _run_interaction(entity, entity.position, false, true)
+		if context != null and context.cancel_default_damage:
+			entity.hit = true
+			if "passed" in entity:
+				entity.passed = true
+			if context.target_destroyed and is_instance_valid(entity):
+				entity.queue_free()
+			return
 		entity.hit = true
 		if "passed" in entity:
 			entity.passed = true
@@ -43,12 +54,12 @@ func on_player_grazed(hitbox: HitboxComponent) -> void:
 func on_collectible_collected(entity: Node2D) -> void:
 	if entity is TimeShard:
 		var is_slow_mode := time_controller.get_speed_mode() == 0 if time_controller != null else false
-		var can_absorb := is_slow_mode or (player != null and player.boost_catapult_time > 0.0)
+		var can_absorb := is_slow_mode
 		if not can_absorb and not entity.ultimate_shard:
 			if not entity.locked_hint:
 				entity.locked_hint = true
 				if fx_controller != null:
-					fx_controller.add_floaty_text("减速吸收", entity.position, Color(0.45, 0.78, 1.0))
+					fx_controller.add_floaty_text("\u51cf\u901f\u5438\u6536", entity.position, Color(0.45, 0.78, 1.0))
 			return
 	
 	if entity != null and "hit" in entity and not entity.hit:
@@ -92,7 +103,7 @@ func trigger_time_burst(_current_energy: float, play_rect: Rect2) -> float:
 			if player != null and player.health_component != null:
 				player.health_component.lives = 1
 			if fx_controller != null:
-				fx_controller.add_floaty_text("时空复苏!", player.position if player != null else Vector2.ZERO, Color(0.2, 1.0, 0.4))
+				fx_controller.add_floaty_text("\u65f6\u7a7a\u590d\u82cf!", player.position if player != null else Vector2.ZERO, Color(0.2, 1.0, 0.4))
 				fx_controller.trigger_rescue_flash(0.45)
 			time_controller.rescue_slowmo_timer = 0.6
 
@@ -105,7 +116,7 @@ func trigger_time_burst(_current_energy: float, play_rect: Rect2) -> float:
 		fx_controller.spawn_explosion(player.position if player != null else Vector2.ZERO, Color(0.25, 0.95, 1.0), 40, 14.0)
 		fx_controller.trigger_shockwave(player.position if player != null else Vector2.ZERO)
 		fx_controller.add_floaty_text("TIME BURST!", player.position if player != null else Vector2.ZERO, Color(0.25, 0.95, 1.0))
-		fx_controller.add_floaty_text("♥♥♥ 生命恢复", (player.position if player != null else Vector2.ZERO) + Vector2(0.0, -38.0), Color(1.0, 0.35, 0.35))
+		fx_controller.add_floaty_text("\u751f\u547d\u6062\u590d", (player.position if player != null else Vector2.ZERO) + Vector2(0.0, -38.0), Color(1.0, 0.35, 0.35))
 
 	var entities = entity_container.get_children() if entity_container != null else []
 	for entity in entities:
@@ -157,7 +168,7 @@ func _hit_hazard(_hitbox: HitboxComponent = null) -> void:
 			if time_controller != null:
 				time_controller.near_death_grace_timer = 3.0
 			if fx_controller != null:
-				fx_controller.add_floaty_text("濒死挣扎!", player.position, Color(1.0, 0.2, 0.2))
+				fx_controller.add_floaty_text("\u6fd2\u6b7b\u6323\u624e!", player.position, Color(1.0, 0.2, 0.2))
 				fx_controller.pulse(0.5, 30.0)
 				fx_controller.trigger_hit_flash(0.3)
 		else:
@@ -224,6 +235,8 @@ func _collect_entity(entity: Node2D) -> void:
 			fx_controller.spawn_collect(entity.position)
 
 func _trigger_graze(entity: Node2D, at_position: Vector2) -> void:
+	var interaction_context = _run_interaction(entity, at_position, true, false)
+
 	if boss_controller != null and boss_controller.active and boss_controller.boss != null:
 		boss_controller.boss.apply_graze_damage_heart(0.25)
 
@@ -232,7 +245,7 @@ func _trigger_graze(entity: Node2D, at_position: Vector2) -> void:
 		if player != null and player.health_component != null:
 			player.health_component.lives = 1
 		if fx_controller != null:
-			fx_controller.add_floaty_text("极限生还!", player.position if player != null else Vector2.ZERO, Color(0.2, 1.0, 0.4))
+			fx_controller.add_floaty_text("\u6781\u9650\u751f\u8fd8!", player.position if player != null else Vector2.ZERO, Color(0.2, 1.0, 0.4))
 			fx_controller.trigger_rescue_flash(0.45)
 		if time_controller != null:
 			time_controller.rescue_slowmo_timer = 0.6
@@ -270,11 +283,14 @@ func _trigger_graze(entity: Node2D, at_position: Vector2) -> void:
 		if fx_controller != null:
 			fx_controller.pulse(0.12, 4.5)
 
-	var text := "充能 +%d" % int(gain) if gain > 0.0 else "擦边得分"
+	var text := "\u5145\u80fd +%d" % int(gain) if gain > 0.0 else "\u64e6\u8fb9\u5f97\u5206"
 	if fx_controller != null:
 		fx_controller.add_floaty_text(text, at_position, Color(0.2, 1.0, 0.4) if is_slow else Color(1.0, 0.78, 0.25))
 
 	var subtype: String = entity.subtype if "subtype" in entity else ""
+	if interaction_context != null and interaction_context.target_destroyed:
+		return
+
 	if subtype == "unstable" and active_mode == 2:
 		entity.hit = true
 		_trigger_unstable_explosion(at_position)
@@ -294,6 +310,15 @@ func _trigger_graze(entity: Node2D, at_position: Vector2) -> void:
 
 	if fx_controller != null:
 		fx_controller.play_collect_sound(1.8 if is_slow else 1.5)
+
+func _run_interaction(entity: Node2D, at_position: Vector2, is_graze: bool, is_collision: bool):
+	if interaction_manager == null or entity == null:
+		return null
+	var context = InteractionContextScript.new()
+	context.position = at_position
+	context.is_graze = is_graze
+	context.is_collision = is_collision
+	return interaction_manager.interact(entity, context)
 
 func _trigger_unstable_explosion(center: Vector2) -> void:
 	var base_radius := 190.0

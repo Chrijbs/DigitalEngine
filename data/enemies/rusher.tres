@@ -5,6 +5,7 @@
 
 [resource]
 script = ExtResource("2_owdjp")
+description = "冲刺敌人：短暂预警后高速突进，测试玩家读招和反应。"
 subtype = "rusher"
 scene = ExtResource("1_pqqwq")
 base_size = Vector2(50, 30)

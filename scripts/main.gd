@@ -4,8 +4,8 @@ enum SpeedMode { SLOW, NORMAL, FAST }
 
 const SAVE_PATH := "user://time_throttle_traverse.cfg"
 const VERTICAL_SLOTS := 6
-const EquipmentLibraryScript := preload("res://scripts/equipment_library.gd")
 const BossControllerScript := preload("res://scripts/gameplay/boss_controller.gd")
+const RunBuffManagerScript := preload("res://scripts/gameplay/run_buff_manager.gd")
 
 @export_group("Configs")
 @export var run_balance: RunBalanceConfig
@@ -333,6 +333,8 @@ var hit_flash_time: float:
 @onready var death_wall_controller: DeathWallController = $DeathWallController
 @onready var fx_controller: FXController = $FXController
 @onready var collision_reward_resolver: CollisionRewardResolver = $CollisionRewardResolver
+@onready var interaction_manager: InteractionManager = $InteractionManager
+var run_buff_manager: RunBuffManager
 
 var boss_controller: BossController
 
@@ -376,6 +378,9 @@ var entities: Array:
 	get: return entity_container.get_children() if entity_container != null else []
 
 func _ready() -> void:
+	run_buff_manager = RunBuffManagerScript.new()
+	run_buff_manager.name = "RunBuffManager"
+	add_child(run_buff_manager)
 	_init_configs()
 	_apply_progression_reset()
 	_apply_initial_currency_override()
@@ -418,6 +423,19 @@ func _ready() -> void:
 		fx_controller.hud = hud
 		fx_controller.shake_target = self
 
+	if interaction_manager != null:
+		interaction_manager.player = player
+		interaction_manager.entity_container = entity_container
+		interaction_manager.spawn_director = spawn_director
+		interaction_manager.reward_manager = reward_manager
+		interaction_manager.time_controller = time_controller
+		interaction_manager.fx_controller = fx_controller
+
+	if run_buff_manager != null:
+		run_buff_manager.player = player
+		run_buff_manager.reward_manager = reward_manager
+		run_buff_manager.time_controller = time_controller
+
 	if collision_reward_resolver != null:
 		collision_reward_resolver.player = player
 		collision_reward_resolver.entity_container = entity_container
@@ -427,6 +445,7 @@ func _ready() -> void:
 		collision_reward_resolver.fx_controller = fx_controller
 		collision_reward_resolver.skill_difficulty_level = skill_difficulty_level
 		collision_reward_resolver.energy_changed.connect(func(gain): energy = minf(max_energy, energy + gain))
+		collision_reward_resolver.interaction_manager = interaction_manager
 
 
 	boss_controller = BossControllerScript.new()
@@ -705,6 +724,8 @@ func _process(delta: float) -> void:
 	_update_player(gameplay_delta)
 	if reward_manager != null:
 		reward_manager.update(gameplay_delta, active_mode)
+		if boss_entrance_phase and fever_active:
+			fever_active = false
 	if death_wall_controller != null:
 		var player_left_edge := player_position.x - _player_size().x * 0.5
 		death_wall_controller.update(
@@ -847,6 +868,10 @@ func _reset_run(show_tutorial := false) -> void:
 	var progression = _progression()
 	run_modifiers = progression.call("get_run_modifiers") if progression != null else null
 	_apply_run_modifiers(run_modifiers)
+	if interaction_manager != null:
+		interaction_manager.reset_run()
+	if run_buff_manager != null:
+		run_buff_manager.reset_run()
 	earned_currency_this_run = 0
 	run_recorded = false
 	survival_time = 0.0
@@ -875,7 +900,7 @@ func _reset_run(show_tutorial := false) -> void:
 	if collision_reward_resolver != null:
 		collision_reward_resolver.skill_difficulty_level = skill_difficulty_level
 	next_evolution_score = evolution_score_step
-	available_equipment = EquipmentLibraryScript.all_items()
+	available_equipment = _load_run_buffs_pool()
 	selected_equipment.clear()
 	time_shard_magnet_range = base_time_shard_magnet_range + run_modifiers.time_shard_magnet_add
 	graze_gain_scale = run_modifiers.graze_gain_multiplier
@@ -969,6 +994,12 @@ func _open_preparation() -> void:
 func _progression():
 	return get_node_or_null("/root/Progression")
 
+func _load_run_buffs_pool() -> Array:
+	var progression = _progression()
+	if progression != null:
+		return progression.call("get_run_buffs_pool")
+	return []
+
 func _apply_progression_reset() -> void:
 	if not reset_progression_on_start:
 		return
@@ -1006,17 +1037,17 @@ func _is_preparation_start_click(mouse_position: Vector2) -> bool:
 	if hud == null or hud.preparation_screen == null:
 		return false
 	var start_button := hud.preparation_screen.get_node_or_null("Panel/Margin/Root/Footer/StartButton") as Button
-	if start_button == null or not start_button.visible or start_button.disabled:
+	if start_button == null or not start_button.is_visible_in_tree() or start_button.disabled:
 		return false
 	return start_button.get_global_rect().has_point(mouse_position)
 
 func _is_summary_restart_click(mouse_position: Vector2) -> bool:
 	var button := _summary_button("Panel/Margin/Root/Buttons/RestartButton")
-	return button != null and button.visible and not button.disabled and button.get_global_rect().has_point(mouse_position)
+	return button != null and button.is_visible_in_tree() and not button.disabled and button.get_global_rect().has_point(mouse_position)
 
 func _is_summary_meta_click(mouse_position: Vector2) -> bool:
 	var button := _summary_button("Panel/Margin/Root/Buttons/MetaButton")
-	return button != null and button.visible and not button.disabled and button.get_global_rect().has_point(mouse_position)
+	return button != null and button.is_visible_in_tree() and not button.disabled and button.get_global_rect().has_point(mouse_position)
 
 func _summary_button(path: NodePath) -> Button:
 	if hud == null or hud.run_summary_screen == null:
@@ -1077,9 +1108,6 @@ func _get_skill_timer_rate_multiplier() -> float:
 		return time_controller.get_skill_timer_rate_multiplier(skill_difficulty_level)
 	return 1.0
 
-func _can_boost_absorb_time_shards() -> bool:
-	return boost_catapult_time > 0.0
-
 func _get_combo_multiplier() -> float:
 	if reward_manager != null:
 		return reward_manager.get_combo_multiplier()
@@ -1114,7 +1142,7 @@ func _get_gravity_slingshot_multiplier() -> float:
 
 func _update_entities(delta: float, scroll_speed: float, normal_scroll_speed: float) -> void:
 	var is_slow_mode := active_mode == SpeedMode.SLOW
-	var can_absorb_time_shards := is_slow_mode or fever_active or _can_boost_absorb_time_shards()
+	var can_absorb_time_shards := is_slow_mode or fever_active
 
 	var active_entities = entity_container.get_children()
 
@@ -1177,6 +1205,7 @@ func _start_boss_fight() -> void:
 		boss_controller.start_boss_fight(evolution_stage)
 
 	# Reset time throttle and speed mode when boss fight starts
+	fever_active = false
 	if time_controller != null:
 		time_controller.time_throttle = 0.0
 		time_controller.throttle_velocity = 0.0
@@ -1197,43 +1226,33 @@ func _roll_evolution_choices() -> Array:
 	var count := mini(3, pool.size())
 	var choices: Array = []
 	for i in range(count):
-		var item: Dictionary = pool[i]
-		var display_item := item.duplicate()
-		display_item["name"] = "%d %s" % [i + 1, String(item["name"])]
+		var buff: RunBuffData = pool[i]
+		var display_item := {
+			"id": buff.id,
+			"name": "%d %s" % [i + 1, buff.display_name],
+			"desc": buff.description,
+			"resource": buff
+		}
 		choices.append(display_item)
 	return choices
 
 func _apply_equipment_choice(index: int) -> void:
 	var chosen: Dictionary = evolution_choices[index]
 	var choice_id := String(chosen["id"])
-	match choice_id:
-		"engine":
-			fast_score_multiplier += 0.45
-			death_wall_fast_retreat_bonus += 34.0
-		"phase":
-			graze_gain_scale += 0.28
-			near_miss_gap += 4.0
-			slow_player_speed_scale = minf(0.9, slow_player_speed_scale + 0.04)
-		"capacitor":
-			time_shard_bonus_seconds += 0.9
-			max_energy += 20.0
-		"brake":
-			brake_forward_drift_speed = maxf(120.0, brake_forward_drift_speed - 45.0)
-			slow_timer_rate = maxf(1.25, slow_timer_rate - 0.18)
-		"chain":
-			unstable_radius_scale += 0.24
-			unstable_score_scale += 0.35
-		"armor":
-			fast_overdrive_grace += 0.45
-			collision_penalty_seconds = maxf(5.0, collision_penalty_seconds - 1.5)
-		"collector":
-			time_shard_magnet_range += 45
-			slow_player_speed_scale = minf(0.92, slow_player_speed_scale + 0.05)
+	var buff_data: RunBuffData = chosen.get("resource")
+	
+	if buff_data != null and run_buff_manager != null:
+		run_buff_manager.add_buff(buff_data)
 
-	for i in range(available_equipment.size() - 1, -1, -1):
-		if String(available_equipment[i]["id"]) == choice_id:
-			available_equipment.remove_at(i)
-			break
+	var current_stacks := 0
+	if run_buff_manager != null:
+		current_stacks = run_buff_manager._buff_stacks.get(choice_id, 0)
+
+	if buff_data != null and (buff_data.max_stacks <= 0 or current_stacks >= buff_data.max_stacks):
+		for i in range(available_equipment.size() - 1, -1, -1):
+			if available_equipment[i].id == choice_id:
+				available_equipment.remove_at(i)
+				break
 
 	var chosen_name := String(chosen["name"])
 	evolution_stage += 1
@@ -1277,7 +1296,10 @@ func _update_ui() -> void:
 	hud.update_near_death(near_death_grace_timer)
 
 	if preparation_active:
-		hud.show_preparation_ui()
+		if hud.active_overlay == "module_tree":
+			hud.show_module_tree_ui()
+		else:
+			hud.show_preparation_ui()
 	elif tutorial_active:
 		hud.show_tutorial_ui()
 	elif evolution_screen_active:
@@ -1475,6 +1497,7 @@ func _trigger_boss_fight() -> void:
 			boss_controller.start_boss_fight(evolution_stage)
 
 		# Reset time throttle and speed mode when boss fight starts
+		fever_active = false
 		if time_controller != null:
 			time_controller.time_throttle = 0.0
 			time_controller.throttle_velocity = 0.0

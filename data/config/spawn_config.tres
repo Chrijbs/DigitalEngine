@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_spawn")
+description = "生成与难度配置：调整敌人速度成长、阵型间隔、最小冷却、进化后的生成压力和时间碎片刷新。"
 difficulty_speed_growth = 0.024
 hazard_width_range = Vector2(70.0, 118.0)
 hazard_height_range = Vector2(34.0, 62.0)

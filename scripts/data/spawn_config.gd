@@ -1,6 +1,8 @@
 class_name SpawnConfig
 extends Resource
 
+@export_multiline var description := ""
+
 @export_group("生成与难度")
 @export var difficulty_speed_growth := 0.024
 @export var hazard_width_range := Vector2(70.0, 118.0)

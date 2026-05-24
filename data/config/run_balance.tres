@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_rb")
+description = "全局局内平衡配置：调整滚动速度、分数倍率、碰撞惩罚、擦边、连锁、过载、进化节奏和游戏区域。"
 base_scroll_speed = 360.0
 slow_world_scale = 0.52
 fast_world_scale = 3.0
