@@ -131,6 +131,9 @@ func _ready() -> void:
 	# Auto-wire overdrive spark particles if not set in editor
 	if overdrive_spark_particles == null and has_node("OverdriveSparkParticles"):
 		overdrive_spark_particles = $OverdriveSparkParticles
+	if overdrive_spark_particles != null:
+		overdrive_spark_particles.z_index = -1
+		overdrive_spark_particles.emitting = false
 
 	# Initialize collision shapes if they don't have them
 	var hb_shape_node = $HurtboxComponent/CollisionShape2D
@@ -178,6 +181,8 @@ func reset(start_pos: Vector2) -> void:
 	hit_flash_timer = 0.0
 	if hit_flash_material != null:
 		hit_flash_material.set_shader_parameter("flash_modifier", 0.0)
+	if overdrive_spark_particles != null:
+		overdrive_spark_particles.emitting = false
 	if health_component != null:
 		health_component.reset()
 
@@ -270,7 +275,9 @@ func _process(delta: float) -> void:
 
 	# Overdrive spark particles
 	if overdrive_spark_particles != null:
-		overdrive_spark_particles.emitting = fast_overdrive_time > 0.0
+		var fast_pressed := Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+		var slow_pressed := Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
+		overdrive_spark_particles.emitting = fast_pressed and not slow_pressed and fast_overdrive_time > fast_overdrive_grace
 
 func _draw() -> void:
 	var color := sprite_normal_color
