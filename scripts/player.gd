@@ -12,9 +12,11 @@ class_name Player
 @export var texture: Texture2D
 
 @export_group("Flame Colors")
+@export var hit_flash_shader: Shader
 @export var flame_glow_color := Color(1.0, 0.58, 0.12, 1.0)
 @export var flame_line_color := Color(1.0, 0.48, 0.08, 1.0)
 @export var flame_burst_flame_color := Color(1.0, 0.75, 0.22, 1.0)
+@export var flame_texture: Texture2D
 @export var flame_burst_circle_color := Color(1.0, 0.74, 0.22, 1.0)
 
 @export_group("Fever Flame")
@@ -52,7 +54,7 @@ var brake_forward_drift_decay := 300.0
 var fever_active := false
 
 func _ready() -> void:
-	var shader = load("res://scenes/ui/hit_flash.gdshader")
+	var shader = hit_flash_shader if hit_flash_shader != null else load("res://scenes/ui/hit_flash.gdshader")
 	if shader != null:
 		hit_flash_material = ShaderMaterial.new()
 		hit_flash_material.shader = shader

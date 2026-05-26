@@ -11,18 +11,18 @@ const TIME_SHARD := &"time_shard"
 const BOOST_GATE := &"boost_gate"
 const COIN := &"coin"
 
-# Preload entity scenes
-const GRUNT_SCENE := preload("res://scenes/entities/grunt.tscn")
-const BLOCKER_SCENE := preload("res://scenes/entities/blocker.tscn")
-const RUSHER_SCENE := preload("res://scenes/entities/rusher.tscn")
-const ANCHOR_SCENE := preload("res://scenes/entities/anchor.tscn")
-const UNSTABLE_SCENE := preload("res://scenes/entities/unstable.tscn")
-const TIME_SHARD_SCENE := preload("res://scenes/entities/time_shard.tscn")
-const BOOST_GATE_SCENE := preload("res://scenes/entities/boost_gate.tscn")
-const SINEWAVE_SCENE := preload("res://scenes/entities/sinewave.tscn")
-const MISSILE_SCENE := preload("res://scenes/entities/missile.tscn")
-const GRAVITY_HOLE_SCENE := preload("res://scenes/entities/gravity_hole.tscn")
-const COIN_SCENE := preload("res://scenes/entities/coin.tscn")
+# Entity scenes (exported for artist replaceability)
+@export var grunt_scene: PackedScene = preload("res://scenes/entities/grunt.tscn")
+@export var blocker_scene: PackedScene = preload("res://scenes/entities/blocker.tscn")
+@export var rusher_scene: PackedScene = preload("res://scenes/entities/rusher.tscn")
+@export var anchor_scene: PackedScene = preload("res://scenes/entities/anchor.tscn")
+@export var unstable_scene: PackedScene = preload("res://scenes/entities/unstable.tscn")
+@export var time_shard_scene: PackedScene = preload("res://scenes/entities/time_shard.tscn")
+@export var boost_gate_scene: PackedScene = preload("res://scenes/entities/boost_gate.tscn")
+@export var sinewave_scene: PackedScene = preload("res://scenes/entities/sinewave.tscn")
+@export var missile_scene: PackedScene = preload("res://scenes/entities/missile.tscn")
+@export var gravity_hole_scene: PackedScene = preload("res://scenes/entities/gravity_hole.tscn")
+@export var coin_scene: PackedScene = preload("res://scenes/entities/coin.tscn")
 
 @export var config: SpawnConfig
 @export var coin_config: CoinConfig
@@ -269,21 +269,21 @@ func _spawn_formation_ship(ship_data: Dictionary, play_rect: Rect2) -> void:
 	if entity == null:
 		match subtype:
 			"blocker":
-				entity = BLOCKER_SCENE.instantiate() as Hazard
+				entity = blocker_scene.instantiate() as Hazard
 			"rusher":
-				entity = RUSHER_SCENE.instantiate() as Hazard
+				entity = rusher_scene.instantiate() as Hazard
 			"anchor":
-				entity = ANCHOR_SCENE.instantiate() as Hazard
+				entity = anchor_scene.instantiate() as Hazard
 			"unstable":
-				entity = UNSTABLE_SCENE.instantiate() as Hazard
+				entity = unstable_scene.instantiate() as Hazard
 			"sinewave":
-				entity = SINEWAVE_SCENE.instantiate() as Hazard
+				entity = sinewave_scene.instantiate() as Hazard
 			"missile":
-				entity = MISSILE_SCENE.instantiate() as Hazard
+				entity = missile_scene.instantiate() as Hazard
 			"gravity_hole":
-				entity = GRAVITY_HOLE_SCENE.instantiate() as Hazard
+				entity = gravity_hole_scene.instantiate() as Hazard
 			_:
-				entity = GRUNT_SCENE.instantiate() as Hazard
+				entity = grunt_scene.instantiate() as Hazard
 
 		entity.position = Vector2(spawn_x, base_y)
 
@@ -298,9 +298,9 @@ func _spawn_formation_pickup(spawn_data: Dictionary, spawn_kind: StringName, pla
 	
 	var entity: Node2D
 	if spawn_kind == BOOST_GATE:
-		entity = BOOST_GATE_SCENE.instantiate()
+		entity = boost_gate_scene.instantiate()
 	else:
-		entity = TIME_SHARD_SCENE.instantiate()
+		entity = time_shard_scene.instantiate()
 		(entity as TimeShard).magnetized = true
 	
 	entity.position = center
@@ -315,13 +315,13 @@ func _spawn_time_shard(play_rect: Rect2) -> void:
 	var edge_y := lerpf(play_rect.position.y, play_rect.end.y, 1.0 - edge_bias if use_top else edge_bias)
 	var y := clampf(edge_y + rng.randf_range(-42.0, 42.0), play_rect.position.y + 28.0, play_rect.end.y - 28.0)
 	
-	var entity := TIME_SHARD_SCENE.instantiate() as TimeShard
+	var entity := time_shard_scene.instantiate() as TimeShard
 	entity.position = Vector2(play_rect.end.x + 44.0, y)
 	entity.magnetized = false
 	entity_spawned.emit(entity)
 
 func spawn_time_shard_at(pos: Vector2, speed_fac: float, magnet: bool, ultimate: bool) -> void:
-	var entity := TIME_SHARD_SCENE.instantiate() as TimeShard
+	var entity := time_shard_scene.instantiate() as TimeShard
 	entity.position = pos
 	entity.speed_factor = speed_fac
 	entity.magnetized = magnet
@@ -332,7 +332,7 @@ func spawn_time_shard_at_deferred(pos: Vector2, speed_fac: float, magnet: bool, 
 	call_deferred("spawn_time_shard_at", pos, speed_fac, magnet, ultimate)
 
 func spawn_coin_burst(center: Vector2, amount: int, coin_value_multiplier: float, speed_scale := 1.0, magnet_delay := -1.0) -> void:
-	if COIN_SCENE == null or amount <= 0:
+	if coin_scene == null or amount <= 0:
 		return
 
 	var coin_base_val := 1
@@ -347,7 +347,7 @@ func spawn_coin_burst(center: Vector2, amount: int, coin_value_multiplier: float
 
 	var value := maxi(1, int(round(float(coin_base_val) * coin_value_multiplier)))
 	for i in range(amount):
-		var coin := COIN_SCENE.instantiate() as Coin
+		var coin := coin_scene.instantiate() as Coin
 		if coin == null:
 			continue
 		var angle := rng.randf_range(-PI * 0.9, PI * 0.9)
@@ -433,7 +433,7 @@ func _spawn_coin_diamond(play_rect: Rect2, coin_value_multiplier: float, amount:
 		_spawn_coin_at(center + points[i], value, Vector2(-60.0, 0.0), 0.0)
 
 func _spawn_coin_at(pos: Vector2, value: int, initial_velocity: Vector2, magnet_delay: float) -> void:
-	var coin := COIN_SCENE.instantiate() as Coin
+	var coin := coin_scene.instantiate() as Coin
 	if coin == null:
 		return
 	coin.value = value

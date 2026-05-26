@@ -9,10 +9,10 @@ extends Node
 @export var reward_manager: RewardManager
 
 # Preload visual juice particle scenes
-const PARTICLES_EXPLOSION_SCENE := preload("res://scenes/ui/particles_explosion.tscn")
-const PARTICLES_COLLECT_SCENE := preload("res://scenes/ui/particles_collect.tscn")
-const PARTICLES_GRAZE_SCENE := preload("res://scenes/ui/particles_graze.tscn")
-const FLOATY_TEXT_SCENE := preload("res://scenes/ui/floaty_text.tscn")
+@export var particles_explosion_scene: PackedScene = preload("res://scenes/ui/particles_explosion.tscn")
+@export var particles_collect_scene: PackedScene = preload("res://scenes/ui/particles_collect.tscn")
+@export var particles_graze_scene: PackedScene = preload("res://scenes/ui/particles_graze.tscn")
+@export var floaty_text_scene: PackedScene = preload("res://scenes/ui/floaty_text.tscn")
 
 var particles: Array = []
 var shockwave_active := false
@@ -135,8 +135,8 @@ func spawn_particle(p_pos: Vector2, p_vel: Vector2, p_color: Color, p_life: floa
 	})
 
 func spawn_explosion(pos: Vector2, color: Color, amount := 20, scale_max := 8.0) -> void:
-	if PARTICLES_EXPLOSION_SCENE != null:
-		var p = PARTICLES_EXPLOSION_SCENE.instantiate() as CPUParticles2D
+	if particles_explosion_scene != null:
+		var p = particles_explosion_scene.instantiate() as CPUParticles2D
 		p.position = pos
 		p.color = color
 		p.amount = amount
@@ -144,21 +144,21 @@ func spawn_explosion(pos: Vector2, color: Color, amount := 20, scale_max := 8.0)
 		get_parent().add_child(p)
 
 func spawn_collect(pos: Vector2) -> void:
-	if PARTICLES_COLLECT_SCENE != null:
-		var p = PARTICLES_COLLECT_SCENE.instantiate() as CPUParticles2D
+	if particles_collect_scene != null:
+		var p = particles_collect_scene.instantiate() as CPUParticles2D
 		p.position = pos
 		get_parent().add_child(p)
 
 func spawn_graze(pos: Vector2, is_slow: bool) -> void:
-	if PARTICLES_GRAZE_SCENE != null:
-		var gp = PARTICLES_GRAZE_SCENE.instantiate() as CPUParticles2D
+	if particles_graze_scene != null:
+		var gp = particles_graze_scene.instantiate() as CPUParticles2D
 		gp.position = pos
 		gp.amount = 12 if is_slow else 8
 		get_parent().add_child(gp)
 
 func add_floaty_text(p_text: String, p_pos: Vector2, p_color: Color) -> void:
-	if hud != null and FLOATY_TEXT_SCENE != null:
-		var ft = FLOATY_TEXT_SCENE.instantiate() as FloatyText
+	if hud != null and floaty_text_scene != null:
+		var ft = floaty_text_scene.instantiate() as FloatyText
 		hud.add_child(ft)
 		ft.setup(p_text, p_color, p_pos)
 

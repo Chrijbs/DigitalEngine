@@ -8,9 +8,9 @@ extends Node2D
 signal boss_defeated()
 signal loot_collected()
 
-const BossScene := preload("res://scenes/entities/boss.tscn")
-const BulletScene := preload("res://scenes/entities/boss_bullet.tscn")
-const LootScene := preload("res://scenes/entities/loot_pickup.tscn")
+@export var boss_scene: PackedScene = preload("res://scenes/entities/boss.tscn")
+@export var bullet_scene: PackedScene = preload("res://scenes/entities/boss_bullet.tscn")
+@export var loot_scene: PackedScene = preload("res://scenes/entities/loot_pickup.tscn")
 
 var boss: Boss
 var loot: LootPickup
@@ -60,7 +60,7 @@ func start_boss_fight(p_stage: int) -> void:
 
 
 func _spawn_boss() -> void:
-	boss = BossScene.instantiate()
+	boss = boss_scene.instantiate()
 	boss._init_for_stage(stage)
 	boss.defeated.connect(_on_boss_defeated)
 	boss.damaged.connect(_on_boss_damaged)
@@ -156,7 +156,7 @@ func _spawn_fan_spread(pattern: BossPatternData) -> void:
 	var base_angle := -PI
 	for i in range(pattern.bullet_count):
 		var angle := base_angle + pattern.spread_angle * (float(i) / float(pattern.bullet_count - 1) - 0.5) if pattern.bullet_count > 1 else base_angle
-		var bullet: BossBullet = BulletScene.instantiate()
+		var bullet: BossBullet = bullet_scene.instantiate()
 		bullet.position = boss.position + Vector2(-40.0, 0.0)
 		bullet.velocity = Vector2.RIGHT.rotated(angle) * pattern.bullet_speed
 		entity_container.add_child(bullet)
@@ -166,7 +166,7 @@ func _spawn_targeted_burst(pattern: BossPatternData, player_pos: Vector2) -> voi
 	var dir_to_player := (player_pos - boss.position).normalized()
 	var base_angle := dir_to_player.angle()
 	for i in range(pattern.bullet_count):
-		var bullet: BossBullet = BulletScene.instantiate()
+		var bullet: BossBullet = bullet_scene.instantiate()
 		bullet.position = boss.position + Vector2(-40.0, 0.0)
 		var angle_offset := 0.08 * (float(i) - float(pattern.bullet_count - 1) * 0.5)
 		var angle := base_angle + angle_offset
@@ -184,7 +184,7 @@ func _spawn_sweeping_fan(pattern: BossPatternData) -> void:
 	var base_angle := -PI + sweeping_angle_offset
 	for i in range(pattern.bullet_count):
 		var angle := base_angle + pattern.spread_angle * (float(i) / float(pattern.bullet_count - 1) - 0.5) if pattern.bullet_count > 1 else base_angle
-		var bullet: BossBullet = BulletScene.instantiate()
+		var bullet: BossBullet = bullet_scene.instantiate()
 		bullet.position = boss.position + Vector2(-40.0, 0.0)
 		bullet.velocity = Vector2.RIGHT.rotated(angle) * pattern.bullet_speed
 		entity_container.add_child(bullet)
@@ -252,7 +252,7 @@ func _update_energy_fragments(delta: float, _player_pos: Vector2, play_rect: Rec
 
 
 func _on_boss_defeated() -> void:
-	loot = LootScene.instantiate()
+	loot = loot_scene.instantiate()
 	loot.position = boss.position
 	loot.collected.connect(_on_loot_collected)
 	entity_container.add_child(loot)

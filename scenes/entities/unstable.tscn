@@ -1,11 +1,15 @@
-[gd_scene load_steps=3 format=3 uid="uid://e5a2b3c4d5f0"]
+[gd_scene format=3 uid="uid://e5a2b3c4d5f0"]
 
 [ext_resource type="Script" uid="uid://cro3nx5fwxhpx" path="res://scripts/entities/hazard.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://b3b6fc2vs3v5g" path="res://assets/kenney/space_shooter/enemy_ship.png" id="2_texture"]
 
-[node name="Unstable" type="Node2D"]
+[node name="Unstable" type="Node2D" unique_id=1850306447]
 script = ExtResource("1_script")
 subtype = "unstable"
 size = Vector2(54, 54)
 speed_factor = 0.95
 texture = ExtResource("2_texture")
+
+[node name="VisualRoot" type="Node2D" parent="." unique_id=967870826]
+
+[node name="Sprite2D" type="Sprite2D" parent="VisualRoot" unique_id=1793506555]

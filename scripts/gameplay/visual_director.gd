@@ -4,6 +4,7 @@ extends RefCounted
 var _canvas: Node2D
 
 # ── Static config ──
+@export var background_texture: Texture2D
 var _background_texture: Texture2D
 var _default_font: Font
 var _play_margin_left := 0.0
@@ -33,6 +34,7 @@ func configure(canvas: Node2D, time_ctrl: TimeController, spawn_dir: SpawnDirect
 	_death_wall_controller = death_wall
 	_fx_controller = fx_ctrl
 	_player = plyr
+	if background_texture != null: _background_texture = background_texture
 
 
 func draw_frame(fever_active: bool, time_throttle: float, survival_time: float) -> void:

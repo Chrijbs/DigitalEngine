@@ -4,6 +4,8 @@ class_name SaveLoadScreen
 signal back_requested()
 signal load_confirmed()
 
+@export var slot_label_font_size := 14
+
 @onready var slot_list: VBoxContainer = $DimPanel/Panel/MarginContainer/VBoxContainer/SlotList
 @onready var load_button: Button = $DimPanel/Panel/MarginContainer/VBoxContainer/ButtonContainer/LoadButton
 @onready var delete_button: Button = $DimPanel/Panel/MarginContainer/VBoxContainer/ButtonContainer/DeleteButton
@@ -36,14 +38,17 @@ func _refresh() -> void:
 		_save_data["date"] = config.get_value("save", "date", "Unknown")
 
 		var score_label := Label.new()
+		score_label.add_theme_font_size_override("font_size", slot_label_font_size)
 		score_label.text = "Best Score: %d" % int(_save_data.get("best_score", 0))
 		slot_list.add_child(score_label)
 
 		var currency_label := Label.new()
+		currency_label.add_theme_font_size_override("font_size", slot_label_font_size)
 		currency_label.text = "Currency: %d" % int(_save_data.get("currency", 0))
 		slot_list.add_child(currency_label)
 
 		var date_label := Label.new()
+		date_label.add_theme_font_size_override("font_size", slot_label_font_size)
 		date_label.text = "Saved: %s" % str(_save_data.get("date", "Unknown"))
 		slot_list.add_child(date_label)
 
@@ -51,6 +56,7 @@ func _refresh() -> void:
 		delete_button.disabled = false
 	else:
 		var no_save_label := Label.new()
+		no_save_label.add_theme_font_size_override("font_size", slot_label_font_size)
 		no_save_label.text = "No save data found."
 		slot_list.add_child(no_save_label)
 		load_button.disabled = true

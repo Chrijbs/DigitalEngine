@@ -6,6 +6,7 @@ class_name Hazard
 @export var size := Vector2(70.0, 40.0)
 @export var speed_factor := 1.0
 @export var texture: Texture2D
+@export var hit_flash_shader: Shader
 @export var danger_color := Color(1.0, 0.12, 0.08)
 
 var base_y := 0.0
@@ -26,6 +27,7 @@ var missile_target_y := 0.0
 
 var hit_flash_material: ShaderMaterial
 var hit_flash_timer := 0.0
+@onready var _sprite: Sprite2D = null
 
 func _ready() -> void:
 	if Engine.is_editor_hint():
@@ -33,7 +35,7 @@ func _ready() -> void:
 	base_y = position.y
 	phase_offset = position.x * 0.015
 	
-	var shader = load("res://scenes/ui/hit_flash.gdshader")
+	var shader = hit_flash_shader if hit_flash_shader != null else load("res://scenes/ui/hit_flash.gdshader")
 	if shader != null:
 		hit_flash_material = ShaderMaterial.new()
 		hit_flash_material.shader = shader
@@ -69,6 +71,12 @@ func _ready() -> void:
 			speed_factor = 0.0
 			missile_track_timer = 3.0
 			missile_lock_timer = 1.0
+
+	# Setup Sprite2D reference for artist-replaceable textures
+	if has_node("VisualRoot/Sprite2D"):
+		_sprite = $"VisualRoot/Sprite2D" as Sprite2D
+		if texture != null:
+			_sprite.texture = texture
 
 	# Programmatically setup HitboxComponent if not present
 	var hb = get_node_or_null("HitboxComponent") as HitboxComponent
@@ -148,6 +156,11 @@ func update_entity(delta: float, scroll_speed: float, normal_scroll_speed: float
 func _draw() -> void:
 	var half := size * 0.5
 	var rect := Rect2(-half, size)
+
+	# Sprite2D handles enemy body rendering (artist-replaceable via Inspector)
+	if _sprite != null and _sprite.texture != null:
+		_draw_enemy_danger_frame(rect, danger_color)
+		return
 
 	if texture != null:
 		_draw_texture_centered(texture, Vector2.ZERO, rect.size * 1.15, -PI / 2.0, Color(1, 1, 1))
