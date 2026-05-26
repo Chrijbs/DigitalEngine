@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="BossBalanceConfig" format=3 uid="uid://d2c5c854tto1r"]
+
+[ext_resource type="Script" path="res://scripts/data/boss_balance_config.gd" id="1_evusr"]
+
+[resource]
+script = ExtResource("1_evusr")

@@ -1,0 +1,26 @@
+[gd_scene format=3 uid="uid://dnqy8pvll24p8"]
+
+[node name="HeartWidget" type="Control" unique_id=1905466709]
+custom_minimum_size = Vector2(33, 33)
+layout_mode = 3
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Full" type="TextureRect" parent="." unique_id=547806070]
+layout_mode = 0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Empty" type="TextureRect" parent="." unique_id=579483848]
+layout_mode = 0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Break" type="TextureRect" parent="." unique_id=1780083596]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5

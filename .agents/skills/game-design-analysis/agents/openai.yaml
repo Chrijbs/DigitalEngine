@@ -1,0 +1,4 @@
+interface:
+  display_name: "Game Design Analysis"
+  short_description: "Analyze gameplay through real game design frameworks."
+  default_prompt: "Analyze this game system using game design theory and produce actionable findings."

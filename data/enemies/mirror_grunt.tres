@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/entities/grunt.tscn" id="1_scene"]
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="2_data"]
+
+[resource]
+script = ExtResource("2_data")
+description = "镜像敌人：Y轴位置始终是玩家相对于屏幕中心的镜像反转，形成上下夹击效果。"
+subtype = "mirror_grunt"
+scene = ExtResource("1_scene")
+base_size = Vector2(70, 42)
+base_speed_factor = 1.05
+score_reward = 180
+mirror_track_speed = 120.0

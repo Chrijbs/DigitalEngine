@@ -11,3 +11,5 @@ scene = ExtResource("1_pqqwq")
 base_size = Vector2(50, 30)
 base_speed_factor = 2.1
 score_reward = 200
+rush_delay = 0.9
+rush_speed = 2.8

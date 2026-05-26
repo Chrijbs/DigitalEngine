@@ -9,4 +9,7 @@ description = "波形敌人：沿曲线移动，制造非直线躲避压力和�
 subtype = "sinewave"
 scene = ExtResource("1_lgnpm")
 base_size = Vector2(50, 40)
+base_speed_factor = 1.0
 score_reward = 180
+sine_frequency = 3.5
+sine_amplitude = 65.0

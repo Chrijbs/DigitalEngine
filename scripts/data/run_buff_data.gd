@@ -23,3 +23,4 @@ class_name RunBuffData
 @export var mult_coin_value := 1.0
 @export var mult_slow_penalty := 1.0
 @export var add_fever_duration := 0.0
+@export var mult_score := 1.0

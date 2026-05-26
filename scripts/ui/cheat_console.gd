@@ -25,6 +25,17 @@ var main_ref: Node2D = null
 @export var diff_font_color := Color(1.0, 1.0, 1.0)
 @export var diff_font_size := 14
 
+@export_group("Button Accent Colors (per-button emphasis)")
+@export var accent_god_mode := Color(1.0, 0.3, 0.3)
+@export var accent_full_health := Color(0.2, 0.9, 0.4)
+@export var accent_full_energy := Color(0.9, 0.9, 0.2)
+@export var accent_trigger_ultimate := Color(0.8, 0.2, 1.0)
+@export var accent_add_time := Color(0.2, 0.8, 1.0)
+@export var accent_skip_wave := Color(0.9, 0.5, 0.1)
+@export var accent_trigger_boss := Color(1.0, 0.35, 0.35)
+@export var accent_diff_control := Color(0.5, 0.8, 1.0)
+@export var accent_close := Color(0.6, 0.6, 0.6)
+
 # ── Scene node references ──
 @onready var panel: PanelContainer = $Panel
 @onready var title_label: Label = $Panel/VBox/Title
@@ -51,41 +62,41 @@ func _ready() -> void:
 	# Assign button texts and connections
 	god_mode_btn.text = "Toggle God Mode (无敌: OFF)"
 	god_mode_btn.pressed.connect(_on_god_mode_pressed)
-	_setup_button_style(god_mode_btn, Color(1.0, 0.3, 0.3))
+	_setup_button_style(god_mode_btn, accent_god_mode)
 
 	full_health_btn.text = "Full Health (回满生命)"
 	full_health_btn.pressed.connect(_on_full_health_pressed)
-	_setup_button_style(full_health_btn, Color(0.2, 0.9, 0.4))
+	_setup_button_style(full_health_btn, accent_full_health)
 
 	full_energy_btn.text = "Full Energy (加满能量)"
 	full_energy_btn.pressed.connect(_on_full_energy_pressed)
-	_setup_button_style(full_energy_btn, Color(0.9, 0.9, 0.2))
+	_setup_button_style(full_energy_btn, accent_full_energy)
 
 	trigger_ult_btn.text = "Trigger Ultimate (释放大招)"
 	trigger_ult_btn.pressed.connect(_on_trigger_ult_pressed)
-	_setup_button_style(trigger_ult_btn, Color(0.8, 0.2, 1.0))
+	_setup_button_style(trigger_ult_btn, accent_trigger_ultimate)
 
 	add_time_btn.text = "Add Time +10s (增加时间)"
 	add_time_btn.pressed.connect(_on_add_time_pressed)
-	_setup_button_style(add_time_btn, Color(0.2, 0.8, 1.0))
+	_setup_button_style(add_time_btn, accent_add_time)
 
 	skip_wave_btn.text = "Skip Wave (跳过波次)"
 	skip_wave_btn.pressed.connect(_on_skip_wave_pressed)
-	_setup_button_style(skip_wave_btn, Color(0.9, 0.5, 0.1))
+	_setup_button_style(skip_wave_btn, accent_skip_wave)
 
 	trigger_boss_btn.text = "Trigger Boss (开启Boss战)"
 	trigger_boss_btn.pressed.connect(_on_trigger_boss_pressed)
-	_setup_button_style(trigger_boss_btn, Color(1.0, 0.35, 0.35))
+	_setup_button_style(trigger_boss_btn, accent_trigger_boss)
 
 	# Diff buttons
-	_setup_button_style(diff_down_btn, Color(0.5, 0.8, 1.0))
+	_setup_button_style(diff_down_btn, accent_diff_control)
 	diff_down_btn.pressed.connect(_on_diff_down_pressed)
-	_setup_button_style(diff_up_btn, Color(0.5, 0.8, 1.0))
+	_setup_button_style(diff_up_btn, accent_diff_control)
 	diff_up_btn.pressed.connect(_on_diff_up_pressed)
 
 	close_btn.text = "Close Console [F3]"
 	close_btn.pressed.connect(func(): visible = false)
-	_setup_button_style(close_btn, Color(0.6, 0.6, 0.6))
+	_setup_button_style(close_btn, accent_close)
 
 	_update_god_mode_button_text()
 	_update_diff_label()

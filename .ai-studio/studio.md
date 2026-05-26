@@ -48,11 +48,12 @@ Use the smallest useful role set:
 
 1. `project-start`: identify current project state and missing first-version pillars.
 2. `feature-brief`: define a feature in terms of player value and acceptance criteria.
-3. `architecture-check`: ask before changes that alter system boundaries.
-4. `dev-story`: implement the smallest coherent slice.
-5. `content-pass`: add or tune data resources and content tables.
-6. `integration-check`: verify the feature in the main scene and adjacent systems.
-7. `first-version-readiness`: list remaining blockers for a complete first version.
+3. `game-design-analysis`: analyze mechanics, decisions, difficulty, progression, or content quality before implementation.
+4. `architecture-check`: ask before changes that alter system boundaries.
+5. `dev-story`: implement the smallest coherent slice.
+6. `content-pass`: add or tune data resources and content tables.
+7. `integration-check`: verify the feature in the main scene and adjacent systems.
+8. `first-version-readiness`: list remaining blockers for a complete first version.
 
 ## Completion Criteria
 

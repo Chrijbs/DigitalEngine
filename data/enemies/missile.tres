@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="EnemyData" format=3]
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://btembhwl0ccbr"]
 
-[ext_resource type="PackedScene" path="res://scenes/entities/missile.tscn" id="1_o04i4"]
-[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="2_ey3i4"]
+[ext_resource type="PackedScene" uid="uid://cmy1vwerrnyd4" path="res://scenes/entities/missile.tscn" id="1_o04i4"]
+[ext_resource type="Script" uid="uid://daqshxcntqa54" path="res://scripts/data/enemy_data.gd" id="2_ey3i4"]
 
 [resource]
 script = ExtResource("2_ey3i4")
@@ -11,3 +11,7 @@ scene = ExtResource("1_o04i4")
 base_size = Vector2(45, 20)
 base_speed_factor = 1.6
 score_reward = 120
+track_vertical_speed = 250.0
+missile_track_duration = 3.0
+missile_lock_duration = 1.0
+missile_rush_speed = 4.2

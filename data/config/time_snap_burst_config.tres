@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="TimeSnapBurstConfig" format=3 uid="uid://crvoo74ey4tpp"]
+
+[ext_resource type="Script" path="res://scripts/data/time_snap_burst_config.gd" id="1_xaj1f"]
+
+[resource]
+script = ExtResource("1_xaj1f")

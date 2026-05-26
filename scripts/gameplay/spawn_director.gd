@@ -11,17 +11,12 @@ const TIME_SHARD := &"time_shard"
 const BOOST_GATE := &"boost_gate"
 const COIN := &"coin"
 
-# Entity scenes (exported for artist replaceability)
-@export var grunt_scene: PackedScene = preload("res://scenes/entities/grunt.tscn")
-@export var blocker_scene: PackedScene = preload("res://scenes/entities/blocker.tscn")
-@export var rusher_scene: PackedScene = preload("res://scenes/entities/rusher.tscn")
-@export var anchor_scene: PackedScene = preload("res://scenes/entities/anchor.tscn")
-@export var unstable_scene: PackedScene = preload("res://scenes/entities/unstable.tscn")
+# Entity scenes (exported for artist replaceability — catalog-driven)
+@export var enemy_catalog: EnemyCatalog = preload("res://data/enemy_catalog.tres")
+
+# Non-enemy entity scenes
 @export var time_shard_scene: PackedScene = preload("res://scenes/entities/time_shard.tscn")
 @export var boost_gate_scene: PackedScene = preload("res://scenes/entities/boost_gate.tscn")
-@export var sinewave_scene: PackedScene = preload("res://scenes/entities/sinewave.tscn")
-@export var missile_scene: PackedScene = preload("res://scenes/entities/missile.tscn")
-@export var gravity_hole_scene: PackedScene = preload("res://scenes/entities/gravity_hole.tscn")
 @export var coin_scene: PackedScene = preload("res://scenes/entities/coin.tscn")
 
 @export var config: SpawnConfig
@@ -267,25 +262,19 @@ func _spawn_formation_ship(ship_data: Dictionary, play_rect: Rect2) -> void:
 					shape_node.shape.size = enemy_data.base_size
 
 	if entity == null:
-		match subtype:
-			"blocker":
-				entity = blocker_scene.instantiate() as Hazard
-			"rusher":
-				entity = rusher_scene.instantiate() as Hazard
-			"anchor":
-				entity = anchor_scene.instantiate() as Hazard
-			"unstable":
-				entity = unstable_scene.instantiate() as Hazard
-			"sinewave":
-				entity = sinewave_scene.instantiate() as Hazard
-			"missile":
-				entity = missile_scene.instantiate() as Hazard
-			"gravity_hole":
-				entity = gravity_hole_scene.instantiate() as Hazard
-			_:
-				entity = grunt_scene.instantiate() as Hazard
+		# Fallback: try catalog for scene lookup
+		if enemy_catalog != null:
+			var cat_entry := enemy_catalog.find(subtype)
+			if cat_entry and cat_entry.scene:
+				entity = cat_entry.scene.instantiate() as Hazard
+		# Ultimate fallback: default to grunt scene from catalog
+		if entity == null and enemy_catalog != null:
+			var fallback_entry := enemy_catalog.find("grunt")
+			if fallback_entry and fallback_entry.scene:
+				entity = fallback_entry.scene.instantiate() as Hazard
 
-		entity.position = Vector2(spawn_x, base_y)
+		if entity != null:
+			entity.position = Vector2(spawn_x, base_y)
 
 	entity_spawned.emit(entity)
 

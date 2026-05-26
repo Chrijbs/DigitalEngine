@@ -1,0 +1,13 @@
+---
+description: Use local DESIGN.md design-system references for visual direction, UI style, GSAP prototypes, and Godot Theme/StyleBox planning
+alwaysApply: false
+---
+
+# Design.md Style Reference
+
+Use `.codex/skills/design-md-style-reference/SKILL.md` when the user asks for UI inspiration, polished visual direction, style analysis, brand-like design language, GSAP prototype direction, or Godot UI/theme redesign.
+
+Reference library: `.ai-studio/references/design-md/`.
+
+Use references as inspiration. Do not copy a brand wholesale unless explicitly requested and permitted. For Godot, map the style into Theme, StyleBox, reusable widget scenes, exported asset slots, AnimationPlayer/Tween, shaders, and resources. Do not hardcode durable UI styling in GDScript.
+

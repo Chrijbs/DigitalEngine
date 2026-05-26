@@ -11,3 +11,4 @@ scene = ExtResource("1_qyf1q")
 base_size = Vector2(60, 60)
 base_speed_factor = 0.0
 score_reward = 250
+time_locked = true

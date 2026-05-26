@@ -11,6 +11,16 @@ signal loot_collected()
 @export var boss_scene: PackedScene = preload("res://scenes/entities/boss.tscn")
 @export var bullet_scene: PackedScene = preload("res://scenes/entities/boss_bullet.tscn")
 @export var loot_scene: PackedScene = preload("res://scenes/entities/loot_pickup.tscn")
+@export var boss_balance_config: BossBalanceConfig
+
+@export_group("Laser Visuals")
+@export var laser_warning_color := Color(1.0, 0.2, 0.1, 0.45)
+@export var laser_warning_pulse_speed := 30.0
+@export var laser_beam_outer_color := Color(1.0, 0.1, 0.05, 0.85)
+@export var laser_beam_core_color := Color(1.0, 0.9, 0.85, 0.95)
+@export var laser_beam_pulse_speed := 15.0
+@export var laser_beam_mid_thickness_ratio := 0.6
+@export var laser_beam_core_thickness_ratio := 0.22
 
 var boss: Boss
 var loot: LootPickup
@@ -32,14 +42,19 @@ var sweeping_angle_offset: float = 0.0
 var sweeping_direction: float = 1.0
 var _pattern_collection: BossPatternCollection
 
-# Laser attack state variables
+# Laser attack state variables — now multi-band zone system
 var laser_active: bool = false
 var laser_state: int = 0 # 0 = none, 1 = warning, 2 = firing
-var laser_y: float = 0.0
-var laser_timer: float = 0.0
-var _laser_fire_duration: float = 0.8  # set by pattern data
+var laser_warning_timer: float = 0.0
+var laser_fire_timer: float = 0.0
+var _laser_fire_duration: float = 0.8
+var laser_bands: Array = [] # Array[Dictionary]: {y, dir, speed}
+var laser_sweep_speed_base := 60.0
 var last_play_rect: Rect2
-const LASER_THICKNESS: float = 40.0
+
+
+func _get_laser_thickness() -> float:
+	return boss_balance_config.laser_thickness if boss_balance_config != null else 40.0
 
 
 func start_boss_fight(p_stage: int) -> void:
@@ -51,6 +66,7 @@ func start_boss_fight(p_stage: int) -> void:
 	energy_fragment_cooldown = 3.0
 	laser_active = false
 	laser_state = 0
+	laser_bands.clear()
 	sweeping_angle_offset = 0.0
 	sweeping_direction = 1.0
 
@@ -64,7 +80,7 @@ func _spawn_boss() -> void:
 	boss._init_for_stage(stage)
 	boss.defeated.connect(_on_boss_defeated)
 	boss.damaged.connect(_on_boss_damaged)
-	boss.position = Vector2(1850.0, 360.0)
+	boss.position = Vector2(boss_balance_config.boss_spawn_x if boss_balance_config != null else 1850.0, 360.0)
 	entity_container.add_child(boss)
 
 
@@ -74,9 +90,9 @@ func _on_boss_damaged(current_hp: float, _max_hp: float) -> void:
 
 
 func stop_boss_fight() -> void:
-	active = false
 	laser_active = false
 	laser_state = 0
+	laser_bands.clear()
 	if boss != null and is_instance_valid(boss):
 		boss.queue_free()
 		boss = null
@@ -118,12 +134,13 @@ func _update_attacks(delta: float, player_pos: Vector2, play_rect: Rect2) -> voi
 	bullet_cooldown -= delta
 	minion_wave_cooldown -= delta
 
-	var bullet_rate := maxf(0.9 - float(stage) * 0.12, 0.3)
+	var stage_density := 1.0 + float(stage) * 0.4
+	var bullet_rate := maxf(0.9 - float(stage) * 0.12, 0.25) / stage_density
 	if bullet_cooldown <= 0.0:
 		bullet_cooldown = bullet_rate
 		_spawn_bullet_wave(player_pos, play_rect)
 
-	var minion_rate := maxf(6.5 - float(stage) * 0.8, 2.5)
+	var minion_rate := maxf(6.5 - float(stage) * 0.8, 2.0)
 	if minion_wave_cooldown <= 0.0:
 		minion_wave_cooldown = minion_rate
 		_spawn_minion_wave(play_rect)
@@ -153,9 +170,11 @@ func _spawn_pattern(pattern: BossPatternData, player_pos: Vector2, _play_rect: R
 
 
 func _spawn_fan_spread(pattern: BossPatternData) -> void:
+	var mult := 1 + int(float(stage) * 0.5)
+	var count := pattern.bullet_count * mult
 	var base_angle := -PI
-	for i in range(pattern.bullet_count):
-		var angle := base_angle + pattern.spread_angle * (float(i) / float(pattern.bullet_count - 1) - 0.5) if pattern.bullet_count > 1 else base_angle
+	for i in range(count):
+		var angle := base_angle + pattern.spread_angle * (float(i) / float(count - 1) - 0.5) if count > 1 else base_angle
 		var bullet: BossBullet = bullet_scene.instantiate()
 		bullet.position = boss.position + Vector2(-40.0, 0.0)
 		bullet.velocity = Vector2.RIGHT.rotated(angle) * pattern.bullet_speed
@@ -163,12 +182,14 @@ func _spawn_fan_spread(pattern: BossPatternData) -> void:
 
 
 func _spawn_targeted_burst(pattern: BossPatternData, player_pos: Vector2) -> void:
+	var mult := 1 + int(float(stage) * 0.5)
+	var count := pattern.bullet_count * mult
 	var dir_to_player := (player_pos - boss.position).normalized()
 	var base_angle := dir_to_player.angle()
-	for i in range(pattern.bullet_count):
+	for i in range(count):
 		var bullet: BossBullet = bullet_scene.instantiate()
 		bullet.position = boss.position + Vector2(-40.0, 0.0)
-		var angle_offset := 0.08 * (float(i) - float(pattern.bullet_count - 1) * 0.5)
+		var angle_offset := 0.08 * (float(i) - float(count - 1) * 0.5)
 		var angle := base_angle + angle_offset
 		var speed := pattern.bullet_speed * (1.0 + float(i) * 0.1)
 		bullet.velocity = Vector2.RIGHT.rotated(angle) * speed
@@ -176,14 +197,16 @@ func _spawn_targeted_burst(pattern: BossPatternData, player_pos: Vector2) -> voi
 
 
 func _spawn_sweeping_fan(pattern: BossPatternData) -> void:
+	var mult := 1 + int(float(stage) * 0.5)
+	var count := pattern.bullet_count * mult
 	sweeping_angle_offset += pattern.sweep_speed * sweeping_direction
 	if absf(sweeping_angle_offset) > pattern.sweep_arc:
 		sweeping_direction *= -1.0
 		sweeping_angle_offset = clampf(sweeping_angle_offset, -pattern.sweep_arc, pattern.sweep_arc)
 
 	var base_angle := -PI + sweeping_angle_offset
-	for i in range(pattern.bullet_count):
-		var angle := base_angle + pattern.spread_angle * (float(i) / float(pattern.bullet_count - 1) - 0.5) if pattern.bullet_count > 1 else base_angle
+	for i in range(count):
+		var angle := base_angle + pattern.spread_angle * (float(i) / float(count - 1) - 0.5) if count > 1 else base_angle
 		var bullet: BossBullet = bullet_scene.instantiate()
 		bullet.position = boss.position + Vector2(-40.0, 0.0)
 		bullet.velocity = Vector2.RIGHT.rotated(angle) * pattern.bullet_speed
@@ -191,13 +214,22 @@ func _spawn_sweeping_fan(pattern: BossPatternData) -> void:
 
 
 func _spawn_pattern_laser(pattern: BossPatternData) -> void:
-	if boss == null or player == null:
+	if boss == null:
 		return
 	laser_active = true
 	laser_state = 1
-	laser_timer = pattern.laser_warning_duration
+	laser_warning_timer = pattern.laser_warning_duration
 	_laser_fire_duration = pattern.laser_fire_duration
-	laser_y = player.position.y
+	laser_bands.clear()
+
+	var band_count := stage + 1 # 1 → 2, 2 → 3, 3 → 4
+	var play_h := last_play_rect.size.y if last_play_rect.size.y > 0 else 620.0
+	var margin := 80.0
+	for i in range(band_count):
+		var y := randf_range(last_play_rect.position.y + margin, last_play_rect.end.y - margin)
+		var dir := 1.0 if i % 2 == 0 else -1.0
+		var speed := laser_sweep_speed_base + float(stage) * 25.0
+		laser_bands.append({"y": y, "dir": dir, "speed": speed})
 
 	if fx_controller != null:
 		fx_controller.add_floaty_text("!", boss.position + Vector2(-60.0, -40.0), Color(1.0, 0.2, 0.1))
@@ -206,25 +238,42 @@ func _spawn_pattern_laser(pattern: BossPatternData) -> void:
 func _update_laser(delta: float, player_pos: Vector2) -> void:
 	if not laser_active:
 		return
-		
-	laser_timer -= delta
+
 	if laser_state == 1:
 		# Warning phase
-		if laser_timer <= 0.0:
+		laser_warning_timer -= delta
+		if laser_warning_timer <= 0.0:
 			laser_state = 2 # fire!
-			laser_timer = _laser_fire_duration
+			laser_fire_timer = _laser_fire_duration
 			if fx_controller != null:
 				fx_controller.pulse(0.2, 10.0)
 	elif laser_state == 2:
-		# Firing phase - check collision with player
-		if player != null and player.health_component != null and not player.health_component.is_invulnerable():
-			if absf(player_pos.y - laser_y) < (LASER_THICKNESS * 0.5 + player.get_size().y * 0.5):
-				if collision_reward_resolver != null:
-					collision_reward_resolver._hit_hazard(null)
-		
-		if laser_timer <= 0.0:
+		# Firing phase — move bands, check collisions
+		laser_fire_timer -= delta
+		var play_h := last_play_rect.size.y if last_play_rect.size.y > 0 else 620.0
+		var margin := 60.0
+		var top := last_play_rect.position.y + margin
+		var bottom := last_play_rect.end.y - margin
+
+		for band in laser_bands:
+			var b := band as Dictionary
+			b["y"] = b["y"] + b["dir"] * b["speed"] * delta
+			if b["y"] >= bottom:
+				b["y"] = bottom
+				b["dir"] = -1.0
+			elif b["y"] <= top:
+				b["y"] = top
+				b["dir"] = 1.0
+
+			if player != null and player.health_component != null and not player.health_component.is_invulnerable():
+				if absf(player_pos.y - b["y"]) < (_get_laser_thickness() * 0.5 + player.get_size().y * 0.5):
+					if collision_reward_resolver != null:
+						collision_reward_resolver._hit_hazard(null)
+
+		if laser_fire_timer <= 0.0:
 			laser_active = false
 			laser_state = 0
+			laser_bands.clear()
 
 
 func _spawn_minion_wave(_play_rect: Rect2) -> void:
@@ -232,11 +281,13 @@ func _spawn_minion_wave(_play_rect: Rect2) -> void:
 		return
 
 	var count := 2 + int(float(stage) / 2.0)
+	var minion_size := boss_balance_config.minion_size if boss_balance_config != null else Vector2(66.0, 36.0)
+	var minion_speed := boss_balance_config.minion_speed_base if boss_balance_config != null else 0.85
 	for i in range(count):
 		var minion := Hazard.new()
 		minion.subtype = "grunt"
-		minion.size = Vector2(66.0, 36.0)
-		minion.speed_factor = 0.85 + float(stage) * 0.08
+		minion.size = minion_size
+		minion.speed_factor = minion_speed + float(stage) * 0.08
 		minion.position = boss.position + Vector2(-80.0 - float(i) * 60.0, randf_range(-120.0, 120.0))
 		entity_container.add_child(minion)
 
@@ -268,6 +319,7 @@ func _on_boss_defeated() -> void:
 	boss = null
 	laser_active = false
 	laser_state = 0
+	laser_bands.clear()
 	queue_redraw()
 
 	# Mark all boss bullets as dying — they fade out and become harmless
@@ -303,20 +355,19 @@ func _draw() -> void:
 	var start_x := last_play_rect.position.x
 	var end_x := last_play_rect.end.x
 
-	if laser_state == 1:
-		# Warning line: draw a thin dotted or semi-transparent red line
-		var col := Color(1.0, 0.2, 0.1, 0.45 + 0.25 * sin(Time.get_ticks_msec() / 30.0))
-		draw_line(Vector2(start_x, laser_y), Vector2(end_x, laser_y), col, 2.0)
-		draw_line(Vector2(start_x, laser_y - 8.0), Vector2(end_x, laser_y - 8.0), col * 0.5, 1.0)
-		draw_line(Vector2(start_x, laser_y + 8.0), Vector2(end_x, laser_y + 8.0), col * 0.5, 1.0)
-	elif laser_state == 2:
-		# Firing beam: draw a thick glowing laser beam
-		var pulse := 0.85 + 0.15 * sin(Time.get_ticks_msec() / 15.0)
-		var thickness := LASER_THICKNESS * pulse
-		var beam_color := Color(1.0, 0.1, 0.05, 0.85)
-		var core_color := Color(1.0, 0.9, 0.85, 0.95)
-		# Outer beam
-		draw_line(Vector2(start_x, laser_y), Vector2(end_x, laser_y), beam_color, thickness)
-		draw_line(Vector2(start_x, laser_y), Vector2(end_x, laser_y), beam_color * 1.2, thickness * 0.6)
-		# Inner core
-		draw_line(Vector2(start_x, laser_y), Vector2(end_x, laser_y), core_color, thickness * 0.22)
+	for band in laser_bands:
+		var y: float = band["y"]
+		if laser_state == 1:
+			var pulse_alpha := laser_warning_color.a + 0.25 * sin(Time.get_ticks_msec() / laser_warning_pulse_speed)
+			var col := Color(laser_warning_color.r, laser_warning_color.g, laser_warning_color.b, pulse_alpha)
+			draw_line(Vector2(start_x, y), Vector2(end_x, y), col, 2.0)
+			draw_line(Vector2(start_x, y - 8.0), Vector2(end_x, y - 8.0), col * 0.5, 1.0)
+			draw_line(Vector2(start_x, y + 8.0), Vector2(end_x, y + 8.0), col * 0.5, 1.0)
+		elif laser_state == 2:
+			var pulse := 0.85 + 0.15 * sin(Time.get_ticks_msec() / laser_beam_pulse_speed)
+			var thickness := _get_laser_thickness() * pulse
+			var beam_color := laser_beam_outer_color
+			var core_color := laser_beam_core_color
+			draw_line(Vector2(start_x, y), Vector2(end_x, y), beam_color, thickness)
+			draw_line(Vector2(start_x, y), Vector2(end_x, y), beam_color * 1.2, thickness * laser_beam_mid_thickness_ratio)
+			draw_line(Vector2(start_x, y), Vector2(end_x, y), core_color, thickness * laser_beam_core_thickness_ratio)

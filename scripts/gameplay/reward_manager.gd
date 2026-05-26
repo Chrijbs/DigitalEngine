@@ -13,6 +13,8 @@ signal time_backlash_ended()
 @export var config: RunBalanceConfig
 @export var coin_config: CoinConfig
 @export var fever_config: FeverConfig
+@export var graze_energy_config: GrazeEnergyConfig
+@export var run_buff_manager: RunBuffManager
 @export var time_backlash_duration: float = 5.0
 @export var time_backlash_spawn_rate_multiplier: float = 3.0
 
@@ -69,9 +71,11 @@ func update(delta: float, active_mode: int) -> void:
 	if combo_stacks > 0:
 		var drain := delta
 		if active_mode == 0: # SLOW
-			drain *= 1.9
+			var slow_mult := graze_energy_config.combo_drain_slow_mult if graze_energy_config != null else 1.9
+			drain *= slow_mult
 		elif active_mode == 2: # FAST
-			drain *= 0.65
+			var fast_mult := graze_energy_config.combo_drain_fast_mult if graze_energy_config != null else 0.65
+			drain *= fast_mult
 
 		combo_timer -= drain
 		if combo_timer <= 0.0:
@@ -179,7 +183,8 @@ func get_total_score_multiplier(time_throttle: float) -> float:
 			fever_multiplier = fever_config.fever_score_multiplier
 		else:
 			fever_multiplier = 1.25
-	return get_score_multiplier(time_throttle) * get_combo_multiplier() * fever_multiplier
+	var buff_mult := run_buff_manager.mult_score if run_buff_manager != null else 1.0
+	return get_score_multiplier(time_throttle) * get_combo_multiplier() * fever_multiplier * buff_mult
 
 func get_coin_value_multiplier() -> float:
 	var progression_multiplier := run_modifiers.coin_value_multiplier if run_modifiers != null else 1.0

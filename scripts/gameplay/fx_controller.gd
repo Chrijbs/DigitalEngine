@@ -7,6 +7,7 @@ extends Node
 @export var shake_target: Node2D
 @export var time_controller: TimeController
 @export var reward_manager: RewardManager
+@export var fx_config: FXConfig
 
 # Preload visual juice particle scenes
 @export var particles_explosion_scene: PackedScene = preload("res://scenes/effects/particles_explosion.tscn")
@@ -72,8 +73,10 @@ func update(delta: float, fever_active: bool, fast_overdrive_time: float, fast_o
 
 	# Update shockwave
 	if shockwave_active:
-		shockwave_radius += 2400.0 * delta
-		if shockwave_radius >= 1200.0:
+		var speed := fx_config.shockwave_speed if fx_config != null else 2400.0
+		var max_radius := fx_config.shockwave_max_radius if fx_config != null else 1200.0
+		shockwave_radius += speed * delta
+		if shockwave_radius >= max_radius:
 			shockwave_active = false
 
 	# Update screen shake
@@ -89,10 +92,11 @@ func _update_screen_shake(delta: float, fever_active: bool, fast_overdrive_time:
 
 	var overdrive_shake := 0.0
 	if not fever_active and fast_overdrive_time > fast_overdrive_grace:
-		var overdrive_pressure := clampf((fast_overdrive_time - fast_overdrive_grace) / 2.0, 0.0, 1.0)
-		overdrive_shake = overdrive_pressure * 6.8
+		var divisor := fx_config.overdrive_pressure_divisor if fx_config != null else 2.0
+		var overdrive_pressure := clampf((fast_overdrive_time - fast_overdrive_grace) / divisor, 0.0, 1.0)
+		overdrive_shake = overdrive_pressure * (fx_config.overdrive_shake_mult if fx_config != null else 6.8)
 	elif fever_active:
-		overdrive_shake = 4.0
+		overdrive_shake = fx_config.fever_base_shake if fx_config != null else 4.0
 
 	var total_shake := base_shake + overdrive_shake
 	if EffectsManager != null:
@@ -143,6 +147,25 @@ func spawn_explosion(pos: Vector2, color: Color, amount := 20, scale_max := 8.0)
 		p.scale_amount_max = scale_max
 		get_parent().add_child(p)
 
+func spawn_burst_shatter(pos: Vector2) -> void:
+	if particles_explosion_scene == null:
+		return
+	var p = particles_explosion_scene.instantiate() as CPUParticles2D
+	p.position = pos
+	p.color = Color(0.5, 0.85, 1.0)
+	p.amount = 30
+	p.lifetime = 0.35
+	p.spread = 360.0
+	p.initial_velocity_min = 200.0
+	p.initial_velocity_max = 450.0
+	p.damping_min = 160.0
+	p.damping_max = 280.0
+	p.scale_amount_min = 2.0
+	p.scale_amount_max = 6.0
+	p.one_shot = true
+	p.emitting = true
+	get_parent().add_child(p)
+
 func spawn_collect(pos: Vector2) -> void:
 	if particles_collect_scene != null:
 		var p = particles_collect_scene.instantiate() as CPUParticles2D
@@ -180,19 +203,21 @@ func trigger_shockwave(center: Vector2) -> void:
 # ── Time Backlash visuals ──
 func _on_backlash_entered() -> void:
 	backlash_vignette_intensity = 1.0
-	backlash_shake_intensity = 4.0
+	backlash_shake_intensity = fx_config.backlash_decay_rate if fx_config != null else 4.0
 
 func _on_backlash_ended() -> void:
 	backlash_vignette_intensity = 0.0
 	backlash_shake_intensity = 0.0
 
 func _update_backlash_visuals(delta: float) -> void:
+	var backlash_rate := fx_config.backlash_decay_rate if fx_config != null else 4.0
+	var vignette_rate := fx_config.vignette_decay_rate if fx_config != null else 5.0
 	if reward_manager != null and reward_manager.time_backlash_active:
 		backlash_vignette_intensity = 1.0
-		backlash_shake_intensity = 4.0
+		backlash_shake_intensity = backlash_rate
 	else:
-		backlash_vignette_intensity = maxf(0.0, backlash_vignette_intensity - delta * 4.0)
-		backlash_shake_intensity = maxf(0.0, backlash_shake_intensity - delta * 5.0)
+		backlash_vignette_intensity = maxf(0.0, backlash_vignette_intensity - delta * backlash_rate)
+		backlash_shake_intensity = maxf(0.0, backlash_shake_intensity - delta * vignette_rate)
 
 	if backlash_shake_intensity > 0.0 and EffectsManager != null:
 		EffectsManager.extra_shake_amplitude = maxf(
@@ -215,4 +240,5 @@ func _on_snap_ended() -> void:
 
 func _update_snap_visuals(delta: float) -> void:
 	if time_snap_desaturation > 0.0:
-		time_snap_desaturation = maxf(0.0, time_snap_desaturation - delta * 4.0)
+		var snap_rate := fx_config.time_snap_decay_rate if fx_config != null else 4.0
+		time_snap_desaturation = maxf(0.0, time_snap_desaturation - delta * snap_rate)

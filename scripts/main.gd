@@ -16,6 +16,7 @@ const TutorialControllerClass := preload("res://scripts/gameplay/tutorial_contro
 @export var fever_config: FeverConfig
 @export var death_wall_config: DeathWallConfig
 @export var spawn_config: SpawnConfig
+@export var graze_energy_config: GrazeEnergyConfig
 
 # Backing variables initialized in _ready from configs
 var start_time_seconds: float:
@@ -761,14 +762,14 @@ func _process(delta: float) -> void:
 	var world_scale := _get_world_scale()
 	var timer_rate := _get_total_timer_rate()
 	var score_multiplier := _get_total_score_multiplier()
-	var difficulty := minf(1.6, 1.0 + survival_time * difficulty_speed_growth) * _get_skill_enemy_speed_multiplier()
+	var difficulty := minf(1.6, 1.0 + survival_time * difficulty_speed_growth) * _get_skill_enemy_speed_multiplier() # TODO: move 1.6 cap to config
 	var scroll_speed := base_scroll_speed * world_scale * difficulty
 	var normal_scroll_speed := base_scroll_speed * difficulty
 
 	survival_time += gameplay_delta
 	time_left -= gameplay_delta * timer_rate
 	if active_mode == SpeedMode.FAST and combo_stacks > 0:
-		var flow_refund := minf(0.55, float(combo_stacks) * fast_combo_time_refund_per_stack)
+		var flow_refund := minf(0.55, float(combo_stacks) * fast_combo_time_refund_per_stack) # TODO: move 0.55 cap to config
 		time_left = minf(time_left + gameplay_delta * flow_refund, max_time_seconds)
 	score += gameplay_delta * base_score_per_second * score_multiplier * world_scale
 	if not fever_active and fast_overdrive_time > fast_overdrive_grace:

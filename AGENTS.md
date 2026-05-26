@@ -56,6 +56,8 @@ If verification cannot be run, state why and identify the residual risk.
 - Workflows: `.ai-studio/workflows/`
 - Path rules: `.ai-studio/rules/`
 - Templates: `.ai-studio/templates/`
+- Game design analysis skill: `.codex/skills/game-design-analysis/SKILL.md`
+- DESIGN.md style reference skill: `.codex/skills/design-md-style-reference/SKILL.md`
 
 ## Web Prototype Bridge
 

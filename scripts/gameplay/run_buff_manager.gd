@@ -17,6 +17,7 @@ var mult_graze_gain := 1.0
 var mult_coin_value := 1.0
 var mult_slow_penalty := 1.0
 var add_fever_duration := 0.0
+var mult_score := 1.0
 
 
 func reset_run() -> void:
@@ -66,6 +67,7 @@ func _recalc_stats() -> void:
 	mult_coin_value = 1.0
 	mult_slow_penalty = 1.0
 	add_fever_duration = 0.0
+	mult_score = 1.0
 
 	for buff in _active_buffs:
 		mult_speed *= buff.mult_speed
@@ -75,3 +77,4 @@ func _recalc_stats() -> void:
 		mult_coin_value *= buff.mult_coin_value
 		mult_slow_penalty *= buff.mult_slow_penalty
 		add_fever_duration += buff.add_fever_duration
+		mult_score *= buff.mult_score

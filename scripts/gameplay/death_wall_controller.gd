@@ -35,6 +35,7 @@ func _init_configs() -> void:
 		death_wall_contact_grace = config.death_wall_contact_grace
 		death_wall_damage_per_second = config.death_wall_damage_per_second
 		death_wall_start_offset = config.death_wall_start_offset
+		skill_death_wall_speed_max_multiplier = config.skill_death_wall_speed_max_multiplier
 
 func reset(play_rect: Rect2) -> void:
 	death_wall_x = play_rect.position.x - death_wall_start_offset

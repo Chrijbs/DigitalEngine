@@ -5,12 +5,16 @@ extends Node
 @export var time_config: TimeConfig
 @export var fever_config: FeverConfig
 @export var spawn_config: SpawnConfig
+@export var time_snap_burst_config: TimeSnapBurstConfig
 @export var player: Player
 
-# Time Snap exported parameters
-@export var time_snap_duration: float = 0.5
-@export var time_snap_cooldown: float = 8.0
-@export var time_snap_energy_cost_ratio: float = 0.5
+# Time Snap visual shader overlay
+@export var time_snap_freeze_shader: Shader = preload("res://scenes/ui/time_snap_freeze.gdshader")
+
+# Time Snap state (values read from TimeSnapBurstConfig at runtime)
+var time_snap_duration: float = 0.5
+var time_snap_cooldown: float = 8.0
+var time_snap_energy_cost_ratio: float = 0.5
 
 # Timing variables
 var time_left := 60.0
@@ -34,6 +38,8 @@ var time_snap_cooldown_remaining := 0.0
 var time_snap_active := false
 var time_snap_timer := 0.0
 var _time_snap_end_ms: int = 0
+var _time_snap_overlay_rect: ColorRect
+var _time_snap_shader_material: ShaderMaterial
 
 # Configured parameters (read/copied from config resources)
 var start_time_seconds := 60.0
@@ -48,6 +54,26 @@ var base_slow_timer_rate := 2.0
 
 func _ready() -> void:
 	_init_configs()
+	_setup_time_snap_overlay()
+
+func _setup_time_snap_overlay() -> void:
+	if time_snap_freeze_shader == null:
+		return
+	var layer := CanvasLayer.new()
+	layer.layer = 100
+	layer.name = "_TimeSnapOverlay"
+	add_child(layer)
+
+	_time_snap_overlay_rect = ColorRect.new()
+	_time_snap_overlay_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_time_snap_overlay_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_time_snap_shader_material = ShaderMaterial.new()
+	_time_snap_shader_material.shader = time_snap_freeze_shader
+	_time_snap_shader_material.set_shader_parameter("freeze_intensity", 0.0)
+	_time_snap_overlay_rect.material = _time_snap_shader_material
+	_time_snap_overlay_rect.visible = false
+	layer.add_child(_time_snap_overlay_rect)
+
 
 func _init_configs() -> void:
 	if time_config != null:
@@ -59,6 +85,11 @@ func _init_configs() -> void:
 		base_start_time_seconds = time_config.start_time_seconds
 		base_max_time_seconds = time_config.max_time_seconds
 		base_slow_timer_rate = time_config.slow_timer_rate
+	
+	if time_snap_burst_config != null:
+		time_snap_duration = time_snap_burst_config.time_snap_duration
+		time_snap_cooldown = time_snap_burst_config.time_snap_cooldown
+		time_snap_energy_cost_ratio = time_snap_burst_config.time_snap_energy_cost_ratio
 
 func apply_run_modifiers(modifiers) -> void:
 	run_modifiers = modifiers
@@ -99,7 +130,7 @@ func update(delta: float, fever_active: bool) -> void:
 
 func _update_time_throttle(delta: float, fever_active: bool) -> void:
 	var fever_exit_throttle := 0.0
-	var fast_launch_max_speed := 3.4
+	var fast_launch_max_speed := 1.75
 	var fast_overdrive_threshold := 0.72
 	
 	if fever_config != null:
@@ -117,11 +148,11 @@ func _update_time_throttle(delta: float, fever_active: bool) -> void:
 	var slow_pressed := Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
 
 	# Fetch parameters from time_config with safe defaults
-	var fast_launch_acceleration := 3.6
-	var brake_force := 3.4
-	var throttle_coast_drag := 2.6
-	var time_throttle_return_speed := 1.8
-	var brake_forward_drift_speed := 460.0
+	var fast_launch_acceleration := 2.4
+	var brake_force := 5.6
+	var throttle_coast_drag := 2.4
+	var time_throttle_return_speed := 2.2
+	var brake_forward_drift_speed := 400.0
 	
 	if time_config != null:
 		fast_launch_acceleration = time_config.fast_launch_acceleration
@@ -160,8 +191,8 @@ func get_speed_mode() -> int:
 	return 1 # SpeedMode.NORMAL
 
 func get_world_scale() -> float:
-	var fast_world_scale := 1.75
-	var slow_world_scale := 0.42
+	var fast_world_scale := 3.0
+	var slow_world_scale := 0.52
 	if run_balance != null:
 		fast_world_scale = run_balance.fast_world_scale
 		slow_world_scale = run_balance.slow_world_scale
@@ -245,5 +276,16 @@ func try_time_snap() -> void:
 	Engine.time_scale = 0.05
 	time_snap_activated.emit()
 
+	# Fade in freeze shader overlay
+	if _time_snap_overlay_rect != null and _time_snap_shader_material != null:
+		_time_snap_overlay_rect.visible = true
+		var t := create_tween()
+		t.tween_method(_time_snap_shader_material.set_shader_parameter.bind("freeze_intensity"), 0.0, 1.0, 0.1)
+
 func _restore_time_scale() -> void:
 	Engine.time_scale = 1.0
+	# Fade out freeze shader overlay
+	if _time_snap_overlay_rect != null and _time_snap_shader_material != null:
+		var t := create_tween()
+		t.tween_method(_time_snap_shader_material.set_shader_parameter.bind("freeze_intensity"), 1.0, 0.0, 0.2)
+		t.tween_callback(_time_snap_overlay_rect.set.bind("visible", false))

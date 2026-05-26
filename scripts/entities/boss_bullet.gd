@@ -8,6 +8,7 @@ var velocity: Vector2 = Vector2.LEFT * 200.0
 var lifetime: float = 20.0
 var damage: float = 1.0
 @export var radius: float = 8.0
+@export var boss_balance_config: BossBalanceConfig
 
 var hit := false
 var grazed := false
@@ -20,6 +21,12 @@ var fade_timer := 0.3
 
 
 func _ready() -> void:
+	# Apply config values if available, keep hardcoded defaults as fallback
+	if boss_balance_config != null:
+		velocity = Vector2.LEFT * boss_balance_config.bullet_speed
+		lifetime = boss_balance_config.bullet_lifetime
+		damage = boss_balance_config.bullet_damage
+	
 	# Programmatically setup HitboxComponent
 	var hb = HitboxComponent.new()
 	hb.name = "HitboxComponent"
@@ -65,7 +72,8 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 	# Clean up if completely off-screen (left, right, top, bottom)
-	if position.x < -150.0 or position.x > 2100.0 or position.y < -150.0 or position.y > 1200.0:
+	var cleanup_margin := boss_balance_config.bullet_cleanup_margin if boss_balance_config != null else 150.0
+	if position.x < -cleanup_margin or position.x > 2100.0 or position.y < -cleanup_margin or position.y > 1200.0:
 		queue_free()
 
 

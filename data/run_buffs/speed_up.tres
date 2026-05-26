@@ -6,7 +6,7 @@
 script = ExtResource("1_data")
 id = "speed_up"
 display_name = "移动加速"
-description = "移动速度 +8%。"
+description = "移动速度翻倍。"
 weight = 1.0
 max_stacks = 3
-mult_speed = 1.08
+mult_speed = 2.0

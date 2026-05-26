@@ -13,7 +13,6 @@ var base_y := 0.0
 var passed := false
 var hit := false
 var grazed := false
-var tracking := false
 var rush_timer := -1.0
 var rushing := false
 var time_locked := false
@@ -24,6 +23,14 @@ var phase_offset := 0.0
 var missile_track_timer := -1.0
 var missile_lock_timer := -1.0
 var missile_target_y := 0.0
+
+var _track_vertical_speed := 0.0
+var _track_activation_threshold := 0.0
+var _sine_frequency := 3.5
+var _sine_amplitude := 65.0
+var _missile_rush_speed := 4.2
+var _mirror_track_speed := 120.0
+var _mirror_center_y := 360.0
 
 var hit_flash_material: ShaderMaterial
 var hit_flash_timer := 0.0
@@ -43,34 +50,33 @@ func _ready() -> void:
 		hit_flash_material.set_shader_parameter("flash_modifier", 0.0)
 		self.material = hit_flash_material
 
-	# Ensure proper defaults are loaded for runtime if not customized
-	match subtype:
-		"grunt":
-			size = Vector2(66.0, 36.0)
-			speed_factor = 1.0
-		"blocker":
-			size = Vector2(104.0, 62.0)
-			speed_factor = 1.12
-			tracking = true
-		"rusher":
-			size = Vector2(122.0, 22.0)
-			speed_factor = 0.0
-			rush_timer = 0.9 # Extended from 0.42 to give player reaction time
-		"anchor":
-			size = Vector2(82.0, 48.0)
-			speed_factor = 1.0
-			time_locked = true
-		"unstable":
-			size = Vector2(54.0, 54.0)
-			speed_factor = 0.95
-		"sinewave":
-			size = Vector2(76.0, 48.0)
-			speed_factor = 1.0
-		"missile":
-			size = Vector2(90.0, 36.0)
-			speed_factor = 0.0
-			missile_track_timer = 3.0
-			missile_lock_timer = 1.0
+	# Load enemy data from .tres — authoritative source for all behavior parameters
+	if not Engine.is_editor_hint():
+		var data_path := "res://data/enemies/%s.tres" % subtype
+		if ResourceLoader.exists(data_path):
+			var ed := load(data_path) as EnemyData
+			if ed != null:
+				size = ed.base_size
+				speed_factor = ed.base_speed_factor
+				time_locked = ed.time_locked
+				if ed.rush_delay > 0.0:
+					rush_timer = ed.rush_delay
+				if ed.track_vertical_speed > 0.0:
+					_track_vertical_speed = ed.track_vertical_speed
+				if ed.track_activation_threshold > 0.0:
+					_track_activation_threshold = ed.track_activation_threshold
+				if ed.sine_frequency > 0.0:
+					_sine_frequency = ed.sine_frequency
+				if ed.sine_amplitude > 0.0:
+					_sine_amplitude = ed.sine_amplitude
+				if ed.missile_track_duration > 0.0:
+					missile_track_timer = ed.missile_track_duration
+				if ed.missile_lock_duration > 0.0:
+					missile_lock_timer = ed.missile_lock_duration
+				if ed.missile_rush_speed > 0.0:
+					_missile_rush_speed = ed.missile_rush_speed
+				if ed.mirror_track_speed > 0.0:
+					_mirror_track_speed = ed.mirror_track_speed
 
 	# Setup Sprite2D reference for artist-replaceable textures
 	if has_node("VisualRoot/Sprite2D"):
@@ -127,28 +133,32 @@ func update_entity(delta: float, scroll_speed: float, normal_scroll_speed: float
 				rushing = true
 				speed_factor = 2.8
 
-	if subtype == "blocker" and tracking:
-		if position.x > player_pos.x - 30.0:
+	if _track_vertical_speed > 0.0:
+		if position.x > player_pos.x - _track_activation_threshold:
 			var tracking_scale = scroll_speed / normal_scroll_speed if normal_scroll_speed > 0.0 else 1.0
-			position.y = move_toward(position.y, player_pos.y, 85.0 * tracking_scale * delta)
+			position.y = move_toward(position.y, player_pos.y, _track_vertical_speed * tracking_scale * delta)
 
 	if subtype == "sinewave":
 		sin_time += delta
-		position.y = base_y + sin(sin_time * 3.5 + phase_offset) * 65.0
+		position.y = base_y + sin(sin_time * _sine_frequency + phase_offset) * _sine_amplitude
 
 	if subtype == "missile":
 		if missile_track_timer > 0.0:
 			missile_track_timer -= delta
-			position.y = move_toward(position.y, player_pos.y, 250.0 * delta)
+			position.y = move_toward(position.y, player_pos.y, _track_vertical_speed * delta)
 			if missile_track_timer <= 0.0:
 				missile_target_y = position.y
 		elif missile_lock_timer > 0.0:
 			missile_lock_timer -= delta
 			position.y = missile_target_y
 			if missile_lock_timer <= 0.0:
-				speed_factor = 4.2
+				speed_factor = _missile_rush_speed
 		else:
 			position.y = missile_target_y
+
+	if subtype == "mirror_grunt":
+		var mirror_target_y := 2.0 * _mirror_center_y - player_pos.y
+		position.y = move_toward(position.y, mirror_target_y, _mirror_track_speed * delta)
 
 	position.x -= movement_speed * speed_factor * delta
 	queue_redraw()

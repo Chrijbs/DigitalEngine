@@ -23,3 +23,10 @@ extends Resource
 @export var coin_collect_pitch_step := 0.06
 @export var coin_collect_pitch_max := 1.75
 @export var coin_text_color := Color(1.0, 0.86, 0.24)
+
+@export_group("磁铁拉力常数")
+@export var magnet_ultimate_max_speed := 800.0
+@export var magnet_ultimate_range_offset := 400.0
+@export var magnet_ultimate_mult := 12.0
+@export var magnet_regular_max_speed := 450.0
+@export var magnet_regular_mult := 7.0

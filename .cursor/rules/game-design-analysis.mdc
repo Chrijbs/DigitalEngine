@@ -1,0 +1,11 @@
+---
+description: Game design analysis workflow for mechanics, core loops, progression, difficulty, player decisions, and content variety
+alwaysApply: false
+---
+
+# Game Design Analysis
+
+Use `.codex/skills/game-design-analysis/SKILL.md` when the user asks to analyze gameplay, mechanics, core loops, fun, depth, difficulty, progression, player decisions, enemy/wave variety, buffs, modules, or first-version design quality.
+
+Do not modify files unless explicitly asked. Use real design frameworks: MDA, flow/challenge-skill balance, self-determination theory, risk/reward, decision quality, feedback/readability, skill expression, and content variety matrix.
+
