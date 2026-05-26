@@ -277,19 +277,30 @@ func _update_laser(delta: float, player_pos: Vector2) -> void:
 
 
 func _spawn_minion_wave(_play_rect: Rect2) -> void:
-	if entity_container == null or boss == null:
+	if entity_container == null or boss == null or spawn_director == null:
 		return
 
 	var count := 2 + int(float(stage) / 2.0)
 	var minion_size := boss_balance_config.minion_size if boss_balance_config != null else Vector2(66.0, 36.0)
 	var minion_speed := boss_balance_config.minion_speed_base if boss_balance_config != null else 0.85
 	for i in range(count):
-		var minion := Hazard.new()
-		minion.subtype = "grunt"
+		var spawn_pos := boss.position + Vector2(-80.0 - float(i) * 60.0, randf_range(-120.0, 120.0))
+		var minion := spawn_director.create_enemy("grunt", spawn_pos)
+		if minion == null:
+			continue
+		entity_container.add_child(minion)
 		minion.size = minion_size
 		minion.speed_factor = minion_speed + float(stage) * 0.08
-		minion.position = boss.position + Vector2(-80.0 - float(i) * 60.0, randf_range(-120.0, 120.0))
-		entity_container.add_child(minion)
+		_sync_minion_hitbox(minion)
+
+
+func _sync_minion_hitbox(minion: Hazard) -> void:
+	var hb := minion.get_node_or_null("HitboxComponent") as HitboxComponent
+	if hb == null:
+		return
+	var shape_node := hb.get_node_or_null("CollisionShape2D") as CollisionShape2D
+	if shape_node != null and shape_node.shape is RectangleShape2D:
+		(shape_node.shape as RectangleShape2D).size = minion.size
 
 
 func _update_energy_fragments(delta: float, _player_pos: Vector2, play_rect: Rect2) -> void:

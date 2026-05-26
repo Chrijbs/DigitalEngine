@@ -78,10 +78,11 @@ func _ready() -> void:
 				if ed.mirror_track_speed > 0.0:
 					_mirror_track_speed = ed.mirror_track_speed
 
-	# Setup Sprite2D reference for artist-replaceable textures
+	# Scene Sprite2D is the artist-owned visual. The exported texture is only
+	# a fallback for old scenes/data resources that have not filled the sprite.
 	if has_node("VisualRoot/Sprite2D"):
 		_sprite = $"VisualRoot/Sprite2D" as Sprite2D
-		if texture != null:
+		if _sprite.texture == null and texture != null:
 			_sprite.texture = texture
 
 	# Programmatically setup HitboxComponent if not present

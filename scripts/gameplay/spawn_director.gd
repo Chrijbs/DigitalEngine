@@ -239,6 +239,13 @@ func _spawn_formation_ship(ship_data: Dictionary, play_rect: Rect2) -> void:
 	var spawn_offset: float = float(ship_data.get("spawn_offset", 28.0))
 	var spawn_x := play_rect.end.x + spawn_offset + rng.randf_range(-col_jitter, col_jitter)
 
+	var entity := create_enemy(subtype, Vector2(spawn_x, base_y))
+	if entity == null:
+		return
+
+	entity_spawned.emit(entity)
+
+func create_enemy(subtype: String, spawn_position: Vector2) -> Hazard:
 	var entity: Hazard = null
 	var res_path := "res://data/enemies/%s.tres" % subtype
 	var enemy_data: EnemyData = null
@@ -248,18 +255,7 @@ func _spawn_formation_ship(ship_data: Dictionary, play_rect: Rect2) -> void:
 	if enemy_data and enemy_data.scene:
 		entity = enemy_data.scene.instantiate() as Hazard
 		if entity:
-			entity.position = Vector2(spawn_x, base_y)
-			entity.subtype = enemy_data.subtype
-			entity.size = enemy_data.base_size
-			entity.speed_factor = enemy_data.base_speed_factor
-		if enemy_data.texture:
-			entity.texture = enemy_data.texture
-			
-			var hb = entity.get_node_or_null("HitboxComponent") as HitboxComponent
-			if hb:
-				var shape_node = hb.get_node_or_null("CollisionShape2D") as CollisionShape2D
-				if shape_node and shape_node.shape is RectangleShape2D:
-					shape_node.shape.size = enemy_data.base_size
+			_apply_enemy_data(entity, enemy_data)
 
 	if entity == null:
 		# Fallback: try catalog for scene lookup
@@ -267,16 +263,40 @@ func _spawn_formation_ship(ship_data: Dictionary, play_rect: Rect2) -> void:
 			var cat_entry := enemy_catalog.find(subtype)
 			if cat_entry and cat_entry.scene:
 				entity = cat_entry.scene.instantiate() as Hazard
+				if entity != null:
+					_apply_enemy_data(entity, cat_entry)
 		# Ultimate fallback: default to grunt scene from catalog
 		if entity == null and enemy_catalog != null:
 			var fallback_entry := enemy_catalog.find("grunt")
 			if fallback_entry and fallback_entry.scene:
 				entity = fallback_entry.scene.instantiate() as Hazard
+				if entity != null:
+					_apply_enemy_data(entity, fallback_entry)
 
-		if entity != null:
-			entity.position = Vector2(spawn_x, base_y)
+	if entity == null:
+		push_error("SpawnDirector: could not create enemy subtype '%s'. Check data/enemies and enemy_catalog." % subtype)
+		return null
 
-	entity_spawned.emit(entity)
+	entity.position = spawn_position
+	return entity
+
+func _apply_enemy_data(entity: Hazard, enemy_data: EnemyData) -> void:
+	entity.subtype = enemy_data.subtype
+	entity.size = enemy_data.base_size
+	entity.speed_factor = enemy_data.base_speed_factor
+
+	var sprite := entity.get_node_or_null("VisualRoot/Sprite2D") as Sprite2D
+	var scene_has_artist_texture := sprite != null and sprite.texture != null
+	if not scene_has_artist_texture and enemy_data.texture != null:
+		entity.texture = enemy_data.texture
+	if enemy_data.material != null:
+		entity.material = enemy_data.material
+
+	var hb = entity.get_node_or_null("HitboxComponent") as HitboxComponent
+	if hb:
+		var shape_node = hb.get_node_or_null("CollisionShape2D") as CollisionShape2D
+		if shape_node and shape_node.shape is RectangleShape2D:
+			shape_node.shape.size = enemy_data.base_size
 
 func _spawn_formation_pickup(spawn_data: Dictionary, spawn_kind: StringName, play_rect: Rect2) -> void:
 	if backlash_spawn_multiplier > 1.0:

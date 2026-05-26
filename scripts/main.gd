@@ -2,7 +2,6 @@ extends Node2D
 
 enum SpeedMode { SLOW, NORMAL, FAST }
 
-const SAVE_PATH := "user://time_throttle_traverse.cfg"
 const VERTICAL_SLOTS := 6
 const EvolutionManagerScript := preload("res://scripts/gameplay/evolution_manager.gd")
 const RunBuffManagerScript := preload("res://scripts/gameplay/run_buff_manager.gd")
@@ -641,6 +640,9 @@ func _init_configs() -> void:
 	time_shard_edge_bias = spawn_config.time_shard_edge_bias
 
 func _on_entity_spawned(entity: Node2D) -> void:
+	if entity == null:
+		push_error("Main: SpawnDirector emitted a null entity. Check enemy data and scene references.")
+		return
 	entity_container.add_child(entity)
 	if entity.has_signal("collected"):
 		entity.collected.connect(func(): _on_collectible_collected(entity))
@@ -1379,18 +1381,15 @@ func _player_size() -> Vector2:
 	return player.get_size() if player != null else Vector2.ZERO
 
 func _load_best_score() -> void:
-	var config := ConfigFile.new()
-	var err := config.load(SAVE_PATH)
-	if err == OK:
-		best_score = config.get_value("save", "best_score", 0)
 	var progression = _progression()
 	if progression != null:
-		best_score = maxi(best_score, int(progression.best_score))
+		best_score = int(progression.best_score)
 
 func _save_best_score() -> void:
-	var config := ConfigFile.new()
-	config.set_value("save", "best_score", best_score)
-	config.save(SAVE_PATH)
+	var progression = _progression()
+	if progression != null and best_score > int(progression.best_score):
+		progression.best_score = best_score
+		progression.save_state()
 
 func _on_player_hit_received(hitbox: HitboxComponent) -> void:
 	if collision_reward_resolver != null:

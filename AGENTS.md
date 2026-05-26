@@ -10,7 +10,8 @@ Start by reading `.ai-studio/studio.md`, then apply the role, workflow, and path
 - Engine: Godot 4.6
 - Root: `D:/Projects/CAA/DigitalEngine/IndieGame/digital-engine`
 - Godot executable: `D:/Godot/4.6/Godot_v4.6-stable_win64.exe`
-- Main scene: `res://scenes/main.tscn`
+- App entry scene: `res://scenes/ui/meta/title_screen.tscn`
+- Gameplay scene: `res://scenes/main.tscn`
 
 ## Operating Mode
 
