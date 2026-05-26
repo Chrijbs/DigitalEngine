@@ -1,6 +1,6 @@
-[gd_scene format=3 uid="uid://bixgan8xxw2rd"]
+[gd_scene format=3 uid="uid://bctp7hliq286a"]
 
-[ext_resource type="Script" path="res://scripts/ui/auto_particles.gd" id="1_pxlgk"]
+[ext_resource type="Script" path="res://scripts/components/auto_particles.gd" id="1_pxlgk"]
 
 [node name="ParticlesCollect" type="CPUParticles2D" unique_id=960151440]
 emitting = false

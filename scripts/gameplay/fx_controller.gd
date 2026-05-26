@@ -9,9 +9,9 @@ extends Node
 @export var reward_manager: RewardManager
 
 # Preload visual juice particle scenes
-@export var particles_explosion_scene: PackedScene = preload("res://scenes/ui/particles_explosion.tscn")
-@export var particles_collect_scene: PackedScene = preload("res://scenes/ui/particles_collect.tscn")
-@export var particles_graze_scene: PackedScene = preload("res://scenes/ui/particles_graze.tscn")
+@export var particles_explosion_scene: PackedScene = preload("res://scenes/effects/particles_explosion.tscn")
+@export var particles_collect_scene: PackedScene = preload("res://scenes/effects/particles_collect.tscn")
+@export var particles_graze_scene: PackedScene = preload("res://scenes/effects/particles_graze.tscn")
 @export var floaty_text_scene: PackedScene = preload("res://scenes/ui/floaty_text.tscn")
 
 var particles: Array = []

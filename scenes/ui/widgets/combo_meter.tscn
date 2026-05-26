@@ -1,17 +1,15 @@
 [gd_scene format=3 uid="uid://ddan03scj84rh"]
 
-[ext_resource type="Script" uid="uid://27x4lq6txowd" path="res://scripts/ui/widgets/mode_indicator.gd" id="1_usic6"]
+[ext_resource type="Script" uid="uid://sjlrujfpama5" path="res://scripts/ui/widgets/combo_meter.gd" id="1_awesh"]
 
-[node name="ModeIndicator" type="Control" unique_id=1686184869]
+[node name="ComboMeter" type="Control" unique_id=31681315]
 layout_mode = 3
 anchors_preset = 0
-script = ExtResource("1_usic6")
+script = ExtResource("1_awesh")
 
-[node name="SlowIcon" type="TextureRect" parent="." unique_id=989235932]
+[node name="ProgressBar" type="ProgressBar" parent="." unique_id=1717294698]
 layout_mode = 0
+rotation = -1.5707964
 
-[node name="NormalIcon" type="TextureRect" parent="." unique_id=631604971]
-layout_mode = 0
-
-[node name="FastIcon" type="TextureRect" parent="." unique_id=1914857427]
+[node name="Label" type="Label" parent="." unique_id=1012560033]
 layout_mode = 0
