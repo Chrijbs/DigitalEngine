@@ -16,6 +16,8 @@ signal time_backlash_ended()
 @export var time_backlash_duration: float = 5.0
 @export var time_backlash_spawn_rate_multiplier: float = 3.0
 
+const RunModifiersClass := preload("res://scripts/meta/run_modifiers.gd")
+
 var score := 0.0:
 	set(value):
 		score = value
@@ -49,7 +51,7 @@ var fever_active := false:
 var fever_elapsed := 0.0
 var time_backlash_active := false
 var time_backlash_timer := 0.0
-var run_modifiers = null
+var run_modifiers: RunModifiers = null
 
 func reset() -> void:
 	score = 0.0
@@ -109,14 +111,19 @@ func break_combo() -> void:
 func register_graze(is_slow: bool, is_fast: bool) -> void:
 	if is_slow:
 		add_combo(1)
-	score += (300.0 if is_slow else 190.0) * get_total_score_multiplier(1.0 if is_fast else (0.0 if not is_slow else -1.0))
+	var graze_score := config.graze_score_slow if config != null else 300.0
+	if not is_slow:
+		graze_score = config.graze_score_normal if config != null else 190.0
+	score += graze_score * get_total_score_multiplier(1.0 if is_fast else (0.0 if not is_slow else -1.0))
 
 func register_time_shard_collected(time_throttle: float) -> void:
-	score += 260.0 * get_total_score_multiplier(time_throttle)
+	var shard_score := config.time_shard_score if config != null else 260.0
+	score += shard_score * get_total_score_multiplier(time_throttle)
 	add_combo(1)
 
 func register_boost_gate_collected(time_throttle: float) -> void:
-	score += 500.0 * get_total_score_multiplier(time_throttle)
+	var gate_score := config.boost_gate_score if config != null else 500.0
+	score += gate_score * get_total_score_multiplier(time_throttle)
 	add_combo(2)
 
 func register_coin_collected(coin_value: int, time_throttle: float) -> void:
@@ -142,7 +149,8 @@ func register_near_miss(is_fast: bool) -> void:
 		add_combo(1)
 
 func register_hazard_hit() -> void:
-	score = maxf(score - 120.0, 0.0)
+	var penalty := config.hazard_hit_penalty if config != null else 120.0
+	score = maxf(score - penalty, 0.0)
 	break_combo()
 
 func get_combo_multiplier() -> float:
@@ -174,13 +182,9 @@ func get_total_score_multiplier(time_throttle: float) -> float:
 	return get_score_multiplier(time_throttle) * get_combo_multiplier() * fever_multiplier
 
 func get_coin_value_multiplier() -> float:
-	var progression_multiplier := 1.0
-	if run_modifiers != null and "coin_value_multiplier" in run_modifiers:
-		progression_multiplier = float(run_modifiers.coin_value_multiplier)
+	var progression_multiplier := run_modifiers.coin_value_multiplier if run_modifiers != null else 1.0
 		
-	var fever_bonus := 0.0
-	if run_modifiers != null and "fever_coin_multiplier_add" in run_modifiers:
-		fever_bonus = float(run_modifiers.fever_coin_multiplier_add)
+	var fever_bonus := run_modifiers.fever_coin_multiplier_add if run_modifiers != null else 0.0
 		
 	var fever_base := 2.0
 	if fever_config != null:
@@ -193,14 +197,14 @@ func _get_fever_min_duration() -> float:
 	var base := 3.0
 	if fever_config != null:
 		base = fever_config.fever_min_duration
-	var bonus := float(run_modifiers.fever_min_duration_add) if run_modifiers != null and "fever_min_duration_add" in run_modifiers else 0.0
+	var bonus := run_modifiers.fever_min_duration_add if run_modifiers != null else 0.0
 	return maxf(0.0, base + bonus)
 
 func _get_fever_exit_combo_stacks() -> int:
 	var base := 10
 	if fever_config != null:
 		base = fever_config.fever_exit_combo_stacks
-	var tolerance := int(run_modifiers.fever_exit_combo_tolerance_add) if run_modifiers != null and "fever_exit_combo_tolerance_add" in run_modifiers else 0
+	var tolerance := run_modifiers.fever_exit_combo_tolerance_add if run_modifiers != null else 0
 	return maxi(0, base - tolerance)
 
 func trigger_time_backlash() -> void:

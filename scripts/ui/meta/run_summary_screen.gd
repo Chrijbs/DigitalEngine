@@ -41,20 +41,6 @@ func set_result(score: int, best_score: int, earned_currency: int, total_currenc
 	show()
 	restart_button.grab_focus()
 
-func _input(event: InputEvent) -> void:
-	if not visible:
-		return
-	if event is InputEventMouseButton:
-		var mouse_event := event as InputEventMouseButton
-		if mouse_event.button_index != MOUSE_BUTTON_LEFT or not mouse_event.pressed:
-			return
-		if restart_button.get_global_rect().has_point(mouse_event.position):
-			get_viewport().set_input_as_handled()
-			_on_restart_pressed()
-		elif meta_button.get_global_rect().has_point(mouse_event.position):
-			get_viewport().set_input_as_handled()
-			_on_meta_pressed()
-
 func _on_restart_pressed() -> void:
 	restart_requested.emit()
 

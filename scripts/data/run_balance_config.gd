@@ -26,6 +26,13 @@ extends Resource
 @export var fast_combo_time_refund_per_stack := 0.045
 @export var perfect_column_time_bonus := 0.22
 
+@export_group("奖励分数")
+@export var graze_score_slow := 300.0
+@export var graze_score_normal := 190.0
+@export var time_shard_score := 260.0
+@export var boost_gate_score := 500.0
+@export var hazard_hit_penalty := 120.0
+
 @export_group("得分")
 @export var base_score_per_second := 28.0
 

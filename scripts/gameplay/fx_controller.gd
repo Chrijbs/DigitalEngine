@@ -108,6 +108,12 @@ func play_collect_sound(pitch_scale: float = 1.0) -> void:
 		collect_sound.pitch_scale = pitch_scale
 		_play_sound(collect_sound)
 
+func play_coin_collect_sound(pitch_base: float, pitch_step: float, pitch_max: float) -> void:
+	coin_collect_pitch_steps += 1
+	coin_collect_pitch_timer = 0.35
+	var pitch := minf(pitch_max, pitch_base + float(coin_collect_pitch_steps) * pitch_step)
+	play_collect_sound(pitch)
+
 func play_hit_sound(pitch_scale: float = 1.0) -> void:
 	if hit_sound != null:
 		hit_sound.pitch_scale = pitch_scale

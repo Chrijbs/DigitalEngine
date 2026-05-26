@@ -28,4 +28,6 @@ func _process(_delta: float) -> void:
 		tint = energy_mid_color
 	else:
 		tint = energy_full_color
-	_progress.get_theme_stylebox("fill").modulate_color = tint if _progress.get_theme_stylebox("fill") else null
+	var fill_sb := _progress.get_theme_stylebox("fill")
+	if fill_sb:
+		fill_sb.modulate_color = tint

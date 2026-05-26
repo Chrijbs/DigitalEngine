@@ -229,7 +229,8 @@ func _collect_entity(entity: Node2D) -> void:
 			
 	elif entity is BoostGate:
 		if time_controller != null:
-			time_controller.time_left = minf(time_controller.time_left + 1.8, max_time_seconds)
+			var bonus_secs := run_balance.boost_gate_bonus_seconds if run_balance != null else 1.8
+			time_controller.time_left = minf(time_controller.time_left + bonus_secs, max_time_seconds)
 		if reward_manager != null:
 			reward_manager.register_boost_gate_collected(time_throttle)
 		if player != null:
@@ -249,15 +250,12 @@ func _collect_entity(entity: Node2D) -> void:
 			reward_manager.register_coin_collected(collected_value, time_throttle)
 		
 		if fx_controller != null:
-			fx_controller.coin_collect_pitch_steps += 1
-			fx_controller.coin_collect_pitch_timer = 0.35
+			var pitch_base := coin_config.coin_collect_pitch_base if coin_config != null else 0.9
+			var pitch_step := coin_config.coin_collect_pitch_step if coin_config != null else 0.055
 			var pitch_max := coin_config.coin_collect_pitch_max if coin_config != null else 1.75
-			var pitch_base := coin_config.coin_collect_pitch_base if coin_config != null else 1.0
-			var pitch_step := coin_config.coin_collect_pitch_step if coin_config != null else 0.06
-			var pitch := minf(pitch_max, pitch_base + float(fx_controller.coin_collect_pitch_steps) * pitch_step)
+			fx_controller.play_coin_collect_sound(pitch_base, pitch_step, pitch_max)
 			
 			fx_controller.add_floaty_text("+%d" % collected_value, entity.position, coin_text_color)
-			fx_controller.play_collect_sound(pitch)
 			fx_controller.spawn_collect(entity.position)
 
 func _trigger_graze(entity: Node2D, at_position: Vector2) -> void:

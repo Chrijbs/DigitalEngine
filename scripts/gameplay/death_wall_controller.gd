@@ -14,13 +14,14 @@ var death_wall_contact_time := 0.0
 var rng := RandomNumberGenerator.new()
 
 # Config parameters cached from config resource
-var death_wall_slow_advance_speed := 16.0
-var death_wall_normal_advance_speed := 46.0
-var death_wall_fast_retreat_speed := 210.0
-var death_wall_contact_grace := 0.22
-var death_wall_damage_per_second := 14.0
-var death_wall_start_offset := 340.0
+var death_wall_slow_advance_speed := 72.0
+var death_wall_normal_advance_speed := 10.0
+var death_wall_fast_retreat_speed := 175.0
+var death_wall_contact_grace := 0.85
+var death_wall_damage_per_second := 3.0
+var death_wall_start_offset := 110.0
 var skill_death_wall_speed_max_multiplier := 1.75
+var _initialized := false
 
 func _ready() -> void:
 	rng.randomize()
@@ -38,6 +39,7 @@ func _init_configs() -> void:
 func reset(play_rect: Rect2) -> void:
 	death_wall_x = play_rect.position.x - death_wall_start_offset
 	death_wall_contact_time = 0.0
+	_initialized = true
 
 func update(
 	delta: float,
@@ -51,7 +53,8 @@ func update(
 	is_near_death_grace: bool,
 	skill_difficulty_level: int
 ) -> void:
-	if death_wall_x == -100.0:
+	if not _initialized:
+		_initialized = true
 		death_wall_x = play_rect.position.x - death_wall_start_offset
 
 	var wall_pressure := get_skill_death_wall_speed_multiplier(skill_difficulty_level)

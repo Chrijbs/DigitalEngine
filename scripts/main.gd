@@ -4,7 +4,7 @@ enum SpeedMode { SLOW, NORMAL, FAST }
 
 const SAVE_PATH := "user://time_throttle_traverse.cfg"
 const VERTICAL_SLOTS := 6
-const BossControllerScript := preload("res://scripts/gameplay/boss_controller.gd")
+const EvolutionManagerScript := preload("res://scripts/gameplay/evolution_manager.gd")
 const RunBuffManagerScript := preload("res://scripts/gameplay/run_buff_manager.gd")
 const VisualDirectorScript := preload("res://scripts/gameplay/visual_director.gd")
 const TutorialControllerClass := preload("res://scripts/gameplay/tutorial_controller.gd")
@@ -283,16 +283,36 @@ var death_wall_contact_time: float:
 	get: return death_wall_controller.death_wall_contact_time if death_wall_controller != null else 0.0
 	set(value): if death_wall_controller != null: death_wall_controller.death_wall_contact_time = value
 
-var evolution_pending := false
-var evolution_screen_active := false
-var boss_fight_active := false
-var boss_entrance_phase := false
-var evolution_stage := 0
-var skill_difficulty_level := 0
-var next_evolution_score := 100000.0
-var evolution_choices: Array = []
-var available_equipment: Array = []
-var selected_equipment: Array = []
+var evolution_pending: bool:
+	get: return evolution_manager.evolution_pending if evolution_manager else false
+	set(value): if evolution_manager: evolution_manager.evolution_pending = value
+var evolution_screen_active: bool:
+	get: return evolution_manager.evolution_screen_active if evolution_manager else false
+	set(value): if evolution_manager: evolution_manager.evolution_screen_active = value
+var boss_fight_active: bool:
+	get: return evolution_manager.boss_fight_active if evolution_manager else false
+	set(value): if evolution_manager: evolution_manager.boss_fight_active = value
+var boss_entrance_phase: bool:
+	get: return evolution_manager.boss_entrance_phase if evolution_manager else false
+	set(value): if evolution_manager: evolution_manager.boss_entrance_phase = value
+var evolution_stage: int:
+	get: return evolution_manager.evolution_stage if evolution_manager else 0
+	set(value): if evolution_manager: evolution_manager.evolution_stage = value
+var skill_difficulty_level: int:
+	get: return evolution_manager.skill_difficulty_level if evolution_manager else 0
+	set(value): if evolution_manager: evolution_manager.skill_difficulty_level = value
+var next_evolution_score: float:
+	get: return evolution_manager.next_evolution_score if evolution_manager else 100000.0
+	set(value): if evolution_manager: evolution_manager.next_evolution_score = value
+var evolution_choices: Array:
+	get: return evolution_manager.evolution_choices if evolution_manager else []
+	set(value): if evolution_manager: evolution_manager.evolution_choices = value
+var available_equipment: Array:
+	get: return evolution_manager.available_equipment if evolution_manager else []
+	set(value): if evolution_manager: evolution_manager.available_equipment = value
+var selected_equipment: Array:
+	get: return evolution_manager.selected_equipment if evolution_manager else []
+	set(value): if evolution_manager: evolution_manager.selected_equipment = value
 var run_modifiers
 var earned_currency_this_run: int:
 	get: return reward_manager.run_coins_collected if reward_manager != null else 0
@@ -343,7 +363,7 @@ var run_buff_manager: RunBuffManager
 
 var visual_director: RefCounted
 
-var boss_controller: BossController
+var evolution_manager: EvolutionManager
 
 @onready var default_font: Font = hud.time_label.get_theme_font(&"font")
 
@@ -460,18 +480,17 @@ func _ready() -> void:
 		collision_reward_resolver.interaction_manager = interaction_manager
 
 
-	boss_controller = BossControllerScript.new()
-	boss_controller.entity_container = entity_container
-	boss_controller.player = player
-	boss_controller.fx_controller = fx_controller
-	boss_controller.spawn_director = spawn_director
-	boss_controller.reward_manager = reward_manager
-	boss_controller.time_controller = time_controller
-	boss_controller.collision_reward_resolver = collision_reward_resolver
-	boss_controller.loot_collected.connect(_on_loot_collected)
-	add_child(boss_controller)
+	evolution_manager = EvolutionManagerScript.new()
+	evolution_manager.name = "EvolutionManager"
+	evolution_manager.run_balance = run_balance
+	add_child(evolution_manager)
+	evolution_manager.loot_collected.connect(_on_loot_collected)
+	evolution_manager.configure(
+		spawn_director, time_controller, player, reward_manager,
+		hud, fx_controller, entity_container, collision_reward_resolver
+	)
 	if collision_reward_resolver != null:
-		collision_reward_resolver.boss_controller = boss_controller
+		collision_reward_resolver.boss_controller = evolution_manager.boss_controller
 
 	visual_director = VisualDirectorScript.new()
 	_configure_visual_director()
@@ -674,7 +693,7 @@ func _process(delta: float) -> void:
 	# Handle Near-Death Grace desaturation overlay and countdown
 	var gameplay_delta := delta
 	# Boss fight mode — skip normal gameplay systems
-	if boss_controller != null and boss_controller.active:
+	if evolution_manager.boss_controller != null and evolution_manager.boss_controller.active:
 		invulnerable_time = maxf(invulnerable_time - gameplay_delta, 0.0)
 		hit_flash_time = maxf(hit_flash_time - gameplay_delta, 0.0)
 		rescue_flash_time = maxf(rescue_flash_time - gameplay_delta, 0.0)
@@ -684,7 +703,7 @@ func _process(delta: float) -> void:
 			time_controller.update(gameplay_delta, fever_active)
 		var speed_mode := _get_speed_mode()
 		_update_player(gameplay_delta)
-		boss_controller.update(gameplay_delta, player_position, fever_active, speed_mode, _play_rect())
+		evolution_manager.boss_controller.update(gameplay_delta, player_position, fever_active, speed_mode, _play_rect())
 		
 		# Update active entities (minions, coins, shards) so they move and clean up
 		survival_time += gameplay_delta
@@ -804,7 +823,7 @@ func _process(delta: float) -> void:
 		queue_redraw()
 		return
 
-	_check_evolution()
+	evolution_manager._check_evolution(score, tutorial_active, fever_active)
 
 	if time_left <= 0.0:
 		_end_run()
@@ -913,8 +932,8 @@ func _reset_run(show_tutorial := false) -> void:
 		EffectsManager.reset_effects()
 
 	boss_fight_active = false
-	if boss_controller != null:
-		boss_controller.stop_boss_fight()
+	if evolution_manager != null:
+		evolution_manager.reset()
 
 	for child in entity_container.get_children():
 		child.queue_free()
@@ -960,6 +979,8 @@ func _reset_run(show_tutorial := false) -> void:
 		collision_reward_resolver.reset()
 	next_evolution_score = evolution_score_step
 	available_equipment = _load_run_buffs_pool()
+	if evolution_manager != null:
+		evolution_manager.reset_run_buffs(available_equipment)
 	selected_equipment.clear()
 	time_shard_magnet_range = base_time_shard_magnet_range + run_modifiers.time_shard_magnet_add
 	graze_gain_scale = run_modifiers.graze_gain_multiplier
@@ -1111,16 +1132,8 @@ func _on_summary_restart_requested() -> void:
 		hud.tutorial_screen.hide()
 
 func _on_loot_collected() -> void:
-	boss_fight_active = false
-	evolution_screen_active = true
-	evolution_choices = _roll_evolution_choices()
-	if EffectsManager != null:
-		EffectsManager.reset_effects()
-	if fx_controller != null:
-		fx_controller.shake_time = 0.0
-		fx_controller.shake_strength = 0.0
-		fx_controller.backlash_shake_intensity = 0.0
-		fx_controller.backlash_vignette_intensity = 0.0
+	# EvolutionManager handles all state internally; main.gd just needs to react
+	pass
 
 func _on_summary_meta_requested() -> void:
 	_reset_run(false)
@@ -1275,105 +1288,26 @@ func _update_entities(delta: float, scroll_speed: float, normal_scroll_speed: fl
 					collision_reward_resolver.score_hazard_pass(hazard, skill_difficulty_level)
 
 func _check_evolution() -> void:
-	if tutorial_active:
-		return
-	if evolution_pending:
-		return
-	if evolution_stage >= evolution_max_stages:
-		return
-	if available_equipment.is_empty():
-		return
-	if score < next_evolution_score:
-		return
-
-	evolution_pending = true
-	boss_entrance_phase = true
-	preparation_active = false
-	tutorial_active = false
-	if spawn_director != null:
-		spawn_director.clear_queues()
-
-	# End fever if active, so the speed override doesn't persist through boss fight
-	if fever_active:
-		fever_active = false
+	if evolution_manager:
+		evolution_manager._check_evolution(score, tutorial_active, fever_active)
 
 func _start_boss_fight() -> void:
-	boss_entrance_phase = false
-	boss_fight_active = true
-	if boss_controller != null:
-		boss_controller.start_boss_fight(evolution_stage)
-
-	# Reset time throttle and speed mode when boss fight starts
-	fever_active = false
-	if time_controller != null:
-		time_controller.time_throttle = 0.0
-		time_controller.throttle_velocity = 0.0
-		time_controller.fast_overdrive_time = 0.0
-	active_mode = SpeedMode.NORMAL
-	if player != null:
-		player.time_throttle = 0.0
-		player.active_mode = 1
-		player.fever_active = false
-		player.fast_overdrive_time = 0.0
-
-	if hud != null and boss_controller != null and boss_controller.boss != null:
-		hud.show_boss_health(true, boss_controller.boss.get_max_hp())
+	if evolution_manager:
+		evolution_manager._start_boss_fight()
 
 func _roll_evolution_choices() -> Array:
-	var pool := available_equipment.duplicate()
-	pool.shuffle()
-	var count := mini(3, pool.size())
-	var choices: Array = []
-	for i in range(count):
-		var buff: RunBuffData = pool[i]
-		var display_item := {
-			"id": buff.id,
-			"name": "%d %s" % [i + 1, buff.display_name],
-			"desc": buff.description,
-			"resource": buff
-		}
-		choices.append(display_item)
-	return choices
+	if evolution_manager:
+		return evolution_manager._roll_evolution_choices()
+	return []
 
 func _apply_equipment_choice(index: int) -> void:
-	var chosen: Dictionary = evolution_choices[index]
-	var choice_id := String(chosen["id"])
-	var buff_data: RunBuffData = chosen.get("resource")
-	
-	if buff_data != null and run_buff_manager != null:
-		run_buff_manager.add_buff(buff_data)
-
-	var current_stacks := 0
-	if run_buff_manager != null:
-		current_stacks = run_buff_manager._buff_stacks.get(choice_id, 0)
-
-	if buff_data != null and (buff_data.max_stacks <= 0 or current_stacks >= buff_data.max_stacks):
-		for i in range(available_equipment.size() - 1, -1, -1):
-			if available_equipment[i].id == choice_id:
-				available_equipment.remove_at(i)
-				break
-
-	var chosen_name := String(chosen["name"])
-	evolution_stage += 1
-	skill_difficulty_level = evolution_stage
-	if collision_reward_resolver != null:
-		collision_reward_resolver.skill_difficulty_level = skill_difficulty_level
-	next_evolution_score += evolution_score_step
-	evolution_pending = false
-	evolution_screen_active = false
-	selected_equipment.append(choice_id)
-	var enemy_speed_percent := int(round((_get_skill_enemy_speed_multiplier() - 1.0) * 100.0))
-	var wall_speed_percent := 0
-	if death_wall_controller != null:
-		wall_speed_percent = int(round((death_wall_controller.get_skill_death_wall_speed_multiplier(skill_difficulty_level) - 1.0) * 100.0))
-	var timer_rate_percent := int(round((_get_skill_timer_rate_multiplier() - 1.0) * 100.0))
-	if fx_controller != null:
-		fx_controller.add_floaty_text(chosen_name, player_position, Color(1.0, 0.86, 0.55))
-		fx_controller.add_floaty_text("威胁升级：敌速 +%d%% / 墙速 +%d%% / 计时 +%d%%" % [enemy_speed_percent, wall_speed_percent, timer_rate_percent], player_position + Vector2(0.0, 28.0), Color(1.0, 0.34, 0.22))
+	if evolution_manager:
+		evolution_manager.apply_evolution_choice(index, run_buff_manager,
+			func(): return _get_skill_enemy_speed_multiplier(),
+			func(): return death_wall_controller.get_skill_death_wall_speed_multiplier(skill_difficulty_level) if death_wall_controller else 1.0,
+			func(): return _get_skill_timer_rate_multiplier())
 
 func _apply_evolution_choice(index: int) -> void:
-	if index < 0 or index >= evolution_choices.size():
-		return
 	_apply_equipment_choice(index)
 
 func _update_ui() -> void:
@@ -1495,30 +1429,5 @@ func _select_next_formation() -> void:
 		spawn_director._select_next_formation(survival_time, skill_difficulty_level, fever_active)
 
 func _trigger_boss_fight() -> void:
-	if not boss_fight_active:
-		if spawn_director != null:
-			spawn_director.clear_queues()
-		for child in entity_container.get_children():
-			child.queue_free()
-		evolution_pending = true
-		boss_fight_active = true
-		preparation_active = false
-		tutorial_active = false
-		paused = false
-		if boss_controller != null:
-			boss_controller.start_boss_fight(evolution_stage)
-
-		# Reset time throttle and speed mode when boss fight starts
-		fever_active = false
-		if time_controller != null:
-			time_controller.time_throttle = 0.0
-			time_controller.throttle_velocity = 0.0
-			time_controller.fast_overdrive_time = 0.0
-		active_mode = SpeedMode.NORMAL
-		if player != null:
-			player.time_throttle = 0.0
-			player.active_mode = 1
-			player.fast_overdrive_time = 0.0
-
-		if hud != null and boss_controller != null and boss_controller.boss != null:
-			hud.show_boss_health(true, boss_controller.boss.get_max_hp())
+	if evolution_manager != null:
+		evolution_manager.trigger_boss_fight()

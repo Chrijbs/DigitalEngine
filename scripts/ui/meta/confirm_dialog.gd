@@ -15,9 +15,8 @@ signal cancelled()
 			message_label.text = value
 
 func _ready() -> void:
-	if dialog_message.is_empty():
-		dialog_message = "Start a new game?\n(Current save will be overwritten)"
-	message_label.text = dialog_message
+	if not dialog_message.is_empty():
+		message_label.text = dialog_message
 	confirm_button.pressed.connect(func() -> void: confirmed.emit())
 	cancel_button.pressed.connect(func() -> void: cancelled.emit())
 	confirm_button.grab_focus()

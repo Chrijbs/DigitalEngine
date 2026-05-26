@@ -77,7 +77,7 @@ func _add_branch_heading(text: String) -> void:
 
 func _add_module_button(module: Resource, progression) -> void:
 	var module_id := String(module.get("id"))
-	var parent_id := String(module.get("parent_id"))
+	var _parent_id := String(module.get("parent_id"))
 	var level := int(module.get("level"))
 	var unlocked := bool(progression.call("has_module", module_id))
 
@@ -91,12 +91,7 @@ func _add_module_button(module: Resource, progression) -> void:
 			if prereq_module != null:
 				prereq_text = " 需要 [%s]" % String(prereq_module.get("display_name"))
 
-	var prev_level_owned := true
-	if level > 1:
-		prev_level_owned = false
-		for m in progression.modules:
-			if String(m.get("parent_id")) == parent_id and int(m.get("level")) == level - 1:
-				prev_level_owned = bool(progression.call("has_module", String(m.get("id"))))
+	var prev_level_owned := bool(progression.call("is_prev_level_owned", module))
 
 	var affordable := int(progression.currency) >= int(module.get("cost"))
 

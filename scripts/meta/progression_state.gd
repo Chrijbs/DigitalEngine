@@ -140,6 +140,18 @@ func get_run_buff_by_id(id: String) -> Resource:
 func get_run_buffs_pool() -> Array[Resource]:
 	return run_buffs.duplicate()
 
+func is_prev_level_owned(module: Resource) -> bool:
+	if module == null:
+		return false
+	var level := int(module.get("level"))
+	if level <= 1:
+		return true
+	var parent_id := String(module.get("parent_id"))
+	for m in modules:
+		if String(m.get("parent_id")) == parent_id and int(m.get("level")) == level - 1:
+			return has_module(String(m.get("id")))
+	return false
+
 func get_equipped_modules() -> Array[Resource]:
 	var result: Array[Resource] = []
 	for module_id in equipped_module_ids:

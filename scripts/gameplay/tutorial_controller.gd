@@ -41,7 +41,7 @@ var _hints: Array[String] = [
 	"减速：按住鼠标右键进入 SLOW。只有减速状态可以收集蓝色时间碎片。",
 	"Time Snap：能量过半时按 Q，短暂冻结全场，用来躲过密集阵列或调整位置。",
 	"Time Burst：能量满时按 E，清理全屏危险并恢复生命，适合用来救场。",
-	"濒死复活：生命归零后会进入短暂濒死模式。立刻收集时间碎片或成功擦边敌人，可以把自己拉回来。",
+	"濒死复活：生命归零后会进入短暂濒死模式。立刻释放E大招或成功擦边敌人，可以把自己拉回来。",
 	"",
 ]
 
@@ -64,7 +64,7 @@ func get_hint() -> String:
 func get_min_energy_ratio() -> float:
 	match current_stage:
 		TutorialStage.TIME_SNAP:
-			return 0.55
+			return 0.5
 		TutorialStage.TIME_BURST:
 			return 1.0
 		_:
