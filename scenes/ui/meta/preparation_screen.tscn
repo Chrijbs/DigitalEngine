@@ -1,6 +1,13 @@
 [gd_scene format=3 uid="uid://7h25t6b5k0eb"]
 
 [ext_resource type="Script" uid="uid://d2dhcis05h6xm" path="res://scripts/ui/meta/preparation_screen.gd" id="1_w2m0n"]
+[ext_resource type="PackedScene" uid="uid://brpgoly6l4ajm" path="res://scenes/ui/widgets/pulse_label.tscn" id="2_mphne"]
+[ext_resource type="Script" path="res://scripts/ui/widgets/pulse_label.gd" id="3_5xp3r"]
+[ext_resource type="PackedScene" uid="uid://b5fgik78gpl7c" path="res://scenes/ui/widgets/styled_button.tscn" id="4_m4rtv"]
+[ext_resource type="StyleBox" uid="uid://dkjser5q77slj" path="res://themes/style_boxes/button_normal.tres" id="5_fqeii"]
+[ext_resource type="StyleBox" uid="uid://bbfcjggti8tx0" path="res://themes/style_boxes/button_pressed.tres" id="6_2qyvs"]
+[ext_resource type="StyleBox" uid="uid://bm3w8vnw1u1is" path="res://themes/style_boxes/button_hover.tres" id="7_ly1bl"]
+[ext_resource type="Script" path="res://scripts/ui/widgets/styled_button.gd" id="8_l6p3v"]
 
 [node name="PreparationScreen" type="Control" unique_id=379228273]
 layout_mode = 3
@@ -51,15 +58,15 @@ theme_override_constants/separation = 20
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="TitleLabel" type="Label" parent="Panel/Margin/Root/Header/TitleBlock" unique_id=1301469510]
-layout_mode = 2
-theme_override_font_sizes/font_size = 34
-text = "出击准备"
-
 [node name="SubtitleLabel" type="Label" parent="Panel/Margin/Root/Header/TitleBlock" unique_id=123530630]
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "选择本局机体、装备一个已解锁模块，并购买永久技能节点。"
+
+[node name="TitlePulse" type="Control" parent="Panel/Margin/Root/Header/TitleBlock" unique_id=1284990466 instance=ExtResource("2_mphne")]
+layout_mode = 2
+script = ExtResource("3_5xp3r")
+label_text = "出击准备"
 
 [node name="CurrencyLabel" type="Label" parent="Panel/Margin/Root/Header" unique_id=538099219]
 layout_mode = 2
@@ -87,10 +94,18 @@ theme_override_constants/margin_bottom = 14
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Heading" type="Label" parent="Panel/Margin/Root/Body/VariantPanel/Margin/VariantList" unique_id=1960830643]
+[node name="VariantTemplate" type="Button" parent="Panel/Margin/Root/Body/VariantPanel/Margin/VariantList" unique_id=971054312 instance=ExtResource("4_m4rtv")]
+visible = false
 layout_mode = 2
-theme_override_font_sizes/font_size = 23
-text = "机体"
+theme_override_styles/normal = ExtResource("5_fqeii")
+theme_override_styles/pressed = ExtResource("6_2qyvs")
+theme_override_styles/hover = ExtResource("7_ly1bl")
+script = ExtResource("8_l6p3v")
+
+[node name="VariantHeading" type="Control" parent="Panel/Margin/Root/Body/VariantPanel/Margin/VariantList" unique_id=1994487251 instance=ExtResource("2_mphne")]
+layout_mode = 2
+script = ExtResource("3_5xp3r")
+label_text = "机体"
 
 [node name="ModulePanel" type="PanelContainer" parent="Panel/Margin/Root/Body" unique_id=309484111]
 layout_mode = 2
@@ -107,10 +122,10 @@ theme_override_constants/margin_bottom = 14
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Heading" type="Label" parent="Panel/Margin/Root/Body/ModulePanel/Margin/ModuleList" unique_id=1420377215]
+[node name="ModuleHeading" type="Control" parent="Panel/Margin/Root/Body/ModulePanel/Margin/ModuleList" unique_id=1170235630 instance=ExtResource("2_mphne")]
 layout_mode = 2
-theme_override_font_sizes/font_size = 23
-text = "模块"
+script = ExtResource("3_5xp3r")
+label_text = "配置"
 
 [node name="SkillPanel" type="PanelContainer" parent="Panel/Margin/Root/Body" unique_id=1036186142]
 layout_mode = 2
@@ -136,14 +151,16 @@ text = "技能树"
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="StartButton" type="Button" parent="Panel/Margin/Root/Footer" unique_id=2046235059]
-custom_minimum_size = Vector2(220, 58)
-layout_mode = 2
-theme_override_font_sizes/font_size = 24
-text = "开始本局"
-
 [node name="FooterHint" type="Label" parent="Panel/Margin/Root/Footer" unique_id=1520860179]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "永久成长只提供新构筑方向，不直接替代局内临时进化。"
 vertical_alignment = 1
+
+[node name="StartButton" type="Button" parent="Panel/Margin/Root/Footer" unique_id=1279307016 instance=ExtResource("4_m4rtv")]
+layout_mode = 2
+theme_override_styles/normal = ExtResource("5_fqeii")
+theme_override_styles/pressed = ExtResource("6_2qyvs")
+theme_override_styles/hover = ExtResource("7_ly1bl")
+script = ExtResource("8_l6p3v")
+button_text = "开始本局"

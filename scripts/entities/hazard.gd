@@ -149,6 +149,10 @@ func _draw() -> void:
 	var half := size * 0.5
 	var rect := Rect2(-half, size)
 
+	if texture != null:
+		_draw_texture_centered(texture, Vector2.ZERO, rect.size * 1.15, -PI / 2.0, Color(1, 1, 1))
+		return
+
 	match subtype:
 		"blocker":
 			_draw_blocker(rect)

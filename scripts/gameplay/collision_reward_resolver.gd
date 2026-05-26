@@ -3,6 +3,7 @@ extends Node
 
 signal energy_changed(new_value: float)
 signal time_burst_cooldown_changed(remaining: float, total: float)
+signal hazard_hit_penalty
 
 @export var player: Player
 @export var entity_container: Node2D
@@ -15,7 +16,7 @@ signal time_burst_cooldown_changed(remaining: float, total: float)
 @export var run_balance: RunBalanceConfig
 @export var coin_config: CoinConfig
 @export var fever_config: FeverConfig
-@export var time_burst_cooldown: float = 60.0
+@export var time_burst_cooldown: float = 20.0
 
 const InteractionContextScript := preload("res://scripts/gameplay/interaction/interaction_context.gd")
 
@@ -30,6 +31,11 @@ var rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	rng.randomize()
+
+
+func reset() -> void:
+	time_burst_cooldown_remaining = 0.0
+	time_burst_cooldown_changed.emit(0.0, time_burst_cooldown)
 
 func on_player_hit_received(hitbox: HitboxComponent) -> void:
 	var entity = hitbox.owner_entity
@@ -55,6 +61,8 @@ func on_player_grazed(hitbox: HitboxComponent) -> void:
 		_trigger_graze(entity, entity.position)
 
 func on_collectible_collected(entity: Node2D) -> void:
+	if reward_manager != null and reward_manager.time_backlash_active:
+		return
 	if entity is TimeShard:
 		var is_slow_mode := time_controller.get_speed_mode() == 0 if time_controller != null else false
 		var can_absorb := is_slow_mode
@@ -159,6 +167,8 @@ func _hit_hazard(_hitbox: HitboxComponent = null) -> void:
 		# Time Backlash: hit during Fever triggers backlash
 		if reward_manager != null and reward_manager.fever_active:
 			reward_manager.trigger_time_backlash()
+			if time_controller != null:
+				time_controller.rescue_slowmo_timer = 0.75
 		
 		# Apply visual juice hit-flash shader to player
 		player.flash(0.3 if health.lives <= 0 else 0.25)
@@ -187,6 +197,9 @@ func _hit_hazard(_hitbox: HitboxComponent = null) -> void:
 		else:
 			if reward_manager != null:
 				reward_manager.register_hazard_hit()
+			hazard_hit_penalty.emit()
+			if time_controller != null:
+				energy_changed.emit(-time_controller.energy)
 			health.invulnerable_time = 0.9
 			if fx_controller != null:
 				fx_controller.trigger_hit_flash(0.25)
@@ -249,6 +262,9 @@ func _collect_entity(entity: Node2D) -> void:
 
 func _trigger_graze(entity: Node2D, at_position: Vector2) -> void:
 	var interaction_context = _run_interaction(entity, at_position, true, false)
+
+	if EffectsManager != null:
+		EffectsManager.hit_stop(0.2, 0.3)
 
 	if boss_controller != null and boss_controller.active and boss_controller.boss != null:
 		boss_controller.boss.apply_graze_damage_heart(0.25)

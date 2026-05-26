@@ -1,3 +1,4 @@
+# DEPRECATED: functionality moved to res://scenes/ui/widgets/energy_meter.tscn
 extends Control
 class_name PlayerPressureBar
 

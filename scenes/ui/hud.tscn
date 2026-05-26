@@ -1,188 +1,37 @@
 [gd_scene format=3 uid="uid://d3h7y8spbnm4t"]
 
-[ext_resource type="StyleBox" uid="uid://dgubx25oeq5w3" path="res://scenes/ui/combo_bg.tres" id="1_bg"]
-[ext_resource type="StyleBox" uid="uid://6xyon8mxn4tg" path="res://scenes/ui/combo_fill.tres" id="2_fill"]
 [ext_resource type="Material" uid="uid://dhx6b8mmmpyuh" path="res://scenes/ui/near_death_material.tres" id="3_material"]
 [ext_resource type="Script" uid="uid://54k7wubuxjtq" path="res://scripts/hud.gd" id="4_script"]
-[ext_resource type="PackedScene" uid="uid://dbya4hpv5k1ac" path="res://scenes/ui/energy_bar.tscn" id="5_energy_bar"]
 [ext_resource type="PackedScene" path="res://scenes/ui/screens/tutorial_screen.tscn" id="6_tutorial_screen"]
+[ext_resource type="StyleBox" uid="uid://dffcghmtbw3wy" path="res://scenes/ui/hud_bottom_bar_panel.tres" id="7_gonto"]
 [ext_resource type="PackedScene" path="res://scenes/ui/screens/pause_screen.tscn" id="7_pause_screen"]
+[ext_resource type="Texture2D" uid="uid://dntgdv4dojsby" path="res://assets/ui/hud/heart_full.svg" id="8_cwdlq"]
 [ext_resource type="PackedScene" uid="uid://qkq0ek2bpo51" path="res://scenes/ui/screens/game_over_screen.tscn" id="8_game_over_screen"]
 [ext_resource type="PackedScene" path="res://scenes/ui/screens/evolution_screen.tscn" id="9_evolution_screen"]
+[ext_resource type="Texture2D" uid="uid://14ybirl71ggc" path="res://assets/ui/hud/heart_empty.svg" id="9_o6xly"]
+[ext_resource type="Texture2D" uid="uid://mrqi82o8mnuk" path="res://assets/ui/hud/heart_break.svg" id="10_we3sy"]
+[ext_resource type="Texture2D" uid="uid://si7pdto15n77" path="res://assets/ui/hud/ring.svg" id="11_65nxt"]
+[ext_resource type="StyleBox" uid="uid://y7ibu6pmu8ao" path="res://scenes/ui/hud_energy_bg.tres" id="13_gmc6u"]
+[ext_resource type="StyleBox" uid="uid://h8kgy1sb3bg0" path="res://scenes/ui/hud_energy_fill.tres" id="14_1e6lo"]
+[ext_resource type="Texture2D" uid="uid://76q1nls18wpy" path="res://assets/ui/hud/coin.svg" id="15_4mi7y"]
+[ext_resource type="StyleBox" uid="uid://bix00rph1tww6" path="res://scenes/ui/hud_throttle_bg.tres" id="16_throttle_bg"]
+[ext_resource type="StyleBox" uid="uid://1uwsxx6lfq2b" path="res://scenes/ui/hud_throttle_fill.tres" id="17_throttle_fill"]
+[ext_resource type="Material" path="res://scenes/ui/backlash_material.tres" id="18_backlash_material"]
 
 [node name="HUD" type="CanvasLayer" unique_id=1827212610]
 script = ExtResource("4_script")
 
-[node name="TimeLabel" type="Label" parent="." unique_id=1659608504]
-offset_left = 42.0
-offset_top = 24.0
-offset_right = 360.0
-offset_bottom = 66.0
-theme_override_colors/font_color = Color(0.92, 0.96, 1, 1)
-theme_override_font_sizes/font_size = 34
-text = "时间  60.00"
-
-[node name="ScoreLabel" type="Label" parent="." unique_id=1659325775]
-offset_left = 42.0
-offset_top = 74.0
-offset_right = 360.0
-offset_bottom = 112.0
-theme_override_colors/font_color = Color(0.92, 0.96, 1, 1)
-theme_override_font_sizes/font_size = 30
-text = "得分  0000000"
-
-[node name="BestLabel" type="Label" parent="." unique_id=1002358057]
-offset_left = 42.0
-offset_top = 116.0
-offset_right = 360.0
-offset_bottom = 146.0
-theme_override_colors/font_color = Color(0.82, 0.88, 0.96, 1)
-theme_override_font_sizes/font_size = 22
-text = "最高  0000000"
-
-[node name="ComboLabel" type="Label" parent="." unique_id=1554001913]
-visible = false
-offset_left = 390.0
-offset_top = 32.0
-offset_right = 720.0
-offset_bottom = 64.0
-theme_override_colors/font_color = Color(0.64, 0.72, 0.82, 1)
-theme_override_font_sizes/font_size = 24
-text = "连锁 x1.00  [00]"
-
-[node name="ModeLabel" type="Label" parent="." unique_id=431010925]
-offset_left = 900.0
-offset_top = 28.0
-offset_right = 1878.0
-offset_bottom = 72.0
-theme_override_colors/font_color = Color(0.86, 0.9, 0.96, 1)
-theme_override_font_sizes/font_size = 26
-text = "常速"
-horizontal_alignment = 2
-
-[node name="Hearts" type="HBoxContainer" parent="." unique_id=1419315821]
-offset_left = 390.0
-offset_top = 74.0
-offset_right = 820.0
-offset_bottom = 118.0
-theme_override_constants/separation = 8
-
-[node name="Heart01" type="Label" parent="Hearts" unique_id=585686285]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.24, 0.22, 1)
-theme_override_font_sizes/font_size = 24
-text = "♥"
-
-[node name="Heart02" type="Label" parent="Hearts" unique_id=1542125165]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.24, 0.22, 1)
-theme_override_font_sizes/font_size = 24
-text = "♥"
-
-[node name="Heart03" type="Label" parent="Hearts" unique_id=924243145]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.24, 0.22, 1)
-theme_override_font_sizes/font_size = 24
-text = "♥"
-
-[node name="Heart04" type="Label" parent="Hearts" unique_id=1813629013]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.24, 0.22, 1)
-theme_override_font_sizes/font_size = 24
-text = "♥"
-
-[node name="Heart05" type="Label" parent="Hearts" unique_id=79936833]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.24, 0.22, 1)
-theme_override_font_sizes/font_size = 24
-text = "♥"
-
-[node name="Heart06" type="Label" parent="Hearts" unique_id=1281471143]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.24, 0.22, 1)
-theme_override_font_sizes/font_size = 24
-text = "♥"
-
-[node name="Heart07" type="Label" parent="Hearts" unique_id=1512668677]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.24, 0.22, 1)
-theme_override_font_sizes/font_size = 24
-text = "♥"
-
-[node name="Heart08" type="Label" parent="Hearts" unique_id=1461725719]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.24, 0.22, 1)
-theme_override_font_sizes/font_size = 24
-text = "♥"
-
-[node name="Heart09" type="Label" parent="Hearts" unique_id=123759265]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.24, 0.22, 1)
-theme_override_font_sizes/font_size = 24
-text = "♥"
-
-[node name="Heart10" type="Label" parent="Hearts" unique_id=692948856]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.24, 0.22, 1)
-theme_override_font_sizes/font_size = 24
-text = "♥"
-
-[node name="HintLabel" type="Label" parent="." unique_id=1570876102]
-offset_left = 42.0
-offset_top = 1028.0
-offset_right = 1878.0
-offset_bottom = 1064.0
-theme_override_colors/font_color = Color(0.92, 0.96, 1, 1)
-theme_override_font_sizes/font_size = 18
-text = "W/S：上下移动  |  鼠标左键：线性加速  |  鼠标右键：线性减速  |  E：时间爆发  |  R：重开  |  Esc：暂停"
-horizontal_alignment = 1
-autowrap_mode = 3
-
-[node name="PatternLabel" type="Label" parent="." unique_id=998692860]
-modulate = Color(1, 1, 1, 0)
-offset_left = 660.0
-offset_top = 96.0
-offset_right = 1260.0
-offset_bottom = 150.0
-theme_override_colors/font_color = Color(1, 0.86, 0.55, 1)
-theme_override_font_sizes/font_size = 24
-horizontal_alignment = 1
-autowrap_mode = 3
-
-[node name="ComboUI" type="VBoxContainer" parent="." unique_id=1687926127]
-custom_minimum_size = Vector2(400, 55)
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-grow_horizontal = 2
-theme_override_constants/separation = 4
-
-[node name="ComboLabel" type="Label" parent="ComboUI" unique_id=733763231]
-layout_mode = 2
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_constants/shadow_offset_x = 1
-theme_override_constants/shadow_offset_y = 1
-theme_override_constants/shadow_outline_size = 2
-theme_override_font_sizes/font_size = 22
-horizontal_alignment = 1
-
-[node name="ComboProgressBar" type="ProgressBar" parent="ComboUI" unique_id=634109824]
-custom_minimum_size = Vector2(400, 10)
-layout_mode = 2
-theme_override_styles/background = ExtResource("1_bg")
-theme_override_styles/fill = ExtResource("2_fill")
-max_value = 2.2
-show_percentage = false
-
-[node name="EnergyBar" parent="." unique_id=2055157992 instance=ExtResource("5_energy_bar")]
-offset_left = 96.0
-offset_top = 980.0
-offset_right = 1824.0
-offset_bottom = 1012.0
-
 [node name="NearDeathOverlay" type="ColorRect" parent="." unique_id=1134220188]
 visible = false
 material = ExtResource("3_material")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="BacklashOverlay" type="ColorRect" parent="." unique_id=987654321]
+visible = false
+material = ExtResource("18_backlash_material")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -200,10 +49,423 @@ visible = false
 [node name="EvolutionScreen" parent="." unique_id=1226484384 instance=ExtResource("9_evolution_screen")]
 visible = false
 
-[node name="CoinLabel" type="Label" parent="." unique_id=2123467940]
+[node name="BossLabel" type="Label" parent="." unique_id=1175314363]
+visible = false
+offset_left = 560.0
+offset_top = 14.0
+offset_right = 1360.0
+offset_bottom = 44.0
+text = "BOSS - TIME ANOMALY OUTPOST"
+horizontal_alignment = 1
+
+[node name="BossHeartsContainer" type="HBoxContainer" parent="." unique_id=1571386877]
+visible = false
+offset_left = 860.0
+offset_top = 48.0
+offset_right = 1060.0
+offset_bottom = 84.0
+alignment = 1
+
+[node name="BottomHudBar" type="Panel" parent="." unique_id=1274504957]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -448.0
+offset_top = -210.0
+offset_right = 448.0
+offset_bottom = -30.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("7_gonto")
+
+[node name="Layout" type="Control" parent="BottomHudBar" unique_id=2090765008]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="LeftWing" type="Control" parent="BottomHudBar/Layout" unique_id=565665047]
+anchors_preset = 0
+offset_left = 40.0
+offset_top = 60.0
+offset_right = 360.0
+offset_bottom = 150.0
+mouse_filter = 2
+
+[node name="HeartsBlock" type="HBoxContainer" parent="BottomHudBar/Layout/LeftWing" unique_id=1947572520]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 33.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 2
+
+[node name="Heart01" type="Control" parent="BottomHudBar/Layout/LeftWing/HeartsBlock" unique_id=1679053476]
+custom_minimum_size = Vector2(33, 33)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Full" type="TextureRect" parent="BottomHudBar/Layout/LeftWing/HeartsBlock/Heart01" unique_id=241475135]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("8_cwdlq")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Empty" type="TextureRect" parent="BottomHudBar/Layout/LeftWing/HeartsBlock/Heart01" unique_id=303693985]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("9_o6xly")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Break" type="TextureRect" parent="BottomHudBar/Layout/LeftWing/HeartsBlock/Heart01" unique_id=444674663]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("10_we3sy")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Heart02" type="Control" parent="BottomHudBar/Layout/LeftWing/HeartsBlock" unique_id=543393303]
+custom_minimum_size = Vector2(33, 33)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Full" type="TextureRect" parent="BottomHudBar/Layout/LeftWing/HeartsBlock/Heart02" unique_id=1138549454]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("8_cwdlq")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Empty" type="TextureRect" parent="BottomHudBar/Layout/LeftWing/HeartsBlock/Heart02" unique_id=903915462]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("9_o6xly")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Break" type="TextureRect" parent="BottomHudBar/Layout/LeftWing/HeartsBlock/Heart02" unique_id=1272772205]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("10_we3sy")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Heart03" type="Control" parent="BottomHudBar/Layout/LeftWing/HeartsBlock" unique_id=703074125]
+custom_minimum_size = Vector2(33, 33)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Full" type="TextureRect" parent="BottomHudBar/Layout/LeftWing/HeartsBlock/Heart03" unique_id=2033366608]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("8_cwdlq")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Empty" type="TextureRect" parent="BottomHudBar/Layout/LeftWing/HeartsBlock/Heart03" unique_id=914901897]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("9_o6xly")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Break" type="TextureRect" parent="BottomHudBar/Layout/LeftWing/HeartsBlock/Heart03" unique_id=441878227]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("10_we3sy")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="EnergyBlock" type="Control" parent="BottomHudBar/Layout/LeftWing" unique_id=579558220]
+anchors_preset = 0
+offset_top = 58.0
+offset_right = 320.0
+offset_bottom = 86.0
+mouse_filter = 2
+
+[node name="EnergyIcon" type="Label" parent="BottomHudBar/Layout/LeftWing/EnergyBlock" unique_id=1530601470]
+layout_mode = 0
+offset_left = 10.0
+offset_top = -6.0
+offset_right = 45.0
+offset_bottom = 30.0
+theme_override_colors/font_color = Color(1, 0.3647059, 0, 1)
+theme_override_font_sizes/font_size = 28
+text = "⚡"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="EnergyProgress" type="ProgressBar" parent="BottomHudBar/Layout/LeftWing/EnergyBlock" unique_id=1785667571]
+layout_mode = 0
 offset_left = 45.0
-offset_top = 148.0
-offset_right = 153.0
-offset_bottom = 176.0
-theme_override_font_sizes/font_size = 20
-text = "金币  00000"
+offset_top = 6.0
+offset_right = 310.0
+offset_bottom = 22.0
+mouse_filter = 2
+theme_override_styles/background = ExtResource("13_gmc6u")
+theme_override_styles/fill = ExtResource("14_1e6lo")
+max_value = 60.0
+value = 60.0
+show_percentage = false
+
+[node name="ChronoNexus" type="Control" parent="BottomHudBar/Layout" unique_id=1159429461]
+anchors_preset = 0
+offset_left = 378.0
+offset_top = 10.0
+offset_right = 518.0
+offset_bottom = 170.0
+mouse_filter = 2
+
+[node name="TimeValue" type="Label" parent="BottomHudBar/Layout/ChronoNexus" unique_id=241220851]
+layout_mode = 0
+offset_top = -6.0
+offset_right = 140.0
+offset_bottom = 39.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 32
+text = "42"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="RingFrame" type="Control" parent="BottomHudBar/Layout/ChronoNexus" unique_id=632203392]
+anchors_preset = 0
+offset_left = 10.0
+offset_top = 25.0
+offset_right = 130.0
+offset_bottom = 145.0
+mouse_filter = 2
+
+[node name="TimeRingProgress" type="TextureProgressBar" parent="BottomHudBar/Layout/ChronoNexus/RingFrame" unique_id=501553626]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 12.0
+offset_right = 108.0
+offset_bottom = 108.0
+scale = Vector2(1.125, 1.125)
+pivot_offset = Vector2(48, 48)
+mouse_filter = 2
+max_value = 60.0
+value = 42.0
+fill_mode = 4
+texture_under = ExtResource("11_65nxt")
+texture_progress = ExtResource("11_65nxt")
+tint_under = Color(1, 1, 1, 0.0627451)
+tint_progress = Color(0.22352941, 1, 0.078431375, 1)
+
+[node name="BurstRing" type="TextureProgressBar" parent="BottomHudBar/Layout/ChronoNexus/RingFrame" unique_id=1772459631]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 12.0
+offset_right = 108.0
+offset_bottom = 108.0
+scale = Vector2(0.875, 0.875)
+pivot_offset = Vector2(48, 48)
+mouse_filter = 2
+value = 72.0
+fill_mode = 4
+texture_under = ExtResource("11_65nxt")
+texture_progress = ExtResource("11_65nxt")
+tint_under = Color(1, 1, 1, 0.0627451)
+tint_progress = Color(1, 0.8, 0, 1)
+
+[node name="SnapRing" type="TextureProgressBar" parent="BottomHudBar/Layout/ChronoNexus/RingFrame" unique_id=1208567417]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 12.0
+offset_right = 108.0
+offset_bottom = 108.0
+scale = Vector2(0.667, 0.667)
+pivot_offset = Vector2(48, 48)
+mouse_filter = 2
+value = 88.0
+fill_mode = 4
+texture_under = ExtResource("11_65nxt")
+texture_progress = ExtResource("11_65nxt")
+tint_under = Color(1, 1, 1, 0.0627451)
+tint_progress = Color(0, 0.9411765, 1, 1)
+
+[node name="CenterToken" type="Label" parent="BottomHudBar/Layout/ChronoNexus/RingFrame" unique_id=703336031]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 1, 1, 0.8)
+theme_override_font_sizes/font_size = 18
+text = "❄"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SlowThrottle" type="ProgressBar" parent="BottomHudBar/Layout/ChronoNexus" unique_id=477966879]
+layout_mode = 0
+offset_top = 25.0
+offset_right = 6.0
+offset_bottom = 145.0
+mouse_filter = 2
+theme_override_styles/background = ExtResource("16_throttle_bg")
+theme_override_styles/fill = ExtResource("17_throttle_fill")
+fill_mode = 3
+show_percentage = false
+
+[node name="FastThrottle" type="ProgressBar" parent="BottomHudBar/Layout/ChronoNexus" unique_id=289590950]
+layout_mode = 0
+offset_left = 134.0
+offset_top = 25.0
+offset_right = 140.0
+offset_bottom = 145.0
+mouse_filter = 2
+theme_override_styles/background = ExtResource("16_throttle_bg")
+theme_override_styles/fill = ExtResource("17_throttle_fill")
+fill_mode = 3
+show_percentage = false
+
+[node name="RightWing" type="Control" parent="BottomHudBar/Layout" unique_id=1736384679]
+anchors_preset = 0
+offset_left = 536.0
+offset_top = 60.0
+offset_right = 856.0
+offset_bottom = 150.0
+mouse_filter = 2
+
+[node name="CoinBlock" type="Control" parent="BottomHudBar/Layout/RightWing" unique_id=1129386388]
+anchors_preset = 0
+offset_left = 10.0
+offset_right = 330.0
+offset_bottom = 33.0
+mouse_filter = 2
+
+[node name="CoinIcon" type="TextureRect" parent="BottomHudBar/Layout/RightWing/CoinBlock" unique_id=313554328]
+modulate = Color(1, 0.8, 0, 0.6)
+layout_mode = 0
+offset_top = 1.0
+offset_right = 36.0
+offset_bottom = 37.0
+mouse_filter = 2
+texture = ExtResource("15_4mi7y")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CoinValue" type="Label" parent="BottomHudBar/Layout/RightWing/CoinBlock" unique_id=384908634]
+layout_mode = 0
+offset_left = 41.0
+offset_top = -4.0
+offset_right = 213.0
+offset_bottom = 29.0
+scale = Vector2(1.3, 1.3)
+theme_override_colors/font_color = Color(1, 1, 1, 0.6)
+theme_override_font_sizes/font_size = 16
+text = "00000"
+vertical_alignment = 1
+
+[node name="ComboBlock" type="Control" parent="BottomHudBar/Layout/RightWing" unique_id=1377020399]
+anchors_preset = 0
+offset_top = 58.0
+offset_right = 320.0
+offset_bottom = 86.0
+mouse_filter = 2
+
+[node name="ComboProgress" type="ProgressBar" parent="BottomHudBar/Layout/RightWing/ComboBlock" unique_id=137890955]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 6.0
+offset_right = 275.0
+offset_bottom = 22.0
+mouse_filter = 2
+theme_override_styles/background = ExtResource("13_gmc6u")
+theme_override_styles/fill = ExtResource("14_1e6lo")
+max_value = 12.0
+value = 12.0
+show_percentage = false
+
+[node name="ComboValue" type="Label" parent="BottomHudBar/Layout/RightWing/ComboBlock" unique_id=551582933]
+layout_mode = 0
+offset_left = 275.0
+offset_right = 320.0
+offset_bottom = 28.0
+theme_override_colors/font_color = Color(1, 0.8, 0, 1)
+theme_override_font_sizes/font_size = 16
+text = "0/12"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="FeverSparks" type="CPUParticles2D" parent="BottomHudBar/Layout/RightWing/ComboBlock" unique_id=1658828836]
+position = Vector2(142, 14)
+emitting = false
+amount = 24
+lifetime = 0.5
+color = Color(1, 0.8, 0, 1)
+
+[node name="ScoreLabel" type="Label" parent="." unique_id=540789035]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -200.0
+offset_top = 81.0
+offset_right = 200.0
+offset_bottom = 150.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 32
+text = "000000"
+horizontal_alignment = 1

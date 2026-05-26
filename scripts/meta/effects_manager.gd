@@ -29,7 +29,7 @@ func _process(_delta: float) -> void:
 	last_ticks_msec = current_ticks
 	# Clamp real_delta to avoid spikes during frames drop or window dragging
 	real_delta = minf(real_delta, 0.15)
-	
+
 	# 1. Update Hit Stop
 	if hit_stop_timer > 0.0:
 		hit_stop_timer -= real_delta
@@ -64,6 +64,9 @@ func _process(_delta: float) -> void:
 			final_offset.y += randf_range(-extra_shake_amplitude, extra_shake_amplitude) * shake_scale
 
 		cam.offset = final_offset
+
+	# Reset push-based shake amplitude after applying — if FXController stops calling update(), it naturally vanishes next frame
+	extra_shake_amplitude = 0.0
 
 func shake(duration: float, amplitude: float, frequency := 20.0) -> void:
 	shake_timer = duration

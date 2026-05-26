@@ -181,15 +181,21 @@ func _on_backlash_ended() -> void:
 	backlash_shake_intensity = 0.0
 
 func _update_backlash_visuals(delta: float) -> void:
-	if backlash_vignette_intensity > 0.0:
-		backlash_vignette_intensity = maxf(0.0, backlash_vignette_intensity - delta * 0.4)
-	if backlash_shake_intensity > 0.0:
-		backlash_shake_intensity = maxf(0.0, backlash_shake_intensity - delta * 0.5)
+	if reward_manager != null and reward_manager.time_backlash_active:
+		backlash_vignette_intensity = 1.0
+		backlash_shake_intensity = 4.0
+	else:
+		backlash_vignette_intensity = maxf(0.0, backlash_vignette_intensity - delta * 4.0)
+		backlash_shake_intensity = maxf(0.0, backlash_shake_intensity - delta * 5.0)
+
 	if backlash_shake_intensity > 0.0 and EffectsManager != null:
 		EffectsManager.extra_shake_amplitude = maxf(
 			EffectsManager.extra_shake_amplitude,
 			backlash_shake_intensity * (0.85 + 0.15 * sin(Time.get_ticks_msec() / 80.0))
 		)
+
+	if hud != null:
+		hud.update_backlash(backlash_vignette_intensity)
 
 # ── Time Snap visuals ──
 

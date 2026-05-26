@@ -1,0 +1,5 @@
+[gd_scene format=3 uid="uid://b40kuxqtt2qi1"]
+
+[node name="SkillCooldownRing" type="Control" unique_id=894123040]
+layout_mode = 3
+anchors_preset = 0

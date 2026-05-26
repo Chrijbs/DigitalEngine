@@ -5,12 +5,16 @@ class_name GameOverScreen
 @onready var best_label: Label = $CenterContainer/VBoxContainer/BestLabel
 @onready var prompt_label: Label = $CenterContainer/VBoxContainer/PromptLabel
 
+@export var pulse_min_alpha := 0.4
+@export var pulse_max_alpha := 1.0
+@export var pulse_frequency := 5.0
+
 var pulse_time := 0.0
 
 func _process(delta: float) -> void:
 	if visible:
 		pulse_time += delta
-		var alpha := 0.4 + 0.6 * (0.5 + 0.5 * sin(pulse_time * 5.0))
+		var alpha := pulse_min_alpha + (pulse_max_alpha - pulse_min_alpha) * (0.5 + 0.5 * sin(pulse_time * pulse_frequency))
 		if prompt_label != null:
 			prompt_label.modulate.a = alpha
 

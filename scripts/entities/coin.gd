@@ -11,8 +11,8 @@ signal collected()
 @export var size := Vector2(26.0, 26.0)
 @export var speed_factor := 0.72
 @export var drag := 260.0
-@export var magnet_speed := 620.0
-@export var magnet_acceleration := 900.0
+@export var magnet_speed := 980.0
+@export var magnet_acceleration := 1400.0
 @export var magnet_delay := 0.0
 @export var lifetime := 8.0
 

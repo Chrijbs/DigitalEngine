@@ -1,3 +1,4 @@
+# DEPRECATED: replaced by res://scenes/ui/widgets/energy_meter.tscn
 extends Control
 class_name EnergyBar
 

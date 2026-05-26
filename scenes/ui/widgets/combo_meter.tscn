@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://ddan03scj84rh"]
+
+[ext_resource type="Script" uid="uid://27x4lq6txowd" path="res://scripts/ui/widgets/mode_indicator.gd" id="1_usic6"]
+
+[node name="ModeIndicator" type="Control" unique_id=1686184869]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_usic6")
+
+[node name="SlowIcon" type="TextureRect" parent="." unique_id=989235932]
+layout_mode = 0
+
+[node name="NormalIcon" type="TextureRect" parent="." unique_id=631604971]
+layout_mode = 0
+
+[node name="FastIcon" type="TextureRect" parent="." unique_id=1914857427]
+layout_mode = 0

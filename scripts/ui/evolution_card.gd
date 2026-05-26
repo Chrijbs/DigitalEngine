@@ -11,6 +11,9 @@ var card_index: int = -1
 var normal_style: StyleBoxFlat
 var hover_style: StyleBoxFlat
 
+@export var hover_border_color := Color(0.0, 0.85, 1.0, 0.95)
+@export var hover_bg_color := Color(0.08, 0.12, 0.18, 0.9)
+
 func _ready() -> void:
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	
@@ -20,8 +23,8 @@ func _ready() -> void:
 		normal_style = base_style.duplicate() as StyleBoxFlat
 		hover_style = base_style.duplicate() as StyleBoxFlat
 		# Make the border and background brighter for hover
-		hover_style.border_color = Color(0.0, 0.85, 1.0, 0.95) # cyan glow
-		hover_style.bg_color = Color(0.08, 0.12, 0.18, 0.9)
+		hover_style.border_color = hover_border_color
+		hover_style.bg_color = hover_bg_color
 		
 		add_theme_stylebox_override("panel", normal_style)
 		

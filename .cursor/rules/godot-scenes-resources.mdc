@@ -1,0 +1,16 @@
+---
+description: Scene and resource edit guardrails
+globs:
+  - "**/*.tscn"
+  - "**/*.tres"
+  - "**/*.res"
+  - "project.godot"
+alwaysApply: false
+---
+
+# Godot Scenes And Resources
+
+Apply `.ai-studio/rules/godot-project.md`.
+
+Do not raw-edit `.tscn` or `.tres` files when Godot editor or MCP scene/resource tooling is available. Ask before changing `project.godot` project-wide settings.
+

@@ -1,0 +1,15 @@
+---
+description: Godot UI boundaries
+globs:
+  - "scripts/ui/**/*.gd"
+  - "scripts/hud.gd"
+  - "scenes/ui/**/*"
+  - "assets/ui/**/*"
+alwaysApply: false
+---
+
+# Godot UI
+
+Apply `.ai-studio/rules/ui.md`.
+
+UI presents state and requests actions; gameplay and meta systems own authoritative state. Build UI from real Godot scene nodes and resources, not hardcoded script-created persistent layouts. Ask before changing global navigation flow, save/load entry points, or theme strategy.

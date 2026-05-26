@@ -1,3 +1,6 @@
+# DEPRECATED: This state machine is bypassed in favor of main.gd's boolean-based
+# state tracking (evolution_pending, boss_entrance_phase, boss_fight_active, etc.).
+# Keeping this file for potential future refactoring.
 extends Node
 
 signal state_changed(old_state: int, new_state: int)

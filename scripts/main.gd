@@ -6,6 +6,8 @@ const SAVE_PATH := "user://time_throttle_traverse.cfg"
 const VERTICAL_SLOTS := 6
 const BossControllerScript := preload("res://scripts/gameplay/boss_controller.gd")
 const RunBuffManagerScript := preload("res://scripts/gameplay/run_buff_manager.gd")
+const VisualDirectorScript := preload("res://scripts/gameplay/visual_director.gd")
+const TutorialControllerClass := preload("res://scripts/gameplay/tutorial_controller.gd")
 
 @export_group("Configs")
 @export var run_balance: RunBalanceConfig
@@ -28,129 +30,129 @@ var fast_timer_rate: float:
 var max_time_seconds: float:
 	get: return time_controller.max_time_seconds if time_controller != null else 120.0
 	set(value): if time_controller != null: time_controller.max_time_seconds = value
-var time_throttle_acceleration := 2.8
-var time_throttle_return_speed := 2.2
-var fast_launch_acceleration := 2.4
-var fast_launch_max_speed := 1.75
-var brake_force := 5.6
-var throttle_coast_drag := 2.4
-var brake_forward_drift_speed := 400.0
-var brake_forward_drift_decay := 600.0
+var time_throttle_acceleration: float
+var time_throttle_return_speed: float
+var fast_launch_acceleration: float
+var fast_launch_max_speed: float
+var brake_force: float
+var throttle_coast_drag: float
+var brake_forward_drift_speed: float
+var brake_forward_drift_decay: float
 
-var base_scroll_speed := 360.0
-var slow_world_scale := 0.52
-var fast_world_scale := 3.0
-var slow_score_multiplier := 0.45
-var fast_score_multiplier := 3.0
+var base_scroll_speed: float
+var slow_world_scale: float
+var fast_world_scale: float
+var slow_score_multiplier: float
+var fast_score_multiplier: float
 
-var collision_penalty_seconds := 12.0
-var time_shard_bonus_seconds := 2.0
-var time_shard_bonus_reduction_per_skill := 0.5
-var time_shard_min_bonus_seconds := 0.5
-var boost_gate_bonus_seconds := 0.5
-var fast_collision_penalty_multiplier := 1.85
-var slow_collision_penalty_multiplier := 0.9
-var near_miss_gap := 22.0
-var normal_graze_distance := 38.0
-var slow_graze_distance := 64.0
-var near_miss_score := 90.0
-var near_miss_fast_time_bonus := 0.1
-var time_shard_spawn_min := 3.2
-var time_shard_spawn_max := 4.8
-var time_shard_edge_bias := 0.7
-var fast_combo_time_refund_per_stack := 0.045
-var perfect_column_time_bonus := 0.22
+var collision_penalty_seconds: float
+var time_shard_bonus_seconds: float
+var time_shard_bonus_reduction_per_skill: float
+var time_shard_min_bonus_seconds: float
+var boost_gate_bonus_seconds: float
+var fast_collision_penalty_multiplier: float
+var slow_collision_penalty_multiplier: float
+var near_miss_gap: float
+var normal_graze_distance: float
+var slow_graze_distance: float
+var near_miss_score: float
+var near_miss_fast_time_bonus: float
+var time_shard_spawn_min: float
+var time_shard_spawn_max: float
+var time_shard_edge_bias: float
+var fast_combo_time_refund_per_stack: float
+var perfect_column_time_bonus: float
 
-var base_score_per_second := 28.0
+var base_score_per_second: float
 
-var coin_base_value := 1
-var coin_score_value := 35.0
-var coin_magnet_range := 160.0
-var coin_magnet_speed_multiplier := 1.0
-var coin_burst_speed_range := Vector2(260.0, 620.0)
-var coin_burst_magnet_delay := 0.42
-var fast_graze_coin_min := 4
-var fast_graze_coin_max := 7
-var max_combo_coin_bonus := 7
-var unstable_kill_coin_amount := 1
-var coin_pattern_spawn_min := 4.6
-var coin_pattern_spawn_max := 7.2
-var coin_pattern_amount := 9
-var coin_pattern_min_time := 3.0
-var coin_pattern_spacing := Vector2(46.0, 42.0)
-var coin_collect_pitch_base := 1.0
-var coin_collect_pitch_step := 0.06
-var coin_collect_pitch_max := 1.75
-var coin_text_color := Color(1.0, 0.86, 0.24)
+var coin_base_value: int
+var coin_score_value: float
+var coin_magnet_range: float
+var coin_magnet_speed_multiplier: float
+var coin_burst_speed_range: Vector2
+var coin_burst_magnet_delay: float
+var fast_graze_coin_min: int
+var fast_graze_coin_max: int
+var max_combo_coin_bonus: int
+var unstable_kill_coin_amount: int
+var coin_pattern_spawn_min: float
+var coin_pattern_spawn_max: float
+var coin_pattern_amount: int
+var coin_pattern_min_time: float
+var coin_pattern_spacing: Vector2
+var coin_collect_pitch_base: float
+var coin_collect_pitch_step: float
+var coin_collect_pitch_max: float
+var coin_text_color: Color
 
-var fever_enter_combo_stacks := 12
-var fever_exit_combo_stacks := 10
-var fever_min_duration := 3.0
-var fever_coin_multiplier := 2.0
-var fever_score_multiplier := 1.25
-var fever_coin_magnet_bonus := 120.0
-var fever_coin_magnet_speed_multiplier := 1.4
-var fever_coin_pattern_interval := 1.15
-var fever_coin_pattern_amount := 8
-var fever_text_color := Color(1.0, 0.72, 0.18)
-var fever_overlay_alpha := 0.22
-var fever_speed_line_count := 28
-var fever_speed_line_alpha := 0.42
-var fever_exit_throttle := 0.0
+var fever_enter_combo_stacks: int
+var fever_exit_combo_stacks: int
+var fever_min_duration: float
+var fever_coin_multiplier: float
+var fever_score_multiplier: float
+var fever_coin_magnet_bonus: float
+var fever_coin_magnet_speed_multiplier: float
+var fever_coin_pattern_interval: float
+var fever_coin_pattern_amount: int
+var fever_text_color: Color
+var fever_overlay_alpha: float
+var fever_speed_line_count: int
+var fever_speed_line_alpha: float
+var fever_exit_throttle: float
 
-var gravity_resistance := 0.0
-var gravity_slingshot_multiplier := 1.0
+var gravity_resistance: float
+var gravity_slingshot_multiplier: float
 
-var combo_window_seconds := 2.2
-var combo_bonus_per_stack := 0.16
-var max_combo_stacks := 12
-var unstable_explosion_radius := 190.0
-var unstable_explosion_score := 650.0
+var combo_window_seconds: float
+var combo_bonus_per_stack: float
+var max_combo_stacks: int
+var unstable_explosion_radius: float
+var unstable_explosion_score: float
 
-var difficulty_speed_growth := 0.024
-var hazard_width_range := Vector2(70.0, 118.0)
-var hazard_height_range := Vector2(34.0, 62.0)
-var hazard_speed_factor_range := Vector2(0.88, 1.18)
-var formation_spawn_gap_min := 2.15
-var formation_spawn_gap_max := 3.25
-var formation_gap_difficulty_reduction := 0.009
-var formation_min_cooldown := 0.95
-var skill_formation_gap_reduction_per_pick := 0.3
-var formation_lane_jitter := 0.0
-var formation_column_jitter := 0.0
-var skill_enemy_speed_increase_per_pick := 0.28
-var skill_enemy_speed_max_multiplier := 1.55
-var skill_timer_rate_increase_per_pick := 0.5
-var skill_timer_rate_max_multiplier := 3.0
+var difficulty_speed_growth: float
+var hazard_width_range: Vector2
+var hazard_height_range: Vector2
+var hazard_speed_factor_range: Vector2
+var formation_spawn_gap_min: float
+var formation_spawn_gap_max: float
+var formation_gap_difficulty_reduction: float
+var formation_min_cooldown: float
+var skill_formation_gap_reduction_per_pick: float
+var formation_lane_jitter: float
+var formation_column_jitter: float
+var skill_enemy_speed_increase_per_pick: float
+var skill_enemy_speed_max_multiplier: float
+var skill_timer_rate_increase_per_pick: float
+var skill_timer_rate_max_multiplier: float
 
-var death_wall_slow_advance_speed := 72.0
-var death_wall_normal_advance_speed := 10.0
-var death_wall_fast_retreat_speed := 175.0
-var death_wall_contact_grace := 0.85
-var death_wall_damage_per_second := 3.0
-var death_wall_start_offset := 110.0
+var death_wall_slow_advance_speed: float
+var death_wall_normal_advance_speed: float
+var death_wall_fast_retreat_speed: float
+var death_wall_contact_grace: float
+var death_wall_damage_per_second: float
+var death_wall_start_offset: float
 
-var fast_overdrive_threshold := 0.72
-var fast_overdrive_grace := 1.25
-var fast_overdrive_damage_per_second := 4.5
-var fast_overdrive_hitbox_scale := 0.22
-var boost_burst_threshold := 0.68
+var fast_overdrive_threshold: float
+var fast_overdrive_grace: float
+var fast_overdrive_damage_per_second: float
+var fast_overdrive_hitbox_scale: float
+var boost_burst_threshold: float
 
-var evolution_score_step := 100000.0
-var evolution_max_stages := 3
+var evolution_score_step: float
+var evolution_max_stages: int
 
-var reset_progression_on_start := false
-var initial_currency_override := -1
+var reset_progression_on_start: bool
+var initial_currency_override: int
 
-var play_area_margin_left := 96.0
-var play_area_margin_right := 96.0
-var play_area_top := 180.0
-var play_area_bottom_margin := 110.0
+var play_area_margin_left: float
+var play_area_margin_right: float
+var play_area_top: float
+var play_area_bottom_margin: float
 
-var hazard_texture_scale := 1.15
-var time_shard_visual_size := Vector2(42.0, 42.0)
-var boost_gate_visual_size := Vector2(54.0, 54.0)
-var speed_effect_visual_size := Vector2(42.0, 42.0)
+var hazard_texture_scale: float
+var time_shard_visual_size: Vector2
+var boost_gate_visual_size: Vector2
+var speed_effect_visual_size: Vector2
 
 @export_group("素材")
 @export var background_texture: Texture2D
@@ -240,6 +242,9 @@ var shake_strength: float:
 	get: return fx_controller.shake_strength if fx_controller != null else 0.0
 	set(value): if fx_controller != null: fx_controller.shake_strength = value
 var tutorial_active := true
+var tutorial_controller: TutorialController
+var _tutorial_graze_this_frame := false
+var _pending_tutorial := false
 var preparation_active := false
 var game_over := false
 var paused := false
@@ -336,6 +341,8 @@ var hit_flash_time: float:
 @onready var interaction_manager: InteractionManager = $InteractionManager
 var run_buff_manager: RunBuffManager
 
+var visual_director: RefCounted
+
 var boss_controller: BossController
 
 @onready var default_font: Font = hud.time_label.get_theme_font(&"font")
@@ -382,6 +389,7 @@ func _ready() -> void:
 	run_buff_manager.name = "RunBuffManager"
 	add_child(run_buff_manager)
 	_init_configs()
+	# _apply_default_theme()  # TEMP: disabled to test if theme breaks heart visibility
 	_apply_progression_reset()
 	_apply_initial_currency_override()
 	_capture_base_values()
@@ -448,6 +456,7 @@ func _ready() -> void:
 		collision_reward_resolver.fx_controller = fx_controller
 		collision_reward_resolver.skill_difficulty_level = skill_difficulty_level
 		collision_reward_resolver.energy_changed.connect(func(gain): energy = minf(max_energy, energy + gain))
+		collision_reward_resolver.hazard_hit_penalty.connect(func(): skill_difficulty_level = 0)
 		collision_reward_resolver.interaction_manager = interaction_manager
 
 
@@ -463,134 +472,153 @@ func _ready() -> void:
 	add_child(boss_controller)
 	if collision_reward_resolver != null:
 		collision_reward_resolver.boss_controller = boss_controller
-	_reset_run(true)
+
+	visual_director = VisualDirectorScript.new()
+	_configure_visual_director()
+
+	tutorial_controller = TutorialControllerClass.new()
+	tutorial_controller.name = "TutorialController"
+	tutorial_controller.tutorial_completed.connect(_on_tutorial_completed)
+	add_child(tutorial_controller)
+
+	# Read tutorial flag from title screen (set before scene switch)
+	var prog := _progression() as ProgressionState
+	_pending_tutorial = prog.consume_launch_should_show_tutorial() if prog != null else false
+
+	_reset_run(false)
 	_open_preparation()
 
+func _apply_default_theme() -> void:
+	const ThemeBuilderScript := preload("res://scripts/ui/theme_builder.gd")
+	var theme := ThemeBuilderScript.build_default_theme()
+	if hud != null:
+		for child in hud.get_children():
+			if child is Control:
+				child.theme = theme
+
 func _init_configs() -> void:
-	if run_balance != null:
-		base_score_per_second = run_balance.base_score_per_second
-		collision_penalty_seconds = run_balance.collision_penalty_seconds
-		time_shard_bonus_seconds = run_balance.time_shard_bonus_seconds
-		time_shard_bonus_reduction_per_skill = run_balance.time_shard_bonus_reduction_per_skill
-		time_shard_min_bonus_seconds = run_balance.time_shard_min_bonus_seconds
-		boost_gate_bonus_seconds = run_balance.boost_gate_bonus_seconds
-		fast_collision_penalty_multiplier = run_balance.fast_collision_penalty_multiplier
-		slow_collision_penalty_multiplier = run_balance.slow_collision_penalty_multiplier
-		near_miss_gap = run_balance.near_miss_gap
-		normal_graze_distance = run_balance.normal_graze_distance
-		slow_graze_distance = run_balance.slow_graze_distance
-		near_miss_score = run_balance.near_miss_score
-		near_miss_fast_time_bonus = run_balance.near_miss_fast_time_bonus
-		fast_combo_time_refund_per_stack = run_balance.fast_combo_time_refund_per_stack
-		perfect_column_time_bonus = run_balance.perfect_column_time_bonus
-		gravity_resistance = run_balance.gravity_resistance
-		gravity_slingshot_multiplier = run_balance.gravity_slingshot_multiplier
-		combo_window_seconds = run_balance.combo_window_seconds
-		combo_bonus_per_stack = run_balance.combo_bonus_per_stack
-		max_combo_stacks = run_balance.max_combo_stacks
-		unstable_explosion_radius = run_balance.unstable_explosion_radius
-		unstable_explosion_score = run_balance.unstable_explosion_score
-		fast_overdrive_threshold = run_balance.fast_overdrive_threshold
-		fast_overdrive_grace = run_balance.fast_overdrive_grace
-		fast_overdrive_damage_per_second = run_balance.fast_overdrive_damage_per_second
-		fast_overdrive_hitbox_scale = run_balance.fast_overdrive_hitbox_scale
-		boost_burst_threshold = run_balance.boost_burst_threshold
-		evolution_score_step = run_balance.evolution_score_step
-		evolution_max_stages = run_balance.evolution_max_stages
-		reset_progression_on_start = run_balance.reset_progression_on_start
-		initial_currency_override = run_balance.initial_currency_override
-		play_area_margin_left = run_balance.play_area_margin_left
-		play_area_margin_right = run_balance.play_area_margin_right
-		play_area_top = run_balance.play_area_top
-		play_area_bottom_margin = run_balance.play_area_bottom_margin
-		hazard_texture_scale = run_balance.hazard_texture_scale
-		time_shard_visual_size = run_balance.time_shard_visual_size
-		boost_gate_visual_size = run_balance.boost_gate_visual_size
-		speed_effect_visual_size = run_balance.speed_effect_visual_size
-		slow_world_scale = run_balance.slow_world_scale
-		fast_world_scale = run_balance.fast_world_scale
-		slow_score_multiplier = run_balance.slow_score_multiplier
-		fast_score_multiplier = run_balance.fast_score_multiplier
-		base_scroll_speed = run_balance.base_scroll_speed
+	if run_balance == null or time_config == null or coin_config == null or fever_config == null or death_wall_config == null or spawn_config == null:
+		push_error("_init_configs: one or more config resources is null. Verify the scene inspector.")
+		return
+	
+	base_score_per_second = run_balance.base_score_per_second
+	collision_penalty_seconds = run_balance.collision_penalty_seconds
+	time_shard_bonus_seconds = run_balance.time_shard_bonus_seconds
+	time_shard_bonus_reduction_per_skill = run_balance.time_shard_bonus_reduction_per_skill
+	time_shard_min_bonus_seconds = run_balance.time_shard_min_bonus_seconds
+	boost_gate_bonus_seconds = run_balance.boost_gate_bonus_seconds
+	fast_collision_penalty_multiplier = run_balance.fast_collision_penalty_multiplier
+	slow_collision_penalty_multiplier = run_balance.slow_collision_penalty_multiplier
+	near_miss_gap = run_balance.near_miss_gap
+	normal_graze_distance = run_balance.normal_graze_distance
+	slow_graze_distance = run_balance.slow_graze_distance
+	near_miss_score = run_balance.near_miss_score
+	near_miss_fast_time_bonus = run_balance.near_miss_fast_time_bonus
+	fast_combo_time_refund_per_stack = run_balance.fast_combo_time_refund_per_stack
+	perfect_column_time_bonus = run_balance.perfect_column_time_bonus
+	gravity_resistance = run_balance.gravity_resistance
+	gravity_slingshot_multiplier = run_balance.gravity_slingshot_multiplier
+	combo_window_seconds = run_balance.combo_window_seconds
+	combo_bonus_per_stack = run_balance.combo_bonus_per_stack
+	max_combo_stacks = run_balance.max_combo_stacks
+	unstable_explosion_radius = run_balance.unstable_explosion_radius
+	unstable_explosion_score = run_balance.unstable_explosion_score
+	fast_overdrive_threshold = run_balance.fast_overdrive_threshold
+	fast_overdrive_grace = run_balance.fast_overdrive_grace
+	fast_overdrive_damage_per_second = run_balance.fast_overdrive_damage_per_second
+	fast_overdrive_hitbox_scale = run_balance.fast_overdrive_hitbox_scale
+	boost_burst_threshold = run_balance.boost_burst_threshold
+	evolution_score_step = run_balance.evolution_score_step
+	evolution_max_stages = run_balance.evolution_max_stages
+	reset_progression_on_start = run_balance.reset_progression_on_start
+	initial_currency_override = run_balance.initial_currency_override
+	play_area_margin_left = run_balance.play_area_margin_left
+	play_area_margin_right = run_balance.play_area_margin_right
+	play_area_top = run_balance.play_area_top
+	play_area_bottom_margin = run_balance.play_area_bottom_margin
+	hazard_texture_scale = run_balance.hazard_texture_scale
+	time_shard_visual_size = run_balance.time_shard_visual_size
+	boost_gate_visual_size = run_balance.boost_gate_visual_size
+	speed_effect_visual_size = run_balance.speed_effect_visual_size
+	slow_world_scale = run_balance.slow_world_scale
+	fast_world_scale = run_balance.fast_world_scale
+	slow_score_multiplier = run_balance.slow_score_multiplier
+	fast_score_multiplier = run_balance.fast_score_multiplier
+	base_scroll_speed = run_balance.base_scroll_speed
 
-	if time_config != null:
-		start_time_seconds = time_config.start_time_seconds
-		slow_timer_rate = time_config.slow_timer_rate
-		fast_timer_rate = time_config.fast_timer_rate
-		max_time_seconds = time_config.max_time_seconds
-		time_throttle_acceleration = time_config.time_throttle_acceleration
-		time_throttle_return_speed = time_config.time_throttle_return_speed
-		fast_launch_acceleration = time_config.fast_launch_acceleration
-		fast_launch_max_speed = time_config.fast_launch_max_speed
-		brake_force = time_config.brake_force
-		throttle_coast_drag = time_config.throttle_coast_drag
-		brake_forward_drift_speed = time_config.brake_forward_drift_speed
-		brake_forward_drift_decay = time_config.brake_forward_drift_decay
+	start_time_seconds = time_config.start_time_seconds
+	slow_timer_rate = time_config.slow_timer_rate
+	fast_timer_rate = time_config.fast_timer_rate
+	max_time_seconds = time_config.max_time_seconds
+	time_throttle_acceleration = time_config.time_throttle_acceleration
+	time_throttle_return_speed = time_config.time_throttle_return_speed
+	fast_launch_acceleration = time_config.fast_launch_acceleration
+	fast_launch_max_speed = time_config.fast_launch_max_speed
+	brake_force = time_config.brake_force
+	throttle_coast_drag = time_config.throttle_coast_drag
+	brake_forward_drift_speed = time_config.brake_forward_drift_speed
+	brake_forward_drift_decay = time_config.brake_forward_drift_decay
 
-	if coin_config != null:
-		coin_base_value = coin_config.coin_base_value
-		coin_score_value = coin_config.coin_score_value
-		coin_magnet_range = coin_config.coin_magnet_range
-		coin_magnet_speed_multiplier = coin_config.coin_magnet_speed_multiplier
-		coin_burst_speed_range = coin_config.coin_burst_speed_range
-		coin_burst_magnet_delay = coin_config.coin_burst_magnet_delay
-		fast_graze_coin_min = coin_config.fast_graze_coin_min
-		fast_graze_coin_max = coin_config.fast_graze_coin_max
-		max_combo_coin_bonus = coin_config.max_combo_coin_bonus
-		unstable_kill_coin_amount = coin_config.unstable_kill_coin_amount
-		coin_pattern_spawn_min = coin_config.coin_pattern_spawn_min
-		coin_pattern_spawn_max = coin_config.coin_pattern_spawn_max
-		coin_pattern_amount = coin_config.coin_pattern_amount
-		coin_pattern_min_time = coin_config.coin_pattern_min_time
-		coin_pattern_spacing = coin_config.coin_pattern_spacing
-		coin_collect_pitch_base = coin_config.coin_collect_pitch_base
-		coin_collect_pitch_step = coin_config.coin_collect_pitch_step
-		coin_collect_pitch_max = coin_config.coin_collect_pitch_max
-		coin_text_color = coin_config.coin_text_color
+	coin_base_value = coin_config.coin_base_value
+	coin_score_value = coin_config.coin_score_value
+	coin_magnet_range = coin_config.coin_magnet_range
+	coin_magnet_speed_multiplier = coin_config.coin_magnet_speed_multiplier
+	coin_burst_speed_range = coin_config.coin_burst_speed_range
+	coin_burst_magnet_delay = coin_config.coin_burst_magnet_delay
+	fast_graze_coin_min = coin_config.fast_graze_coin_min
+	fast_graze_coin_max = coin_config.fast_graze_coin_max
+	max_combo_coin_bonus = coin_config.max_combo_coin_bonus
+	unstable_kill_coin_amount = coin_config.unstable_kill_coin_amount
+	coin_pattern_spawn_min = coin_config.coin_pattern_spawn_min
+	coin_pattern_spawn_max = coin_config.coin_pattern_spawn_max
+	coin_pattern_amount = coin_config.coin_pattern_amount
+	coin_pattern_min_time = coin_config.coin_pattern_min_time
+	coin_pattern_spacing = coin_config.coin_pattern_spacing
+	coin_collect_pitch_base = coin_config.coin_collect_pitch_base
+	coin_collect_pitch_step = coin_config.coin_collect_pitch_step
+	coin_collect_pitch_max = coin_config.coin_collect_pitch_max
+	coin_text_color = coin_config.coin_text_color
 
-	if fever_config != null:
-		fever_enter_combo_stacks = fever_config.fever_enter_combo_stacks
-		fever_exit_combo_stacks = fever_config.fever_exit_combo_stacks
-		fever_min_duration = fever_config.fever_min_duration
-		fever_coin_multiplier = fever_config.fever_coin_multiplier
-		fever_score_multiplier = fever_config.fever_score_multiplier
-		fever_coin_magnet_bonus = fever_config.fever_coin_magnet_bonus
-		fever_coin_magnet_speed_multiplier = fever_config.fever_coin_magnet_speed_multiplier
-		fever_coin_pattern_interval = fever_config.fever_coin_pattern_interval
-		fever_coin_pattern_amount = fever_config.fever_coin_pattern_amount
-		fever_text_color = fever_config.fever_text_color
-		fever_overlay_alpha = fever_config.fever_overlay_alpha
-		fever_speed_line_count = fever_config.fever_speed_line_count
-		fever_speed_line_alpha = fever_config.fever_speed_line_alpha
-		fever_exit_throttle = fever_config.fever_exit_throttle
+	fever_enter_combo_stacks = fever_config.fever_enter_combo_stacks
+	fever_exit_combo_stacks = fever_config.fever_exit_combo_stacks
+	fever_min_duration = fever_config.fever_min_duration
+	fever_coin_multiplier = fever_config.fever_coin_multiplier
+	fever_score_multiplier = fever_config.fever_score_multiplier
+	fever_coin_magnet_bonus = fever_config.fever_coin_magnet_bonus
+	fever_coin_magnet_speed_multiplier = fever_config.fever_coin_magnet_speed_multiplier
+	fever_coin_pattern_interval = fever_config.fever_coin_pattern_interval
+	fever_coin_pattern_amount = fever_config.fever_coin_pattern_amount
+	fever_text_color = fever_config.fever_text_color
+	fever_overlay_alpha = fever_config.fever_overlay_alpha
+	fever_speed_line_count = fever_config.fever_speed_line_count
+	fever_speed_line_alpha = fever_config.fever_speed_line_alpha
+	fever_exit_throttle = fever_config.fever_exit_throttle
 
-	if death_wall_config != null:
-		death_wall_slow_advance_speed = death_wall_config.death_wall_slow_advance_speed
-		death_wall_normal_advance_speed = death_wall_config.death_wall_normal_advance_speed
-		death_wall_fast_retreat_speed = death_wall_config.death_wall_fast_retreat_speed
-		death_wall_contact_grace = death_wall_config.death_wall_contact_grace
-		death_wall_damage_per_second = death_wall_config.death_wall_damage_per_second
-		death_wall_start_offset = death_wall_config.death_wall_start_offset
+	death_wall_slow_advance_speed = death_wall_config.death_wall_slow_advance_speed
+	death_wall_normal_advance_speed = death_wall_config.death_wall_normal_advance_speed
+	death_wall_fast_retreat_speed = death_wall_config.death_wall_fast_retreat_speed
+	death_wall_contact_grace = death_wall_config.death_wall_contact_grace
+	death_wall_damage_per_second = death_wall_config.death_wall_damage_per_second
+	death_wall_start_offset = death_wall_config.death_wall_start_offset
 
-	if spawn_config != null:
-		difficulty_speed_growth = spawn_config.difficulty_speed_growth
-		hazard_width_range = spawn_config.hazard_width_range
-		hazard_height_range = spawn_config.hazard_height_range
-		hazard_speed_factor_range = spawn_config.hazard_speed_factor_range
-		formation_spawn_gap_min = spawn_config.formation_spawn_gap_min
-		formation_spawn_gap_max = spawn_config.formation_spawn_gap_max
-		formation_gap_difficulty_reduction = spawn_config.formation_gap_difficulty_reduction
-		formation_min_cooldown = spawn_config.formation_min_cooldown
-		skill_formation_gap_reduction_per_pick = spawn_config.skill_formation_gap_reduction_per_pick
-		formation_lane_jitter = spawn_config.formation_lane_jitter
-		formation_column_jitter = spawn_config.formation_column_jitter
-		skill_enemy_speed_increase_per_pick = spawn_config.skill_enemy_speed_increase_per_pick
-		skill_enemy_speed_max_multiplier = spawn_config.skill_enemy_speed_max_multiplier
-		skill_timer_rate_increase_per_pick = spawn_config.skill_timer_rate_increase_per_pick
-		skill_timer_rate_max_multiplier = spawn_config.skill_timer_rate_max_multiplier
-		time_shard_spawn_min = spawn_config.time_shard_spawn_min
-		time_shard_spawn_max = spawn_config.time_shard_spawn_max
-		time_shard_edge_bias = spawn_config.time_shard_edge_bias
+	difficulty_speed_growth = spawn_config.difficulty_speed_growth
+	hazard_width_range = spawn_config.hazard_width_range
+	hazard_height_range = spawn_config.hazard_height_range
+	hazard_speed_factor_range = spawn_config.hazard_speed_factor_range
+	formation_spawn_gap_min = spawn_config.formation_spawn_gap_min
+	formation_spawn_gap_max = spawn_config.formation_spawn_gap_max
+	formation_gap_difficulty_reduction = spawn_config.formation_gap_difficulty_reduction
+	formation_min_cooldown = spawn_config.formation_min_cooldown
+	skill_formation_gap_reduction_per_pick = spawn_config.skill_formation_gap_reduction_per_pick
+	formation_lane_jitter = spawn_config.formation_lane_jitter
+	formation_column_jitter = spawn_config.formation_column_jitter
+	skill_enemy_speed_increase_per_pick = spawn_config.skill_enemy_speed_increase_per_pick
+	skill_enemy_speed_max_multiplier = spawn_config.skill_enemy_speed_max_multiplier
+	skill_timer_rate_increase_per_pick = spawn_config.skill_timer_rate_increase_per_pick
+	skill_timer_rate_max_multiplier = spawn_config.skill_timer_rate_max_multiplier
+	time_shard_spawn_min = spawn_config.time_shard_spawn_min
+	time_shard_spawn_max = spawn_config.time_shard_spawn_max
+	time_shard_edge_bias = spawn_config.time_shard_edge_bias
 
 func _on_entity_spawned(entity: Node2D) -> void:
 	entity_container.add_child(entity)
@@ -627,7 +655,7 @@ func _on_fever_ended() -> void:
 	player.fever_active = false
 
 func _process(delta: float) -> void:
-	if preparation_active or tutorial_active or paused or game_over or evolution_screen_active:
+	if preparation_active or paused or game_over or evolution_screen_active:
 		_update_ui()
 		queue_redraw()
 		return
@@ -755,6 +783,8 @@ func _process(delta: float) -> void:
 	else:
 		hud.update_pattern_label("", 0.0)
 	if spawn_director != null and not boss_entrance_phase:
+		if tutorial_active and tutorial_controller != null:
+			spawn_director.set_tutorial_stage(tutorial_controller.current_stage)
 		spawn_director.update(
 			gameplay_delta,
 			survival_time,
@@ -779,6 +809,20 @@ func _process(delta: float) -> void:
 	if time_left <= 0.0:
 		_end_run()
 
+	# Update interactive tutorial controller
+	if tutorial_active and tutorial_controller != null:
+		var player_pos := player.global_position if player != null else Vector2.ZERO
+		tutorial_controller.update(delta, player_pos, active_mode, energy, max_energy, _tutorial_graze_this_frame)
+		_tutorial_graze_this_frame = false
+		var min_tutorial_energy := max_energy * tutorial_controller.get_min_energy_ratio()
+		if energy < min_tutorial_energy:
+			energy = min_tutorial_energy
+		if spawn_director != null:
+			spawn_director.set_tutorial_stage(tutorial_controller.current_stage)
+			spawn_director.global_spawn_rate_multiplier = tutorial_controller.tutorial_spawn_rate_multiplier
+	elif spawn_director != null and spawn_director.global_spawn_rate_multiplier != 1.0:
+		spawn_director.global_spawn_rate_multiplier = 1.0
+
 	_update_ui()
 	queue_redraw()
 
@@ -798,6 +842,12 @@ func _input(event: InputEvent) -> void:
 			_on_summary_meta_requested()
 	elif event is InputEventKey:
 		var key_event := event as InputEventKey
+		if key_event.pressed and not key_event.echo and key_event.keycode == KEY_ESCAPE:
+			if not preparation_active and not game_over and not evolution_screen_active:
+				paused = not paused
+				get_viewport().set_input_as_handled()
+				_update_ui()
+				return
 		if preparation_active and key_event.pressed and not key_event.echo and (key_event.keycode == KEY_ENTER or key_event.keycode == KEY_KP_ENTER):
 			get_viewport().set_input_as_handled()
 			_on_meta_start_requested()
@@ -816,7 +866,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 
 		if tutorial_active and key == KEY_SPACE:
-			_reset_run(false)
+			if tutorial_controller != null:
+				tutorial_controller.skip()
+			else:
+				_complete_tutorial()
 			return
 
 		if evolution_screen_active:
@@ -831,26 +884,24 @@ func _unhandled_input(event: InputEvent) -> void:
 		if physical_key == KEY_R and (paused or game_over):
 			_reset_run()
 		elif key == KEY_ESCAPE:
-			if not game_over and not tutorial_active:
+			if not game_over:
 				paused = not paused
+		elif key == KEY_Q:
+			if not game_over and not paused:
+				if time_controller != null:
+					time_controller.try_time_snap()
+				if tutorial_active and tutorial_controller != null:
+					tutorial_controller.on_snap_used()
 		elif key == KEY_E:
-			if not game_over and not tutorial_active and not paused and energy >= max_energy:
+			if not game_over and not paused and energy >= max_energy:
 				if collision_reward_resolver != null:
 					energy = collision_reward_resolver.trigger_time_burst(energy, _play_rect())
+				if tutorial_active and tutorial_controller != null:
+					tutorial_controller.on_burst_used()
 
 func _draw() -> void:
-	_draw_background()
-	_draw_time_overlay()
-	_draw_play_area()
-	_draw_formation_preview()
-	_draw_death_wall()
-	_draw_particles()
-	_draw_shockwave()
-
-	if hit_flash_time > 0.0:
-		var play := _play_rect()
-		var flash_alpha := 0.45 * (hit_flash_time / 0.25)
-		draw_rect(play, Color(1.0, 0.1, 0.1, flash_alpha))
+	if visual_director != null:
+		visual_director.draw_frame(fever_active, time_throttle, survival_time)
 
 	if rescue_flash_time > 0.0:
 		var play := _play_rect()
@@ -906,6 +957,7 @@ func _reset_run(show_tutorial := false) -> void:
 	skill_difficulty_level = 0
 	if collision_reward_resolver != null:
 		collision_reward_resolver.skill_difficulty_level = skill_difficulty_level
+		collision_reward_resolver.reset()
 	next_evolution_score = evolution_score_step
 	available_equipment = _load_run_buffs_pool()
 	selected_equipment.clear()
@@ -989,7 +1041,6 @@ func _apply_run_modifiers(modifiers) -> void:
 
 func _open_preparation() -> void:
 	preparation_active = true
-	tutorial_active = false
 	game_over = false
 	paused = false
 	evolution_pending = false
@@ -1026,15 +1077,50 @@ func _apply_initial_currency_override() -> void:
 	progression.changed.emit()
 
 func _on_meta_start_requested() -> void:
-	_reset_run(true)
+	if not preparation_active:
+		return
+	if hud != null:
+		hud.clear_overlay()
+	if _pending_tutorial:
+		_reset_run(true)
+		if tutorial_controller != null:
+			tutorial_controller.start()
+		_pending_tutorial = false
+	else:
+		_reset_run(false)
+
+func _on_tutorial_completed() -> void:
+	_complete_tutorial()
+
+func _complete_tutorial() -> void:
+	tutorial_active = false
+	if spawn_director != null:
+		spawn_director.end_tutorial_mode()
+	if hud != null and hud.tutorial_screen != null:
+		hud.tutorial_screen.hide()
+	var prog := _progression() as ProgressionState
+	if prog != null:
+		prog.should_show_tutorial = false
+		prog.tutorial_completed = true
+		prog.save_state()
 
 func _on_summary_restart_requested() -> void:
+	tutorial_active = false
 	_reset_run(false)
+	if hud != null and hud.tutorial_screen != null:
+		hud.tutorial_screen.hide()
 
 func _on_loot_collected() -> void:
 	boss_fight_active = false
 	evolution_screen_active = true
 	evolution_choices = _roll_evolution_choices()
+	if EffectsManager != null:
+		EffectsManager.reset_effects()
+	if fx_controller != null:
+		fx_controller.shake_time = 0.0
+		fx_controller.shake_strength = 0.0
+		fx_controller.backlash_shake_intensity = 0.0
+		fx_controller.backlash_vignette_intensity = 0.0
 
 func _on_summary_meta_requested() -> void:
 	_reset_run(false)
@@ -1077,7 +1163,11 @@ func _end_run() -> void:
 
 func _update_player(delta: float) -> void:
 	if player != null:
-		player.update_movement(delta, _play_rect())
+		var player_delta := delta
+		if time_controller != null and time_controller.time_snap_active:
+			var ts := Engine.time_scale
+			player_delta = delta / (ts if ts > 0.001 else 0.05)
+		player.update_movement(player_delta, _play_rect())
 
 func _get_speed_mode() -> int:
 	if time_controller != null:
@@ -1185,6 +1275,8 @@ func _update_entities(delta: float, scroll_speed: float, normal_scroll_speed: fl
 					collision_reward_resolver.score_hazard_pass(hazard, skill_difficulty_level)
 
 func _check_evolution() -> void:
+	if tutorial_active:
+		return
 	if evolution_pending:
 		return
 	if evolution_stage >= evolution_max_stages:
@@ -1308,7 +1400,8 @@ func _update_ui() -> void:
 		else:
 			hud.show_preparation_ui()
 	elif tutorial_active:
-		hud.show_tutorial_ui()
+		if tutorial_controller != null:
+			hud.show_tutorial_hint(tutorial_controller.get_hint(), tutorial_controller.current_stage)
 	elif evolution_screen_active:
 		hud.show_evolution_ui(evolution_choices)
 	elif game_over:
@@ -1320,107 +1413,23 @@ func _update_ui() -> void:
 	else:
 		hud.clear_overlay()
 
-func _draw_background() -> void:
-	var size := get_viewport_rect().size
-	if background_texture != null:
-		draw_texture_rect(background_texture, Rect2(Vector2.ZERO, size), true, Color(0.7, 0.75, 0.95, 1.0))
-	else:
-		draw_rect(Rect2(Vector2.ZERO, size), Color(0.022, 0.028, 0.043))
-
-	var play := _play_rect()
-	draw_rect(Rect2(0.0, play.position.y - 34.0, size.x, play.size.y + 68.0), Color(0.04, 0.048, 0.065))
-
-	var speed_offset := fmod(survival_time * _get_world_scale() * 120.0, 180.0)
-	for i in range(10):
-		var x := size.x - fmod(speed_offset + float(i) * 180.0, size.x + 260.0)
-		draw_line(Vector2(x, play.position.y - 22.0), Vector2(x - 90.0, play.position.y - 22.0), Color(0.18, 0.28, 0.38, 0.3), 2.0)
-		draw_line(Vector2(x + 40.0, play.end.y + 22.0), Vector2(x - 50.0, play.end.y + 22.0), Color(0.18, 0.28, 0.38, 0.3), 2.0)
-
-	for i in range(7):
-		var y := lerpf(play.position.y, play.end.y, float(i) / 6.0)
-		draw_line(Vector2(play.position.x, y), Vector2(play.end.x, y), Color(0.16, 0.2, 0.26, 0.32), 1.0)
-
-func _draw_time_overlay() -> void:
-	var size := get_viewport_rect().size
-	if fever_active:
-		draw_rect(Rect2(Vector2.ZERO, size), Color(fever_text_color.r, fever_text_color.g, fever_text_color.b, fever_overlay_alpha))
-		var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 55.0)
-		var border_alpha := 0.45 + 0.25 * pulse
-		draw_rect(Rect2(Vector2.ZERO, size), Color(fever_text_color.r, fever_text_color.g, fever_text_color.b, border_alpha), false, 8.0)
-		for i in range(fever_speed_line_count):
-			var y := fmod(float(i) * 42.0 + survival_time * 980.0, size.y + 160.0) - 80.0
-			var x_offset := fmod(float(i) * 97.0 + survival_time * 680.0, size.x + 260.0)
-			draw_line(
-				Vector2(size.x - x_offset + 180.0, y),
-				Vector2(size.x - x_offset - 170.0, y + 34.0),
-				Color(fever_text_color.r, fever_text_color.g, fever_text_color.b, fever_speed_line_alpha),
-				3.0
-			)
-	if time_throttle > 0.02:
-		var a := 0.12 * time_throttle
-		draw_rect(Rect2(Vector2.ZERO, size), Color(1.0, 0.42, 0.08, a))
-		for i in range(12):
-			var y := fmod(float(i) * 70.0 + survival_time * 360.0 * time_throttle, size.y + 120.0) - 60.0
-			draw_line(Vector2(size.x, y), Vector2(0.0, y + 80.0), Color(1.0, 0.66, 0.2, 0.18 * time_throttle), 2.0)
-	elif time_throttle < -0.02:
-		var slow := -time_throttle
-		draw_rect(Rect2(Vector2.ZERO, size), Color(0.08, 0.42, 1.0, 0.13 * slow))
-		var play := _play_rect()
-		for i in range(4):
-			var inset := float(i) * 8.0
-			draw_rect(play.grow(inset), Color(0.28, 0.75, 1.0, 0.08 * slow), false, 1.0)
-
-func _draw_play_area() -> void:
-	var play := _play_rect()
-	draw_rect(play, Color(0.08, 0.095, 0.12, 0.82))
-	draw_rect(Rect2(play.position, Vector2(play.size.x, 3.0)), Color(0.28, 0.38, 0.48, 0.75))
-	draw_rect(Rect2(Vector2(play.position.x, play.end.y - 3.0), Vector2(play.size.x, 3.0)), Color(0.28, 0.38, 0.48, 0.75))
-
-func _draw_formation_preview() -> void:
-	if pending_ships.is_empty():
+func _configure_visual_director() -> void:
+	if visual_director == null:
 		return
-	var play := _play_rect()
-	var min_y := play.end.y
-	var max_y := play.position.y
-	for ship in pending_ships:
-		var sy := _slot_y(int(ship["slot"]))
-		min_y = minf(min_y, sy)
-		max_y = maxf(max_y, sy)
-	var x := play.end.x - 5.0
-	var col := Color(1.0, 0.7, 0.25, 0.35)
-	draw_line(Vector2(x, min_y - 18.0), Vector2(x, max_y + 18.0), col, 3.0)
-	draw_line(Vector2(x - 5.0, min_y - 18.0), Vector2(x + 2.0, min_y - 18.0), col, 2.0)
-	draw_line(Vector2(x - 5.0, max_y + 18.0), Vector2(x + 2.0, max_y + 18.0), col, 2.0)
-
-func _draw_death_wall() -> void:
-	var play := _play_rect()
-	if death_wall_x <= play.position.x - death_wall_start_offset + 2.0:
-		return
-	var pulse := sin(Time.get_ticks_msec() / 150.0)
-	draw_rect(Rect2(play.position.x, play.position.y, death_wall_x - play.position.x, play.size.y), Color(1.0, 0.15, 0.15, 0.14 + 0.04 * pulse))
-	draw_line(Vector2(death_wall_x, play.position.y), Vector2(death_wall_x, play.end.y), Color(1.0, 0.2, 0.2, 0.8), 5.0)
-	draw_line(Vector2(death_wall_x - 3.0, play.position.y), Vector2(death_wall_x - 3.0, play.end.y), Color(1.0, 0.4, 0.4, 0.35), 2.0)
-	if death_wall_contact_time > 0.0:
-		var pressure := clampf(death_wall_contact_time / death_wall_contact_grace, 0.0, 1.0)
-		var warning_y := player_position.y - 42.0
-		draw_rect(Rect2(player_position.x - 34.0, warning_y, 68.0 * pressure, 5.0), Color(1.0, 0.18, 0.12, 0.9))
-		draw_rect(Rect2(player_position.x - 34.0, warning_y, 68.0, 5.0), Color(1.0, 0.55, 0.42, 0.45), false, 1.0)
-	if player_position.x - death_wall_x < 180.0:
-		draw_string(default_font, Vector2(death_wall_x + 12.0, play.get_center().y), "时间崩塌", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1.0, 0.25, 0.25, 0.9))
-
-func _draw_particles() -> void:
-	for p in particles:
-		var alpha := clampf(float(p["life"]) / float(p["max_life"]), 0.0, 1.0)
-		var base_color: Color = p["color"]
-		var c := Color(base_color.r, base_color.g, base_color.b, base_color.a * alpha)
-		draw_circle(Vector2(p["pos"]), 3.0, c)
-
-func _draw_shockwave() -> void:
-	if not shockwave_active:
-		return
-	var pulse_color := Color(0.25, 0.95, 1.0, 0.8 * (1.0 - shockwave_radius / 1200.0))
-	draw_arc(shockwave_center, shockwave_radius, 0.0, TAU, 64, pulse_color, 4.0)
-	draw_arc(shockwave_center, maxf(0.0, shockwave_radius - 20.0), 0.0, TAU, 64, Color(pulse_color.r, pulse_color.g, pulse_color.b, pulse_color.a * 0.4), 2.0)
+	visual_director.configure(self, time_controller, spawn_director, death_wall_controller, fx_controller, player)
+	visual_director._background_texture = background_texture
+	visual_director._default_font = default_font
+	visual_director._play_margin_left = play_area_margin_left
+	visual_director._play_margin_right = play_area_margin_right
+	visual_director._play_margin_top = play_area_top
+	visual_director._play_margin_bottom = play_area_bottom_margin
+	visual_director._vertical_slots = VERTICAL_SLOTS
+	visual_director._death_wall_start_offset = death_wall_start_offset
+	visual_director._death_wall_contact_grace = death_wall_contact_grace
+	visual_director._fever_text_color = fever_text_color
+	visual_director._fever_overlay_alpha = fever_overlay_alpha
+	visual_director._fever_speed_line_count = fever_speed_line_count
+	visual_director._fever_speed_line_alpha = fever_speed_line_alpha
 
 func _play_rect() -> Rect2:
 	var size := get_viewport_rect().size
@@ -1430,11 +1439,6 @@ func _play_rect() -> Rect2:
 		size.x - play_area_margin_left - play_area_margin_right,
 		size.y - play_area_top - play_area_bottom_margin
 	)
-
-func _slot_y(slot: int) -> float:
-	var play := _play_rect()
-	var t := (float(slot) + 0.5) / float(VERTICAL_SLOTS)
-	return lerpf(play.position.y, play.end.y, t)
 
 func _player_size() -> Vector2:
 	return player.get_size() if player != null else Vector2.ZERO
@@ -1458,6 +1462,7 @@ func _on_player_hit_received(hitbox: HitboxComponent) -> void:
 		collision_reward_resolver.on_player_hit_received(hitbox)
 
 func _on_player_grazed(hitbox: HitboxComponent) -> void:
+	_tutorial_graze_this_frame = true
 	if collision_reward_resolver != null:
 		collision_reward_resolver.on_player_grazed(hitbox)
 
@@ -1469,8 +1474,8 @@ func _on_collectible_collected(entity: Node2D) -> void:
 
 func _toggle_cheat_console() -> void:
 	if cheat_console == null:
-		var cheat_script := preload("res://scripts/ui/cheat_console.gd")
-		cheat_console = cheat_script.new()
+		var cheat_scene := preload("res://scenes/ui/cheat_console.tscn")
+		cheat_console = cheat_scene.instantiate()
 		cheat_console.main_ref = self
 		add_child(cheat_console)
 	else:
@@ -1517,4 +1522,3 @@ func _trigger_boss_fight() -> void:
 
 		if hud != null and boss_controller != null and boss_controller.boss != null:
 			hud.show_boss_health(true, boss_controller.boss.get_max_hp())
-

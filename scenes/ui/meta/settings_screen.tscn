@@ -1,0 +1,147 @@
+[gd_scene format=3 uid="uid://12pv437cou6s"]
+
+[ext_resource type="Script" path="res://scripts/ui/meta/settings_screen.gd" id="1_xrjmw"]
+
+[node name="Control" type="Control" unique_id=2052470213]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_xrjmw")
+
+[node name="DimPanel" type="ColorRect" parent="." unique_id=1239776500]
+layout_mode = 0
+color = Color(0, 0, 0, 0.6)
+
+[node name="Panel" type="Panel" parent="DimPanel" unique_id=151140548]
+layout_mode = 0
+offset_right = 600.0
+offset_bottom = 480.0
+
+[node name="Margin" type="MarginContainer" parent="DimPanel/Panel" unique_id=1138353515]
+layout_mode = 0
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 24
+
+[node name="VBox" type="VBoxContainer" parent="DimPanel/Panel/Margin" unique_id=651963337]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="AudioSection" type="VBoxContainer" parent="DimPanel/Panel/Margin/VBox" unique_id=1949068742]
+layout_mode = 2
+
+[node name="AudioLabel" type="Label" parent="DimPanel/Panel/Margin/VBox/AudioSection" unique_id=942041359]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "音频"
+
+[node name="MasterVolume" type="HBoxContainer" parent="DimPanel/Panel/Margin/VBox/AudioSection" unique_id=1316368456]
+layout_mode = 2
+
+[node name="MasterLabel" type="Label" parent="DimPanel/Panel/Margin/VBox/AudioSection/MasterVolume" unique_id=1577769934]
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+text = "主音量"
+
+[node name="Slider" type="HSlider" parent="DimPanel/Panel/Margin/VBox/AudioSection/MasterVolume" unique_id=1065763523]
+layout_mode = 2
+size_flags_horizontal = 3
+value = 80.0
+
+[node name="ValueLabel" type="Label" parent="DimPanel/Panel/Margin/VBox/AudioSection/MasterVolume" unique_id=1414442658]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+text = "80%"
+
+[node name="MusicVolume" type="HBoxContainer" parent="DimPanel/Panel/Margin/VBox/AudioSection" unique_id=1834241181]
+layout_mode = 2
+
+[node name="MusicLabel" type="Label" parent="DimPanel/Panel/Margin/VBox/AudioSection/MusicVolume" unique_id=1404260891]
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+text = "音乐"
+
+[node name="Slider" type="HSlider" parent="DimPanel/Panel/Margin/VBox/AudioSection/MusicVolume" unique_id=1576021013]
+layout_mode = 2
+size_flags_horizontal = 3
+value = 80.0
+
+[node name="ValueLabel" type="Label" parent="DimPanel/Panel/Margin/VBox/AudioSection/MusicVolume" unique_id=2014997640]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+text = "80%"
+
+[node name="SFXVolume" type="HBoxContainer" parent="DimPanel/Panel/Margin/VBox/AudioSection" unique_id=112389403]
+layout_mode = 2
+
+[node name="SFXLabel" type="Label" parent="DimPanel/Panel/Margin/VBox/AudioSection/SFXVolume" unique_id=633841041]
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+text = "音效"
+
+[node name="Slider" type="HSlider" parent="DimPanel/Panel/Margin/VBox/AudioSection/SFXVolume" unique_id=794851654]
+layout_mode = 2
+size_flags_horizontal = 3
+value = 80.0
+
+[node name="ValueLabel" type="Label" parent="DimPanel/Panel/Margin/VBox/AudioSection/SFXVolume" unique_id=898194171]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+text = "80%"
+
+[node name="DisplaySection" type="VBoxContainer" parent="DimPanel/Panel/Margin/VBox" unique_id=1406880834]
+layout_mode = 2
+
+[node name="DisplayLabel" type="Label" parent="DimPanel/Panel/Margin/VBox/DisplaySection" unique_id=1646129949]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "显示"
+
+[node name="FullscreenRow" type="HBoxContainer" parent="DimPanel/Panel/Margin/VBox/DisplaySection" unique_id=538910802]
+layout_mode = 2
+
+[node name="FullscreenLabel" type="Label" parent="DimPanel/Panel/Margin/VBox/DisplaySection/FullscreenRow" unique_id=235042842]
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+text = "全屏"
+
+[node name="FullscreenCheck" type="CheckBox" parent="DimPanel/Panel/Margin/VBox/DisplaySection/FullscreenRow" unique_id=584221965]
+layout_mode = 2
+
+[node name="GameplaySection" type="VBoxContainer" parent="DimPanel/Panel/Margin/VBox" unique_id=1739297328]
+layout_mode = 2
+
+[node name="GameplayLabel" type="Label" parent="DimPanel/Panel/Margin/VBox/GameplaySection" unique_id=416761790]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "游戏"
+
+[node name="ShakeScale" type="HBoxContainer" parent="DimPanel/Panel/Margin/VBox/GameplaySection" unique_id=1999372211]
+layout_mode = 2
+
+[node name="ShakeLabel" type="Label" parent="DimPanel/Panel/Margin/VBox/GameplaySection/ShakeScale" unique_id=1239708100]
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+text = "震屏强度"
+
+[node name="Slider" type="HSlider" parent="DimPanel/Panel/Margin/VBox/GameplaySection/ShakeScale" unique_id=777147030]
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 200.0
+value = 100.0
+
+[node name="ValueLabel" type="Label" parent="DimPanel/Panel/Margin/VBox/GameplaySection/ShakeScale" unique_id=1563767924]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+text = "100%"
+
+[node name="Footer" type="HBoxContainer" parent="DimPanel/Panel/Margin/VBox" unique_id=2034334874]
+layout_mode = 2
+alignment = 1
+
+[node name="BackButton" type="Button" parent="DimPanel/Panel/Margin/VBox/Footer" unique_id=834186370]
+custom_minimum_size = Vector2(160, 42)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 16
+text = "返回"

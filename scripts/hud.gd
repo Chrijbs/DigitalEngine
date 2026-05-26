@@ -9,38 +9,40 @@ const PREPARATION_SCREEN_SCENE := preload("res://scenes/ui/meta/preparation_scre
 const RUN_SUMMARY_SCREEN_SCENE := preload("res://scenes/ui/meta/run_summary_screen.tscn")
 const MODULE_TREE_SCREEN_SCENE := preload("res://scenes/ui/meta/module_tree_screen.tscn")
 
-@onready var time_label: Label = $TimeLabel
-@onready var score_label: Label = $ScoreLabel
-@onready var best_label: Label = $BestLabel
-@onready var coin_label: Label = get_node_or_null("CoinLabel") as Label
-@onready var mode_label: Label = $ModeLabel
-@onready var hint_label: Label = $HintLabel
-@onready var pattern_label: Label = $PatternLabel
-@onready var hearts_container: HBoxContainer = $Hearts
+@onready var bottom_hud_bar: Control = get_node_or_null("BottomHudBar") as Control
+@onready var time_ring_progress: TextureProgressBar = get_node_or_null("BottomHudBar/Layout/ChronoNexus/RingFrame/TimeRingProgress") as TextureProgressBar
+@onready var time_value_label: Label = get_node_or_null("BottomHudBar/Layout/ChronoNexus/TimeValue") as Label
+@onready var time_label: Label = get_node_or_null("BottomHudBar/Layout/ChronoNexus/TimeValue") as Label
+@onready var snap_ring: TextureProgressBar = get_node_or_null("BottomHudBar/Layout/ChronoNexus/RingFrame/SnapRing") as TextureProgressBar
+@onready var burst_ring: TextureProgressBar = get_node_or_null("BottomHudBar/Layout/ChronoNexus/RingFrame/BurstRing") as TextureProgressBar
+@onready var slow_throttle: ProgressBar = get_node_or_null("BottomHudBar/Layout/ChronoNexus/SlowThrottle") as ProgressBar
+@onready var fast_throttle: ProgressBar = get_node_or_null("BottomHudBar/Layout/ChronoNexus/FastThrottle") as ProgressBar
+@onready var combo_value_label: Label = get_node_or_null("BottomHudBar/Layout/RightWing/ComboBlock/ComboValue") as Label
+@onready var combo_progress: ProgressBar = get_node_or_null("BottomHudBar/Layout/RightWing/ComboBlock/ComboProgress") as ProgressBar
+@onready var combo_particle_node: CPUParticles2D = get_node_or_null("BottomHudBar/Layout/RightWing/ComboBlock/FeverSparks") as CPUParticles2D
+@onready var energy_progress: ProgressBar = get_node_or_null("BottomHudBar/Layout/LeftWing/EnergyBlock/EnergyProgress") as ProgressBar
+@onready var coin_icon: TextureRect = get_node_or_null("BottomHudBar/Layout/RightWing/CoinBlock/CoinIcon") as TextureRect
+@onready var coin_value_label: Label = get_node_or_null("BottomHudBar/Layout/RightWing/CoinBlock/CoinValue") as Label
+@onready var hearts_block: HBoxContainer = get_node_or_null("BottomHudBar/Layout/LeftWing/HeartsBlock") as HBoxContainer
+@onready var score_label: Label = get_node_or_null("ScoreLabel") as Label
 
-@onready var combo_ui_container: VBoxContainer = $ComboUI
-@onready var combo_ui_label: Label = $ComboUI/ComboLabel
-@onready var combo_ui_bar: ProgressBar = $ComboUI/ComboProgressBar
-@onready var combo_ui_fill_style: StyleBoxFlat = combo_ui_bar.get_theme_stylebox("fill") as StyleBoxFlat
-
-@onready var energy_bar: EnergyBar = $EnergyBar
-@onready var near_death_overlay: ColorRect = $NearDeathOverlay
-@onready var near_death_material: ShaderMaterial = near_death_overlay.material as ShaderMaterial
-
-@onready var tutorial_screen: TutorialScreen = $TutorialScreen
-@onready var pause_screen: PauseScreen = $PauseScreen
-@onready var game_over_screen: GameOverScreen = $GameOverScreen
-@onready var evolution_screen: EvolutionScreen = $EvolutionScreen
+@onready var near_death_overlay: ColorRect = get_node_or_null("NearDeathOverlay") as ColorRect
+@onready var backlash_overlay: ColorRect = get_node_or_null("BacklashOverlay") as ColorRect
+@onready var tutorial_screen: TutorialScreen = get_node_or_null("TutorialScreen") as TutorialScreen
+@onready var pause_screen: PauseScreen = get_node_or_null("PauseScreen") as PauseScreen
+@onready var game_over_screen: GameOverScreen = get_node_or_null("GameOverScreen") as GameOverScreen
+@onready var evolution_screen: EvolutionScreen = get_node_or_null("EvolutionScreen") as EvolutionScreen
+@onready var boss_hearts_container: HBoxContainer = get_node_or_null("BossHeartsContainer") as HBoxContainer
+@onready var boss_label: Label = get_node_or_null("BossLabel") as Label
 
 var preparation_screen: Control
 var module_tree_screen: Control
 var run_summary_screen: Control
 var active_overlay := ""
 
-# ── Graphical HUD state ──
 var _time_controller: TimeController
 var _collision_reward_resolver: CollisionRewardResolver
-var _hud_time_left := 0.0
+var _hud_time_left := 60.0
 var _hud_lives := 3
 var _hud_max_lives := 3
 var _hud_energy := 0.0
@@ -48,16 +50,21 @@ var _hud_max_energy := 60.0
 var _hud_coins := 0
 var _hud_mode := 1
 var _hud_throttle := 0.0
-var _hud_combo := 0
+var _hud_combo := 0.0
 var _hud_max_combo := 12
 var _hud_fever := false
-var _snap_cooldown_frac := 1.0
-var _burst_cooldown_frac := 1.0
+var _snap_cooldown_frac := 0.0
+var _burst_cooldown_frac := 0.0
 var _hud_time_pulse := 0.0
-var _coin_bounce := 0.0
 var _last_coin_count := 0
+var _energy_fill_style: StyleBoxFlat
+var _combo_fill_style: StyleBoxFlat
 
-var heart_labels: Array[Label] = []
+var _heart_full_rects: Array[TextureRect] = []
+var _heart_empty_rects: Array[TextureRect] = []
+var _heart_break_rects: Array[TextureRect] = []
+var _heart_control_nodes: Array[Control] = []  # parent Control nodes, for animation
+var boss_heart_nodes: Array[Control] = []
 
 @export var normal_mode_color := Color(0.86, 0.9, 0.96)
 @export var slow_mode_color := Color(0.5, 0.75, 1.0)
@@ -66,14 +73,43 @@ var heart_labels: Array[Label] = []
 @export var heart_empty_color := Color(0.22, 0.08, 0.1)
 @export var coin_color := Color(1.0, 0.86, 0.24)
 @export var fever_combo_color := Color(1.0, 0.72, 0.18)
+@export var time_color_green := Color(0.25, 0.85, 0.35)
+@export var time_color_yellow := Color(0.95, 0.85, 0.20)
+@export var time_color_red := Color(0.95, 0.20, 0.15)
+@export var time_color_blink := Color(1.00, 0.10, 0.05)
+@export var energy_color_low := Color(0.28, 0.30, 0.34)
+@export var energy_color_mid := Color(0.42, 0.82, 1.00)
+@export var energy_color_full := Color(1.00, 0.72, 0.18)
+@export var combo_color_gray := Color(0.45, 0.48, 0.54)
+@export var combo_color_blue := Color(0.22, 0.54, 1.00)
+@export var combo_color_purple := Color(0.62, 0.24, 0.88)
+@export var combo_color_gold := Color(0.98, 0.74, 0.18)
+@export var overload_color_warning := Color(1.0, 0.1, 0.1)
+@export var overload_color_danger := Color(1.0, 0.8, 0.2)
+@export var combo_text_color := Color(0.95, 0.9, 0.72)
+@export var coin_bounce_scale := 1.25
+@export var coin_bounce_duration := 0.08
+@export var coin_bounce_return_duration := 0.14
+@export var heart_break_scale := 1.25
+@export var heart_break_duration := 0.08
+@export var heart_break_fade_duration := 0.32
+@export var time_blink_rate := 8.0
+@export var combo_pulse_rate := 6.0
+@export var energy_pulse_rate := 7.0
+@export var fever_pulse_rate := 10.0
+@export var overload_blink_rate := 15.0
+@export var time_ring_max := 60.0
+@export var combo_anim_speed := 12.0
+@export var overdrive_warning_threshold := 0.8
+@export var mode_inactive_alpha := 0.2
 
 func _ready() -> void:
 	_init_meta_screens()
-	_init_heart_labels()
+	_init_real_hud_nodes()
+	if bottom_hud_bar != null:
+		move_child(bottom_hud_bar, 0)
 	if near_death_overlay != null:
-		move_child(near_death_overlay, 0)
 		near_death_overlay.hide()
-			
 	clear_overlay()
 	if pause_screen != null:
 		pause_screen.menu_requested.connect(func() -> void:
@@ -83,109 +119,179 @@ func _ready() -> void:
 
 func update_time(time_left: float) -> void:
 	_hud_time_left = time_left
-	time_label.text = "时间  %05.2f" % maxf(time_left, 0.0)
+	var time_color := _get_time_color(time_left)
+	if time_ring_progress != null:
+		time_ring_progress.max_value = time_ring_max
+		time_ring_progress.value = clampf(time_left, 0.0, time_ring_max)
+		time_ring_progress.tint_progress = time_color
+	if time_value_label != null:
+		time_value_label.text = "%02d" % int(ceil(maxf(time_left, 0.0)))
+		time_value_label.add_theme_color_override("font_color", time_color)
 
-func update_score(score: float, best_score: int) -> void:
-	score_label.text = "得分  %07d" % int(score)
-	best_label.text = "最高  %07d" % best_score
+func update_score(score_val: float, _best_score_val: int) -> void:
+	if score_label != null:
+		score_label.text = "%d" % int(score_val)
 
 func update_coins(coins: int) -> void:
 	if coins != _last_coin_count:
-		_coin_bounce = 1.0
 		_last_coin_count = coins
+		_play_coin_bounce()
 	_hud_coins = coins
-	if coin_label != null:
-		coin_label.text = "金币  %05d" % coins
-		coin_label.add_theme_color_override("font_color", coin_color)
+	if coin_value_label != null:
+		coin_value_label.text = "%05d" % coins
 
 func update_mode(active_mode: int, time_throttle: float, timer_rate: float, overdrive_pressure: float, score_multiplier: float) -> void:
+	var _unused := [timer_rate, overdrive_pressure, score_multiplier]
 	_hud_mode = active_mode
 	_hud_throttle = time_throttle
-	var mode_text := "常速  油门 %.0f%%" % (time_throttle * 100.0)
-	var mode_color := normal_mode_color
-	if active_mode == 0: # SpeedMode.SLOW
-		mode_text = "急停 %.0f%%：吸收碎片 / 计时 x%.2f / 向前漂移" % [-time_throttle * 100.0, timer_rate]
-		mode_color = slow_mode_color
-	elif active_mode == 2: # SpeedMode.FAST
-		mode_text = "起跑 %.0f%%：得分 x%.2f / 引擎压力 %.0f%%" % [time_throttle * 100.0, score_multiplier, overdrive_pressure * 100.0]
-		mode_color = fast_mode_color
 	
-	mode_label.text = mode_text
-	mode_label.add_theme_color_override("font_color", mode_color)
+	if slow_throttle != null:
+		slow_throttle.value = clampf(-time_throttle, 0.0, 1.0) * 100.0
+		slow_throttle.self_modulate = slow_mode_color
+		
+	if fast_throttle != null:
+		fast_throttle.value = clampf(time_throttle, 0.0, 1.0) * 100.0
+		
+		var grace := 1.25
+		if _time_controller != null and _time_controller.run_balance != null:
+			grace = _time_controller.run_balance.fast_overdrive_grace
+		
+		var overdrive_time := 0.0
+		if _time_controller != null:
+			overdrive_time = _time_controller.fast_overdrive_time
+			
+		if overdrive_time >= grace * overdrive_warning_threshold:
+			var t := sin(_hud_time_pulse * overload_blink_rate) * 0.5 + 0.5
+			fast_throttle.self_modulate = overload_color_warning.lerp(overload_color_danger, t)
+		else:
+			fast_throttle.self_modulate = fast_mode_color
 
 func update_combo(combo_stacks: int, max_combo_stacks: int, combo_timer: float, combo_window_seconds: float, combo_multiplier: float, delta: float, fever_active := false) -> void:
-	_hud_combo = combo_stacks
+	var _unused := [delta, combo_multiplier]
+	if combo_stacks > 0:
+		_hud_combo = float(combo_stacks) - 1.0 + (combo_timer / maxf(0.01, combo_window_seconds))
+	else:
+		_hud_combo = 0.0
 	_hud_max_combo = max_combo_stacks
 	_hud_fever = fever_active
-	if combo_ui_container == null:
+	if combo_value_label != null:
+		combo_value_label.text = "%d/%d" % [combo_stacks, max_combo_stacks]
+		combo_value_label.add_theme_color_override("font_color", fever_combo_color if fever_active else combo_text_color)
+	if combo_progress != null:
+		combo_progress.max_value = max_combo_stacks
+	if combo_particle_node != null:
+		combo_particle_node.emitting = fever_active
+
+func _cache_static_hearts() -> void:
+	# Use the static heart nodes already in the HUD scene (Heart01, Heart02, Heart03).
+	# No dynamic instantiation — relies on the HUD .tscn layout.
+	_heart_full_rects.clear()
+	_heart_empty_rects.clear()
+	_heart_break_rects.clear()
+	_heart_control_nodes.clear()
+	
+	if hearts_block == null:
 		return
 	
-	var target_alpha := 1.0 if combo_stacks > 0 else 0.0
-	combo_ui_container.modulate.a = lerpf(combo_ui_container.modulate.a, target_alpha, delta * 8.0)
-	
-	if combo_ui_container.modulate.a > 0.01:
-		combo_ui_container.show()
-		combo_ui_bar.max_value = combo_window_seconds
-		combo_ui_bar.value = combo_timer
-		
-		# Multiplier text above progress bar
-		combo_ui_label.text = "分数倍率: x%.2f  [%d/%d]" % [combo_multiplier, combo_stacks, max_combo_stacks]
-		
-		# Dynamic color based on stack count
-		var ratio := float(combo_stacks) / float(max_combo_stacks)
-		var combo_color := Color(0.2, 0.7, 1.0).lerp(Color(1.0, 0.45, 0.1), ratio)
-		
-		# Special pulse effect at max combo stacks
-		if combo_stacks == max_combo_stacks:
-			var pulse := (sin(Time.get_ticks_msec() * 0.015) + 1.0) * 0.5
-			combo_color = Color(1.0, 0.3, 0.1).lerp(Color(1.0, 0.85, 0.2), pulse)
-		if fever_active:
-			combo_color = fever_combo_color
-			combo_ui_label.text = "FEVER  x%.2f  [%d/%d]" % [combo_multiplier, combo_stacks, max_combo_stacks]
-		
-		combo_ui_label.add_theme_color_override("font_color", combo_color)
-		if combo_ui_fill_style != null:
-			combo_ui_fill_style.bg_color = combo_color
-	else:
-		combo_ui_container.hide()
+	for child in hearts_block.get_children():
+		if not (child is Control):
+			continue
+		var full := child.get_node_or_null("Full") as TextureRect
+		var empty := child.get_node_or_null("Empty") as TextureRect
+		var brk := child.get_node_or_null("Break") as TextureRect
+		if full != null and empty != null:
+			full.modulate = heart_full_color
+			empty.modulate = heart_empty_color
+			_heart_full_rects.append(full)
+			_heart_empty_rects.append(empty)
+			_heart_break_rects.append(brk if brk != null else empty)
+			_heart_control_nodes.append(child as Control)
+
 
 func update_hearts(lives: int, max_lives: int = 3) -> void:
+	var previous_lives := _hud_lives
 	_hud_lives = lives
 	_hud_max_lives = max_lives
-	for i in range(heart_labels.size()):
-		var label := heart_labels[i]
-		label.visible = i < max_lives
+	
+	for i in range(_heart_full_rects.size()):
 		if i < lives:
-			label.text = "♥"
-			label.add_theme_color_override("font_color", heart_full_color)
+			_heart_full_rects[i].visible = true
+			_heart_empty_rects[i].visible = false
+			_heart_break_rects[i].visible = false
 		else:
-			label.text = "♡"
-			label.add_theme_color_override("font_color", heart_empty_color)
+			_heart_full_rects[i].visible = false
+			_heart_empty_rects[i].visible = true
+			_heart_break_rects[i].visible = false
+	
+	if lives < previous_lives:
+		for i in range(lives, previous_lives):
+			_play_heart_break(i)
 
 func update_energy(energy: float, max_energy: float) -> void:
 	_hud_energy = energy
 	_hud_max_energy = max_energy
-	if energy_bar != null:
-		energy_bar.update_energy(energy, max_energy)
+	if energy_progress != null:
+		energy_progress.max_value = max_energy
+		energy_progress.value = energy
+		_update_energy_color()
 
 func update_near_death(near_death_grace_timer: float) -> void:
+	if near_death_overlay == null:
+		return
 	if near_death_grace_timer > 0.0:
-		if near_death_overlay != null:
-			near_death_overlay.show()
+		near_death_overlay.show()
+		var material := near_death_overlay.material as ShaderMaterial
+		if material != null:
 			var ratio := (3.0 - near_death_grace_timer) / 3.0
-			if near_death_material != null:
-				near_death_material.set_shader_parameter("desaturation", ratio)
+			material.set_shader_parameter("desaturation", ratio)
 	else:
-		if near_death_overlay != null:
-			near_death_overlay.hide()
+		near_death_overlay.hide()
+
+func update_backlash(intensity: float) -> void:
+	if backlash_overlay == null:
+		return
+	if intensity > 0.0:
+		backlash_overlay.show()
+		var mat := backlash_overlay.material as ShaderMaterial
+		if mat != null:
+			mat.set_shader_parameter("intensity", intensity)
+	else:
+		backlash_overlay.hide()
 
 func show_tutorial_ui() -> void:
 	if active_overlay != "tutorial":
 		clear_overlay()
 		active_overlay = "tutorial"
-	_set_gameplay_hud_visible(true)
+	_set_gameplay_hud_visible(false)
 	if tutorial_screen != null:
 		tutorial_screen.show()
+
+func show_tutorial_hint(hint_text: String, _stage: int) -> void:
+	if tutorial_screen == null:
+		return
+	_set_gameplay_hud_visible(true)
+	if preparation_screen != null:
+		preparation_screen.hide()
+	if module_tree_screen != null:
+		module_tree_screen.hide()
+	if run_summary_screen != null:
+		run_summary_screen.hide()
+	if not tutorial_screen.visible:
+		tutorial_screen.show()
+		# Simplify the tutorial screen: hide background, show only prompt
+		var bg := tutorial_screen.get_node_or_null("Background")
+		if bg != null:
+			bg.hide()
+		for label_name in ["TitleLabel", "DescLabel", "ContentColumns"]:
+			var node := tutorial_screen.get_node_or_null("CenterContainer/VBoxContainer/" + label_name)
+			if node != null:
+				node.hide()
+		var spacer := tutorial_screen.get_node_or_null("CenterContainer/VBoxContainer/Spacer")
+		if spacer != null:
+			spacer.hide()
+	if tutorial_screen.prompt_label != null:
+		tutorial_screen.prompt_label.text = hint_text
+	active_overlay = ""  # Don't block other UI systems
 
 func show_evolution_ui(choices: Array) -> void:
 	if active_overlay != "evolution":
@@ -220,20 +326,18 @@ func show_run_summary_ui(score: float, best_score: int, earned_currency: int, to
 func show_preparation_ui() -> void:
 	_set_gameplay_hud_visible(false)
 	show_boss_health(false)
-	if preparation_screen != null:
-		if active_overlay != "preparation":
-			clear_overlay()
-			active_overlay = "preparation"
-			preparation_screen.open()
+	if preparation_screen != null and active_overlay != "preparation":
+		clear_overlay()
+		active_overlay = "preparation"
+		preparation_screen.open()
 
 func show_module_tree_ui() -> void:
 	_set_gameplay_hud_visible(false)
 	show_boss_health(false)
-	if module_tree_screen != null:
-		if active_overlay != "module_tree":
-			clear_overlay()
-			active_overlay = "module_tree"
-			module_tree_screen.call("open")
+	if module_tree_screen != null and active_overlay != "module_tree":
+		clear_overlay()
+		active_overlay = "module_tree"
+		module_tree_screen.call("open")
 
 func show_paused_ui() -> void:
 	if active_overlay != "paused":
@@ -261,37 +365,12 @@ func clear_overlay() -> void:
 	if run_summary_screen != null:
 		run_summary_screen.hide()
 
-func update_pattern_label(text: String, alpha: float) -> void:
-	if pattern_label != null:
-		pattern_label.text = text
-		pattern_label.modulate.a = alpha
+func update_pattern_label(_text: String, _alpha: float) -> void:
+	pass  # Formation name display is not used in current HUD layout
 
 func _set_gameplay_hud_visible(p_visible: bool) -> void:
-	for node in [
-		time_label,
-		score_label,
-		best_label,
-		coin_label,
-		mode_label,
-		hint_label,
-		pattern_label,
-		combo_ui_container,
-		energy_bar,
-		hearts_container,
-		boss_hearts_container,
-		boss_label,
-	]:
-		if node != null and is_instance_valid(node):
-			node.visible = p_visible
-
-func _init_heart_labels() -> void:
-	heart_labels.clear()
-	if hearts_container == null:
-		return
-	for child in hearts_container.get_children():
-		if child is Label:
-			heart_labels.append(child as Label)
-	heart_labels.sort_custom(func(a: Label, b: Label) -> bool: return String(a.name).naturalnocasecmp_to(String(b.name)) < 0)
+	if bottom_hud_bar != null and is_instance_valid(bottom_hud_bar):
+		bottom_hud_bar.visible = p_visible
 
 func _init_meta_screens() -> void:
 	if preparation_screen == null:
@@ -318,148 +397,35 @@ func _emit_summary_restart_requested() -> void:
 func _emit_summary_meta_requested() -> void:
 	summary_meta_requested.emit()
 
-
-var boss_hearts_container: HBoxContainer = null
-var boss_label: Label = null
-var boss_heart_nodes: Array[Control] = []
-
 func show_boss_health(p_show: bool, max_hp: float = 8.0) -> void:
+	if boss_label == null or boss_hearts_container == null:
+		return
 	if p_show:
-		if boss_hearts_container != null and is_instance_valid(boss_hearts_container):
-			boss_hearts_container.queue_free()
-		if boss_label != null and is_instance_valid(boss_label):
-			boss_label.queue_free()
+		for heart in boss_heart_nodes:
+			if is_instance_valid(heart):
+				heart.queue_free()
 		boss_heart_nodes.clear()
-
-		# Setup Name Label above the hearts
-		boss_label = Label.new()
-		boss_label.name = "BossLabel"
-		boss_label.text = "BOSS - TIME ANOMALY OUTPOST"
-		boss_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		boss_label.custom_minimum_size = Vector2(800.0, 30.0)
-		boss_label.position = Vector2((1920.0 - 800.0) * 0.5, 14.0)
-		
-		var label_settings := LabelSettings.new()
-		label_settings.font_color = Color(1.0, 0.25, 0.2)
-		label_settings.font_size = 18
-		label_settings.outline_color = Color(1.0, 0.1, 0.0, 0.3)
-		label_settings.outline_size = 4
-		boss_label.label_settings = label_settings
-		add_child(boss_label)
-
-		# Setup HBoxContainer for hearts
-		boss_hearts_container = HBoxContainer.new()
-		boss_hearts_container.name = "BossHeartsContainer"
-		boss_hearts_container.alignment = BoxContainer.ALIGNMENT_CENTER
+		boss_label.visible = true
+		boss_hearts_container.visible = true
 		var heart_count := int(ceil(max_hp))
-		var heart_size := Vector2(36.0, 36.0)
-		var spacing := 6.0
-		boss_hearts_container.add_theme_constant_override("separation", int(spacing))
-		var total_width := float(heart_count) * heart_size.x + float(heart_count - 1) * spacing
-		boss_hearts_container.custom_minimum_size = Vector2(total_width, heart_size.y)
-		boss_hearts_container.position = Vector2((1920.0 - total_width) * 0.5, 48.0)
-		add_child(boss_hearts_container)
-
-		# Add hearts
+		const BossHeartScene := preload("res://scenes/ui/boss_heart.tscn")
 		for i in range(heart_count):
-			var heart := BossHeart.new(heart_size)
+			var heart: BossHeart = BossHeartScene.instantiate()
 			boss_hearts_container.add_child(heart)
 			boss_heart_nodes.append(heart)
-
 	else:
-		if boss_hearts_container != null and is_instance_valid(boss_hearts_container):
-			boss_hearts_container.queue_free()
-			boss_hearts_container = null
-		if boss_label != null and is_instance_valid(boss_label):
-			boss_label.queue_free()
-			boss_label = null
+		for heart in boss_heart_nodes:
+			if is_instance_valid(heart):
+				heart.queue_free()
 		boss_heart_nodes.clear()
+		boss_label.visible = false
+		boss_hearts_container.visible = false
 
 func update_boss_health(current_hp: float) -> void:
 	for i in range(boss_heart_nodes.size()):
 		var heart := boss_heart_nodes[i]
 		if heart != null and is_instance_valid(heart):
-			var fill_ratio := clampf(current_hp - float(i), 0.0, 1.0)
-			heart.fill_ratio = fill_ratio
-
-
-class BossHeart extends Control:
-	var fill_ratio: float = 1.0:
-		set(val):
-			fill_ratio = clampf(val, 0.0, 1.0)
-			if fill_clip != null:
-				fill_clip.size = Vector2(heart_size.x * fill_ratio, heart_size.y)
-				fill_clip.queue_redraw()
-			queue_redraw()
-
-	var fill_clip: Control
-	var fill_graphic: Control
-	var heart_size: Vector2
-
-	func _init(p_size: Vector2) -> void:
-		heart_size = p_size
-		custom_minimum_size = heart_size
-		
-		# Create the clipping child
-		fill_clip = Control.new()
-		fill_clip.name = "FillClip"
-		fill_clip.clip_contents = true
-		fill_clip.custom_minimum_size = heart_size
-		fill_clip.size = heart_size
-		add_child(fill_clip)
-		
-		# Create the grandchild to prevent clipping of draw() relative coordinates
-		fill_graphic = Control.new()
-		fill_graphic.name = "FillGraphic"
-		fill_graphic.custom_minimum_size = heart_size
-		fill_graphic.size = heart_size
-		fill_clip.add_child(fill_graphic)
-		
-		# Connect the draw signal of fill_graphic to draw the foreground heart
-		fill_graphic.draw.connect(_draw_foreground)
-
-	func _draw() -> void:
-		# Draw the background/empty heart
-		var dark_color := Color(0.22, 0.06, 0.08, 0.85)
-		var outline_color := Color(1.0, 0.25, 0.2, 0.35)
-		_draw_heart_shape(self, dark_color)
-		_draw_heart_outline(self, outline_color, 2.0)
-
-	func _draw_foreground() -> void:
-		# Draw the foreground/filled heart
-		var fill_color := Color(1.0, 0.24, 0.15)
-		_draw_heart_shape(fill_graphic, fill_color)
-		_draw_heart_outline(fill_graphic, Color(1.0, 0.65, 0.2, 0.8), 1.5)
-
-	func _draw_heart_shape(canvas: CanvasItem, color: Color) -> void:
-		var center := heart_size * 0.5
-		var heart_scale := minf(heart_size.x, heart_size.y)
-		var points := PackedVector2Array()
-		var steps := 28
-		for i in range(steps):
-			var t := float(i) / float(steps) * TAU
-			var x := 16.0 * pow(sin(t), 3.0)
-			var y := -(13.0 * cos(t) - 5.0 * cos(2.0*t) - 2.0 * cos(3.0*t) - cos(4.0*t))
-			var px := center.x + x * (heart_scale * 0.026)
-			var py := center.y + (y + 2.5) * (heart_scale * 0.026)
-			points.append(Vector2(px, py))
-		canvas.draw_polygon(points, PackedColorArray([color]))
-
-	func _draw_heart_outline(canvas: CanvasItem, color: Color, width: float) -> void:
-		var center := heart_size * 0.5
-		var heart_scale := minf(heart_size.x, heart_size.y)
-		var points := PackedVector2Array()
-		var steps := 28
-		for i in range(steps + 1):
-			var t := float(i % steps) / float(steps) * TAU
-			var x := 16.0 * pow(sin(t), 3.0)
-			var y := -(13.0 * cos(t) - 5.0 * cos(2.0*t) - 2.0 * cos(3.0*t) - cos(4.0*t))
-			var px := center.x + x * (heart_scale * 0.026)
-			var py := center.y + (y + 2.5) * (heart_scale * 0.026)
-			points.append(Vector2(px, py))
-		canvas.draw_polyline(points, color, width)
-
-# ── Graphical HUD ──
+			heart.fill_ratio = clampf(current_hp - float(i), 0.0, 1.0)
 
 func setup_graphical_hud(tc: TimeController, crr: CollisionRewardResolver) -> void:
 	_time_controller = tc
@@ -468,193 +434,144 @@ func setup_graphical_hud(tc: TimeController, crr: CollisionRewardResolver) -> vo
 		_time_controller.time_snap_cooldown_changed.connect(_on_snap_cooldown)
 	if _collision_reward_resolver != null:
 		_collision_reward_resolver.time_burst_cooldown_changed.connect(_on_burst_cooldown)
-	# Hide old text-based UI elements being replaced
-	if score_label: score_label.visible = false
-	if best_label: best_label.visible = false
-	if pattern_label: pattern_label.visible = false
-	if combo_ui_label: combo_ui_label.visible = false
+	_on_snap_cooldown(0.0, 1.0)
+	_on_burst_cooldown(0.0, 1.0)
 
 func _on_snap_cooldown(remaining: float, total: float) -> void:
-	_snap_cooldown_frac = 0.0 if total <= 0.0 else (remaining / total)
+	_snap_cooldown_frac = 0.0 if total <= 0.0 else clampf(remaining / total, 0.0, 1.0)
+	if snap_ring != null:
+		snap_ring.value = (1.0 - _snap_cooldown_frac) * 100.0
+		snap_ring.modulate.a = 1.0 if _snap_cooldown_frac <= 0.0 else 0.45
 
 func _on_burst_cooldown(remaining: float, total: float) -> void:
-	_burst_cooldown_frac = 0.0 if total <= 0.0 else (remaining / total)
+	_burst_cooldown_frac = 0.0 if total <= 0.0 else clampf(remaining / total, 0.0, 1.0)
+	if burst_ring != null:
+		burst_ring.value = (1.0 - _burst_cooldown_frac) * 100.0
+		burst_ring.modulate.a = 1.0 if _burst_cooldown_frac <= 0.0 else 0.45
+	_update_energy_color()
 
 func _process(delta: float) -> void:
 	_hud_time_pulse += delta
-	if _coin_bounce > 0.0:
-		_coin_bounce = maxf(0.0, _coin_bounce - delta * 3.0)
-	queue_redraw()
-
-func _draw() -> void:
-	var base_y := get_viewport_rect().size.y - 90.0
-	var center_x := get_viewport_rect().size.x / 2.0
-	_draw_skill_rings(center_x - 240, base_y - 20)
-	_draw_lives(20, base_y - 5)
-	_draw_time_ring(center_x + 240, base_y - 15)
-	_draw_energy_bar(center_x, base_y + 24)
-	_draw_coins(center_x + 140, base_y + 42)
-	_draw_mode_icon(center_x - 340, base_y - 15)
-	_draw_combo_meter(center_x - 160, base_y - 20)
-
-func _draw_skill_rings(x: float, y: float) -> void:
-	var radius_outer := 32.0
-	var radius_inner := 20.0
-	var center := Vector2(x, y)
+	if _hud_time_left < 5.0:
+		update_time(_hud_time_left)
 	
-	# Outer ring: Time Burst (gold)
-	if _burst_cooldown_frac > 0.0:
-		_draw_ring_arc(center, radius_outer, 4.0, _burst_cooldown_frac, Color(0.3, 0.3, 0.3))
-		_draw_ring_arc(center, radius_outer, 4.0, 1.0 - _burst_cooldown_frac, Color(0.9, 0.72, 0.18), 1.0)
-	else:
-		draw_arc(center, radius_outer, 0, TAU, 64, Color(0.9, 0.72, 0.18, 0.85), 4.0)
-	
-	# Inner ring: Time Snap (light blue)
-	if _snap_cooldown_frac > 0.0:
-		_draw_ring_arc(center, radius_inner, 3.0, _snap_cooldown_frac, Color(0.25, 0.25, 0.25))
-		_draw_ring_arc(center, radius_inner, 3.0, 1.0 - _snap_cooldown_frac, Color(0.35, 0.75, 1.0), 1.0)
-	else:
-		draw_arc(center, radius_inner, 0, TAU, 64, Color(0.35, 0.75, 1.0, 0.85), 3.0)
-	
-	# Icons: ⚡⚡ (burst) / ❄ (snap)
-	draw_string(ThemeDB.fallback_font, center + Vector2(-6, -4), "⚡", HORIZONTAL_ALIGNMENT_CENTER, 14, 14)
-	draw_string(ThemeDB.fallback_font, center + Vector2(-6, -20), "❄", HORIZONTAL_ALIGNMENT_CENTER, 10, 10)
-
-func _draw_ring_arc(center: Vector2, radius: float, width: float, fraction: float, color: Color, end_offset: float = 0.0) -> void:
-	if fraction <= 0.0:
-		return
-	var from := -PI / 2.0
-	var to := from - TAU * fraction
-	draw_arc(center, radius, to, from, 48, color, width)
-
-func _draw_lives(x: float, y: float) -> void:
-	var heart_sz := 28.0
-	for i in range(_hud_max_lives):
-		var hx := x + float(i) * (heart_sz + 6.0)
-		var c := heart_full_color if i < _hud_lives else heart_empty_color
-		# Simple diamond heart shape
-		var pts := PackedVector2Array([
-			Vector2(hx + heart_sz * 0.5, y),
-			Vector2(hx + heart_sz, y + heart_sz * 0.38),
-			Vector2(hx + heart_sz * 0.5, y + heart_sz),
-			Vector2(hx, y + heart_sz * 0.38),
-		])
-		draw_polygon(pts, PackedColorArray([c, c, c, c]))
-		draw_polyline(pts, Color(1.0, 1.0, 1.0, 0.3), true)
-		# Heart break anim for lost lives
-		if i == _hud_lives and _hud_lives < _hud_max_lives and _hud_time_pulse < 0.4:
-			var t := _hud_time_pulse / 0.4
-			draw_line(Vector2(hx + heart_sz * 0.2, y + heart_sz * 0.3), Vector2(hx + heart_sz * 0.8, y + heart_sz * 0.7), Color(1.0, 0.3, 0.3, 1.0 - t), 2.0)
-
-func _draw_time_ring(x: float, y: float) -> void:
-	var radius := 36.0
-	var max_time := 120.0
-	var frac := clampf(_hud_time_left / max_time, 0.0, 1.0)
-	
-	# Color: green → yellow → red → blinking red
-	var col: Color
-	if _hud_time_left > 40.0:
-		col = Color(0.25, 0.85, 0.35)
-	elif _hud_time_left > 15.0:
-		col = Color(0.95, 0.85, 0.2)
-	elif _hud_time_left > 5.0:
-		col = Color(0.95, 0.2, 0.15)
-	else:
-		var blink := sin(_hud_time_pulse * 8.0) * 0.5 + 0.5
-		col = Color(1.0, 0.1, 0.05, 0.5 + blink * 0.5)
-	
-	# Background
-	draw_arc(Vector2(x, y), radius, 0, TAU, 64, Color(0.15, 0.15, 0.15, 0.6), 5.0)
-	# Foreground
-	var angle_from := -PI / 2.0
-	var angle_to := angle_from - TAU * frac
-	draw_arc(Vector2(x, y), radius, angle_to, angle_from, 48, col, 5.0)
-	
-	# Center text: seconds
-	var secs := int(ceil(_hud_time_left))
-	var tcol := col
-	if _hud_time_left <= 5.0:
-		tcol = Color(1.0, 0.2, 0.1)
-	draw_string(ThemeDB.fallback_font, Vector2(x - 14, y - 8), "%d" % secs, HORIZONTAL_ALIGNMENT_CENTER, 18, 18)
-
-func _draw_energy_bar(x: float, y: float) -> void:
-	var bar_w := 180.0
-	var bar_h := 12.0
-	var left := x - bar_w * 0.5
-	var frac := _hud_energy / maxf(1.0, _hud_max_energy)
-	
-	# Background
-	draw_rect(Rect2(left, y, bar_w, bar_h), Color(0.1, 0.1, 0.12, 0.7))
-	
-	# State-based color
-	var col: Color
-	if frac >= 1.0 and _burst_cooldown_frac <= 0.0:
-		# Time Burst ready — gold pulsing
-		var pulse := sin(_hud_time_pulse * 4.0) * 0.3 + 0.7
-		col = Color(0.95, 0.78, 0.15, pulse)
-	elif frac >= 1.0:
-		# Full but Burst on cooldown — gold no pulse
-		col = Color(0.8, 0.65, 0.1)
-	elif frac >= 0.5:
-		# Time Snap available — light blue
-		col = Color(0.3, 0.7, 0.95)
-	else:
-		col = Color(0.25, 0.25, 0.3)
-	
-	draw_rect(Rect2(left, y, bar_w * frac, bar_h), col)
-	draw_rect(Rect2(left, y, bar_w, bar_h), Color(0.5, 0.5, 0.5, 0.4), false)
-	
-	# Lightning icon
-	draw_string(ThemeDB.fallback_font, Vector2(left - 20, y - 2), "⚡", HORIZONTAL_ALIGNMENT_RIGHT, 12, 12)
-
-func _draw_coins(x: float, y: float) -> void:
-	var scale := 1.0 + _coin_bounce * 0.3
-	draw_string(ThemeDB.fallback_font, Vector2(x, y), "🪙 %d" % _hud_coins, HORIZONTAL_ALIGNMENT_LEFT, 14 * scale, 14)
-
-func _draw_mode_icon(x: float, y: float) -> void:
-	var fill := absf(_hud_throttle)
-	var col: Color
-	var icon: String
-	match _hud_mode:
-		0:  # SLOW
-			col = slow_mode_color
-			icon = "🐢"
-		2:  # FAST
-			col = fast_mode_color
-			icon = "🐇"
-		_:  # NORMAL
-			col = normal_mode_color
-			icon = "●"
-	
-	draw_string(ThemeDB.fallback_font, Vector2(x, y), icon, HORIZONTAL_ALIGNMENT_CENTER, 22, 22)
-	# Fill bar below icon
-	if fill > 0.0:
-		var bw := 24.0
-		draw_rect(Rect2(x - bw * 0.5, y + 12, bw, 6.0), Color(0.1, 0.1, 0.1, 0.5))
-		draw_rect(Rect2(x - bw * 0.5, y + 12, bw * fill, 6.0), col)
-
-func _draw_combo_meter(x: float, y: float) -> void:
-	var seg_h := 4.0
-	var seg_w := 14.0
-	var gap := 2.0
-	for i in range(_hud_max_combo):
-		var sy := y - float(i) * (seg_h + gap)
-		var col: Color
-		if i >= _hud_combo:
-			col = Color(0.2, 0.2, 0.2, 0.4)
-		elif i >= 9:
-			col = Color(0.95, 0.78, 0.15)  # gold
-		elif i >= 6:
-			col = Color(0.65, 0.2, 0.85)   # purple
-		elif i >= 3:
-			col = Color(0.2, 0.5, 0.95)     # blue
+	if combo_progress != null:
+		var target := float(_hud_combo)
+		if active_overlay == "preparation" or active_overlay == "tutorial" or active_overlay == "run_summary":
+			combo_progress.value = target
 		else:
-			col = Color(0.5, 0.5, 0.55)     # gray
-		
-		# Pulse if full and fever available
-		if i == 11 and _hud_combo >= _hud_max_combo:
-			var pulse := sin(_hud_time_pulse * 6.0) * 0.3 + 0.7
-			col.a = pulse
-		
-		draw_rect(Rect2(x, sy, seg_w, seg_h), col)
+			var anim_speed := combo_anim_speed
+			combo_progress.value = move_toward(combo_progress.value, target, delta * anim_speed)
+	
+	_update_combo_color()
 
+func _init_real_hud_nodes() -> void:
+	_cache_static_hearts()
+
+	if combo_progress != null:
+		var fill_style := combo_progress.get_theme_stylebox("fill") as StyleBoxFlat
+		if fill_style != null:
+			_combo_fill_style = fill_style.duplicate() as StyleBoxFlat
+			combo_progress.add_theme_stylebox_override("fill", _combo_fill_style)
+
+	if energy_progress != null:
+		var fill_style := energy_progress.get_theme_stylebox("fill") as StyleBoxFlat
+		if fill_style != null:
+			_energy_fill_style = fill_style.duplicate() as StyleBoxFlat
+			energy_progress.add_theme_stylebox_override("fill", _energy_fill_style)
+	update_hearts(_hud_lives, _hud_max_lives)
+	update_time(_hud_time_left)
+	update_coins(_hud_coins)
+	update_combo(int(_hud_combo), _hud_max_combo, 0.0, 1.0, 1.0, 0.0, false)
+	update_energy(_hud_energy, _hud_max_energy)
+
+func _get_time_color(time_left: float) -> Color:
+	if time_left > 40.0:
+		return time_color_green
+	if time_left > 15.0:
+		return time_color_yellow
+	if time_left > 5.0:
+		return time_color_red
+	var blink := sin(_hud_time_pulse * time_blink_rate) * 0.5 + 0.5
+	return Color(time_color_blink, 0.5 + blink * 0.5)
+
+func _set_mode_icon_state(label: Label, active: bool, color: Color) -> void:
+	if label == null:
+		return
+	var target := color
+	target.a = 1.0 if active else mode_inactive_alpha
+	label.add_theme_color_override("font_color", target)
+
+func _update_combo_color() -> void:
+	if _combo_fill_style == null or combo_progress == null:
+		return
+	
+	if _hud_fever:
+		var pulse := 0.72 + (sin(_hud_time_pulse * fever_pulse_rate) + 1.0) * 0.14
+		_combo_fill_style.bg_color = Color(combo_color_gold.r * pulse, combo_color_gold.g * pulse, combo_color_gold.b, 1.0)
+		return
+
+	var ratio := clampf(combo_progress.value / maxf(1.0, float(_hud_max_combo)), 0.0, 1.0)
+	
+	var final_color: Color
+	if ratio < 0.25:
+		var t := ratio / 0.25
+		final_color = combo_color_gray.lerp(combo_color_blue, t)
+	elif ratio < 0.50:
+		var t := (ratio - 0.25) / 0.25
+		final_color = combo_color_blue.lerp(combo_color_purple, t)
+	else:
+		var t := (ratio - 0.50) / 0.50
+		final_color = combo_color_purple.lerp(combo_color_gold, t)
+		
+	if _hud_combo >= _hud_max_combo:
+		var blink := 0.8 + (sin(_hud_time_pulse * combo_pulse_rate) + 1.0) * 0.1
+		final_color.r *= blink
+		final_color.g *= blink
+		final_color.b *= blink
+		
+	_combo_fill_style.bg_color = final_color
+
+func _update_energy_color() -> void:
+	if _energy_fill_style == null:
+		return
+	var ratio := clampf(_hud_energy / maxf(1.0, _hud_max_energy), 0.0, 1.0)
+	if ratio >= 1.0:
+		var pulse := 1.0
+		if _burst_cooldown_frac <= 0.0:
+			pulse = 0.72 + (sin(_hud_time_pulse * energy_pulse_rate) + 1.0) * 0.14
+		_energy_fill_style.bg_color = Color(energy_color_full.r, energy_color_full.g * pulse, energy_color_full.b, 1.0)
+	elif ratio >= 0.5:
+		_energy_fill_style.bg_color = energy_color_mid
+	else:
+		_energy_fill_style.bg_color = energy_color_low
+
+func _play_coin_bounce() -> void:
+	if coin_icon == null:
+		return
+	coin_icon.pivot_offset = coin_icon.size * 0.5
+	var tween := create_tween()
+	tween.tween_property(coin_icon, "scale", Vector2(coin_bounce_scale, coin_bounce_scale), coin_bounce_duration)
+	tween.tween_property(coin_icon, "scale", Vector2.ONE, coin_bounce_return_duration).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+func _play_heart_break(index: int) -> void:
+	if index < 0 or index >= _heart_control_nodes.size():
+		return
+	var heart_node: Control = _heart_control_nodes[index]
+	# Show broken texture, hide others
+	_heart_break_rects[index].visible = true
+	_heart_full_rects[index].visible = false
+	_heart_empty_rects[index].visible = false
+	
+	heart_node.modulate.a = 1.0
+	heart_node.scale = Vector2.ONE
+	var tween := create_tween()
+	tween.tween_property(heart_node, "scale", Vector2(heart_break_scale, heart_break_scale), heart_break_duration)
+	tween.parallel().tween_property(heart_node, "modulate:a", 0.0, heart_break_fade_duration)
+	tween.tween_callback(func() -> void:
+		if is_instance_valid(heart_node):
+			heart_node.modulate.a = 1.0
+			heart_node.scale = Vector2.ONE
+			_heart_break_rects[index].visible = false
+			_heart_empty_rects[index].visible = true
+	)

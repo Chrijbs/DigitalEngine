@@ -39,6 +39,9 @@ var time_shard_spawn_timer := 3.4
 var coin_pattern_timer := 4.0
 var fever_coin_pattern_timer := 0.0
 var backlash_spawn_multiplier := 1.0
+var global_spawn_rate_multiplier := 1.0
+var tutorial_mode := false
+var tutorial_stage := 0
 
 func _ready() -> void:
 	rng.randomize()
@@ -48,6 +51,8 @@ func _ready() -> void:
 		reward_manager.time_backlash_ended.connect(_on_backlash_ended)
 
 func reset(show_tutorial: bool) -> void:
+	tutorial_mode = show_tutorial
+	tutorial_stage = 0
 	pending_ships.clear()
 	current_formation_name = ""
 	formation_cooldown = 1.5
@@ -62,8 +67,22 @@ func reset(show_tutorial: bool) -> void:
 		max_spawn = coin_config.coin_pattern_spawn_max
 	coin_pattern_timer = rng.randf_range(min_spawn, max_spawn)
 	
-	if not show_tutorial:
-		_select_next_formation(0.0, 0)
+	_select_next_formation(0.0, 0)
+
+func end_tutorial_mode() -> void:
+	tutorial_mode = false
+	tutorial_stage = 0
+	pending_ships.clear()
+	current_formation_name = ""
+	formation_cooldown = 0.8
+
+func set_tutorial_stage(stage: int) -> void:
+	if tutorial_stage == stage:
+		return
+	tutorial_stage = stage
+	pending_ships.clear()
+	current_formation_name = ""
+	formation_cooldown = 0.35
 
 func clear_queues() -> void:
 	pending_ships.clear()
@@ -85,12 +104,12 @@ func update(
 			pending_ships.remove_at(i)
 
 	if pending_ships.is_empty():
-		formation_cooldown -= delta * backlash_spawn_multiplier
+		formation_cooldown -= delta * backlash_spawn_multiplier * global_spawn_rate_multiplier
 		if formation_cooldown <= 0.0:
 			_select_next_formation(survival_time, skill_difficulty_level, fever_active)
 
 	# Update time shard spawner — suppressed during Backlash
-	if backlash_spawn_multiplier == 1.0:
+	if not tutorial_mode and backlash_spawn_multiplier == 1.0:
 		time_shard_spawn_timer -= delta
 		if time_shard_spawn_timer <= 0.0:
 			_spawn_time_shard(play_rect)
@@ -106,7 +125,7 @@ func update(
 	if coin_config != null:
 		coin_pattern_min_time = coin_config.coin_pattern_min_time
 	
-	if survival_time >= coin_pattern_min_time and backlash_spawn_multiplier == 1.0:
+	if not tutorial_mode and survival_time >= coin_pattern_min_time and backlash_spawn_multiplier == 1.0:
 		coin_pattern_timer -= delta
 		if coin_pattern_timer <= 0.0:
 			_spawn_coin_pattern(play_rect, coin_value_multiplier)
@@ -118,7 +137,7 @@ func update(
 			coin_pattern_timer = rng.randf_range(spawn_min, spawn_max)
 
 	# Update fever coin pattern spawner
-	if fever_active and backlash_spawn_multiplier == 1.0:
+	if not tutorial_mode and fever_active and backlash_spawn_multiplier == 1.0:
 		fever_coin_pattern_timer -= delta
 		if fever_coin_pattern_timer <= 0.0:
 			var fever_pattern_amount := 8
@@ -133,11 +152,18 @@ func _select_next_formation(survival_time: float, skill_difficulty_level: int, f
 	if formations.is_empty():
 		_init_formations()
 
-	var eligible: Array = formations.filter(func(f: Dictionary) -> bool:
+	var source_formations: Array = _tutorial_formations() if tutorial_mode else formations
+	if tutorial_mode:
+		var stage_formations := source_formations.filter(func(f: Dictionary) -> bool:
+			return int(f.get("stage", 0)) == tutorial_stage
+		)
+		if not stage_formations.is_empty():
+			source_formations = stage_formations
+	var eligible: Array = source_formations.filter(func(f: Dictionary) -> bool:
 		return survival_time >= float(f.get("min_time", 0.0))
 	)
 	if eligible.is_empty():
-		eligible = [formations[0]]
+		eligible = [source_formations[0]]
 
 	var possible: Array = eligible.filter(func(f: Dictionary) -> bool:
 		return String(f["name"]) != current_formation_name
@@ -190,6 +216,8 @@ func _select_next_formation(survival_time: float, skill_difficulty_level: int, f
 	var difficulty_reduction := minf(0.7, survival_time * gap_diff_reduction)
 	var skill_gap_reduction := float(skill_difficulty_level) * skill_gap_reduction_rate
 	formation_cooldown = maxf(min_cooldown, base_gap - difficulty_reduction - skill_gap_reduction)
+	if tutorial_mode:
+		formation_cooldown = maxf(1.35, formation_cooldown + 0.25)
 	
 	if fever_active:
 		# Speed up spawning by reducing the cooldown by 40% (1.67x spawn rate)
@@ -229,6 +257,8 @@ func _spawn_formation_ship(ship_data: Dictionary, play_rect: Rect2) -> void:
 			entity.subtype = enemy_data.subtype
 			entity.size = enemy_data.base_size
 			entity.speed_factor = enemy_data.base_speed_factor
+		if enemy_data.texture:
+			entity.texture = enemy_data.texture
 			
 			var hb = entity.get_node_or_null("HitboxComponent") as HitboxComponent
 			if hb:
@@ -416,31 +446,203 @@ func _slot_y(slot: int, play_rect: Rect2) -> float:
 	var t := (float(slot) + 0.5) / float(VERTICAL_SLOTS)
 	return lerpf(play_rect.position.y, play_rect.end.y, t)
 
-const WAVE_PATHS := [
-	"res://data/waves/wave_00_双门阵.tres",
-	"res://data/waves/wave_01_波纹箭阵.tres",
-	"res://data/waves/wave_02_上压墙.tres",
-	"res://data/waves/wave_03_时空圆环.tres",
-	"res://data/waves/wave_04_锚定柱.tres",
-	"res://data/waves/wave_05_交错冲刺.tres",
-	"res://data/waves/wave_06_连锁路.tres",
-	"res://data/waves/wave_07_精确打击.tres",
-	"res://data/waves/wave_08_冲刺排.tres",
-	"res://data/waves/wave_09_冲刺夹击.tres",
-	"res://data/waves/wave_10_多重弹道.tres",
-	"res://data/waves/wave_11_外侧夹.tres",
-	"res://data/waves/wave_12_弹射冲刺.tres",
-	"res://data/waves/wave_13_gravity_sling.tres",
-]
+func _load_waves_from_dir() -> Array:
+	var result: Array = []
+	var dir := DirAccess.open("res://data/waves/")
+	if dir == null:
+		push_warning("SpawnDirector: Cannot open res://data/waves/ — no waves loaded")
+		return result
+	dir.list_dir_begin()
+	var file_name := dir.get_next()
+	while file_name != "":
+		if not dir.current_is_dir() and file_name.ends_with(".tres"):
+			var wave_data := load("res://data/waves/".path_join(file_name)) as WaveData
+			if wave_data:
+				result.append(wave_data)
+		file_name = dir.get_next()
+	dir.list_dir_end()
+	return result
+
+func _tutorial_formations() -> Array:
+	return [
+		{
+			"name": "教学：移动-中央通道",
+			"stage": 0,
+			"min_time": 0.0,
+			"ships": [
+				{"subtype": "grunt", "slot": 0, "delay": 0.0},
+				{"subtype": "grunt", "slot": 5, "delay": 0.0},
+				{"subtype": "grunt", "slot": 1, "delay": 0.75},
+				{"subtype": "grunt", "slot": 4, "delay": 0.75},
+			],
+		},
+		{
+			"name": "教学：移动-上下切换",
+			"stage": 0,
+			"min_time": 0.0,
+			"ships": [
+				{"subtype": "grunt", "slot": 2, "delay": 0.0},
+				{"subtype": "grunt", "slot": 3, "delay": 0.8},
+				{"subtype": "grunt", "slot": 1, "delay": 1.6},
+				{"subtype": "grunt", "slot": 4, "delay": 2.4},
+			],
+		},
+		{
+			"name": "教学：加速-安全奖励线",
+			"stage": 1,
+			"min_time": 0.0,
+			"ships": [
+				{"subtype": "blocker", "slot": 0, "delay": 0.0},
+				{"subtype": "blocker", "slot": 5, "delay": 0.0},
+				{"kind": "boost_gate", "slot": 2, "delay": 0.35},
+				{"kind": "boost_gate", "slot": 3, "delay": 1.05},
+				{"subtype": "grunt", "slot": 1, "delay": 1.55},
+				{"subtype": "grunt", "slot": 4, "delay": 1.55},
+			],
+		},
+		{
+			"name": "教学：加速-追赶窗口",
+			"stage": 1,
+			"min_time": 0.0,
+			"ships": [
+				{"subtype": "grunt", "slot": 0, "delay": 0.0},
+				{"subtype": "grunt", "slot": 1, "delay": 0.0},
+				{"kind": "boost_gate", "slot": 4, "delay": 0.45},
+				{"subtype": "grunt", "slot": 2, "delay": 1.1},
+				{"subtype": "grunt", "slot": 3, "delay": 1.1},
+			],
+		},
+		{
+			"name": "教学：过载-安全观察",
+			"stage": 2,
+			"min_time": 0.0,
+			"ships": [
+				{"subtype": "grunt", "slot": 0, "delay": 0.0},
+				{"subtype": "grunt", "slot": 5, "delay": 0.0},
+				{"kind": "boost_gate", "slot": 2, "delay": 0.6},
+				{"subtype": "grunt", "slot": 1, "delay": 1.4},
+				{"subtype": "grunt", "slot": 4, "delay": 1.4},
+			],
+		},
+		{
+			"name": "教学：过载-松开加速",
+			"stage": 2,
+			"min_time": 0.0,
+			"ships": [
+				{"subtype": "blocker", "slot": 2, "delay": 0.0},
+				{"subtype": "blocker", "slot": 3, "delay": 0.0},
+				{"kind": "boost_gate", "slot": 1, "delay": 0.65},
+				{"kind": "boost_gate", "slot": 4, "delay": 0.65},
+				{"subtype": "grunt", "slot": 0, "delay": 1.45},
+				{"subtype": "grunt", "slot": 5, "delay": 1.45},
+			],
+		},
+		{
+			"name": "教学：减速-时间碎片",
+			"stage": 3,
+			"min_time": 0.0,
+			"ships": [
+				{"subtype": "grunt", "slot": 0, "delay": 0.0},
+				{"subtype": "grunt", "slot": 5, "delay": 0.0},
+				{"kind": "time_shard", "slot": 2, "delay": 0.55},
+				{"kind": "time_shard", "slot": 3, "delay": 1.25},
+				{"subtype": "grunt", "slot": 1, "delay": 1.75},
+				{"subtype": "grunt", "slot": 4, "delay": 1.75},
+			],
+		},
+		{
+			"name": "教学：减速-擦边窄门",
+			"stage": 3,
+			"min_time": 0.0,
+			"ships": [
+				{"subtype": "grunt", "slot": 2, "delay": 0.0},
+				{"subtype": "grunt", "slot": 3, "delay": 0.55},
+				{"kind": "time_shard", "slot": 1, "delay": 1.1},
+				{"kind": "time_shard", "slot": 4, "delay": 1.1},
+			],
+		},
+		{
+			"name": "教学：Q冻结-密集墙",
+			"stage": 4,
+			"min_time": 0.0,
+			"ships": [
+				{"subtype": "blocker", "slot": 0, "delay": 0.0},
+				{"subtype": "blocker", "slot": 1, "delay": 0.0},
+				{"subtype": "blocker", "slot": 2, "delay": 0.0},
+				{"subtype": "blocker", "slot": 4, "delay": 0.0},
+				{"subtype": "blocker", "slot": 5, "delay": 0.0},
+				{"subtype": "grunt", "slot": 3, "delay": 1.0},
+			],
+		},
+		{
+			"name": "教学：Q冻结-换道窗口",
+			"stage": 4,
+			"min_time": 0.0,
+			"ships": [
+				{"subtype": "grunt", "slot": 1, "delay": 0.0},
+				{"subtype": "grunt", "slot": 2, "delay": 0.0},
+				{"subtype": "grunt", "slot": 3, "delay": 0.85},
+				{"subtype": "grunt", "slot": 4, "delay": 0.85},
+				{"kind": "time_shard", "slot": 0, "delay": 1.45},
+				{"kind": "time_shard", "slot": 5, "delay": 1.45},
+			],
+		},
+		{
+			"name": "教学：E清场-危险阵列",
+			"stage": 5,
+			"min_time": 0.0,
+			"ships": [
+				{"subtype": "blocker", "slot": 0, "delay": 0.0},
+				{"subtype": "blocker", "slot": 1, "delay": 0.0},
+				{"subtype": "blocker", "slot": 3, "delay": 0.0},
+				{"subtype": "blocker", "slot": 4, "delay": 0.0},
+				{"subtype": "blocker", "slot": 5, "delay": 0.0},
+				{"subtype": "unstable", "slot": 2, "delay": 0.65},
+			],
+		},
+		{
+			"name": "教学：E清场-连续压力",
+			"stage": 5,
+			"min_time": 0.0,
+			"ships": [
+				{"subtype": "grunt", "slot": 0, "delay": 0.0},
+				{"subtype": "grunt", "slot": 2, "delay": 0.0},
+				{"subtype": "grunt", "slot": 4, "delay": 0.0},
+				{"subtype": "grunt", "slot": 1, "delay": 0.75},
+				{"subtype": "grunt", "slot": 3, "delay": 0.75},
+				{"subtype": "grunt", "slot": 5, "delay": 0.75},
+			],
+		},
+		{
+			"name": "教学：濒死-碎片救援",
+			"stage": 6,
+			"min_time": 0.0,
+			"ships": [
+				{"subtype": "grunt", "slot": 0, "delay": 0.0},
+				{"subtype": "grunt", "slot": 5, "delay": 0.0},
+				{"kind": "time_shard", "slot": 2, "delay": 0.45},
+				{"kind": "time_shard", "slot": 3, "delay": 0.95},
+				{"kind": "time_shard", "slot": 2, "delay": 1.45},
+			],
+		},
+		{
+			"name": "教学：濒死-回到安全线",
+			"stage": 6,
+			"min_time": 0.0,
+			"ships": [
+				{"subtype": "grunt", "slot": 1, "delay": 0.0},
+				{"subtype": "grunt", "slot": 4, "delay": 0.0},
+				{"kind": "time_shard", "slot": 0, "delay": 0.75},
+				{"kind": "time_shard", "slot": 5, "delay": 0.75},
+				{"subtype": "grunt", "slot": 2, "delay": 1.5},
+				{"subtype": "grunt", "slot": 3, "delay": 1.5},
+			],
+		},
+	]
 
 func _init_formations() -> void:
 	formations = []
-	var loaded_waves: Array = []
-	for wave_path in WAVE_PATHS:
-		var wave_data = load(wave_path) as WaveData
-		if wave_data:
-			loaded_waves.append(wave_data)
-
+	var loaded_waves: Array = _load_waves_from_dir()
 	loaded_waves.sort_custom(func(a, b): return a.min_time < b.min_time)
 
 	for wave_data in loaded_waves:

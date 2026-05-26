@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://cbb8k2r3w4y1b"]
+
+[ext_resource type="Script" path="res://scripts/entities/boss_bullet.gd" id="1_bullet"]
+
+[node name="BossBullet" type="Node2D"]
+script = ExtResource("1_bullet")
+
+[node name="VisualRoot" type="Node2D" parent="."]
+
+[node name="Sprite2D" type="Sprite2D" parent="VisualRoot"]

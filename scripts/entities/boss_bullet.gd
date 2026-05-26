@@ -15,6 +15,9 @@ var passed := false
 var dying := false
 var fade_timer := 0.3
 
+@export_group("Visuals")
+@export var texture: Texture2D
+
 
 func _ready() -> void:
 	# Programmatically setup HitboxComponent
@@ -67,5 +70,13 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	var sprite := get_node_or_null("VisualRoot/Sprite2D") as Sprite2D
+	if sprite != null and sprite.texture != null:
+		return
+
+	if texture != null:
+		draw_texture_rect(texture, Rect2(Vector2(-radius, -radius), Vector2(radius * 2.0, radius * 2.0)), false)
+		return
+
 	draw_circle(Vector2.ZERO, radius, Color(1.0, 0.25, 0.1, 0.9))
 	draw_circle(Vector2.ZERO, radius * 0.6, Color(1.0, 0.85, 0.3, 0.95))

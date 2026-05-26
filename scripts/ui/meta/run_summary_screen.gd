@@ -11,45 +11,35 @@ signal meta_requested
 @onready var restart_button: Button = $Panel/Margin/Root/Buttons/RestartButton
 @onready var meta_button: Button = $Panel/Margin/Root/Buttons/MetaButton
 
-@export var centered_panel_size := Vector2(720.0, 480.0)
-
 func _ready() -> void:
-	fit_to_viewport()
-	get_viewport().size_changed.connect(fit_to_viewport)
+	get_viewport().size_changed.connect(_on_viewport_size_changed)
 	if has_node("Dim"):
 		$Dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	restart_button.pressed.connect(_on_restart_pressed)
 	meta_button.pressed.connect(_on_meta_pressed)
 	hide()
 
-func set_result(score: int, best_score: int, earned_currency: int, total_currency: int) -> void:
+func _on_viewport_size_changed() -> void:
 	fit_to_viewport()
+
+
+func fit_to_viewport() -> void:
+	anchor_left = 0.0
+	anchor_top = 0.0
+	anchor_right = 1.0
+	anchor_bottom = 1.0
+	offset_left = 0.0
+	offset_top = 0.0
+	offset_right = 0.0
+	offset_bottom = 0.0
+
+func set_result(score: int, best_score: int, earned_currency: int, total_currency: int) -> void:
 	title_label.text = "本局结算"
 	score_label.text = "得分 %07d    最高 %07d" % [score, best_score]
 	reward_label.text = "获得金币 +%d" % earned_currency
 	currency_label.text = "当前金币 %d" % total_currency
 	show()
 	restart_button.grab_focus()
-
-func fit_to_viewport() -> void:
-	var viewport_size := get_viewport_rect().size
-	set_anchors_preset(Control.PRESET_TOP_LEFT)
-	position = Vector2.ZERO
-	size = viewport_size
-	offset_left = 0.0
-	offset_top = 0.0
-	offset_right = viewport_size.x
-	offset_bottom = viewport_size.y
-
-	var dim := $Dim as ColorRect
-	dim.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	dim.position = Vector2.ZERO
-	dim.size = viewport_size
-
-	var panel := $Panel as Control
-	panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	panel.size = centered_panel_size
-	panel.position = (viewport_size - centered_panel_size) * 0.5
 
 func _input(event: InputEvent) -> void:
 	if not visible:

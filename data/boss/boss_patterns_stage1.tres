@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="BossPatternCollection" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/boss_pattern_collection.gd" id="1_coll"]
+[ext_resource type="Script" path="res://scripts/data/boss_pattern_data.gd" id="2_bpd"]
+
+[sub_resource type="Resource" id="p0"]
+script = ExtResource("2_bpd")
+pattern_type = 0
+bullet_count = 7
+bullet_speed = 250.0
+spread_angle = 1.09956
+
+[sub_resource type="Resource" id="p1"]
+script = ExtResource("2_bpd")
+pattern_type = 1
+bullet_count = 5
+bullet_speed = 230.0
+
+[sub_resource type="Resource" id="p2"]
+script = ExtResource("2_bpd")
+pattern_type = 2
+bullet_count = 5
+bullet_speed = 270.0
+spread_angle = 0.785398
+sweep_speed = 0.15
+sweep_arc = 0.6
+
+[sub_resource type="Resource" id="p3"]
+script = ExtResource("2_bpd")
+pattern_type = 3
+laser_warning_duration = 1.0
+laser_fire_duration = 0.8
+
+[resource]
+script = ExtResource("1_coll")
+patterns = Array[ExtResource("2_bpd")]([SubResource("p0"), SubResource("p1"), SubResource("p2"), SubResource("p3")])

@@ -1,8 +1,15 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://cp6alysvn062j"]
 
-[ext_resource type="Script" path="res://scripts/ui/screens/pause_screen.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://cjqqqsef1gqfx" path="res://scripts/ui/screens/pause_screen.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://brpgoly6l4ajm" path="res://scenes/ui/widgets/pulse_label.tscn" id="2_6u1oe"]
+[ext_resource type="Script" path="res://scripts/ui/widgets/pulse_label.gd" id="3_hfgbi"]
+[ext_resource type="PackedScene" uid="uid://b5fgik78gpl7c" path="res://scenes/ui/widgets/styled_button.tscn" id="4_ytdwn"]
+[ext_resource type="StyleBox" uid="uid://dkjser5q77slj" path="res://themes/style_boxes/button_normal.tres" id="5_54tjd"]
+[ext_resource type="StyleBox" uid="uid://bbfcjggti8tx0" path="res://themes/style_boxes/button_pressed.tres" id="6_bbmnp"]
+[ext_resource type="StyleBox" uid="uid://bm3w8vnw1u1is" path="res://themes/style_boxes/button_hover.tres" id="7_ncjss"]
+[ext_resource type="Script" path="res://scripts/ui/widgets/styled_button.gd" id="8_wr0dw"]
 
-[node name="PauseScreen" type="Control"]
+[node name="PauseScreen" type="Control" unique_id=1595271775]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -11,7 +18,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_script")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Background" type="ColorRect" parent="." unique_id=1500005728]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -20,7 +27,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.0156863, 0.0235294, 0.0352941, 0.784314)
 
-[node name="CenterContainer" type="CenterContainer" parent="."]
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=1877443906]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -28,25 +35,21 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer"]
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer" unique_id=1279945883]
 custom_minimum_size = Vector2(600, 200)
 layout_mode = 2
 theme_override_constants/separation = 40
 alignment = 1
 
-[node name="TitleLabel" type="Label" parent="CenterContainer/VBoxContainer"]
+[node name="TitlePulse" type="Control" parent="CenterContainer/VBoxContainer" unique_id=1284990466 instance=ExtResource("2_6u1oe")]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.86, 0.94, 1, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.6)
-theme_override_constants/shadow_offset_x = 2
-theme_override_constants/shadow_offset_y = 2
-theme_override_font_sizes/font_size = 54
-text = "已暂停"
-horizontal_alignment = 1
+script = ExtResource("3_hfgbi")
+label_text = "暂停"
 
-[node name="PromptLabel" type="Label" parent="CenterContainer/VBoxContainer"]
+[node name="MenuButton" type="Button" parent="CenterContainer/VBoxContainer" unique_id=971054312 instance=ExtResource("4_ytdwn")]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.25, 0.95, 1, 1)
-theme_override_font_sizes/font_size = 28
-text = "ESC 继续游戏  |  R 重开本局"
-horizontal_alignment = 1
+theme_override_styles/normal = ExtResource("5_54tjd")
+theme_override_styles/pressed = ExtResource("6_bbmnp")
+theme_override_styles/hover = ExtResource("7_ncjss")
+script = ExtResource("8_wr0dw")
+button_text = "回到基地 (主菜单)"

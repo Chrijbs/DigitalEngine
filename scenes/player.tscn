@@ -31,6 +31,7 @@ health_component = NodePath("../HealthComponent")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="HurtboxComponent" unique_id=1670413132]
 
 [node name="GrazeComponent" type="Area2D" parent="." unique_id=455360856]
+scale = Vector2(1.5, 1.5)
 script = ExtResource("6_smehm")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="GrazeComponent" unique_id=1199929649]

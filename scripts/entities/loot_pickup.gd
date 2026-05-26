@@ -8,6 +8,10 @@ extends Node2D
 @warning_ignore("unused_signal")
 signal collected()
 
+@export_group("Visuals")
+@export var texture: Texture2D
+
+@export_group("Behavior")
 @export var magnet_range: float = 9999.0
 @export var magnet_speed: float = 850.0
 @export var fall_speed: float = 120.0
@@ -54,21 +58,25 @@ func _draw() -> void:
 		draw_circle(Vector2.ZERO, 28.0, Color(1.0, 0.85, 0.2, 0.8))
 		return
 
+	var sprite := get_node_or_null("VisualRoot/Sprite2D") as Sprite2D
+	if sprite != null and sprite.texture != null:
+		return
+
 	var elapsed := Time.get_ticks_msec() / 1000.0 - spawn_time
 	var bob := sin(elapsed * bob_frequency) * bob_amplitude
 	var draw_pos := Vector2(0.0, bob)
+
+	if texture != null:
+		draw_texture_rect(texture, Rect2(draw_pos - Vector2(28, 28), Vector2(56, 56)), false)
+		return
 
 	var core_color := Color(1.0, 0.9, 0.3, 0.95)
 	var ring_color := Color(1.0, 0.7, 0.1, 0.6)
 	var pulse := 0.5 + 0.5 * sin(elapsed * 4.0)
 
-	# Outer ring
 	draw_arc(draw_pos, 28.0, 0.0, TAU, 32, ring_color, 2.5)
-	# Inner glow
 	draw_circle(draw_pos, 18.0, Color(core_color.r, core_color.g, core_color.b, core_color.a * pulse))
-	# Core
 	draw_circle(draw_pos, 12.0, core_color)
-	# Diamond center
 	draw_rect(Rect2(draw_pos.x - 6.0, draw_pos.y - 6.0, 12.0, 12.0), Color.WHITE)
 
 	if landed and magnet_range < 1000.0:

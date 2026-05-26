@@ -8,8 +8,9 @@ extends Node2D
 signal boss_defeated()
 signal loot_collected()
 
-const BossScript = preload("res://scripts/entities/boss.gd")
-const BulletScript = preload("res://scripts/entities/boss_bullet.gd")
+const BossScene := preload("res://scenes/entities/boss.tscn")
+const BulletScene := preload("res://scenes/entities/boss_bullet.tscn")
+const LootScene := preload("res://scenes/entities/loot_pickup.tscn")
 
 var boss: Boss
 var loot: LootPickup
@@ -24,18 +25,19 @@ var collision_reward_resolver: CollisionRewardResolver
 var active: bool = false
 var minion_wave_cooldown: float = 0.0
 var bullet_cooldown: float = 0.0
-var laser_cooldown: float = 0.0
 var energy_fragment_cooldown: float = 0.0
 var stage: int = 0
 var current_pattern: int = 0
 var sweeping_angle_offset: float = 0.0
 var sweeping_direction: float = 1.0
+var _pattern_collection: BossPatternCollection
 
 # Laser attack state variables
 var laser_active: bool = false
 var laser_state: int = 0 # 0 = none, 1 = warning, 2 = firing
 var laser_y: float = 0.0
 var laser_timer: float = 0.0
+var _laser_fire_duration: float = 0.8  # set by pattern data
 var last_play_rect: Rect2
 const LASER_THICKNESS: float = 40.0
 
@@ -43,18 +45,22 @@ const LASER_THICKNESS: float = 40.0
 func start_boss_fight(p_stage: int) -> void:
 	stage = p_stage
 	active = true
+	current_pattern = 0
 	minion_wave_cooldown = 2.5
 	bullet_cooldown = 0.0
-	laser_cooldown = 8.0
 	energy_fragment_cooldown = 3.0
 	laser_active = false
 	laser_state = 0
+	sweeping_angle_offset = 0.0
+	sweeping_direction = 1.0
+
+	_pattern_collection = load("res://data/boss/boss_patterns_stage%d.tres" % p_stage) as BossPatternCollection
 
 	_spawn_boss()
 
 
 func _spawn_boss() -> void:
-	boss = BossScript.new()
+	boss = BossScene.instantiate()
 	boss._init_for_stage(stage)
 	boss.defeated.connect(_on_boss_defeated)
 	boss.damaged.connect(_on_boss_damaged)
@@ -110,18 +116,12 @@ func update(delta: float, player_pos: Vector2, _fever_active: bool, _speed_mode:
 
 func _update_attacks(delta: float, player_pos: Vector2, play_rect: Rect2) -> void:
 	bullet_cooldown -= delta
-	laser_cooldown -= delta
 	minion_wave_cooldown -= delta
 
 	var bullet_rate := maxf(0.9 - float(stage) * 0.12, 0.3)
 	if bullet_cooldown <= 0.0:
 		bullet_cooldown = bullet_rate
 		_spawn_bullet_wave(player_pos, play_rect)
-
-	var laser_rate := maxf(8.0 - float(stage) * 1.0, 3.0)
-	if laser_cooldown <= 0.0:
-		laser_cooldown = laser_rate
-		_spawn_laser(play_rect)
 
 	var minion_rate := maxf(6.5 - float(stage) * 0.8, 2.5)
 	if minion_wave_cooldown <= 0.0:
@@ -132,77 +132,73 @@ func _update_attacks(delta: float, player_pos: Vector2, play_rect: Rect2) -> voi
 func _spawn_bullet_wave(player_pos: Vector2, play_rect: Rect2) -> void:
 	if entity_container == null or boss == null:
 		return
+	if _pattern_collection == null or _pattern_collection.patterns.is_empty():
+		return
 
-	match current_pattern:
-		0:
-			_pattern_fan_spread(player_pos, play_rect)
-		1:
-			_pattern_targeted_burst(player_pos, play_rect)
-		2:
-			_pattern_sweeping_fan(player_pos, play_rect)
-
-	current_pattern = (current_pattern + 1) % 3
+	var pattern: BossPatternData = _pattern_collection.patterns[current_pattern]
+	_spawn_pattern(pattern, player_pos, play_rect)
+	current_pattern = (current_pattern + 1) % _pattern_collection.patterns.size()
 
 
-func _pattern_fan_spread(_player_pos: Vector2, _play_rect: Rect2) -> void:
-	var count := 5 + stage * 2
-	var spread := PI * 0.35
+func _spawn_pattern(pattern: BossPatternData, player_pos: Vector2, _play_rect: Rect2) -> void:
+	match pattern.pattern_type:
+		BossPatternData.PatternType.FAN_SPREAD:
+			_spawn_fan_spread(pattern)
+		BossPatternData.PatternType.TARGETED_BURST:
+			_spawn_targeted_burst(pattern, player_pos)
+		BossPatternData.PatternType.SWEEPING_FAN:
+			_spawn_sweeping_fan(pattern)
+		BossPatternData.PatternType.LASER:
+			_spawn_pattern_laser(pattern)
+
+
+func _spawn_fan_spread(pattern: BossPatternData) -> void:
 	var base_angle := -PI
-
-	for i in range(count):
-		var angle := base_angle + spread * (float(i) / float(count - 1) - 0.5)
-		var bullet: BossBullet = BulletScript.new()
+	for i in range(pattern.bullet_count):
+		var angle := base_angle + pattern.spread_angle * (float(i) / float(pattern.bullet_count - 1) - 0.5) if pattern.bullet_count > 1 else base_angle
+		var bullet: BossBullet = BulletScene.instantiate()
 		bullet.position = boss.position + Vector2(-40.0, 0.0)
-		bullet.velocity = Vector2.RIGHT.rotated(angle) * (220.0 + float(stage) * 30.0)
+		bullet.velocity = Vector2.RIGHT.rotated(angle) * pattern.bullet_speed
 		entity_container.add_child(bullet)
 
 
-func _pattern_targeted_burst(player_pos: Vector2, _play_rect: Rect2) -> void:
-	# Calculate angle towards player
+func _spawn_targeted_burst(pattern: BossPatternData, player_pos: Vector2) -> void:
 	var dir_to_player := (player_pos - boss.position).normalized()
 	var base_angle := dir_to_player.angle()
-
-	# Fire a tight 3-5 bullet stream with speed variations (staggered targeted burst)
-	var count := 3 + stage
-	for i in range(count):
-		var bullet: BossBullet = BulletScript.new()
+	for i in range(pattern.bullet_count):
+		var bullet: BossBullet = BulletScene.instantiate()
 		bullet.position = boss.position + Vector2(-40.0, 0.0)
-		# Spread angles slightly around the targeted direction
-		var angle_offset := 0.08 * (float(i) - float(count - 1) * 0.5)
+		var angle_offset := 0.08 * (float(i) - float(pattern.bullet_count - 1) * 0.5)
 		var angle := base_angle + angle_offset
-		# Vary speed to stagger them in a line/cluster
-		var speed := (200.0 + float(stage) * 25.0) * (1.0 + float(i) * 0.1)
+		var speed := pattern.bullet_speed * (1.0 + float(i) * 0.1)
 		bullet.velocity = Vector2.RIGHT.rotated(angle) * speed
 		entity_container.add_child(bullet)
 
 
-func _pattern_sweeping_fan(_player_pos: Vector2, _play_rect: Rect2) -> void:
-	# Sweep the angle back and forth between -PI - 0.6 and -PI + 0.6
-	sweeping_angle_offset += 0.15 * sweeping_direction
-	if absf(sweeping_angle_offset) > 0.6:
+func _spawn_sweeping_fan(pattern: BossPatternData) -> void:
+	sweeping_angle_offset += pattern.sweep_speed * sweeping_direction
+	if absf(sweeping_angle_offset) > pattern.sweep_arc:
 		sweeping_direction *= -1.0
-		sweeping_angle_offset = clampf(sweeping_angle_offset, -0.6, 0.6)
+		sweeping_angle_offset = clampf(sweeping_angle_offset, -pattern.sweep_arc, pattern.sweep_arc)
 
-	var count := 3 + stage
-	var spread := PI * 0.25
 	var base_angle := -PI + sweeping_angle_offset
-
-	for i in range(count):
-		var angle := base_angle + spread * (float(i) / float(count - 1) - 0.5)
-		var bullet: BossBullet = BulletScript.new()
+	for i in range(pattern.bullet_count):
+		var angle := base_angle + pattern.spread_angle * (float(i) / float(pattern.bullet_count - 1) - 0.5) if pattern.bullet_count > 1 else base_angle
+		var bullet: BossBullet = BulletScene.instantiate()
 		bullet.position = boss.position + Vector2(-40.0, 0.0)
-		bullet.velocity = Vector2.RIGHT.rotated(angle) * (240.0 + float(stage) * 25.0)
+		bullet.velocity = Vector2.RIGHT.rotated(angle) * pattern.bullet_speed
 		entity_container.add_child(bullet)
 
 
-func _spawn_laser(_play_rect: Rect2) -> void:
+func _spawn_pattern_laser(pattern: BossPatternData) -> void:
 	if boss == null or player == null:
 		return
 	laser_active = true
-	laser_state = 1 # warning
-	laser_timer = 1.0 # 1 second warning
-	laser_y = player.position.y # Target the player's current Y position
-	
+	laser_state = 1
+	laser_timer = pattern.laser_warning_duration
+	_laser_fire_duration = pattern.laser_fire_duration
+	laser_y = player.position.y
+
 	if fx_controller != null:
 		fx_controller.add_floaty_text("!", boss.position + Vector2(-60.0, -40.0), Color(1.0, 0.2, 0.1))
 
@@ -216,7 +212,7 @@ func _update_laser(delta: float, player_pos: Vector2) -> void:
 		# Warning phase
 		if laser_timer <= 0.0:
 			laser_state = 2 # fire!
-			laser_timer = 0.8 # fires for 0.8 seconds
+			laser_timer = _laser_fire_duration
 			if fx_controller != null:
 				fx_controller.pulse(0.2, 10.0)
 	elif laser_state == 2:
@@ -256,7 +252,7 @@ func _update_energy_fragments(delta: float, _player_pos: Vector2, play_rect: Rec
 
 
 func _on_boss_defeated() -> void:
-	loot = LootPickup.new()
+	loot = LootScene.instantiate()
 	loot.position = boss.position
 	loot.collected.connect(_on_loot_collected)
 	entity_container.add_child(loot)

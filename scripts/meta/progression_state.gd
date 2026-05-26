@@ -5,6 +5,9 @@ signal changed
 
 const SAVE_PATH := "user://progression.cfg"
 const RunModifiersScript := preload("res://scripts/meta/run_modifiers.gd")
+const LAUNCH_MODE_NONE := ""
+const LAUNCH_MODE_NEW_GAME := "new_game"
+const LAUNCH_MODE_LOAD_GAME := "load_game"
 
 var currency := 0
 var best_score := 0
@@ -13,6 +16,12 @@ var equipped_module_ids: PackedStringArray = []
 var owned_player_variant_ids: PackedStringArray = ["standard"]
 var unlocked_module_ids: PackedStringArray = []
 var unlocked_skill_node_ids: PackedStringArray = []
+
+# Temporary scene-communication flag: set by title screen before scene switch
+var should_show_tutorial := false
+var launch_mode := LAUNCH_MODE_NONE
+# Persisted: has the player completed tutorial at least once
+var tutorial_completed := false
 
 var player_variants: Array[Resource] = []
 var modules: Array[Resource] = []
@@ -44,6 +53,7 @@ func load_state() -> void:
 	owned_player_variant_ids = _to_packed_string_array(config.get_value("progression", "owned_player_variant_ids", owned_player_variant_ids))
 	unlocked_module_ids = _to_packed_string_array(config.get_value("progression", "unlocked_module_ids", unlocked_module_ids))
 	unlocked_skill_node_ids = _to_packed_string_array(config.get_value("progression", "unlocked_skill_node_ids", unlocked_skill_node_ids))
+	tutorial_completed = bool(config.get_value("progression", "tutorial_completed", tutorial_completed))
 
 func save_state() -> void:
 	var config := ConfigFile.new()
@@ -54,6 +64,7 @@ func save_state() -> void:
 	config.set_value("progression", "owned_player_variant_ids", owned_player_variant_ids)
 	config.set_value("progression", "unlocked_module_ids", unlocked_module_ids)
 	config.set_value("progression", "unlocked_skill_node_ids", unlocked_skill_node_ids)
+	config.set_value("progression", "tutorial_completed", tutorial_completed)
 	config.save(SAVE_PATH)
 	changed.emit()
 
@@ -65,8 +76,24 @@ func reset_state() -> void:
 	owned_player_variant_ids = PackedStringArray(["standard"])
 	unlocked_module_ids = PackedStringArray()
 	unlocked_skill_node_ids = PackedStringArray()
+	should_show_tutorial = false
+	tutorial_completed = false
 	_apply_default_unlocks()
 	save_state()
+
+func request_new_game_launch() -> void:
+	launch_mode = LAUNCH_MODE_NEW_GAME
+	should_show_tutorial = true
+
+func request_load_game_launch() -> void:
+	launch_mode = LAUNCH_MODE_LOAD_GAME
+	should_show_tutorial = false
+
+func consume_launch_should_show_tutorial() -> bool:
+	var result := launch_mode == LAUNCH_MODE_NEW_GAME
+	launch_mode = LAUNCH_MODE_NONE
+	should_show_tutorial = false
+	return result
 
 func record_run(score: int, collected_currency: int = 0) -> int:
 	var earned := maxi(0, collected_currency)
@@ -226,79 +253,73 @@ func _apply_default_unlocks() -> void:
 		selected_player_variant_id = "standard"
 
 func _load_player_variants() -> Array[Resource]:
-	const PATHS := [
-		"res://data/player_variants/standard.tres",
-		"res://data/player_variants/light.tres",
-		"res://data/player_variants/heavy.tres",
-	]
 	var result: Array[Resource] = []
-	for path in PATHS:
-		var resource := load(path)
-		if resource != null and resource.get("id") != null:
-			result.append(resource)
+	var dir := DirAccess.open("res://data/player_variants/")
+	if dir == null:
+		push_warning("ProgressionState: Cannot open res://data/player_variants/")
+		return result
+	dir.list_dir_begin()
+	var file_name := dir.get_next()
+	while file_name != "":
+		if not dir.current_is_dir() and file_name.ends_with(".tres"):
+			var resource := load("res://data/player_variants/".path_join(file_name))
+			if resource != null and resource.get("id") != null:
+				result.append(resource)
+		file_name = dir.get_next()
+	dir.list_dir_end()
 	result.sort_custom(func(a: Resource, b: Resource) -> bool: return int(a.get("cost")) < int(b.get("cost")))
 	return result
 
 func _load_modules() -> Array[Resource]:
-	const PATHS := [
-		"res://data/modules/time_reserve_1.tres",
-		"res://data/modules/time_reserve_2.tres",
-		"res://data/modules/time_reserve_3.tres",
-		"res://data/modules/coin_boost_1.tres",
-		"res://data/modules/coin_boost_2.tres",
-		"res://data/modules/coin_boost_3.tres",
-		"res://data/modules/fever_up_1.tres",
-		"res://data/modules/fever_up_2.tres",
-		"res://data/modules/shard_recycle_1.tres",
-		"res://data/modules/magnet_field_1.tres",
-		"res://data/modules/magnet_field_2.tres",
-		"res://data/modules/magnet_field_3.tres",
-		"res://data/modules/graze_master_1.tres",
-		"res://data/modules/graze_master_2.tres",
-		"res://data/modules/fast_mastery_1.tres",
-	]
 	var result: Array[Resource] = []
-	for path in PATHS:
-		var resource := load(path)
-		if resource != null and resource.get("id") != null:
-			result.append(resource)
+	var dir := DirAccess.open("res://data/modules/")
+	if dir == null:
+		push_warning("ProgressionState: Cannot open res://data/modules/")
+		return result
+	dir.list_dir_begin()
+	var file_name := dir.get_next()
+	while file_name != "":
+		if not dir.current_is_dir() and file_name.ends_with(".tres"):
+			var resource := load("res://data/modules/".path_join(file_name))
+			if resource != null and resource.get("id") != null:
+				result.append(resource)
+		file_name = dir.get_next()
+	dir.list_dir_end()
 	result.sort_custom(func(a: Resource, b: Resource) -> bool: return int(a.get("cost")) < int(b.get("cost")))
 	return result
 
 func _load_run_buffs() -> Array[Resource]:
-	const PATHS := [
-		"res://data/run_buffs/heart_restore.tres",
-		"res://data/run_buffs/max_hp_up.tres",
-		"res://data/run_buffs/magnet.tres",
-		"res://data/run_buffs/shard_boost.tres",
-		"res://data/run_buffs/speed_up.tres",
-		"res://data/run_buffs/graze_boost.tres",
-		"res://data/run_buffs/coin_value.tres",
-		"res://data/run_buffs/shield.tres",
-		"res://data/run_buffs/slow_resist.tres",
-		"res://data/run_buffs/fever_extend.tres",
-	]
 	var result: Array[Resource] = []
-	for path in PATHS:
-		var resource := load(path)
-		if resource != null and resource.get("id") != null:
-			result.append(resource)
+	var dir := DirAccess.open("res://data/run_buffs/")
+	if dir == null:
+		push_warning("ProgressionState: Cannot open res://data/run_buffs/")
+		return result
+	dir.list_dir_begin()
+	var file_name := dir.get_next()
+	while file_name != "":
+		if not dir.current_is_dir() and file_name.ends_with(".tres"):
+			var resource := load("res://data/run_buffs/".path_join(file_name))
+			if resource != null and resource.get("id") != null:
+				result.append(resource)
+		file_name = dir.get_next()
+	dir.list_dir_end()
 	return result
 
 func _load_skill_nodes() -> Array[Resource]:
-	const PATHS := [
-		"res://data/skill_nodes/echo_01.tres",
-		"res://data/skill_nodes/echo_02.tres",
-		"res://data/skill_nodes/kinetic_01.tres",
-		"res://data/skill_nodes/kinetic_02.tres",
-		"res://data/skill_nodes/phase_01.tres",
-		"res://data/skill_nodes/phase_02.tres",
-	]
 	var result: Array[Resource] = []
-	for path in PATHS:
-		var resource := load(path)
-		if resource != null and resource.get("id") != null:
-			result.append(resource)
+	var dir := DirAccess.open("res://data/skill_nodes/")
+	if dir == null:
+		push_warning("ProgressionState: Cannot open res://data/skill_nodes/")
+		return result
+	dir.list_dir_begin()
+	var file_name := dir.get_next()
+	while file_name != "":
+		if not dir.current_is_dir() and file_name.ends_with(".tres"):
+			var resource := load("res://data/skill_nodes/".path_join(file_name))
+			if resource != null and resource.get("id") != null:
+				result.append(resource)
+		file_name = dir.get_next()
+	dir.list_dir_end()
 	result.sort_custom(func(a: Resource, b: Resource) -> bool: return Vector2(a.get("map_position")).x < Vector2(b.get("map_position")).x)
 	return result
 

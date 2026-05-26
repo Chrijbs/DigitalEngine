@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://cvhpmqd2rygr4"]
 
-[ext_resource type="Script" path="res://scripts/ui/meta/run_summary_screen.gd" id="1_5fme7"]
+[ext_resource type="Script" uid="uid://cc78cpjku0t47" path="res://scripts/ui/meta/run_summary_screen.gd" id="1_5fme7"]
 
 [node name="RunSummaryScreen" type="Control" unique_id=777214717]
 layout_mode = 3

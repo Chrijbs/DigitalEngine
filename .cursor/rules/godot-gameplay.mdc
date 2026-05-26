@@ -1,0 +1,19 @@
+---
+description: Godot gameplay and data boundaries
+globs:
+  - "scripts/gameplay/**/*.gd"
+  - "scripts/entities/**/*.gd"
+  - "scripts/components/**/*.gd"
+  - "scripts/data/**/*.gd"
+  - "scripts/main.gd"
+  - "scripts/player.gd"
+  - "data/**/*.tres"
+alwaysApply: false
+---
+
+# Godot Gameplay
+
+Apply `.ai-studio/rules/gameplay.md` and `.ai-studio/rules/data-content.md`.
+
+Do not add new gameplay logic directly to `scripts/main.gd`. Keep tuning data-driven in `data/` resources. Ask before changing the core loop, control model, reward economy, difficulty curve, or progression pacing.
+

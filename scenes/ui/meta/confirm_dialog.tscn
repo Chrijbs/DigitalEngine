@@ -1,0 +1,69 @@
+[gd_scene format=3 uid="uid://cy84b04088v0f"]
+
+[ext_resource type="Script" uid="uid://s6sm1o1fefa6" path="res://scripts/ui/meta/confirm_dialog.gd" id="1_script"]
+
+[node name="ConfirmDialog" type="Control" unique_id=1746120288]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="DimPanel" type="ColorRect" parent="." unique_id=1703236098]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.5)
+
+[node name="Panel" type="Panel" parent="DimPanel" unique_id=1623461774]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -75.0
+offset_right = 200.0
+offset_bottom = 75.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="DimPanel/Panel" unique_id=1622043359]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 16
+
+[node name="VBox" type="VBoxContainer" parent="DimPanel/Panel/Margin" unique_id=1684214294]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="MessageLabel" type="Label" parent="DimPanel/Panel/Margin/VBox" unique_id=1784007479]
+layout_mode = 2
+text = "开始新游戏？"
+horizontal_alignment = 1
+
+[node name="Buttons" type="HBoxContainer" parent="DimPanel/Panel/Margin/VBox" unique_id=2047767076]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="ConfirmButton" type="Button" parent="DimPanel/Panel/Margin/VBox/Buttons" unique_id=1659017749]
+layout_mode = 2
+text = "确认"
+
+[node name="CancelButton" type="Button" parent="DimPanel/Panel/Margin/VBox/Buttons" unique_id=871628337]
+layout_mode = 2
+text = "取消"

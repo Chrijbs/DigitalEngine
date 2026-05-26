@@ -1,0 +1,33 @@
+[gd_scene format=3 uid="uid://chw8laq0r1s2a"]
+
+[ext_resource type="Script" path="res://scripts/ui/heart_widget.gd" id="1_hw"]
+
+[node name="HeartWidget" type="Control"]
+custom_minimum_size = Vector2(33, 33)
+mouse_filter = 2
+script = ExtResource("1_hw")
+
+[node name="Full" type="TextureRect" parent="."]
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+anchors_preset = 15
+offset_right = 0.0
+offset_bottom = 0.0
+
+[node name="Empty" type="TextureRect" parent="."]
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+anchors_preset = 15
+offset_right = 0.0
+offset_bottom = 0.0
+
+[node name="Break" type="TextureRect" parent="."]
+visible = false
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+anchors_preset = 15
+offset_right = 0.0
+offset_bottom = 0.0

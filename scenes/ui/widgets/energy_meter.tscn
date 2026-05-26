@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://beilsv4bd3ajs"]
+
+[ext_resource type="Script" uid="uid://sjlrujfpama5" path="res://scripts/ui/widgets/combo_meter.gd" id="1_awesh"]
+
+[node name="ComboMeter" type="Control" unique_id=31681315]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_awesh")
+
+[node name="ProgressBar" type="ProgressBar" parent="." unique_id=1717294698]
+layout_mode = 0
+rotation = -1.5707964
+
+[node name="Label" type="Label" parent="." unique_id=1012560033]
+layout_mode = 0
