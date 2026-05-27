@@ -13,6 +13,17 @@ func _ready() -> void:
 
 func _on_area_entered(area: Area2D) -> void:
 	if area is HurtboxComponent:
-		# Only collect if not already hit/collected
-		if owner_entity != null and not owner_entity.hit:
-			collected.emit()
+		_collect_if_available()
+
+func collect_overlapping_hurtboxes() -> void:
+	for area in get_overlapping_areas():
+		if area is HurtboxComponent:
+			_collect_if_available()
+			return
+
+func _collect_if_available() -> void:
+	if owner_entity == null:
+		return
+	if "hit" in owner_entity and owner_entity.hit:
+		return
+	collected.emit()

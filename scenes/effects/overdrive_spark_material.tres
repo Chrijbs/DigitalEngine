@@ -2,12 +2,12 @@
 
 [resource]
 spread = 360.0
-initial_velocity_min = 80.0
-initial_velocity_max = 200.0
+initial_velocity_min = 150.0
+initial_velocity_max = 350.0
 gravity = Vector3(0, 0, 0)
 linear_accel_min = 50.0
 linear_accel_max = 120.0
-damping_min = 3.0
-damping_max = 6.0
+damping_min = 2.0
+damping_max = 4.0
 scale_min = 0.3
 color = Color(0.962141, 0.73477244, 0, 1)

@@ -133,7 +133,7 @@ func _process_shield(delta: float) -> void:
 
 
 ## Graze damage — called each frame the player is within graze range
-func apply_graze_damage(_speed_mode: int, _fever_active: bool, _delta: float) -> float:
+func apply_graze_damage(_speed_mode: TimeController.SpeedMode, _fever_active: bool, _delta: float) -> float:
 	# Proximity graze damage is disabled in favor of bullet graze damage
 	return 0.0
 

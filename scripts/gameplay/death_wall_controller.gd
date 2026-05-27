@@ -45,7 +45,7 @@ func reset(play_rect: Rect2) -> void:
 func update(
 	delta: float,
 	play_rect: Rect2,
-	active_mode: int,
+	active_mode: TimeController.SpeedMode,
 	time_throttle: float,
 	death_wall_fast_retreat_bonus: float,
 	player_left_edge: float,
@@ -59,9 +59,9 @@ func update(
 		death_wall_x = play_rect.position.x - death_wall_start_offset
 
 	var wall_pressure := get_skill_death_wall_speed_multiplier(skill_difficulty_level)
-	if active_mode == 0: # SpeedMode.SLOW
+	if active_mode == TimeController.SpeedMode.SLOW:
 		death_wall_x += lerpf(death_wall_normal_advance_speed, death_wall_slow_advance_speed, -time_throttle) * wall_pressure * delta
-	elif active_mode == 2: # SpeedMode.FAST
+	elif active_mode == TimeController.SpeedMode.FAST:
 		death_wall_x = maxf(play_rect.position.x - death_wall_start_offset, death_wall_x - (death_wall_fast_retreat_speed + death_wall_fast_retreat_bonus) * time_throttle * delta)
 	else:
 		death_wall_x += death_wall_normal_advance_speed * wall_pressure * delta
@@ -83,6 +83,4 @@ func update(
 		death_wall_contact_time = maxf(death_wall_contact_time - delta * 2.0, 0.0)
 
 func get_skill_death_wall_speed_multiplier(skill_difficulty_level: int) -> float:
-	var max_val := skill_death_wall_speed_max_multiplier
-	var level := float(skill_difficulty_level)
-	return 1.0 + (max_val - 1.0) * (level / (level + 3.0))
+	return SkillMath.scale(float(skill_difficulty_level), skill_death_wall_speed_max_multiplier)

@@ -28,6 +28,7 @@ const MIRROR_ENEMY := &"mirror_enemy"
 @export var fever_config: FeverConfig
 @export var reward_manager: RewardManager
 @export var run_buff_manager: RunBuffManager
+@export var run_balance: RunBalanceConfig
 
 var rng := RandomNumberGenerator.new()
 var formations: Array = []
@@ -42,6 +43,11 @@ var backlash_spawn_multiplier := 1.0
 var global_spawn_rate_multiplier := 1.0
 var tutorial_mode := false
 var tutorial_stage := 0
+
+func get_scroll_speed_multiplier(survival_time: float, skill_level: int) -> float:
+	var cap := run_balance.enemy_speed_difficulty_cap if run_balance != null else 1.6
+	var growth := config.difficulty_speed_growth if config != null else 0.04
+	return minf(cap, 1.0 + survival_time * growth) * SkillMath.scale(float(skill_level), config.skill_enemy_speed_max_multiplier if config != null else 2.5)
 
 func _ready() -> void:
 	rng.randomize()
@@ -504,197 +510,32 @@ func _slot_y(slot: int, play_rect: Rect2) -> float:
 
 func _load_waves_from_dir() -> Array:
 	var result: Array = []
-	var dir := DirAccess.open("res://data/waves/")
-	if dir == null:
-		push_warning("SpawnDirector: Cannot open res://data/waves/ — no waves loaded")
-		return result
-	dir.list_dir_begin()
-	var file_name := dir.get_next()
-	while file_name != "":
-		if not dir.current_is_dir() and file_name.ends_with(".tres"):
-			var wave_data := load("res://data/waves/".path_join(file_name)) as WaveData
-			if wave_data:
-				result.append(wave_data)
-		file_name = dir.get_next()
-	dir.list_dir_end()
+	for resource in ResourceUtil.load_tres_dir("res://data/waves/"):
+		var wave_data := resource as WaveData
+		if wave_data:
+			result.append(wave_data)
 	return result
 
 func _tutorial_formations() -> Array:
-	return [
-		{
-			"name": "教学：移动-中央通道",
-			"stage": 0,
-			"min_time": 0.0,
-			"ships": [
-				{"subtype": "grunt", "slot": 0, "delay": 0.0},
-				{"subtype": "grunt", "slot": 5, "delay": 0.0},
-				{"subtype": "grunt", "slot": 1, "delay": 0.75},
-				{"subtype": "grunt", "slot": 4, "delay": 0.75},
-			],
-		},
-		{
-			"name": "教学：移动-上下切换",
-			"stage": 0,
-			"min_time": 0.0,
-			"ships": [
-				{"subtype": "grunt", "slot": 2, "delay": 0.0},
-				{"subtype": "grunt", "slot": 3, "delay": 0.8},
-				{"subtype": "grunt", "slot": 1, "delay": 1.6},
-				{"subtype": "grunt", "slot": 4, "delay": 2.4},
-			],
-		},
-		{
-			"name": "教学：加速-安全奖励线",
-			"stage": 1,
-			"min_time": 0.0,
-			"ships": [
-				{"subtype": "blocker", "slot": 0, "delay": 0.0},
-				{"subtype": "blocker", "slot": 5, "delay": 0.0},
-				{"kind": "boost_gate", "slot": 2, "delay": 0.35},
-				{"kind": "boost_gate", "slot": 3, "delay": 1.05},
-				{"subtype": "grunt", "slot": 1, "delay": 1.55},
-				{"subtype": "grunt", "slot": 4, "delay": 1.55},
-			],
-		},
-		{
-			"name": "教学：加速-追赶窗口",
-			"stage": 1,
-			"min_time": 0.0,
-			"ships": [
-				{"subtype": "grunt", "slot": 0, "delay": 0.0},
-				{"subtype": "grunt", "slot": 1, "delay": 0.0},
-				{"kind": "boost_gate", "slot": 4, "delay": 0.45},
-				{"subtype": "grunt", "slot": 2, "delay": 1.1},
-				{"subtype": "grunt", "slot": 3, "delay": 1.1},
-			],
-		},
-		{
-			"name": "教学：过载-安全观察",
-			"stage": 2,
-			"min_time": 0.0,
-			"ships": [
-				{"subtype": "grunt", "slot": 0, "delay": 0.0},
-				{"subtype": "grunt", "slot": 5, "delay": 0.0},
-				{"kind": "boost_gate", "slot": 2, "delay": 0.6},
-				{"subtype": "grunt", "slot": 1, "delay": 1.4},
-				{"subtype": "grunt", "slot": 4, "delay": 1.4},
-			],
-		},
-		{
-			"name": "教学：过载-松开加速",
-			"stage": 2,
-			"min_time": 0.0,
-			"ships": [
-				{"subtype": "blocker", "slot": 2, "delay": 0.0},
-				{"subtype": "blocker", "slot": 3, "delay": 0.0},
-				{"kind": "boost_gate", "slot": 1, "delay": 0.65},
-				{"kind": "boost_gate", "slot": 4, "delay": 0.65},
-				{"subtype": "grunt", "slot": 0, "delay": 1.45},
-				{"subtype": "grunt", "slot": 5, "delay": 1.45},
-			],
-		},
-		{
-			"name": "教学：减速-时间碎片",
-			"stage": 3,
-			"min_time": 0.0,
-			"ships": [
-				{"subtype": "grunt", "slot": 0, "delay": 0.0},
-				{"subtype": "grunt", "slot": 5, "delay": 0.0},
-				{"kind": "time_shard", "slot": 2, "delay": 0.55},
-				{"kind": "time_shard", "slot": 3, "delay": 1.25},
-				{"subtype": "grunt", "slot": 1, "delay": 1.75},
-				{"subtype": "grunt", "slot": 4, "delay": 1.75},
-			],
-		},
-		{
-			"name": "教学：减速-擦边窄门",
-			"stage": 3,
-			"min_time": 0.0,
-			"ships": [
-				{"subtype": "grunt", "slot": 2, "delay": 0.0},
-				{"subtype": "grunt", "slot": 3, "delay": 0.55},
-				{"kind": "time_shard", "slot": 1, "delay": 1.1},
-				{"kind": "time_shard", "slot": 4, "delay": 1.1},
-			],
-		},
-		{
-			"name": "教学：Q冻结-密集墙",
-			"stage": 4,
-			"min_time": 0.0,
-			"ships": [
-				{"subtype": "blocker", "slot": 0, "delay": 0.0},
-				{"subtype": "blocker", "slot": 1, "delay": 0.0},
-				{"subtype": "blocker", "slot": 2, "delay": 0.0},
-				{"subtype": "blocker", "slot": 4, "delay": 0.0},
-				{"subtype": "blocker", "slot": 5, "delay": 0.0},
-				{"subtype": "grunt", "slot": 3, "delay": 1.0},
-			],
-		},
-		{
-			"name": "教学：Q冻结-换道窗口",
-			"stage": 4,
-			"min_time": 0.0,
-			"ships": [
-				{"subtype": "grunt", "slot": 1, "delay": 0.0},
-				{"subtype": "grunt", "slot": 2, "delay": 0.0},
-				{"subtype": "grunt", "slot": 3, "delay": 0.85},
-				{"subtype": "grunt", "slot": 4, "delay": 0.85},
-				{"kind": "time_shard", "slot": 0, "delay": 1.45},
-				{"kind": "time_shard", "slot": 5, "delay": 1.45},
-			],
-		},
-		{
-			"name": "教学：E清场-危险阵列",
-			"stage": 5,
-			"min_time": 0.0,
-			"ships": [
-				{"subtype": "blocker", "slot": 0, "delay": 0.0},
-				{"subtype": "blocker", "slot": 1, "delay": 0.0},
-				{"subtype": "blocker", "slot": 3, "delay": 0.0},
-				{"subtype": "blocker", "slot": 4, "delay": 0.0},
-				{"subtype": "blocker", "slot": 5, "delay": 0.0},
-				{"subtype": "unstable", "slot": 2, "delay": 0.65},
-			],
-		},
-		{
-			"name": "教学：E清场-连续压力",
-			"stage": 5,
-			"min_time": 0.0,
-			"ships": [
-				{"subtype": "grunt", "slot": 0, "delay": 0.0},
-				{"subtype": "grunt", "slot": 2, "delay": 0.0},
-				{"subtype": "grunt", "slot": 4, "delay": 0.0},
-				{"subtype": "grunt", "slot": 1, "delay": 0.75},
-				{"subtype": "grunt", "slot": 3, "delay": 0.75},
-				{"subtype": "grunt", "slot": 5, "delay": 0.75},
-			],
-		},
-		{
-			"name": "教学：濒死-碎片救援",
-			"stage": 6,
-			"min_time": 0.0,
-			"ships": [
-				{"subtype": "grunt", "slot": 0, "delay": 0.0},
-				{"subtype": "grunt", "slot": 5, "delay": 0.0},
-				{"kind": "time_shard", "slot": 2, "delay": 0.45},
-				{"kind": "time_shard", "slot": 3, "delay": 0.95},
-				{"kind": "time_shard", "slot": 2, "delay": 1.45},
-			],
-		},
-		{
-			"name": "教学：濒死-回到安全线",
-			"stage": 6,
-			"min_time": 0.0,
-			"ships": [
-				{"subtype": "grunt", "slot": 1, "delay": 0.0},
-				{"subtype": "grunt", "slot": 4, "delay": 0.0},
-				{"kind": "time_shard", "slot": 0, "delay": 0.75},
-				{"kind": "time_shard", "slot": 5, "delay": 0.75},
-				{"subtype": "grunt", "slot": 2, "delay": 1.5},
-				{"subtype": "grunt", "slot": 3, "delay": 1.5},
-			],
-		},
-	]
+	var result: Array = []
+	for resource in ResourceUtil.load_tres_dir("res://data/waves/tutorial/"):
+		var wave_data := resource as WaveData
+		if wave_data:
+			var ships_arr := []
+			for el in wave_data.spawn_elements:
+				ships_arr.append({
+					"kind": el.kind,
+					"subtype": el.subtype,
+					"slot": el.slot,
+					"delay": el.delay
+				})
+			result.append({
+				"name": wave_data.wave_name,
+				"min_time": wave_data.min_time,
+				"stage": wave_data.tutorial_stage,
+				"ships": ships_arr
+			})
+	return result
 
 func _init_formations() -> void:
 	formations = []

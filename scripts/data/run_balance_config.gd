@@ -11,13 +11,10 @@ extends Resource
 @export var fast_score_multiplier := 3.0
 
 @export_group("碰撞与奖励")
-@export var collision_penalty_seconds := 12.0
 @export var time_shard_bonus_seconds := 2.0
 @export var time_shard_bonus_reduction_per_skill := 0.5
 @export var time_shard_min_bonus_seconds := 0.5
 @export var boost_gate_bonus_seconds := 0.5
-@export var fast_collision_penalty_multiplier := 1.85
-@export var slow_collision_penalty_multiplier := 0.9
 @export var near_miss_gap := 22.0
 @export var normal_graze_distance := 38.0
 @export var slow_graze_distance := 64.0
@@ -51,12 +48,13 @@ extends Resource
 @export var fast_overdrive_threshold := 0.72
 @export var fast_overdrive_grace := 1.25
 @export var fast_overdrive_hitbox_scale := 0.22
-@export var fast_overdrive_timer_rate := 4.0
+@export var fast_overdrive_timer_rate := 6.0
 @export var boost_burst_threshold := 0.68
 
 @export_group("局内进化")
 @export var evolution_score_step := 100000.0
 @export var evolution_max_stages := 3
+@export var enemy_speed_difficulty_cap := 1.6
 
 @export_group("局外成长调试")
 @export var reset_progression_on_start := false
@@ -73,3 +71,8 @@ extends Resource
 @export var time_shard_visual_size := Vector2(42.0, 42.0)
 @export var boost_gate_visual_size := Vector2(54.0, 54.0)
 @export var speed_effect_visual_size := Vector2(42.0, 42.0)
+
+@export_group("玩家与连击参数")
+@export var player_home_x := 180.0
+@export var player_homing_strength := 4.0
+@export var combo_time_refund_cap := 0.55

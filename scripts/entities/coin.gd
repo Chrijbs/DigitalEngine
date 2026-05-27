@@ -73,6 +73,8 @@ func update_entity(delta: float, scroll_speed: float, player_pos: Vector2, can_m
 	if hit:
 		return
 
+	modulate = Color.WHITE if can_magnet else Color(0.35, 0.35, 0.35, 1.0)
+
 	var to_player := player_pos - position
 	var distance := to_player.length()
 	if can_magnet and age >= magnet_delay and distance <= magnet_range:
@@ -82,6 +84,9 @@ func update_entity(delta: float, scroll_speed: float, player_pos: Vector2, can_m
 		var target_speed := magnet_speed * magnet_speed_multiplier
 		magnet_velocity = move_toward(magnet_velocity, target_speed, magnet_acceleration * magnet_speed_multiplier * delta)
 		position += to_player.normalized() * magnet_velocity * delta
+
+	if collectible_component != null:
+		collectible_component.collect_overlapping_hurtboxes()
 
 func expired() -> bool:
 	return life_left <= 0.0

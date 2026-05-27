@@ -13,3 +13,4 @@ scene = ExtResource("1_lgnpm")
 base_size = Vector2(50, 40)
 score_reward = 180
 sine_frequency = 2.0
+sine_amplitude = 65.0

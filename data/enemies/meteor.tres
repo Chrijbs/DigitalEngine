@@ -13,3 +13,4 @@ scene = ExtResource("1_scene")
 base_size = Vector2(84, 52)
 base_speed_factor = 1.15
 score_reward = 160
+is_meteor = true

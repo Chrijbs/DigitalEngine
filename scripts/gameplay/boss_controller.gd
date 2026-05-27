@@ -40,7 +40,6 @@ var stage: int = 0
 var current_pattern: int = 0
 var sweeping_angle_offset: float = 0.0
 var sweeping_direction: float = 1.0
-var _pattern_collection: BossPatternCollection
 var _active_patterns: Array[BossPatternData] = []
 
 # Laser attack state variables — now multi-band zone system
@@ -65,7 +64,7 @@ func start_boss_fight(p_stage: int) -> void:
 	current_pattern = 0
 	minion_wave_cooldown = 2.5
 	if stage < 2:
-		minion_wave_cooldown = 9999.0
+		minion_wave_cooldown = boss_balance_config.stage1_minion_cooldown if boss_balance_config != null else 9999.0
 	bullet_cooldown = 0.0
 	energy_fragment_cooldown = 3.0
 	laser_active = false
@@ -114,7 +113,7 @@ func stop_boss_fight() -> void:
 	queue_redraw()
 
 
-func update(delta: float, player_pos: Vector2, _fever_active: bool, _speed_mode: int, play_rect: Rect2) -> void:
+func update(delta: float, player_pos: Vector2, _fever_active: bool, _speed_mode: TimeController.SpeedMode, play_rect: Rect2) -> void:
 	if not active:
 		return
 	if boss == null or not is_instance_valid(boss):
@@ -152,7 +151,7 @@ func _update_attacks(delta: float, player_pos: Vector2, play_rect: Rect2) -> voi
 	if stage >= 2:
 		minion_wave_cooldown -= delta
 	if stage >= 2 and minion_wave_cooldown <= 0.0:
-		minion_wave_cooldown = 4.0
+		minion_wave_cooldown = boss_balance_config.stage2_minion_cooldown if boss_balance_config != null else 4.0
 		_spawn_minion_wave(play_rect)
 
 
@@ -298,7 +297,7 @@ func _update_laser(delta: float, player_pos: Vector2) -> void:
 				# Get speed mode to determine sizes and graze distances
 				var is_slow_mode := false
 				if time_controller != null:
-					is_slow_mode = time_controller.get_speed_mode() == 0
+					is_slow_mode = time_controller.get_speed_mode() == TimeController.SpeedMode.SLOW
 				
 				var player_half_h := 9.0 if is_slow_mode else player.get_size().y * 0.5
 				

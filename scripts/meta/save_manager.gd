@@ -1,6 +1,7 @@
 extends Node
 
 const SETTINGS_PATH := "user://settings.cfg"
+const DESIGN_RESOLUTION := Vector2i(1920, 1080)
 
 var master_volume := 0.8:
 	set(val):
@@ -61,6 +62,11 @@ func apply_audio_settings() -> void:
 func apply_display_settings() -> void:
 	if Engine.is_editor_hint():
 		return
+	var window := get_window()
+	if window != null:
+		window.content_scale_size = DESIGN_RESOLUTION
+		window.content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT
+		window.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 	var mode := DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
 	if DisplayServer.window_get_mode() != mode:
 		DisplayServer.window_set_mode(mode)

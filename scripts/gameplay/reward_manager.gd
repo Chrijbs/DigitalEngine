@@ -69,15 +69,15 @@ func reset() -> void:
 	time_backlash_timer = 0.0
 	boss_fight_active = false
 
-func update(delta: float, active_mode: int) -> void:
+func update(delta: float, active_mode: TimeController.SpeedMode) -> void:
 	_update_time_backlash(delta)
 	# Update combo
 	if combo_stacks > 0:
 		var drain := delta
-		if active_mode == 0: # SLOW
+		if active_mode == TimeController.SpeedMode.SLOW:
 			var slow_mult := graze_energy_config.combo_drain_slow_mult if graze_energy_config != null else 1.9
 			drain *= slow_mult
-		elif active_mode == 2: # FAST
+		elif active_mode == TimeController.SpeedMode.FAST:
 			var fast_mult := graze_energy_config.combo_drain_fast_mult if graze_energy_config != null else 0.65
 			drain *= fast_mult
 
@@ -101,7 +101,7 @@ func update(delta: float, active_mode: int) -> void:
 		fever_elapsed += delta
 		if fever_elapsed >= _get_fever_min_duration() and combo_stacks <= _get_fever_exit_combo_stacks():
 			fever_active = false
-	elif combo_stacks >= fever_enter_stacks and not boss_fight_active:
+	elif combo_stacks >= fever_enter_stacks and not boss_fight_active and not time_backlash_active:
 		fever_active = true
 
 func add_combo(amount: int) -> void:
@@ -239,9 +239,9 @@ func _get_fever_exit_combo_stacks() -> int:
 func trigger_time_backlash() -> void:
 	if not fever_active:
 		return
-	fever_active = false
 	time_backlash_active = true
 	time_backlash_timer = time_backlash_duration
+	fever_active = false
 	time_backlash_entered.emit()
 
 func _update_time_backlash(delta: float) -> void:

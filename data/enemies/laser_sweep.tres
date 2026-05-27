@@ -13,3 +13,4 @@ base_size = Vector2(1152, 44)
 base_speed_factor = 1.4
 score_reward = 0
 texture = ExtResource("3_texture")
+laser_sweep_enabled = true

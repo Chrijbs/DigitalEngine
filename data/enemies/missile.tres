@@ -14,3 +14,6 @@ base_size = Vector2(45, 20)
 base_speed_factor = 1.6
 score_reward = 120
 track_vertical_speed = 250.0
+missile_track_duration = 3.0
+missile_lock_duration = 1.0
+missile_rush_speed = 4.2

@@ -15,7 +15,7 @@ func _ready() -> void:
 	subtype = "gravity_hole"
 	super()
 
-func apply_gravity_to_player(player_node: Player, active_speed_mode: int, throttle: float, delta: float, resistance: float, slingshot_multiplier: float) -> void:
+func apply_gravity_to_player(player_node: Player, active_speed_mode: TimeController.SpeedMode, throttle: float, delta: float, resistance: float, slingshot_multiplier: float) -> void:
 	if Engine.is_editor_hint() or player_node == null:
 		return
 
@@ -28,9 +28,9 @@ func apply_gravity_to_player(player_node: Player, active_speed_mode: int, thrott
 	var direction := offset / distance
 	var pull := pull_strength * falloff * maxf(0.0, 1.0 - resistance)
 
-	if active_speed_mode == 0:
+	if active_speed_mode == TimeController.SpeedMode.SLOW:
 		pull *= slow_pull_multiplier
-	elif active_speed_mode == 2:
+	elif active_speed_mode == TimeController.SpeedMode.FAST:
 		pull *= fast_pull_multiplier
 		var sign_y := signf(player_node.position.y - position.y)
 		if is_zero_approx(sign_y):

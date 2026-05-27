@@ -1,6 +1,8 @@
 class_name TimeController
 extends Node
 
+enum SpeedMode { SLOW = 0, NORMAL = 1, FAST = 2 }
+
 @export var run_balance: RunBalanceConfig
 @export var time_config: TimeConfig
 @export var fever_config: FeverConfig
@@ -116,7 +118,7 @@ func reset() -> void:
 	
 	if player != null:
 		player.time_throttle = 0.0
-		player.active_mode = 1 # SpeedMode.NORMAL
+		player.active_mode = SpeedMode.NORMAL
 		player.fast_overdrive_time = 0.0
 
 func update(delta: float, fever_active: bool) -> void:
@@ -131,9 +133,10 @@ func update(delta: float, fever_active: bool) -> void:
 
 func _update_time_throttle(delta: float, fever_active: bool) -> void:
 	var fever_exit_throttle := 0.0
-	var fast_launch_max_speed := 1.75
-	var fast_overdrive_threshold := 0.72
-	
+	var fast_launch_max_speed := 0.0
+	var fast_overdrive_threshold := 0.0
+	if run_balance != null:
+		fast_overdrive_threshold = run_balance.fast_overdrive_threshold
 	if fever_config != null:
 		fever_exit_throttle = fever_config.fever_exit_throttle
 	if time_config != null:
@@ -149,11 +152,11 @@ func _update_time_throttle(delta: float, fever_active: bool) -> void:
 	var slow_pressed := Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
 
 	# Fetch parameters from time_config with safe defaults
-	var fast_launch_acceleration := 2.4
-	var brake_force := 5.6
-	var throttle_coast_drag := 2.4
-	var time_throttle_return_speed := 2.2
-	var brake_forward_drift_speed := 400.0
+	var fast_launch_acceleration := 0.0
+	var brake_force := 0.0
+	var throttle_coast_drag := 0.0
+	var time_throttle_return_speed := 0.0
+	var brake_forward_drift_speed := 0.0
 	
 	if time_config != null:
 		fast_launch_acceleration = time_config.fast_launch_acceleration
@@ -180,20 +183,24 @@ func _update_time_throttle(delta: float, fever_active: bool) -> void:
 	time_throttle = clampf(time_throttle, -1.0, 1.0)
 
 	if time_throttle > fast_overdrive_threshold:
-		fast_overdrive_time += delta * ((time_throttle - fast_overdrive_threshold) / maxf(0.01, 1.0 - fast_overdrive_threshold))
+		var grace := 1.25
+		if run_balance != null:
+			grace = run_balance.fast_overdrive_grace
+		var max_overdrive := grace + 2.0
+		fast_overdrive_time = minf(fast_overdrive_time + delta * ((time_throttle - fast_overdrive_threshold) / maxf(0.01, 1.0 - fast_overdrive_threshold)), max_overdrive)
 	else:
 		fast_overdrive_time = maxf(fast_overdrive_time - delta * 1.35, 0.0)
 
-func get_speed_mode() -> int:
+func get_speed_mode() -> SpeedMode:
 	if time_throttle > 0.25:
-		return 2 # SpeedMode.FAST
+		return SpeedMode.FAST
 	if time_throttle < -0.25:
-		return 0 # SpeedMode.SLOW
-	return 1 # SpeedMode.NORMAL
+		return SpeedMode.SLOW
+	return SpeedMode.NORMAL
 
 func get_world_scale() -> float:
-	var fast_world_scale := 3.0
-	var slow_world_scale := 0.52
+	var fast_world_scale := 0.0
+	var slow_world_scale := 0.0
 	if run_balance != null:
 		fast_world_scale = run_balance.fast_world_scale
 		slow_world_scale = run_balance.slow_world_scale
@@ -208,8 +215,8 @@ func get_timer_rate() -> float:
 	if time_throttle > 0.0:
 		var base_rate := lerpf(1.0, fast_timer_rate, time_throttle)
 		# Overdrive time penalty: countdown accelerates during overdrive
-		var overdrive_grace := 1.25
-		var overdrive_timer_rate := 2.0
+		var overdrive_grace := 0.0
+		var overdrive_timer_rate := 0.0
 		if run_balance != null:
 			overdrive_grace = run_balance.fast_overdrive_grace
 			overdrive_timer_rate = run_balance.fast_overdrive_timer_rate
@@ -226,15 +233,14 @@ func get_total_timer_rate(skill_difficulty_level: int) -> float:
 	return get_timer_rate() * get_skill_timer_rate_multiplier(skill_difficulty_level)
 
 func get_skill_timer_rate_multiplier(skill_difficulty_level: int) -> float:
-	var max_val := 2.6
+	var max_val := 0.0
 	if spawn_config != null:
 		max_val = spawn_config.skill_timer_rate_max_multiplier
-	var level := float(skill_difficulty_level)
-	return 1.0 + (max_val - 1.0) * (level / (level + 3.0))
+	return SkillMath.scale(float(skill_difficulty_level), max_val)
 
 func get_score_multiplier() -> float:
-	var base_fast_score_multiplier := 3.0
-	var base_slow_score_multiplier := 0.45
+	var base_fast_score_multiplier := 0.0
+	var base_slow_score_multiplier := 0.0
 	if run_balance != null:
 		base_fast_score_multiplier = run_balance.fast_score_multiplier
 		base_slow_score_multiplier = run_balance.slow_score_multiplier

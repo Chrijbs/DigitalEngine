@@ -11,6 +11,8 @@ class_name Player
 @export var visual_size := Vector2(64.0, 52.0)
 @export var texture: Texture2D
 @export var run_balance: RunBalanceConfig
+@export var player_home_x := 180.0
+@export var player_homing_strength := 4.0
 
 @export_group("Flame Colors")
 @export var hit_flash_shader: Shader
@@ -103,7 +105,7 @@ var hit_flash_timer := 0.0
 
 # State fields updated by main
 var time_throttle := 0.0
-var active_mode := 1 # SpeedMode.NORMAL (0 = SLOW, 1 = NORMAL, 2 = FAST)
+var active_mode: TimeController.SpeedMode = TimeController.SpeedMode.NORMAL
 var fast_overdrive_time := 0.0
 var fast_overdrive_grace := 1.25
 var fast_overdrive_hitbox_scale := 0.22
@@ -149,13 +151,13 @@ func _ready() -> void:
 func update_collision_shapes() -> void:
 	var hb_shape_node = $HurtboxComponent/CollisionShape2D
 	if hb_shape_node != null and hb_shape_node.shape is RectangleShape2D:
-		var is_slow_mode = active_mode == 0 # SpeedMode.SLOW
+		var is_slow_mode = active_mode == TimeController.SpeedMode.SLOW
 		var current_collision_size = Vector2(24.0, 18.0) if is_slow_mode else get_size()
 		(hb_shape_node.shape as RectangleShape2D).size = current_collision_size
 
 	var gr_shape_node = $GrazeComponent/CollisionShape2D
 	if gr_shape_node != null and gr_shape_node.shape is RectangleShape2D:
-		var is_slow_mode = active_mode == 0 # SpeedMode.SLOW
+		var is_slow_mode = active_mode == TimeController.SpeedMode.SLOW
 		var active_graze_distance = run_balance.slow_graze_distance if run_balance != null else 64.0 if is_slow_mode else (run_balance.normal_graze_distance if run_balance != null else 38.0)
 		var current_collision_size = Vector2(24.0, 18.0) if is_slow_mode else get_size()
 		(gr_shape_node.shape as RectangleShape2D).size = current_collision_size + Vector2(active_graze_distance, active_graze_distance) * 2.0
@@ -175,7 +177,7 @@ func reset(start_pos: Vector2) -> void:
 	boost_catapult_velocity = 0.0
 	brake_drift_velocity = 0.0
 	time_throttle = 0.0
-	active_mode = 1
+	active_mode = TimeController.SpeedMode.NORMAL
 	fast_overdrive_time = 0.0
 	fever_active = false
 	hit_flash_timer = 0.0
@@ -212,8 +214,8 @@ func update_movement(delta: float, play_rect: Rect2) -> void:
 	elif time_throttle > 0.0:
 		mode_speed_scale = lerpf(1.0, fast_speed_scale, time_throttle)
 
-	var home_x := play_rect.position.x + 180.0 # TODO: move to config
-	var target_x_vel := 0.0 if is_catapulting else (home_x - position.x) * 4.0 # TODO: move to config (homing strength)
+	var home_x := play_rect.position.x + player_home_x
+	var target_x_vel := 0.0 if is_catapulting else (home_x - position.x) * player_homing_strength
 	var target_velocity := Vector2(target_x_vel, input.y * move_speed * mode_speed_scale)
 	if input.length_squared() > 0.0:
 		velocity = velocity.move_toward(target_velocity, acceleration * delta)
@@ -265,9 +267,9 @@ func _process(delta: float) -> void:
 	if has_node("Sprite2D"):
 		var sprite_node := $Sprite2D as Sprite2D
 		var color := sprite_normal_color
-		if active_mode == 2: # SpeedMode.FAST
+		if active_mode == TimeController.SpeedMode.FAST:
 			color = sprite_fast_color
-		elif active_mode == 0: # SpeedMode.SLOW
+		elif active_mode == TimeController.SpeedMode.SLOW:
 			color = sprite_slow_color
 		if invulnerable_time > 0.0 and int(invulnerable_time * invulnerable_blink_rate) % 2 == 0:
 			color.a = sprite_invulnerable_alpha
@@ -281,9 +283,9 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var color := sprite_normal_color
-	if active_mode == 2: # SpeedMode.FAST
+	if active_mode == TimeController.SpeedMode.FAST:
 		color = sprite_fast_color
-	elif active_mode == 0: # SpeedMode.SLOW
+	elif active_mode == TimeController.SpeedMode.SLOW:
 		color = sprite_slow_color
 	if invulnerable_time > 0.0 and int(invulnerable_time * invulnerable_blink_rate) % 2 == 0:
 		color.a = sprite_invulnerable_alpha
@@ -299,7 +301,7 @@ func _draw() -> void:
 			draw_polygon(fallback_sprite_polygon, col_arr)
 			draw_circle(fallback_sprite_circle_center, fallback_sprite_circle_radius, fallback_sprite_circle_color)
 
-	if active_mode == 0: # SpeedMode.SLOW
+	if active_mode == TimeController.SpeedMode.SLOW:
 		var slow := -time_throttle
 		draw_circle(Vector2.ZERO, slow_indicator_radius, Color(slow_indicator_ring_color.r, slow_indicator_ring_color.g, slow_indicator_ring_color.b, slow_indicator_outer_alpha_base + slow_indicator_alpha_percent * slow))
 		draw_arc(Vector2.ZERO, slow_indicator_radius, 0.0, TAU, 48, Color(slow_indicator_ring_color.r, slow_indicator_ring_color.g, slow_indicator_ring_color.b, slow_indicator_ring_color.a + slow_indicator_ring_extra_alpha * slow), slow_indicator_ring_thickness)

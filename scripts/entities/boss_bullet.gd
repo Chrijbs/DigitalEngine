@@ -54,6 +54,14 @@ func mark_dying() -> void:
 
 
 func _process(delta: float) -> void:
+	var main_node = get_tree().current_scene
+	if main_node != null:
+		if ("paused" in main_node and main_node.paused) or \
+		   ("preparation_active" in main_node and main_node.preparation_active) or \
+		   ("game_over" in main_node and main_node.game_over) or \
+		   ("evolution_screen_active" in main_node and main_node.evolution_screen_active):
+			return
+
 	if dying:
 		fade_timer -= delta
 		modulate.a = clampf(fade_timer / 0.3, 0.0, 1.0)
@@ -63,7 +71,6 @@ func _process(delta: float) -> void:
 		return
 
 	var world_scale := 1.0
-	var main_node = get_tree().current_scene
 	if main_node != null and main_node.has_method("_get_world_scale"):
 		world_scale = main_node._get_world_scale()
 

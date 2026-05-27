@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="WaveData" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/wave_data.gd" id="1_main"]
+[ext_resource type="Script" path="res://scripts/data/wave_spawn_element.gd" id="elem_10_0_script"]
+[ext_resource type="Script" path="res://scripts/data/wave_spawn_element.gd" id="elem_10_1_script"]
+[ext_resource type="Script" path="res://scripts/data/wave_spawn_element.gd" id="elem_10_2_script"]
+[ext_resource type="Script" path="res://scripts/data/wave_spawn_element.gd" id="elem_10_3_script"]
+[ext_resource type="Script" path="res://scripts/data/wave_spawn_element.gd" id="elem_10_4_script"]
+[ext_resource type="Script" path="res://scripts/data/wave_spawn_element.gd" id="elem_10_5_script"]
+
+[sub_resource type="Resource" id="elem_10_0"]
+script = ExtResource("elem_10_0_script")
+kind = "hazard"
+subtype = "blocker"
+slot = 0
+delay = 0.0
+
+[sub_resource type="Resource" id="elem_10_1"]
+script = ExtResource("elem_10_1_script")
+kind = "hazard"
+subtype = "blocker"
+slot = 1
+delay = 0.0
+
+[sub_resource type="Resource" id="elem_10_2"]
+script = ExtResource("elem_10_2_script")
+kind = "hazard"
+subtype = "blocker"
+slot = 3
+delay = 0.0
+
+[sub_resource type="Resource" id="elem_10_3"]
+script = ExtResource("elem_10_3_script")
+kind = "hazard"
+subtype = "blocker"
+slot = 4
+delay = 0.0
+
+[sub_resource type="Resource" id="elem_10_4"]
+script = ExtResource("elem_10_4_script")
+kind = "hazard"
+subtype = "blocker"
+slot = 5
+delay = 0.0
+
+[sub_resource type="Resource" id="elem_10_5"]
+script = ExtResource("elem_10_5_script")
+kind = "hazard"
+subtype = "unstable"
+slot = 2
+delay = 0.65
+
+[resource]
+script = ExtResource("1_main")
+wave_name = "教学：E清场-危险阵列"
+min_time = 0.0
+tutorial_stage = 5
+spawn_elements = Array[Resource]([SubResource("elem_10_0"), SubResource("elem_10_1"), SubResource("elem_10_2"), SubResource("elem_10_3"), SubResource("elem_10_4"), SubResource("elem_10_5")])

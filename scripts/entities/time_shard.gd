@@ -53,12 +53,17 @@ func _ready() -> void:
 func get_rect() -> Rect2:
 	return Rect2(position - size * 0.5, size)
 
-func update_entity(delta: float, scroll_speed: float, player_pos: Vector2, can_absorb: bool, magnet_range: float) -> void:
+func update_entity(delta: float, scroll_speed: float, player_pos: Vector2, can_absorb: bool, magnet_range: float, backlash_active: bool = false) -> void:
 	if Engine.is_editor_hint():
 		return
 
+	modulate = Color(0.35, 0.35, 0.35, 1.0) if backlash_active else Color.WHITE
+
 	if magnet_component != null:
 		magnet_component.update_magnet(delta, scroll_speed, player_pos, can_absorb, magnet_range, ultimate_shard, hit)
+
+	if collectible_component != null:
+		collectible_component.collect_overlapping_hurtboxes()
 
 	queue_redraw()
 
@@ -67,7 +72,7 @@ func _draw() -> void:
 	if not Engine.is_editor_hint():
 		var main = get_tree().current_scene
 		if main != null and "active_mode" in main:
-			can_absorb = main.active_mode == 0
+			can_absorb = main.active_mode == TimeController.SpeedMode.SLOW
 
 	var alpha := 1.0 if can_absorb else 0.4
 	if texture != null:

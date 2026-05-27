@@ -109,7 +109,7 @@ func get_evolution_stage() -> int:
 func get_skill_difficulty_level() -> int:
 	return skill_difficulty_level
 
-func update_phase(delta: float, score: float, tutorial_active: bool, fever_active: bool, current_speed_mode: int, _time_throttle: float, player_position: Vector2, play_rect: Rect2) -> void:
+func update_phase(delta: float, score: float, tutorial_active: bool, fever_active: bool, current_speed_mode: TimeController.SpeedMode, _time_throttle: float, player_position: Vector2, play_rect: Rect2) -> void:
 	if boss_entrance_phase:
 		if entity_container and entity_container.get_child_count() == 0:
 			_start_boss_fight()
@@ -139,7 +139,8 @@ func _check_evolution(score: float, tutorial_active: bool, fever_active: bool) -
 	if spawn_director:
 		spawn_director.clear_queues()
 
-	if fever_active and reward_manager:
+	if reward_manager:
+		reward_manager.boss_fight_active = true
 		reward_manager.fever_active = false
 
 func _start_boss_fight() -> void:
@@ -157,7 +158,7 @@ func _start_boss_fight() -> void:
 		time_controller.fast_overdrive_time = 0.0
 	if player:
 		player.time_throttle = 0.0
-		player.active_mode = 1
+		player.active_mode = TimeController.SpeedMode.NORMAL
 		player.fever_active = false
 		player.fast_overdrive_time = 0.0
 

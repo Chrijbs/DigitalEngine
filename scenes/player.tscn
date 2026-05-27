@@ -32,10 +32,11 @@ script = ExtResource("6_smehm")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="GrazeComponent" unique_id=1199929649]
 
 [node name="OverdriveSparkParticles" type="GPUParticles2D" parent="." unique_id=1695303167]
+position = Vector2(-30, 0)
 emitting = false
 amount = 30
 texture = ExtResource("6_fjrip")
-lifetime = 0.4
+lifetime = 0.6
 speed_scale = 1.5
 explosiveness = 0.5
 randomness = 0.3

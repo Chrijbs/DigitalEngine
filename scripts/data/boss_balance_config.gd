@@ -24,3 +24,7 @@ extends Resource
 
 @export_group("边界清理")
 @export var bullet_cleanup_margin := 150.0
+
+@export_group("随从波次冷却")
+@export var stage1_minion_cooldown := 9999.0
+@export var stage2_minion_cooldown := 4.0

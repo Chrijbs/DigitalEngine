@@ -128,7 +128,7 @@ func update_time(time_left: float) -> void:
 		time_value_label.text = "%02d" % int(ceil(maxf(time_left, 0.0)))
 		time_value_label.add_theme_color_override("font_color", time_color)
 
-func update_score(score_val: float, _best_score_val: int) -> void:
+func update_score(score_val: float, _best_score_val: float) -> void:
 	if score_label != null:
 		score_label.text = "%d" % int(score_val)
 
@@ -140,7 +140,7 @@ func update_coins(coins: int) -> void:
 	if coin_value_label != null:
 		coin_value_label.text = "%05d" % coins
 
-func update_mode(active_mode: int, time_throttle: float, timer_rate: float, overdrive_pressure: float, score_multiplier: float) -> void:
+func update_mode(active_mode: TimeController.SpeedMode, time_throttle: float, timer_rate: float, overdrive_pressure: float, score_multiplier: float) -> void:
 	var _unused := [timer_rate, overdrive_pressure, score_multiplier]
 	_hud_mode = active_mode
 	_hud_throttle = time_throttle
@@ -258,6 +258,16 @@ func update_backlash(intensity: float) -> void:
 	else:
 		backlash_overlay.hide()
 
+func update_state(state: HUDState) -> void:
+	update_time(state.time_left)
+	update_score(state.score, state.best_score)
+	update_coins(state.coins)
+	update_mode(state.active_mode, state.time_throttle, state.timer_rate, state.overdrive_pressure, state.score_multiplier)
+	update_combo(state.combo_stacks, state.max_combo_stacks, state.combo_timer, state.combo_window, state.combo_multiplier, state.process_delta, state.fever_active)
+	update_hearts(state.lives, state.max_lives)
+	update_energy(state.energy, state.max_energy)
+	update_near_death(state.near_death_timer)
+
 func show_tutorial_ui() -> void:
 	if active_overlay != "tutorial":
 		clear_overlay()
@@ -283,7 +293,12 @@ func show_tutorial_ui() -> void:
 func show_tutorial_hint(hint_text: String, _stage: int) -> void:
 	if tutorial_screen == null:
 		return
+	if active_overlay != "tutorial_hint":
+		clear_overlay()
+		active_overlay = "tutorial_hint"
 	_set_gameplay_hud_visible(true)
+	if pause_screen != null:
+		pause_screen.hide()
 	if preparation_screen != null:
 		preparation_screen.hide()
 	if module_tree_screen != null:
@@ -307,7 +322,6 @@ func show_tutorial_hint(hint_text: String, _stage: int) -> void:
 	if tutorial_screen.prompt_label != null:
 		tutorial_screen.prompt_label.show()
 		tutorial_screen.prompt_label.text = hint_text
-	active_overlay = ""  # Don't block other UI systems
 
 func show_evolution_ui(choices: Array) -> void:
 	if active_overlay != "evolution":

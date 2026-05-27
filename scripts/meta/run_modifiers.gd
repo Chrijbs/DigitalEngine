@@ -19,7 +19,6 @@ var time_shard_magnet_add := 0.0
 var graze_gain_multiplier := 1.0
 var fast_score_multiplier_add := 0.0
 var slow_timer_rate_multiplier := 1.0
-var collision_penalty_multiplier := 1.0
 var base_score_multiplier := 1.0
 var coin_magnet_add := 0.0
 var coin_value_multiplier := 1.0
@@ -56,7 +55,6 @@ func apply_module(module: Resource) -> void:
 	graze_gain_multiplier *= float(module.get("graze_gain_multiplier"))
 	fast_score_multiplier_add += float(module.get("fast_score_multiplier_add"))
 	slow_timer_rate_multiplier *= float(module.get("slow_timer_rate_multiplier"))
-	collision_penalty_multiplier *= float(module.get("collision_penalty_multiplier"))
 	coin_magnet_add += float(module.get("coin_magnet_add"))
 	coin_value_multiplier *= float(module.get("coin_value_multiplier"))
 	fever_min_duration_add += float(module.get("fever_min_duration_add"))
@@ -76,7 +74,6 @@ func apply_skill(skill: Resource) -> void:
 	graze_gain_multiplier *= float(skill.get("graze_gain_multiplier"))
 	fast_score_multiplier_add += float(skill.get("fast_score_multiplier_add"))
 	base_score_multiplier *= float(skill.get("base_score_multiplier"))
-	collision_penalty_multiplier *= float(skill.get("collision_penalty_multiplier"))
 	coin_magnet_add += float(skill.get("coin_magnet_add"))
 	coin_value_multiplier *= float(skill.get("coin_value_multiplier"))
 	fever_min_duration_add += float(skill.get("fever_min_duration_add"))

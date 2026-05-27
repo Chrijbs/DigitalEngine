@@ -14,15 +14,18 @@ enum TutorialStage {
 
 signal tutorial_completed()
 
-@export var tutorial_spawn_rate_multiplier := 0.6
-@export var stage_duration := 5.0
-@export var stage_complete_fade_duration := 2.0
-@export var hint_offset := Vector2(0.0, 80.0)
-@export var movement_stage_graze_count := 3
-@export var fast_required_seconds := 2.0
-@export var slow_graze_count := 3
-@export var snap_hold_after_use := 1.2
-@export var burst_hold_after_use := 1.2
+@export var tutorial_data: TutorialData = preload("res://data/tutorial_data_default.tres")
+
+# Runtime values, initialized from tutorial_data in start() — fallbacks are safe defaults
+var tutorial_spawn_rate_multiplier := 0.6
+var stage_duration := 5.0
+var stage_complete_fade_duration := 2.0
+var hint_offset := Vector2(0.0, 80.0)
+var movement_stage_graze_count := 3
+var fast_required_seconds := 2.0
+var slow_graze_count := 3
+var snap_hold_after_use := 1.2
+var burst_hold_after_use := 1.2
 
 var current_stage: int = TutorialStage.MOVEMENT
 var stage_timer := 0.0
@@ -34,19 +37,19 @@ var _slow_graze_accumulated := 0
 var _snap_used := false
 var _burst_used := false
 
-var _hints: Array[String] = [
-	"移动：用 W / S 或方向键上下移动，穿过安全通道。",
-	"加速：按住鼠标左键进入 FAST。速度更快、分数倍率更高，也能拉开左侧崩塌墙。",
-	"加速惩罚：不要一直按住加速。持续过载会让时间加速流失，最高可达400%流速！",
-	"减速：按住鼠标右键进入 SLOW。只有减速状态可以收集蓝色时间碎片。",
-	"Time Snap：能量过半时按 Q，短暂冻结全场，用来躲过密集阵列或调整位置。",
-	"Time Burst：能量满时按 E，清理全屏危险并恢复生命，适合用来救场。",
-	"濒死复活：生命归零后会进入短暂濒死模式。立刻释放E大招或成功擦边敌人，可以把自己拉回来。",
-	"",
-]
-
 
 func start() -> void:
+	if tutorial_data != null:
+		tutorial_spawn_rate_multiplier = tutorial_data.tutorial_spawn_rate_multiplier
+		stage_duration = tutorial_data.stage_duration
+		stage_complete_fade_duration = tutorial_data.stage_complete_fade_duration
+		hint_offset = tutorial_data.hint_offset
+		movement_stage_graze_count = tutorial_data.movement_stage_graze_count
+		fast_required_seconds = tutorial_data.fast_required_seconds
+		slow_graze_count = tutorial_data.slow_graze_count
+		snap_hold_after_use = tutorial_data.snap_hold_after_use
+		burst_hold_after_use = tutorial_data.burst_hold_after_use
+
 	current_stage = TutorialStage.MOVEMENT
 	stage_timer = 0.0
 	completed = false
@@ -58,7 +61,9 @@ func start() -> void:
 
 
 func get_hint() -> String:
-	return _hints[current_stage] if current_stage < TutorialStage.COMPLETE else ""
+	if tutorial_data != null:
+		return tutorial_data.get_hint(current_stage)
+	return ""
 
 
 func get_min_energy_ratio() -> float:

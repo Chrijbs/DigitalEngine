@@ -1,23 +1,9 @@
 class_name VisualDirector
-extends RefCounted
+extends Resource
+
+@export var config: VisualConfig
 
 var _canvas: Node2D
-
-# ── Static config ──
-@export var background_texture: Texture2D
-var _background_texture: Texture2D
-var _default_font: Font
-var _play_margin_left := 0.0
-var _play_margin_right := 0.0
-var _play_margin_top := 0.0
-var _play_margin_bottom := 0.0
-var _vertical_slots := 6
-var _death_wall_start_offset := 0.0
-var _death_wall_contact_grace := 0.0
-var _fever_text_color := Color.WHITE
-var _fever_overlay_alpha := 0.0
-var _fever_speed_line_count := 0
-var _fever_speed_line_alpha := 0.0
 
 # ── Manager / entity references ──
 var _time_controller: TimeController
@@ -34,7 +20,6 @@ func configure(canvas: Node2D, time_ctrl: TimeController, spawn_dir: SpawnDirect
 	_death_wall_controller = death_wall
 	_fx_controller = fx_ctrl
 	_player = plyr
-	if background_texture != null: _background_texture = background_texture
 
 
 func draw_frame(fever_active: bool, time_throttle: float, survival_time: float) -> void:
@@ -53,15 +38,15 @@ func draw_frame(fever_active: bool, time_throttle: float, survival_time: float) 
 func _play_rect() -> Rect2:
 	var size := _canvas.get_viewport_rect().size
 	return Rect2(
-		_play_margin_left,
-		_play_margin_top,
-		size.x - _play_margin_left - _play_margin_right,
-		size.y - _play_margin_top - _play_margin_bottom
+		config.play_margin_left,
+		config.play_margin_top,
+		size.x - config.play_margin_left - config.play_margin_right,
+		size.y - config.play_margin_top - config.play_margin_bottom
 	)
 
 
 func _slot_y(slot: int, play: Rect2) -> float:
-	var t := (float(slot) + 0.5) / float(_vertical_slots)
+	var t := (float(slot) + 0.5) / float(config.vertical_slots)
 	return lerpf(play.position.y, play.end.y, t)
 
 
@@ -69,13 +54,13 @@ func _slot_y(slot: int, play: Rect2) -> float:
 
 func _draw_background(survival_time: float) -> void:
 	var size := _canvas.get_viewport_rect().size
-	if _background_texture != null:
-		_canvas.draw_texture_rect(_background_texture, Rect2(Vector2.ZERO, size), true, Color(0.7, 0.75, 0.95, 1.0))
+	if config.background_texture != null:
+		_canvas.draw_texture_rect(config.background_texture, Rect2(Vector2.ZERO, size), true, config.background_tint)
 	else:
-		_canvas.draw_rect(Rect2(Vector2.ZERO, size), Color(0.022, 0.028, 0.043))
+		_canvas.draw_rect(Rect2(Vector2.ZERO, size), config.background_fill_color)
 
 	var play := _play_rect()
-	_canvas.draw_rect(Rect2(0.0, play.position.y - 34.0, size.x, play.size.y + 68.0), Color(0.04, 0.048, 0.065))
+	_canvas.draw_rect(Rect2(0.0, play.position.y - 34.0, size.x, play.size.y + 68.0), config.play_area_fill_color)
 
 	var world_scale := 1.0
 	if _time_controller != null:
@@ -97,17 +82,17 @@ func _draw_background(survival_time: float) -> void:
 func _draw_time_overlay(fever_active: bool, time_throttle: float, survival_time: float) -> void:
 	var size := _canvas.get_viewport_rect().size
 	if fever_active:
-		_canvas.draw_rect(Rect2(Vector2.ZERO, size), Color(_fever_text_color.r, _fever_text_color.g, _fever_text_color.b, _fever_overlay_alpha))
+		_canvas.draw_rect(Rect2(Vector2.ZERO, size), Color(config.fever_text_color.r, config.fever_text_color.g, config.fever_text_color.b, config.fever_overlay_alpha))
 		var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 55.0)
 		var border_alpha := 0.45 + 0.25 * pulse
-		_canvas.draw_rect(Rect2(Vector2.ZERO, size), Color(_fever_text_color.r, _fever_text_color.g, _fever_text_color.b, border_alpha), false, 8.0)
-		for i in range(_fever_speed_line_count):
+		_canvas.draw_rect(Rect2(Vector2.ZERO, size), Color(config.fever_text_color.r, config.fever_text_color.g, config.fever_text_color.b, border_alpha), false, 8.0)
+		for i in range(config.fever_speed_line_count):
 			var y := fmod(float(i) * 42.0 + survival_time * 980.0, size.y + 160.0) - 80.0
 			var x_offset := fmod(float(i) * 97.0 + survival_time * 680.0, size.x + 260.0)
 			_canvas.draw_line(
 				Vector2(size.x - x_offset + 180.0, y),
 				Vector2(size.x - x_offset - 170.0, y + 34.0),
-				Color(_fever_text_color.r, _fever_text_color.g, _fever_text_color.b, _fever_speed_line_alpha),
+				Color(config.fever_text_color.r, config.fever_text_color.g, config.fever_text_color.b, config.fever_speed_line_alpha),
 				3.0
 			)
 	if time_throttle > 0.02:
@@ -129,9 +114,9 @@ func _draw_time_overlay(fever_active: bool, time_throttle: float, survival_time:
 
 func _draw_play_area() -> void:
 	var play := _play_rect()
-	_canvas.draw_rect(play, Color(0.08, 0.095, 0.12, 0.82))
-	_canvas.draw_rect(Rect2(play.position, Vector2(play.size.x, 3.0)), Color(0.28, 0.38, 0.48, 0.75))
-	_canvas.draw_rect(Rect2(Vector2(play.position.x, play.end.y - 3.0), Vector2(play.size.x, 3.0)), Color(0.28, 0.38, 0.48, 0.75))
+	_canvas.draw_rect(play, config.play_area_border_color)
+	_canvas.draw_rect(Rect2(play.position, Vector2(play.size.x, 3.0)), config.play_area_edge_color)
+	_canvas.draw_rect(Rect2(Vector2(play.position.x, play.end.y - 3.0), Vector2(play.size.x, 3.0)), config.play_area_edge_color)
 
 
 # ── Formation preview ──
@@ -164,22 +149,22 @@ func _draw_death_wall() -> void:
 	var death_wall_x: float = _death_wall_controller.death_wall_x
 	var death_wall_contact_time: float = _death_wall_controller.death_wall_contact_time
 	var play := _play_rect()
-	if death_wall_x <= play.position.x - _death_wall_start_offset + 2.0:
+	if death_wall_x <= play.position.x - config.death_wall_start_offset + 2.0:
 		return
 	var pulse := sin(Time.get_ticks_msec() / 150.0)
-	_canvas.draw_rect(Rect2(play.position.x, play.position.y, death_wall_x - play.position.x, play.size.y), Color(1.0, 0.15, 0.15, 0.14 + 0.04 * pulse))
-	_canvas.draw_line(Vector2(death_wall_x, play.position.y), Vector2(death_wall_x, play.end.y), Color(1.0, 0.2, 0.2, 0.8), 5.0)
+	_canvas.draw_rect(Rect2(play.position.x, play.position.y, death_wall_x - play.position.x, play.size.y), Color(config.death_wall_fill_color.r, config.death_wall_fill_color.g, config.death_wall_fill_color.b, config.death_wall_fill_color.a + 0.04 * pulse))
+	_canvas.draw_line(Vector2(death_wall_x, play.position.y), Vector2(death_wall_x, play.end.y), config.death_wall_line_color, 5.0)
 	_canvas.draw_line(Vector2(death_wall_x - 3.0, play.position.y), Vector2(death_wall_x - 3.0, play.end.y), Color(1.0, 0.4, 0.4, 0.35), 2.0)
 	if death_wall_contact_time > 0.0:
 		var player_pos := Vector2.ZERO
 		if _player != null:
 			player_pos = _player.position
-		var pressure := clampf(death_wall_contact_time / _death_wall_contact_grace, 0.0, 1.0)
+		var pressure := clampf(death_wall_contact_time / config.death_wall_contact_grace, 0.0, 1.0)
 		var warning_y := player_pos.y - 42.0
 		_canvas.draw_rect(Rect2(player_pos.x - 34.0, warning_y, 68.0 * pressure, 5.0), Color(1.0, 0.18, 0.12, 0.9))
 		_canvas.draw_rect(Rect2(player_pos.x - 34.0, warning_y, 68.0, 5.0), Color(1.0, 0.55, 0.42, 0.45), false, 1.0)
 	if _player != null and _player.position.x - death_wall_x < 180.0:
-		_canvas.draw_string(_default_font, Vector2(death_wall_x + 12.0, play.get_center().y), "时间崩塌", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1.0, 0.25, 0.25, 0.9))
+		_canvas.draw_string(config.default_font, Vector2(death_wall_x + 12.0, play.get_center().y), "时间崩塌", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1.0, 0.25, 0.25, 0.9))
 
 
 # ── Particles ──

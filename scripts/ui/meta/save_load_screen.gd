@@ -4,17 +4,14 @@ class_name SaveLoadScreen
 signal back_requested()
 signal load_confirmed()
 
+const SAVE_SLOT_PATH := "user://save_slot_1.cfg"
+
 @export var slot_label_font_size := 14
 
 @onready var slot_list: VBoxContainer = $DimPanel/Panel/MarginContainer/VBoxContainer/SlotList
 @onready var load_button: Button = $DimPanel/Panel/MarginContainer/VBoxContainer/ButtonContainer/LoadButton
 @onready var delete_button: Button = $DimPanel/Panel/MarginContainer/VBoxContainer/ButtonContainer/DeleteButton
 @onready var back_button: Button = $DimPanel/Panel/MarginContainer/VBoxContainer/ButtonContainer/BackButton
-
-const SAVE_PATH := "user://save_slot_1.cfg"
-
-var _has_save: bool = false
-var _save_data: Dictionary = {}
 
 
 func _ready() -> void:
@@ -24,37 +21,47 @@ func _ready() -> void:
 	_refresh()
 
 
-func _refresh() -> void:
-	var config := ConfigFile.new()
-	_has_save = config.load(SAVE_PATH) == OK
+func _progression() -> ProgressionState:
+	return get_node_or_null("/root/Progression") as ProgressionState
 
+
+func _refresh() -> void:
 	for child in slot_list.get_children():
 		if child != slot_list:
 			child.queue_free()
 
-	if _has_save:
-		_save_data["best_score"] = config.get_value("save", "best_score", 0)
-		_save_data["currency"] = config.get_value("save", "currency", 0)
-		_save_data["date"] = config.get_value("save", "date", "Unknown")
+	var has_data := FileAccess.file_exists(SAVE_SLOT_PATH)
+	
+	if has_data:
+		var config := ConfigFile.new()
+		var err := config.load(SAVE_SLOT_PATH)
+		if err == OK:
+			var best_score := int(config.get_value("progression", "best_score", 0))
+			var currency := int(config.get_value("progression", "currency", 0))
+			var date := String(config.get_value("progression", "date", ""))
 
-		var score_label := Label.new()
-		score_label.add_theme_font_size_override("font_size", slot_label_font_size)
-		score_label.text = "Best Score: %d" % int(_save_data.get("best_score", 0))
-		slot_list.add_child(score_label)
+			var score_label := Label.new()
+			score_label.add_theme_font_size_override("font_size", slot_label_font_size)
+			score_label.text = "Best Score: %d" % best_score
+			slot_list.add_child(score_label)
 
-		var currency_label := Label.new()
-		currency_label.add_theme_font_size_override("font_size", slot_label_font_size)
-		currency_label.text = "Currency: %d" % int(_save_data.get("currency", 0))
-		slot_list.add_child(currency_label)
+			var currency_label := Label.new()
+			currency_label.add_theme_font_size_override("font_size", slot_label_font_size)
+			currency_label.text = "Currency: %d" % currency
+			slot_list.add_child(currency_label)
 
-		var date_label := Label.new()
-		date_label.add_theme_font_size_override("font_size", slot_label_font_size)
-		date_label.text = "Saved: %s" % str(_save_data.get("date", "Unknown"))
-		slot_list.add_child(date_label)
+			if not date.is_empty():
+				var date_label := Label.new()
+				date_label.add_theme_font_size_override("font_size", slot_label_font_size)
+				date_label.text = "Saved: %s" % date
+				slot_list.add_child(date_label)
 
-		load_button.disabled = false
-		delete_button.disabled = false
-	else:
+			load_button.disabled = false
+			delete_button.disabled = false
+		else:
+			has_data = false
+
+	if not has_data:
 		var no_save_label := Label.new()
 		no_save_label.add_theme_font_size_override("font_size", slot_label_font_size)
 		no_save_label.text = "No save data found."
@@ -64,78 +71,62 @@ func _refresh() -> void:
 
 
 func _on_load_pressed() -> void:
-	if not _has_save:
+	if not FileAccess.file_exists(SAVE_SLOT_PATH):
 		return
-	_load_progression()
+	
+	var config := ConfigFile.new()
+	var err := config.load(SAVE_SLOT_PATH)
+	if err != OK:
+		return
+	
+	var prog := _progression()
+	if prog != null:
+		prog.currency = int(config.get_value("progression", "currency", 0))
+		prog.best_score = int(config.get_value("progression", "best_score", 0))
+		prog.selected_player_variant_id = String(config.get_value("progression", "selected_player_variant_id", "standard"))
+		prog.equipped_module_ids = String(config.get_value("progression", "equipped_module_ids", [])).split(",", false)
+		prog.owned_player_variant_ids = String(config.get_value("progression", "owned_player_variant_ids", ["standard"])).split(",", false)
+		prog.unlocked_module_ids = String(config.get_value("progression", "unlocked_module_ids", [])).split(",", false)
+		prog.tutorial_completed = bool(config.get_value("progression", "tutorial_completed", false))
+		prog.save_state()
+	
 	load_confirmed.emit()
 
 
 func _on_delete_pressed() -> void:
-	if not _has_save:
-		return
-	DirAccess.remove_absolute(SAVE_PATH)
-	_has_save = false
-	_save_data.clear()
+	if FileAccess.file_exists(SAVE_SLOT_PATH):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_SLOT_PATH))
 	_refresh()
 
 
 func save_to_slot() -> void:
-	var progression = _progression()
-	if progression == null:
+	var prog := _progression()
+	if prog == null:
 		return
-
+	
 	var config := ConfigFile.new()
-	config.set_value("save", "best_score", progression.best_score)
-	config.set_value("save", "currency", progression.currency)
-	config.set_value("save", "date", Time.get_datetime_string_from_system(false, true))
-	config.set_value("progression", "currency", progression.currency)
-	config.set_value("progression", "best_score", progression.best_score)
-	config.set_value("progression", "selected_player_variant_id", progression.selected_player_variant_id)
-	config.set_value("progression", "equipped_module_ids", progression.equipped_module_ids)
-	config.set_value("progression", "owned_player_variant_ids", progression.owned_player_variant_ids)
-	config.set_value("progression", "unlocked_module_ids", progression.unlocked_module_ids)
-	config.set_value("progression", "tutorial_completed", progression.tutorial_completed)
-	config.save(SAVE_PATH)
-	_has_save = true
+	config.set_value("progression", "currency", prog.currency)
+	config.set_value("progression", "best_score", prog.best_score)
+	config.set_value("progression", "selected_player_variant_id", prog.selected_player_variant_id)
+	config.set_value("progression", "equipped_module_ids", ",".join(prog.equipped_module_ids))
+	config.set_value("progression", "owned_player_variant_ids", ",".join(prog.owned_player_variant_ids))
+	config.set_value("progression", "unlocked_module_ids", ",".join(prog.unlocked_module_ids))
+	config.set_value("progression", "tutorial_completed", prog.tutorial_completed)
+	config.set_value("progression", "date", Time.get_datetime_string_from_system(false, true))
+	config.save(SAVE_SLOT_PATH)
+	
+	# Also update progression's own date for display
+	prog.last_saved_date = Time.get_datetime_string_from_system(false, true)
 	_refresh()
-
-
-func _load_progression() -> void:
-	var progression = _progression()
-	if progression == null:
-		return
-
-	var config := ConfigFile.new()
-	if config.load(SAVE_PATH) != OK:
-		return
-	if config.has_section_key("progression", "currency"):
-		progression.currency = int(config.get_value("progression", "currency"))
-	if config.has_section_key("progression", "best_score"):
-		progression.best_score = int(config.get_value("progression", "best_score"))
-	if config.has_section_key("progression", "selected_player_variant_id"):
-		progression.selected_player_variant_id = String(config.get_value("progression", "selected_player_variant_id", "standard"))
-	if config.has_section_key("progression", "equipped_module_ids"):
-		progression.equipped_module_ids = progression._to_packed_string_array(config.get_value("progression", "equipped_module_ids"))
-	if config.has_section_key("progression", "owned_player_variant_ids"):
-		progression.owned_player_variant_ids = progression._to_packed_string_array(config.get_value("progression", "owned_player_variant_ids"))
-	if config.has_section_key("progression", "unlocked_module_ids"):
-		progression.unlocked_module_ids = progression._to_packed_string_array(config.get_value("progression", "unlocked_module_ids"))
-	if config.has_section_key("progression", "tutorial_completed"):
-		progression.tutorial_completed = bool(config.get_value("progression", "tutorial_completed", false))
-	progression.save_state()
-
-
-func _progression():
-	return get_node_or_null("/root/Progression")
 
 
 func open() -> void:
 	_refresh()
 	show()
-	if _has_save:
-		load_button.grab_focus()
-	else:
+	if load_button.disabled:
 		back_button.grab_focus()
+	else:
+		load_button.grab_focus()
 
 
 func close() -> void:

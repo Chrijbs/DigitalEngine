@@ -73,8 +73,9 @@ func on_collectible_collected(entity: Node2D) -> void:
 	if reward_manager != null and reward_manager.time_backlash_active:
 		return
 	if entity is TimeShard:
-		var is_slow_mode := time_controller.get_speed_mode() == 0 if time_controller != null else false
-		var can_absorb := is_slow_mode or (run_buff_manager != null and run_buff_manager.shard_collect_any_mode)
+		var is_slow_mode := time_controller.get_speed_mode() == TimeController.SpeedMode.SLOW if time_controller != null else false
+		var fever_active := reward_manager.fever_active if reward_manager != null else false
+		var can_absorb := is_slow_mode or fever_active or (run_buff_manager != null and run_buff_manager.shard_collect_any_mode)
 		if not can_absorb and not entity.ultimate_shard:
 			if not entity.locked_hint:
 				entity.locked_hint = true
@@ -98,7 +99,7 @@ func score_hazard_pass(entity: Hazard, _skill_difficulty_level: int) -> void:
 		near_miss_gap = run_balance.near_miss_gap
 		near_miss_fast_time_bonus = run_balance.near_miss_fast_time_bonus
 
-	var active_mode := time_controller.get_speed_mode() if time_controller != null else 1
+	var active_mode := time_controller.get_speed_mode() if time_controller != null else TimeController.SpeedMode.NORMAL
 	var max_time_seconds := time_controller.max_time_seconds if time_controller != null else 120.0
 
 	if not entity.hit:
@@ -111,8 +112,8 @@ func score_hazard_pass(entity: Hazard, _skill_difficulty_level: int) -> void:
 		var vertical_gap := absf(pos.y - player.position.y) - (size.y + player.get_size().y) * 0.5
 		if vertical_gap < near_miss_gap:
 			if reward_manager != null:
-				reward_manager.register_near_miss(active_mode == 2)
-			if active_mode == 2: # SpeedMode.FAST
+				reward_manager.register_near_miss(active_mode == TimeController.SpeedMode.FAST)
+			if active_mode == TimeController.SpeedMode.FAST:
 				if time_controller != null:
 					time_controller.time_left = minf(time_controller.time_left + near_miss_fast_time_bonus, max_time_seconds)
 
@@ -301,34 +302,24 @@ func trigger_laser_graze(at_position: Vector2) -> void:
 	if boss_controller != null and boss_controller.active and boss_controller.boss != null:
 		boss_controller.boss.apply_graze_damage_heart(graze_energy_config.graze_boss_damage if graze_energy_config != null else 0.25)
 
-	if time_controller != null and time_controller.near_death_grace_timer > 0.0:
-		time_controller.near_death_grace_timer = 0.0
-		if player != null and player.health_component != null:
-			player.health_component.lives = 1
-		if fx_controller != null:
-			fx_controller.add_floaty_text("极限生还!", player.position if player != null else Vector2.ZERO, Color(0.2, 1.0, 0.4))
-			fx_controller.trigger_rescue_flash(damage_config.rescue_flash_duration if damage_config != null else 0.45)
-		if time_controller != null:
-			time_controller.rescue_slowmo_timer = damage_config.rescue_slowmo_duration if damage_config != null else 0.6
-
-	var active_mode := time_controller.get_speed_mode() if time_controller != null else 1
-	var is_slow := active_mode == 0
+	var active_mode := time_controller.get_speed_mode() if time_controller != null else TimeController.SpeedMode.NORMAL
+	var is_slow := active_mode == TimeController.SpeedMode.SLOW
 	var base_gain := 0.0
 	if graze_energy_config != null:
 		match active_mode:
-			0: # SpeedMode.SLOW
+			TimeController.SpeedMode.SLOW:
 				base_gain = graze_energy_config.energy_gain_slow
-			1: # SpeedMode.NORMAL
+			TimeController.SpeedMode.NORMAL:
 				base_gain = graze_energy_config.energy_gain_normal
-			2: # SpeedMode.FAST
+			TimeController.SpeedMode.FAST:
 				base_gain = graze_energy_config.energy_gain_fast
 	else:
 		match active_mode:
-			0: # SpeedMode.SLOW
+			TimeController.SpeedMode.SLOW:
 				base_gain = 8.0
-			1: # SpeedMode.NORMAL
+			TimeController.SpeedMode.NORMAL:
 				base_gain = 16.0
-			2: # SpeedMode.FAST
+			TimeController.SpeedMode.FAST:
 				base_gain = 24.0
 
 	var graze_gain_scale := 1.0
@@ -344,9 +335,9 @@ func trigger_laser_graze(at_position: Vector2) -> void:
 		energy_changed.emit(gain)
 
 	if reward_manager != null:
-		reward_manager.register_graze(is_slow, active_mode == 2)
+		reward_manager.register_graze(is_slow, active_mode == TimeController.SpeedMode.FAST)
 
-	if active_mode == 2: # SpeedMode.FAST
+	if active_mode == TimeController.SpeedMode.FAST:
 		if spawn_director != null:
 			var coin_val_mult := reward_manager.get_coin_value_multiplier() if reward_manager != null else 1.0
 			var magnet_delay := coin_config.coin_burst_magnet_delay if coin_config != null else 0.42
@@ -374,34 +365,24 @@ func _trigger_graze(entity: Node2D, at_position: Vector2) -> void:
 	if boss_controller != null and boss_controller.active and boss_controller.boss != null:
 		boss_controller.boss.apply_graze_damage_heart(graze_energy_config.graze_boss_damage if graze_energy_config != null else 0.25)
 
-	if time_controller != null and time_controller.near_death_grace_timer > 0.0:
-		time_controller.near_death_grace_timer = 0.0
-		if player != null and player.health_component != null:
-			player.health_component.lives = 1
-		if fx_controller != null:
-			fx_controller.add_floaty_text("\u6781\u9650\u751f\u8fd8!", player.position if player != null else Vector2.ZERO, Color(0.2, 1.0, 0.4))
-			fx_controller.trigger_rescue_flash(damage_config.rescue_flash_duration if damage_config != null else 0.45)
-		if time_controller != null:
-			time_controller.rescue_slowmo_timer = damage_config.rescue_slowmo_duration if damage_config != null else 0.6
-
-	var active_mode := time_controller.get_speed_mode() if time_controller != null else 1
-	var is_slow := active_mode == 0
+	var active_mode := time_controller.get_speed_mode() if time_controller != null else TimeController.SpeedMode.NORMAL
+	var is_slow := active_mode == TimeController.SpeedMode.SLOW
 	var base_gain := 0.0
 	if graze_energy_config != null:
 		match active_mode:
-			0: # SpeedMode.SLOW
+			TimeController.SpeedMode.SLOW:
 				base_gain = graze_energy_config.energy_gain_slow
-			1: # SpeedMode.NORMAL
+			TimeController.SpeedMode.NORMAL:
 				base_gain = graze_energy_config.energy_gain_normal
-			2: # SpeedMode.FAST
+			TimeController.SpeedMode.FAST:
 				base_gain = graze_energy_config.energy_gain_fast
 	else:
 		match active_mode:
-			0: # SpeedMode.SLOW
+			TimeController.SpeedMode.SLOW:
 				base_gain = 8.0
-			1: # SpeedMode.NORMAL
+			TimeController.SpeedMode.NORMAL:
 				base_gain = 16.0
-			2: # SpeedMode.FAST
+			TimeController.SpeedMode.FAST:
 				base_gain = 24.0
 
 	var graze_gain_scale := 1.0
@@ -418,11 +399,11 @@ func _trigger_graze(entity: Node2D, at_position: Vector2) -> void:
 		energy_changed.emit(gain)
 
 	if reward_manager != null:
-		reward_manager.register_graze(is_slow, active_mode == 2)
+		reward_manager.register_graze(is_slow, active_mode == TimeController.SpeedMode.FAST)
 
 	var _time_throttle := time_controller.time_throttle if time_controller != null else 0.0
 
-	if active_mode == 2: # SpeedMode.FAST
+	if active_mode == TimeController.SpeedMode.FAST:
 		if spawn_director != null:
 			var coin_val_mult := reward_manager.get_coin_value_multiplier() if reward_manager != null else 1.0
 			var magnet_delay := coin_config.coin_burst_magnet_delay if coin_config != null else 0.42
@@ -438,7 +419,7 @@ func _trigger_graze(entity: Node2D, at_position: Vector2) -> void:
 	if interaction_context != null and interaction_context.target_destroyed:
 		return
 
-	if subtype == "unstable" and active_mode == 2:
+	if subtype == "unstable" and active_mode == TimeController.SpeedMode.FAST:
 		entity.hit = true
 		_trigger_unstable_explosion(at_position)
 		entity.queue_free()
@@ -511,9 +492,9 @@ func _trigger_unstable_explosion(center: Vector2) -> void:
 					fx_controller.spawn_explosion(pos, Color(1.0, 0.45, 0.9), 12)
 
 func _get_time_shard_bonus_seconds(skill_level: int, base_override := -1.0) -> float:
-	var bonus_sec := 2.0
-	var reduction := 0.5
-	var min_bonus := 0.5
+	var bonus_sec := 0.0
+	var reduction := 0.0
+	var min_bonus := 0.0
 	if run_balance != null:
 		bonus_sec = run_balance.time_shard_bonus_seconds
 		reduction = run_balance.time_shard_bonus_reduction_per_skill

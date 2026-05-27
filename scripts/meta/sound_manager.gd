@@ -1,5 +1,7 @@
 extends Node
 
+@export var catalog: AudioCatalog
+
 const MAX_POOL_SIZE := 24
 const THROTTLE_TIME_MS := 45.0
 
@@ -120,3 +122,11 @@ func stop_bgm(fade_time := 1.0) -> void:
 	var tween := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	tween.tween_property(current_player, "volume_db", -80.0, fade_time)
 	tween.tween_callback(current_player.stop)
+
+# ── Catalog convenience ──
+
+func play_sfx_catalog(entry: AudioStream, pitch_range := Vector2(0.9, 1.1)) -> void:
+	play_sfx(entry, pitch_range)
+
+func play_bgm_catalog(entry: AudioStream, fade_time := 1.0) -> void:
+	play_bgm(entry, fade_time)

@@ -1,7 +1,5 @@
 extends Node2D
 
-enum SpeedMode { SLOW, NORMAL, FAST }
-
 const VERTICAL_SLOTS := 6
 const EvolutionManagerScript := preload("res://scripts/gameplay/evolution_manager.gd")
 const RunBuffManagerScript := preload("res://scripts/gameplay/run_buff_manager.gd")
@@ -49,13 +47,10 @@ var fast_world_scale: float
 var slow_score_multiplier: float
 var fast_score_multiplier: float
 
-var collision_penalty_seconds: float
 var time_shard_bonus_seconds: float
 var time_shard_bonus_reduction_per_skill: float
 var time_shard_min_bonus_seconds: float
 var boost_gate_bonus_seconds: float
-var fast_collision_penalty_multiplier: float
-var slow_collision_penalty_multiplier: float
 var near_miss_gap: float
 var normal_graze_distance: float
 var slow_graze_distance: float
@@ -113,7 +108,6 @@ var max_combo_stacks: int
 var unstable_explosion_radius: float
 var unstable_explosion_score: float
 
-var difficulty_speed_growth: float
 var hazard_width_range: Vector2
 var hazard_height_range: Vector2
 var hazard_speed_factor_range: Vector2
@@ -227,8 +221,8 @@ var fast_overdrive_time: float:
 	get: return time_controller.fast_overdrive_time if time_controller != null else 0.0
 	set(value): if time_controller != null: time_controller.fast_overdrive_time = value
 
-var active_mode: int:
-	get: return time_controller.get_speed_mode() if time_controller != null else int(SpeedMode.NORMAL)
+var active_mode: TimeController.SpeedMode:
+	get: return time_controller.get_speed_mode() if time_controller != null else TimeController.SpeedMode.NORMAL
 	set(value): if player != null: player.active_mode = value
 
 var slow_player_speed_scale: float:
@@ -392,7 +386,6 @@ var base_slow_timer_rate: float:
 	get: return time_controller.base_slow_timer_rate if time_controller != null else 2.0
 	set(value): if time_controller != null: time_controller.base_slow_timer_rate = value
 var base_fast_score_multiplier := 3.0
-var base_collision_penalty_seconds := 12.0
 var base_score_rate := 28.0
 var base_max_energy := 60.0
 var base_player_move_speed := 600.0
@@ -412,7 +405,6 @@ func _ready() -> void:
 	run_buff_manager.name = "RunBuffManager"
 	add_child(run_buff_manager)
 	_init_configs()
-	# _apply_default_theme()  # TEMP: disabled to test if theme breaks heart visibility
 	_apply_progression_reset()
 	_apply_initial_currency_override()
 	_capture_base_values()
@@ -422,6 +414,8 @@ func _ready() -> void:
 		player.texture = player_texture
 
 	if player != null:
+		player.player_home_x = run_balance.player_home_x
+		player.player_homing_strength = run_balance.player_homing_strength
 		player.hurtbox.hit_received.connect(_on_player_hit_received)
 		player.graze_area.grazed.connect(_on_player_grazed)
 
@@ -445,6 +439,7 @@ func _ready() -> void:
 		spawn_director.pattern_announced.connect(_on_pattern_announced)
 		spawn_director.particle_spawned.connect(_on_particle_spawned)
 		spawn_director.run_buff_manager = run_buff_manager
+		spawn_director.run_balance = run_balance
 
 	if time_controller != null:
 		time_controller.player = player
@@ -521,27 +516,16 @@ func _ready() -> void:
 	_reset_run(false)
 	_open_preparation()
 
-func _apply_default_theme() -> void:
-	const ThemeBuilderScript := preload("res://scripts/ui/theme_builder.gd")
-	var theme := ThemeBuilderScript.build_default_theme()
-	if hud != null:
-		for child in hud.get_children():
-			if child is Control:
-				child.theme = theme
-
 func _init_configs() -> void:
 	if run_balance == null or time_config == null or coin_config == null or fever_config == null or death_wall_config == null or spawn_config == null:
 		push_error("_init_configs: one or more config resources is null. Verify the scene inspector.")
 		return
 	
 	base_score_per_second = run_balance.base_score_per_second
-	collision_penalty_seconds = run_balance.collision_penalty_seconds
 	time_shard_bonus_seconds = run_balance.time_shard_bonus_seconds
 	time_shard_bonus_reduction_per_skill = run_balance.time_shard_bonus_reduction_per_skill
 	time_shard_min_bonus_seconds = run_balance.time_shard_min_bonus_seconds
 	boost_gate_bonus_seconds = run_balance.boost_gate_bonus_seconds
-	fast_collision_penalty_multiplier = run_balance.fast_collision_penalty_multiplier
-	slow_collision_penalty_multiplier = run_balance.slow_collision_penalty_multiplier
 	near_miss_gap = run_balance.near_miss_gap
 	normal_graze_distance = run_balance.normal_graze_distance
 	slow_graze_distance = run_balance.slow_graze_distance
@@ -633,7 +617,6 @@ func _init_configs() -> void:
 	death_wall_damage_per_second = death_wall_config.death_wall_damage_per_second
 	death_wall_start_offset = death_wall_config.death_wall_start_offset
 
-	difficulty_speed_growth = spawn_config.difficulty_speed_growth
 	hazard_width_range = spawn_config.hazard_width_range
 	hazard_height_range = spawn_config.hazard_height_range
 	hazard_speed_factor_range = spawn_config.hazard_speed_factor_range
@@ -680,7 +663,7 @@ func _on_fever_started() -> void:
 	time_throttle = 1.0
 	throttle_velocity = fast_launch_max_speed
 	fast_overdrive_time = 0.0
-	active_mode = SpeedMode.FAST
+	active_mode = TimeController.SpeedMode.FAST
 	player.fever_active = true
 	if fx_controller != null:
 		fx_controller.add_floaty_text("FEVER", player_position, fever_text_color)
@@ -726,7 +709,7 @@ func _process(delta: float) -> void:
 		# Update active entities (minions, coins, shards) so they move and clean up
 		survival_time += gameplay_delta
 		var _world_scale := _get_world_scale()
-		var _difficulty := minf(1.6, 1.0 + survival_time * difficulty_speed_growth) * _get_skill_enemy_speed_multiplier()
+		var _difficulty := spawn_director.get_scroll_speed_multiplier(survival_time, skill_difficulty_level) if spawn_director != null else 1.0
 		var _scroll_speed := base_scroll_speed * _world_scale * _difficulty
 		var _normal_scroll_speed := base_scroll_speed * _difficulty
 		_update_entities(gameplay_delta, _scroll_speed, _normal_scroll_speed)
@@ -779,14 +762,14 @@ func _process(delta: float) -> void:
 	var world_scale := _get_world_scale()
 	var timer_rate := _get_total_timer_rate()
 	var score_multiplier := _get_total_score_multiplier()
-	var difficulty := minf(1.6, 1.0 + survival_time * difficulty_speed_growth) * _get_skill_enemy_speed_multiplier() # TODO: move 1.6 cap to config
+	var difficulty := spawn_director.get_scroll_speed_multiplier(survival_time, skill_difficulty_level) if spawn_director != null else 1.0
 	var scroll_speed := base_scroll_speed * world_scale * difficulty
 	var normal_scroll_speed := base_scroll_speed * difficulty
 
 	survival_time += gameplay_delta
 	time_left -= gameplay_delta * timer_rate
-	if active_mode == SpeedMode.FAST and combo_stacks > 0:
-		var flow_refund := minf(0.55, float(combo_stacks) * fast_combo_time_refund_per_stack) # TODO: move 0.55 cap to config
+	if active_mode == TimeController.SpeedMode.FAST and combo_stacks > 0:
+		var flow_refund := minf(run_balance.combo_time_refund_cap, float(combo_stacks) * fast_combo_time_refund_per_stack)
 		time_left = minf(time_left + gameplay_delta * flow_refund, max_time_seconds)
 	score += gameplay_delta * base_score_per_second * score_multiplier * world_scale
 	_update_player(gameplay_delta)
@@ -878,6 +861,8 @@ func _input(event: InputEvent) -> void:
 		if key_event.pressed and not key_event.echo and key_event.keycode == KEY_ESCAPE:
 			if not preparation_active and not game_over and not evolution_screen_active:
 				paused = not paused
+				if not paused and hud != null:
+					hud.clear_overlay()
 				get_viewport().set_input_as_handled()
 				_update_ui()
 				return
@@ -898,7 +883,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if preparation_active:
 			return
 
-		if tutorial_active and key == KEY_SPACE:
+		if tutorial_active and not paused and key == KEY_SPACE:
 			if tutorial_controller != null:
 				tutorial_controller.skip()
 			else:
@@ -916,9 +901,6 @@ func _unhandled_input(event: InputEvent) -> void:
 
 		if physical_key == KEY_R and (paused or game_over):
 			_reset_run()
-		elif key == KEY_ESCAPE:
-			if not game_over:
-				paused = not paused
 		elif key == KEY_Q:
 			if not game_over and not paused:
 				if time_controller != null:
@@ -966,7 +948,8 @@ func _reset_run(show_tutorial := false) -> void:
 	earned_currency_this_run = 0
 	run_recorded = false
 	survival_time = 0.0
-	var start_pos := Vector2(_play_rect().position.x + 180.0, _play_rect().get_center().y)
+	var home_offset: float = run_balance.player_home_x if run_balance != null else 180.0
+	var start_pos := Vector2(_play_rect().position.x + home_offset, _play_rect().get_center().y)
 	if player != null:
 		player.reset(start_pos)
 	if time_controller != null:
@@ -1021,7 +1004,6 @@ func _capture_base_values() -> void:
 	base_time_shard_bonus_seconds = time_shard_bonus_seconds
 	base_slow_timer_rate = slow_timer_rate
 	base_fast_score_multiplier = fast_score_multiplier
-	base_collision_penalty_seconds = collision_penalty_seconds
 	base_score_rate = base_score_per_second
 	if player != null:
 		base_player_move_speed = player.move_speed
@@ -1038,7 +1020,6 @@ func _reset_tunable_values() -> void:
 	time_shard_bonus_seconds = base_time_shard_bonus_seconds
 	slow_timer_rate = base_slow_timer_rate
 	fast_score_multiplier = base_fast_score_multiplier
-	collision_penalty_seconds = base_collision_penalty_seconds
 	base_score_per_second = base_score_rate
 	if player != null:
 		player.move_speed = base_player_move_speed
@@ -1061,7 +1042,6 @@ func _apply_run_modifiers(modifiers) -> void:
 	time_shard_bonus_seconds = maxf(0.1, base_time_shard_bonus_seconds + modifiers.time_shard_bonus_add)
 	slow_timer_rate = maxf(0.1, base_slow_timer_rate * modifiers.slow_timer_rate_multiplier)
 	fast_score_multiplier = base_fast_score_multiplier + modifiers.fast_score_multiplier_add
-	collision_penalty_seconds = base_collision_penalty_seconds * modifiers.collision_penalty_multiplier
 	base_score_per_second = base_score_rate * modifiers.base_score_multiplier
 	graze_gain_scale = modifiers.graze_gain_multiplier
 	if player != null:
@@ -1196,10 +1176,10 @@ func _update_player(delta: float) -> void:
 			player_delta = delta / (ts if ts > 0.001 else 0.05)
 		player.update_movement(player_delta, _play_rect())
 
-func _get_speed_mode() -> int:
+func _get_speed_mode() -> TimeController.SpeedMode:
 	if time_controller != null:
 		return time_controller.get_speed_mode()
-	return SpeedMode.NORMAL
+	return TimeController.SpeedMode.NORMAL
 
 func _get_world_scale() -> float:
 	if time_controller != null:
@@ -1223,9 +1203,8 @@ func _get_total_score_multiplier() -> float:
 	return _get_score_multiplier() * _get_combo_multiplier() * fever_multiplier
 
 func _get_skill_enemy_speed_multiplier() -> float:
-	var max_val := skill_enemy_speed_max_multiplier
 	var level := float(skill_difficulty_level)
-	return 1.0 + (max_val - 1.0) * (level / (level + 3.0))
+	return SkillMath.scale(level, skill_enemy_speed_max_multiplier)
 
 func _get_skill_timer_rate_multiplier() -> float:
 	if time_controller != null:
@@ -1265,8 +1244,9 @@ func _get_gravity_slingshot_multiplier() -> float:
 
 
 func _update_entities(delta: float, scroll_speed: float, normal_scroll_speed: float) -> void:
-	var is_slow_mode := active_mode == SpeedMode.SLOW
-	var can_absorb_time_shards := is_slow_mode or fever_active
+	var is_slow_mode := active_mode == TimeController.SpeedMode.SLOW
+	var backlash_active := reward_manager.time_backlash_active if reward_manager != null else false
+	var can_absorb_time_shards := (is_slow_mode or fever_active) and not backlash_active
 
 	var active_entities = entity_container.get_children()
 
@@ -1277,15 +1257,15 @@ func _update_entities(delta: float, scroll_speed: float, normal_scroll_speed: fl
 
 		# Update node positions and internal logic
 		if entity is Hazard:
-			entity.update_entity(delta, scroll_speed, normal_scroll_speed, player_position)
+			entity.update_entity(delta, scroll_speed, normal_scroll_speed, player_position, _play_rect())
 			if entity is GravityHole:
 				(entity as GravityHole).apply_gravity_to_player(player, active_mode, time_throttle, delta, _get_gravity_resistance(), _get_gravity_slingshot_multiplier())
 		elif entity is TimeShard:
-			entity.update_entity(delta, scroll_speed, player_position, can_absorb_time_shards, time_shard_magnet_range)
+			entity.update_entity(delta, scroll_speed, player_position, can_absorb_time_shards, time_shard_magnet_range, backlash_active)
 		elif entity is BoostGate:
 			entity.update_entity(delta, scroll_speed)
 		elif entity is Coin:
-			(entity as Coin).update_entity(delta, scroll_speed, player_position, true, _get_coin_magnet_range(), _get_coin_magnet_speed_multiplier())
+			(entity as Coin).update_entity(delta, scroll_speed, player_position, not backlash_active, _get_coin_magnet_range(), _get_coin_magnet_speed_multiplier())
 
 		# Check off-screen cleanup
 		if not (entity is BossBullet) and (entity.position.x <= _play_rect().position.x - 180.0 or (entity is Coin and (entity as Coin).expired())):
@@ -1331,26 +1311,40 @@ func _update_ui() -> void:
 	var overdrive_pressure := clampf((fast_overdrive_time - fast_overdrive_grace) / 2.0, 0.0, 1.0)
 	if fever_active:
 		overdrive_pressure = 0.0
-	var timer_rate := _get_total_timer_rate()
-	
-	hud.update_time(time_left)
-	hud.update_score(score, best_score)
-	hud.update_coins(run_coins_collected)
-	hud.update_mode(active_mode, time_throttle, timer_rate, overdrive_pressure, _get_score_multiplier())
-	hud.update_combo(combo_stacks, max_combo_stacks, combo_timer, combo_window_seconds, _get_combo_multiplier(), get_process_delta_time(), fever_active)
-	hud.update_hearts(lives, max_lives)
-	hud.update_energy(energy, max_energy)
-	hud.update_near_death(near_death_grace_timer)
+
+	var state := HUDState.new()
+	state.time_left = time_left
+	state.score = score
+	state.best_score = best_score
+	state.coins = run_coins_collected
+	state.active_mode = active_mode
+	state.time_throttle = time_throttle
+	state.timer_rate = _get_total_timer_rate()
+	state.overdrive_pressure = overdrive_pressure
+	state.score_multiplier = _get_score_multiplier()
+	state.combo_stacks = combo_stacks
+	state.max_combo_stacks = max_combo_stacks
+	state.combo_timer = combo_timer
+	state.combo_window = combo_window_seconds
+	state.combo_multiplier = _get_combo_multiplier()
+	state.process_delta = get_process_delta_time()
+	state.fever_active = fever_active
+	state.lives = lives
+	state.max_lives = max_lives
+	state.energy = energy
+	state.max_energy = max_energy
+	state.near_death_timer = near_death_grace_timer
+	hud.update_state(state)
 
 	if preparation_active:
 		if hud.active_overlay == "module_tree":
 			hud.show_module_tree_ui()
 		else:
 			hud.show_preparation_ui()
+	elif paused:
+		hud.show_paused_ui()
 	elif tutorial_active:
-		if paused:
-			hud.show_tutorial_ui()
-		elif tutorial_controller != null:
+		if tutorial_controller != null:
 			hud.show_tutorial_hint(tutorial_controller.get_hint(), tutorial_controller.current_stage)
 	elif evolution_screen_active:
 		hud.show_evolution_ui(evolution_choices)
@@ -1358,8 +1352,6 @@ func _update_ui() -> void:
 		var progression = _progression()
 		var total_currency := int(progression.currency) if progression != null else 0
 		hud.show_run_summary_ui(score, best_score, earned_currency_this_run, total_currency)
-	elif paused:
-		hud.show_paused_ui()
 	else:
 		hud.clear_overlay()
 
@@ -1367,19 +1359,21 @@ func _configure_visual_director() -> void:
 	if visual_director == null:
 		return
 	visual_director.configure(self, time_controller, spawn_director, death_wall_controller, fx_controller, player)
-	visual_director._background_texture = background_texture
-	visual_director._default_font = default_font
-	visual_director._play_margin_left = play_area_margin_left
-	visual_director._play_margin_right = play_area_margin_right
-	visual_director._play_margin_top = play_area_top
-	visual_director._play_margin_bottom = play_area_bottom_margin
-	visual_director._vertical_slots = VERTICAL_SLOTS
-	visual_director._death_wall_start_offset = death_wall_start_offset
-	visual_director._death_wall_contact_grace = death_wall_contact_grace
-	visual_director._fever_text_color = fever_text_color
-	visual_director._fever_overlay_alpha = fever_overlay_alpha
-	visual_director._fever_speed_line_count = fever_speed_line_count
-	visual_director._fever_speed_line_alpha = fever_speed_line_alpha
+	if visual_director.config == null:
+		visual_director.config = VisualConfig.new()
+	visual_director.config.background_texture = background_texture
+	visual_director.config.default_font = default_font
+	visual_director.config.play_margin_left = play_area_margin_left
+	visual_director.config.play_margin_right = play_area_margin_right
+	visual_director.config.play_margin_top = play_area_top
+	visual_director.config.play_margin_bottom = play_area_bottom_margin
+	visual_director.config.vertical_slots = VERTICAL_SLOTS
+	visual_director.config.death_wall_start_offset = death_wall_start_offset
+	visual_director.config.death_wall_contact_grace = death_wall_contact_grace
+	visual_director.config.fever_text_color = fever_text_color
+	visual_director.config.fever_overlay_alpha = fever_overlay_alpha
+	visual_director.config.fever_speed_line_count = fever_speed_line_count
+	visual_director.config.fever_speed_line_alpha = fever_speed_line_alpha
 
 func _play_rect() -> Rect2:
 	var size := get_viewport_rect().size
@@ -1428,7 +1422,9 @@ func _toggle_cheat_console() -> void:
 	else:
 		cheat_console.visible = not cheat_console.visible
 
-# Backward compatibility wrappers for cheat console
+# ── COMPAT: Reflection wrappers for cheat_console.gd ──
+# Do NOT delete or rename these; cheat_console calls them via .call().
+
 func _add_floaty_text(p_text: String, p_pos: Vector2, p_color: Color) -> void:
 	if fx_controller != null:
 		fx_controller.add_floaty_text(p_text, p_pos, p_color)

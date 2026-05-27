@@ -22,7 +22,6 @@ class_name MetaModuleData
 @export var graze_gain_multiplier := 1.0
 @export var fast_score_multiplier_add := 0.0
 @export var slow_timer_rate_multiplier := 1.0
-@export var collision_penalty_multiplier := 1.0
 @export var coin_magnet_add := 0.0
 @export var coin_value_multiplier := 1.0
 @export var fever_min_duration_add := 0.0

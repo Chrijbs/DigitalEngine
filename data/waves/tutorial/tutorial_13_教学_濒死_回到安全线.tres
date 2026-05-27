@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="WaveData" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/wave_data.gd" id="1_main"]
+[ext_resource type="Script" path="res://scripts/data/wave_spawn_element.gd" id="elem_13_0_script"]
+[ext_resource type="Script" path="res://scripts/data/wave_spawn_element.gd" id="elem_13_1_script"]
+[ext_resource type="Script" path="res://scripts/data/wave_spawn_element.gd" id="elem_13_2_script"]
+[ext_resource type="Script" path="res://scripts/data/wave_spawn_element.gd" id="elem_13_3_script"]
+[ext_resource type="Script" path="res://scripts/data/wave_spawn_element.gd" id="elem_13_4_script"]
+[ext_resource type="Script" path="res://scripts/data/wave_spawn_element.gd" id="elem_13_5_script"]
+
+[sub_resource type="Resource" id="elem_13_0"]
+script = ExtResource("elem_13_0_script")
+kind = "hazard"
+subtype = "grunt"
+slot = 1
+delay = 0.0
+
+[sub_resource type="Resource" id="elem_13_1"]
+script = ExtResource("elem_13_1_script")
+kind = "hazard"
+subtype = "grunt"
+slot = 4
+delay = 0.0
+
+[sub_resource type="Resource" id="elem_13_2"]
+script = ExtResource("elem_13_2_script")
+kind = "time_shard"
+subtype = "grunt"
+slot = 0
+delay = 0.75
+
+[sub_resource type="Resource" id="elem_13_3"]
+script = ExtResource("elem_13_3_script")
+kind = "time_shard"
+subtype = "grunt"
+slot = 5
+delay = 0.75
+
+[sub_resource type="Resource" id="elem_13_4"]
+script = ExtResource("elem_13_4_script")
+kind = "hazard"
+subtype = "grunt"
+slot = 2
+delay = 1.5
+
+[sub_resource type="Resource" id="elem_13_5"]
+script = ExtResource("elem_13_5_script")
+kind = "hazard"
+subtype = "grunt"
+slot = 3
+delay = 1.5
+
+[resource]
+script = ExtResource("1_main")
+wave_name = "教学：濒死-回到安全线"
+min_time = 0.0
+tutorial_stage = 6
+spawn_elements = Array[Resource]([SubResource("elem_13_0"), SubResource("elem_13_1"), SubResource("elem_13_2"), SubResource("elem_13_3"), SubResource("elem_13_4"), SubResource("elem_13_5")])

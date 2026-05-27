@@ -86,8 +86,8 @@ func update(delta: float, fever_active: bool, fast_overdrive_time: float, fast_o
 
 	# Update shockwave
 	if shockwave_active:
-		var speed := fx_config.shockwave_speed if fx_config != null else 2400.0
-		var max_radius := fx_config.shockwave_max_radius if fx_config != null else 1200.0
+		var speed := fx_config.shockwave_speed
+		var max_radius := fx_config.shockwave_max_radius
 		shockwave_radius += speed * delta
 		if shockwave_radius >= max_radius:
 			shockwave_active = false
@@ -106,11 +106,11 @@ func _update_screen_shake(real_delta: float, fever_active: bool, fast_overdrive_
 
 	var overdrive_shake := 0.0
 	if not fever_active and fast_overdrive_time > fast_overdrive_grace:
-		var divisor := fx_config.overdrive_pressure_divisor if fx_config != null else 2.0
+		var divisor := fx_config.overdrive_pressure_divisor
 		var overdrive_pressure := clampf((fast_overdrive_time - fast_overdrive_grace) / divisor, 0.0, 1.0)
-		overdrive_shake = overdrive_pressure * (fx_config.overdrive_shake_mult if fx_config != null else 6.8)
+		overdrive_shake = overdrive_pressure * fx_config.overdrive_shake_mult
 	elif fever_active:
-		overdrive_shake = fx_config.fever_base_shake if fx_config != null else 4.0
+		overdrive_shake = fx_config.fever_base_shake
 
 	var total_shake := base_shake + overdrive_shake
 	if EffectsManager != null:
@@ -217,15 +217,15 @@ func trigger_shockwave(center: Vector2) -> void:
 # ── Time Backlash visuals ──
 func _on_backlash_entered() -> void:
 	backlash_vignette_intensity = 1.0
-	backlash_shake_intensity = fx_config.backlash_decay_rate if fx_config != null else 4.0
+	backlash_shake_intensity = fx_config.backlash_decay_rate
 
 func _on_backlash_ended() -> void:
 	backlash_vignette_intensity = 0.0
 	backlash_shake_intensity = 0.0
 
 func _update_backlash_visuals(delta: float) -> void:
-	var backlash_rate := fx_config.backlash_decay_rate if fx_config != null else 4.0
-	var vignette_rate := fx_config.vignette_decay_rate if fx_config != null else 5.0
+	var backlash_rate := fx_config.backlash_decay_rate
+	var vignette_rate := fx_config.vignette_decay_rate
 	if reward_manager != null and reward_manager.time_backlash_active:
 		backlash_vignette_intensity = 1.0
 		backlash_shake_intensity = backlash_rate
@@ -254,5 +254,5 @@ func _on_snap_ended() -> void:
 
 func _update_snap_visuals(delta: float) -> void:
 	if time_snap_desaturation > 0.0:
-		var snap_rate := fx_config.time_snap_decay_rate if fx_config != null else 4.0
+		var snap_rate := fx_config.time_snap_decay_rate
 		time_snap_desaturation = maxf(0.0, time_snap_desaturation - delta * snap_rate)
