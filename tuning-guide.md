@@ -41,18 +41,17 @@ data/
 
 ## 重要机制调校
 
-### 过载扣血
+### 过载时间惩罚
 
-过载扣血现在由 `damage_config.tres` 控制：
+过载时间惩罚由 `run_balance_config.tres` 控制：
 
 | 字段 | 说明 |
 |---|---|
-| `overdrive_damage_interval` | `fast_overdrive_time` 每跨过多少秒扣一次血，默认 1.0 |
-| `overdrive_damage_amount` | 每次扣多少 lives，默认 1 |
-| `invulnerable_duration` | 扣血后无敌帧时长 |
-| `near_death_grace_duration` | 扣到 0 命后进入濒死救援的时长 |
+| `fast_overdrive_threshold` | 进入过载的油门阈值，默认 0.72 |
+| `fast_overdrive_grace` | 过载安全期（秒），默认 1.25 |
+| `fast_overdrive_timer_rate` | 过载极限时倒计时流速倍率，默认 4.0（400%） |
 
-注意：旧版的 `run_balance.fast_overdrive_damage_per_second` 时间惩罚已经不再作为主惩罚使用。当前过载惩罚是扣 lives。
+过载生效时，加速模式的"时间变慢"加成会被禁用，倒计时流速从 1.0x 逐步升到 `fast_overdrive_timer_rate`。
 
 ### Time Snap / Time Burst
 

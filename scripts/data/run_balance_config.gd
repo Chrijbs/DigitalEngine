@@ -50,8 +50,8 @@ extends Resource
 @export_group("高速过载")
 @export var fast_overdrive_threshold := 0.72
 @export var fast_overdrive_grace := 1.25
-@export var fast_overdrive_damage_per_second := 4.5
 @export var fast_overdrive_hitbox_scale := 0.22
+@export var fast_overdrive_timer_rate := 4.0
 @export var boost_burst_threshold := 0.68
 
 @export_group("局内进化")

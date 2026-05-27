@@ -34,7 +34,6 @@ unstable_explosion_radius = 190.0
 unstable_explosion_score = 650.0
 fast_overdrive_threshold = 0.72
 fast_overdrive_grace = 1.25
-fast_overdrive_damage_per_second = 4.5
 fast_overdrive_hitbox_scale = 0.22
 boost_burst_threshold = 0.68
 evolution_score_step = 100000.0

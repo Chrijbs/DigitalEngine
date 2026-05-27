@@ -31,7 +31,6 @@ var skill_difficulty_level := 0
 var boss_controller = null
 var time_burst_cooldown := 0.0
 var time_burst_cooldown_remaining := 0.0
-var _last_overdrive_damage_step := 0
 var _rusher_missile_damage_credit := 0.0
 
 var rng := RandomNumberGenerator.new()
@@ -45,7 +44,6 @@ func _ready() -> void:
 func reset() -> void:
 	time_burst_cooldown_remaining = 0.0
 	time_burst_cooldown_changed.emit(0.0, time_burst_cooldown)
-	_last_overdrive_damage_step = 0
 	_rusher_missile_damage_credit = 0.0
 
 func on_player_hit_received(hitbox: HitboxComponent) -> void:
@@ -540,50 +538,3 @@ func _process(delta: float) -> void:
 	if time_burst_cooldown_remaining > 0.0:
 		time_burst_cooldown_remaining = maxf(0.0, time_burst_cooldown_remaining - delta)
 		time_burst_cooldown_changed.emit(time_burst_cooldown_remaining, time_burst_cooldown)
-
-	# Overdrive damage triggers when fast_overdrive_time crosses interval boundaries.
-	if time_controller != null and not god_mode:
-		var overdrive_time := time_controller.fast_overdrive_time
-		var in_fast := time_controller.get_speed_mode() == 2
-		var interval := damage_config.overdrive_damage_interval if damage_config != null else 1.0
-		var amount := damage_config.overdrive_damage_amount if damage_config != null else 1
-		if run_buff_manager != null:
-			interval *= run_buff_manager.mult_overdrive_damage_interval
-		interval = maxf(0.05, interval)
-
-		if overdrive_time > 0.0 and in_fast:
-			var current_step := int(floor(overdrive_time / interval))
-			if current_step > _last_overdrive_damage_step:
-				for _i in range(current_step - _last_overdrive_damage_step):
-					_apply_overdrive_damage(amount)
-					if player == null or player.health_component == null or player.health_component.lives <= 0:
-						break
-				_last_overdrive_damage_step = current_step
-		else:
-			_last_overdrive_damage_step = int(floor(overdrive_time / interval)) if overdrive_time > 0.0 else 0
-
-
-func _apply_overdrive_damage(amount: int) -> void:
-	if player == null or player.health_component == null:
-		return
-	if time_controller != null and time_controller.near_death_grace_timer > 0.0:
-		return
-
-	var health := player.health_component
-	if damage_config != null:
-		health.default_invulnerability_duration = damage_config.invulnerable_duration
-	if not health.damage(amount):
-		return
-
-	player.flash(0.15)
-	if fx_controller != null:
-		fx_controller.spawn_explosion(player.position, Color(1.0, 0.35, 0.1), 5)
-
-	if health.lives <= 0:
-		if time_controller != null:
-			time_controller.near_death_grace_timer = damage_config.near_death_grace_duration if damage_config != null else 3.0
-		if fx_controller != null:
-			fx_controller.add_floaty_text("过载崩溃!", player.position, Color(1.0, 0.2, 0.2))
-			fx_controller.pulse(0.4, 20.0)
-	elif fx_controller != null:
-		fx_controller.pulse(0.15, 6.0)

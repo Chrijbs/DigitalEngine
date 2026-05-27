@@ -206,7 +206,18 @@ func get_world_scale() -> float:
 
 func get_timer_rate() -> float:
 	if time_throttle > 0.0:
-		return lerpf(1.0, fast_timer_rate, time_throttle)
+		var base_rate := lerpf(1.0, fast_timer_rate, time_throttle)
+		# Overdrive time penalty: countdown accelerates during overdrive
+		var overdrive_grace := 1.25
+		var overdrive_timer_rate := 2.0
+		if run_balance != null:
+			overdrive_grace = run_balance.fast_overdrive_grace
+			overdrive_timer_rate = run_balance.fast_overdrive_timer_rate
+		if fast_overdrive_time > overdrive_grace:
+			# Disable fast-mode slowdown benefit; rate starts from normal (1.0) and ramps to penalty
+			var overdrive_pressure := clampf((fast_overdrive_time - overdrive_grace) / 2.0, 0.0, 1.0)
+			return lerpf(1.0, overdrive_timer_rate, overdrive_pressure)
+		return base_rate
 	if time_throttle < 0.0:
 		return lerpf(1.0, slow_timer_rate, -time_throttle)
 	return 1.0

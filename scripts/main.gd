@@ -138,7 +138,6 @@ var death_wall_start_offset: float
 
 var fast_overdrive_threshold: float
 var fast_overdrive_grace: float
-var fast_overdrive_damage_per_second: float
 var fast_overdrive_hitbox_scale: float
 var boost_burst_threshold: float
 
@@ -559,7 +558,6 @@ func _init_configs() -> void:
 	unstable_explosion_score = run_balance.unstable_explosion_score
 	fast_overdrive_threshold = run_balance.fast_overdrive_threshold
 	fast_overdrive_grace = run_balance.fast_overdrive_grace
-	fast_overdrive_damage_per_second = run_balance.fast_overdrive_damage_per_second
 	fast_overdrive_hitbox_scale = run_balance.fast_overdrive_hitbox_scale
 	boost_burst_threshold = run_balance.boost_burst_threshold
 	evolution_score_step = run_balance.evolution_score_step

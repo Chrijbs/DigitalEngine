@@ -27,7 +27,6 @@ class_name RunBuffData
 
 # Style buffs
 @export var mult_overdrive_score := 1.0
-@export var mult_overdrive_damage_interval := 1.0
 @export var mult_slow_graze_gain := 1.0
 @export var add_fast_score_multiplier := 0.0
 @export var fever_enter_combo_override := 0

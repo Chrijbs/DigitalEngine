@@ -15,8 +15,3 @@ extends Resource
 @export var hit_hitstop_duration := 0.3
 @export var hit_pulse_duration := 0.25
 @export var hit_pulse_strength := 0.5
-
-@export_group("过载惩罚")
-@export var overdrive_damage_interval := 1.0
-@export var overdrive_damage_amount := 1
-@export var overdrive_grace_duration := 4.0

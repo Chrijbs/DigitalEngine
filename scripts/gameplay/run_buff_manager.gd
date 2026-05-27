@@ -19,7 +19,6 @@ var mult_slow_penalty := 1.0
 var add_fever_duration := 0.0
 var mult_score := 1.0
 var mult_overdrive_score := 1.0
-var mult_overdrive_damage_interval := 1.0
 var mult_slow_graze_gain := 1.0
 var add_fast_score_multiplier := 0.0
 var fever_enter_combo_override := 0
@@ -79,7 +78,6 @@ func _recalc_stats() -> void:
 	add_fever_duration = 0.0
 	mult_score = 1.0
 	mult_overdrive_score = 1.0
-	mult_overdrive_damage_interval = 1.0
 	mult_slow_graze_gain = 1.0
 	add_fast_score_multiplier = 0.0
 	fever_enter_combo_override = 0
@@ -99,7 +97,6 @@ func _recalc_stats() -> void:
 		add_fever_duration += buff.add_fever_duration
 		mult_score *= buff.mult_score
 		mult_overdrive_score *= buff.mult_overdrive_score
-		mult_overdrive_damage_interval *= buff.mult_overdrive_damage_interval
 		mult_slow_graze_gain *= buff.mult_slow_graze_gain
 		add_fast_score_multiplier += buff.add_fast_score_multiplier
 		if buff.fever_enter_combo_override > 0:
