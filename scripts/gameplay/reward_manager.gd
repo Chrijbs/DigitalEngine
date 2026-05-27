@@ -227,14 +227,14 @@ func _get_fever_exit_combo_stacks() -> int:
 	var tolerance := run_modifiers.fever_exit_combo_tolerance_add if run_modifiers != null else 0
 	var exit_stacks := maxi(0, base - tolerance)
 	
-	# Hysteresis buffer: exit stacks must be strictly less than enter stacks
+	# Hysteresis buffer: exit stacks must stay below the entry threshold.
 	var enter_stacks := 12
 	if fever_config != null:
 		enter_stacks = fever_config.fever_enter_combo_stacks
 	if run_buff_manager != null and run_buff_manager.fever_enter_combo_override > 0:
 		enter_stacks = run_buff_manager.fever_enter_combo_override
 		
-	return mini(exit_stacks, enter_stacks - 2)
+	return mini(exit_stacks, enter_stacks - 1)
 
 func trigger_time_backlash() -> void:
 	if not fever_active:

@@ -6,8 +6,8 @@
 script = ExtResource("1_data")
 id = "combo_frenzy"
 display_name = "连击狂热"
-description = "Fever 入口降到 8 combo，但 Fever 最低持续时间降到 1.5 秒。"
+description = "Fever 入口降到 8 combo，但 Fever 最低持续时间保持 2.0 秒。"
 weight = 1.0
 max_stacks = 1
 fever_enter_combo_override = 8
-fever_min_duration_override = 1.5
+fever_min_duration_override = 2.0

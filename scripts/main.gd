@@ -682,7 +682,7 @@ func _process(delta: float) -> void:
 
 	# Boss entrance phase — stop spawning, wait for existing enemies to clear
 	if boss_entrance_phase:
-		if entity_container.get_child_count() == 0:
+		if _boss_entrance_blocker_count() == 0:
 			_start_boss_fight()
 			queue_redraw()
 			return
@@ -814,7 +814,7 @@ func _process(delta: float) -> void:
 	hit_flash_time = maxf(hit_flash_time - gameplay_delta, 0.0)
 
 	# Boss entrance phase transition — check if all enemies are cleared
-	if boss_entrance_phase and entity_container.get_child_count() == 0:
+	if boss_entrance_phase and _boss_entrance_blocker_count() == 0:
 		_start_boss_fight()
 		_update_ui()
 		queue_redraw()
@@ -1280,6 +1280,15 @@ func _update_entities(delta: float, scroll_speed: float, normal_scroll_speed: fl
 				hazard.passed = true
 				if collision_reward_resolver != null:
 					collision_reward_resolver.score_hazard_pass(hazard, skill_difficulty_level)
+
+func _boss_entrance_blocker_count() -> int:
+	if entity_container == null:
+		return 0
+	var count := 0
+	for entity in entity_container.get_children():
+		if entity is Hazard or entity is BossBullet:
+			count += 1
+	return count
 
 func _check_evolution() -> void:
 	if evolution_manager:

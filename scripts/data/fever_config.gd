@@ -5,8 +5,8 @@ extends Resource
 
 @export_group("Fever")
 @export var fever_enter_combo_stacks := 12
-@export var fever_exit_combo_stacks := 10
-@export var fever_min_duration := 3.0
+@export var fever_exit_combo_stacks := 11
+@export var fever_min_duration := 2.0
 @export var fever_coin_multiplier := 2.0
 @export var fever_score_multiplier := 1.25
 @export var fever_coin_magnet_bonus := 120.0

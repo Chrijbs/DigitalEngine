@@ -37,6 +37,7 @@ var minion_wave_cooldown: float = 0.0
 var bullet_cooldown: float = 0.0
 var energy_fragment_cooldown: float = 0.0
 var stage: int = 0
+var attack_stage: int = 0
 var current_pattern: int = 0
 var sweeping_angle_offset: float = 0.0
 var sweeping_direction: float = 1.0
@@ -58,12 +59,14 @@ func _get_laser_thickness() -> float:
 	return boss_balance_config.laser_thickness if boss_balance_config != null else 40.0
 
 
-func start_boss_fight(p_stage: int) -> void:
+func start_boss_fight(p_stage: int, pattern_stage := -1) -> void:
 	stage = p_stage
+	var pattern_source_stage := p_stage if pattern_stage < 0 else pattern_stage
+	attack_stage = pattern_source_stage
 	active = true
 	current_pattern = 0
 	minion_wave_cooldown = 2.5
-	if stage < 2:
+	if attack_stage < 2:
 		minion_wave_cooldown = boss_balance_config.stage1_minion_cooldown if boss_balance_config != null else 9999.0
 	bullet_cooldown = 0.0
 	energy_fragment_cooldown = 3.0
@@ -74,7 +77,7 @@ func start_boss_fight(p_stage: int) -> void:
 	sweeping_direction = 1.0
 
 	_active_patterns.clear()
-	for s in range(p_stage + 1):
+	for s in range(pattern_source_stage + 1):
 		var path := "res://data/boss/boss_patterns_stage%d.tres" % s
 		if ResourceLoader.exists(path):
 			var pc := load(path) as BossPatternCollection
@@ -142,15 +145,15 @@ func update(delta: float, player_pos: Vector2, _fever_active: bool, _speed_mode:
 func _update_attacks(delta: float, player_pos: Vector2, play_rect: Rect2) -> void:
 	bullet_cooldown -= delta
 
-	var stage_density := 1.0 + float(stage) * 0.4
-	var bullet_rate := maxf(0.9 - float(stage) * 0.12, 0.25) / stage_density
+	var stage_density := 1.0 + float(attack_stage) * 0.4
+	var bullet_rate := maxf(0.9 - float(attack_stage) * 0.12, 0.25) / stage_density
 	if bullet_cooldown <= 0.0:
 		bullet_cooldown = bullet_rate
 		_spawn_bullet_wave(player_pos, play_rect)
 
-	if stage >= 2:
+	if attack_stage >= 2:
 		minion_wave_cooldown -= delta
-	if stage >= 2 and minion_wave_cooldown <= 0.0:
+	if attack_stage >= 2 and minion_wave_cooldown <= 0.0:
 		minion_wave_cooldown = boss_balance_config.stage2_minion_cooldown if boss_balance_config != null else 4.0
 		_spawn_minion_wave(play_rect)
 

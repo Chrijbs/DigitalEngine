@@ -38,7 +38,7 @@ extends Resource
 @export var gravity_slingshot_multiplier := 1.0
 
 @export_group("连锁")
-@export var combo_window_seconds := 2.2
+@export var combo_window_seconds := 0.5
 @export var combo_bonus_per_stack := 0.16
 @export var max_combo_stacks := 12
 @export var unstable_explosion_radius := 190.0

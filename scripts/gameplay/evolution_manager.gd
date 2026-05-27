@@ -126,11 +126,6 @@ func _check_evolution(score: float, tutorial_active: bool, fever_active: bool) -
 		return
 	if evolution_pending:
 		return
-	var max_stages := run_balance.evolution_max_stages if run_balance else 3
-	if evolution_stage >= max_stages:
-		return
-	if available_equipment.is_empty():
-		return
 	if score < next_evolution_score:
 		return
 
@@ -147,7 +142,7 @@ func _start_boss_fight() -> void:
 	boss_entrance_phase = false
 	boss_fight_active = true
 	if boss_controller:
-		boss_controller.start_boss_fight(evolution_stage)
+		boss_controller.start_boss_fight(evolution_stage, _get_boss_pattern_stage())
 
 	if reward_manager:
 		reward_manager.boss_fight_active = true
@@ -171,8 +166,12 @@ func _on_loot_collected() -> void:
 	boss_fight_active = false
 	if reward_manager:
 		reward_manager.boss_fight_active = false
-	evolution_screen_active = true
 	evolution_choices = _roll_evolution_choices()
+	if evolution_choices.is_empty():
+		_advance_after_boss_without_choice()
+		evolution_screen_active = false
+	else:
+		evolution_screen_active = true
 	if EffectsManager:
 		EffectsManager.reset_effects()
 	if fx_controller:
@@ -198,6 +197,19 @@ func _roll_evolution_choices() -> Array:
 		}
 		choices.append(display_item)
 	return choices
+
+func _advance_after_boss_without_choice() -> void:
+	evolution_stage += 1
+	skill_difficulty_level = evolution_stage
+	if collision_reward_resolver:
+		collision_reward_resolver.skill_difficulty_level = skill_difficulty_level
+	var step := run_balance.evolution_score_step if run_balance else 100000.0
+	next_evolution_score = maxf(next_evolution_score + step, (reward_manager.score if reward_manager else next_evolution_score) + step)
+	evolution_pending = false
+
+func _get_boss_pattern_stage() -> int:
+	var max_stages := run_balance.evolution_max_stages if run_balance else 3
+	return maxi(0, mini(evolution_stage, max_stages - 1))
 
 func apply_evolution_choice(index: int, run_buff_manager, _skill_enemy_speed_multiplier_fn: Callable, _skill_wall_speed_multiplier_fn: Callable, _skill_timer_rate_multiplier_fn: Callable) -> void:
 	if index < 0 or index >= evolution_choices.size():
