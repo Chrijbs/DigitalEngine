@@ -1,274 +1,164 @@
-# 游戏数值调整手册（策划用）
+# 游戏数值调校指南（策划用）
 
-> 看完这份文档，你就能自己改游戏数值了。不需要碰一行代码。
+本指南按当前项目结构维护。策划调数优先改 `data/` 下的 `.tres` 资源，不要直接改脚本。
 
----
+## 基本规则
 
-## 一、你需要知道的三件事
+1. 用 Godot 编辑器打开 `.tres`，在 Inspector 里修改字段。
+2. 修改后 `Ctrl+S` 保存，重新运行游戏即可看到效果。
+3. 一次只改一类数值，记录原值，方便回退。
+4. 不要改 `subtype`、`scene`、节点名和脚本路径，除非程序确认。
+5. 当前主入口是 `res://scenes/ui/meta/title_screen.tscn`，玩法场景是 `res://scenes/main.tscn`。
 
-1. **所有游戏数值都存在 `.tres` 文件里**，这些文件在 `data/` 目录下
-2. **用 Godot 编辑器打开这些文件**，你会看到一个填表页面，直接填数字就行
-3. **改完保存，启动游戏就能看到效果**，不需要重新编译
+## 目录速查
 
----
-
-## 二、怎么打开数值文件
-
-1. 打开 Godot 编辑器，加载本项目
-2. 在左下角的 **"文件系统" (FileSystem)** 面板中，找到 `data/` 文件夹
-3. 双击任意 `.tres` 文件，右边的 **"检查器" (Inspector)** 面板就会出现一个属性表
-4. 直接修改表格里的数字
-5. 修改完后，按 `Ctrl+S` 保存
-
-**不要把 .tres 文件当成文本文件用记事本打开，用 Godot 编辑器。**
-
----
-
-## 三、数值文件目录结构
-
-```
+```text
 data/
-├── config/                      ← 全局机制参数（改一个值，影响全游戏）
-│   ├── run_balance_config.tres  ← 核心平衡：得分、擦弹、过载、游戏区域
-│   ├── time_config.tres         ← 时间流速、加减速手感
-│   ├── damage_config.tres       ← 受伤无敌、救援濒死、受击抖动
-│   ├── graze_energy_config.tres ← 擦弹能量、连击消耗、最大能量
-│   ├── boost_catapult_config.tres← 弹射门参数
-│   ├── boss_balance_config.tres ← Boss 难度、子弹、随从
-│   ├── fx_config.tres           ← 屏幕震动、冲击波、暗角
-│   ├── time_snap_burst_config.tres ← 时间定格、爆发、后坐力
-│   ├── death_wall_config.tres   ← 死亡墙推进/后退速度
-│   ├── coin_config.tres         ← 金币价值、磁铁拉力
-│   ├── fever_config.tres        ← Fever 狂热模式
-│   └── spawn_config.tres        ← 敌人生成间隙、难度曲线
-│
-├── enemies/                     ← 每种敌人的独立属性
-│   ├── grunt.tres               ← 普通兵
-│   ├── blocker.tres             ← 阻挡兵（会追踪玩家）
-│   ├── rusher.tres              ← 冲刺兵（会冲撞）
-│   ├── anchor.tres              ← 锚点兵（不受时间变速影响）
-│   ├── unstable.tres            ← 爆炸兵（死亡爆炸）
-│   ├── sinewave.tres            ← 正弦蛇行兵
-│   ├── missile.tres             ← 导弹兵（追踪→锁定→冲刺）
-│   └── spawner.tres             ← 母体兵（生成子敌人）
-│
-├── waves/                       ← 敌阵配置
-├── boss/                        ← Boss 配置
-└── run_buffs/                   ← 局内道具/Buff 配置
+  config/       全局机制参数
+  enemies/      敌人数据，配合 scenes/entities/*.tscn 使用
+  waves/        普通波次和特殊攻击阵型
+  boss/         Boss 弹幕/激光模式资源
+  run_buffs/    Evolution 三选一池中的局内 Buff
+  modules/      局外模块/技能相关数据
 ```
 
----
+## 全局配置
 
-## 四、各配置文件速查
+| 文件 | 用途 |
+|---|---|
+| `data/config/run_balance.tres` | 核心平衡：世界速度、得分、擦弹、过载阈值、时间碎片收益、连击窗口、玩法区域 |
+| `data/config/time_config.tres` | 时间控制手感：初始时间、时间上限、加速/减速输入、计时倍率 |
+| `data/config/damage_config.tres` | 受伤、无敌、濒死救援、过载扣血 |
+| `data/config/graze_energy_config.tres` | 擦弹能量、连击衰减、Boss 擦弹伤害 |
+| `data/config/time_snap_burst_config.tres` | Time Snap / Time Burst 的持续、冷却、能量消耗 |
+| `data/config/spawn_config.tres` | 普通刷怪节奏和难度成长 |
+| `data/config/boss_balance_config.tres` | Boss 血量、激光厚度、随从尺寸/速度等 |
+| `data/config/death_wall_config.tres` | 死亡墙推进、后退、接触伤害 |
+| `data/config/coin_config.tres` | 金币价值、磁吸、金币阵型 |
+| `data/config/fever_config.tres` | Fever 入口、退出、最低持续时间、倍率 |
+| `data/config/fx_config.tres` | 屏幕震动、冲击波、过载压迫、Time Snap 视觉衰减 |
+| `data/config/boost_catapult_config.tres` | 弹射门和弹射奖励 |
 
-### 4.1 run_balance_config.tres — 核心平衡
+## 重要机制调校
 
-| 分类 | 字段 | 默认值 | 说明 |
-|---|------|--------|------|
-| 速度模式 | `base_scroll_speed` | 360.0 | 基础卷轴速度 |
-| 速度模式 | `slow_world_scale` | 0.52 | 慢速模式下世界速度倍率（越小越慢） |
-| 速度模式 | `fast_world_scale` | 3.0 | 快速模式下世界速度倍率（越大越快） |
-| 擦弹 | `slow_graze_distance` | 64.0 | 慢速模式擦弹判定距离 |
-| 擦弹 | `normal_graze_distance` | 38.0 | 中速模式擦弹判定距离 |
-| 擦弹 | `graze_score_slow` | 300.0 | 慢速擦弹得分 |
-| 擦弹 | `graze_score_normal` | 190.0 | 中速擦弹得分 |
-| 过载 | `fast_overdrive_threshold` | 0.72 | 过载触发门槛 |
-| 过载 | `fast_overdrive_grace` | 1.25 | 过载宽限期（秒） |
-| 过载 | `fast_overdrive_damage_per_second` | 4.5 | 过载时每秒扣时间 |
-| 过载 | `fast_overdrive_hitbox_scale` | 0.22 | 过载时碰撞体积膨胀比例 |
-| 喷射 | `boost_burst_threshold` | 0.68 | 喷射加速触发门槛 |
-| 连击 | `combo_window_seconds` | 2.2 | 连击保持窗口（秒） |
-| 连击 | `max_combo_stacks` | 12 | 最大连击层数 |
-| 连击 | `combo_bonus_per_stack` | 0.16 | 每层连击得分倍率 |
-| 得分 | `base_score_per_second` | 28.0 | 基础每秒得分 |
-| 游戏区域 | `play_area_margin_left` | 96.0 | 左侧边界 |
-| 游戏区域 | `play_area_top` | 180.0 | 顶部边界 |
+### 过载扣血
 
-### 4.2 time_config.tres — 时间流速
+过载扣血现在由 `damage_config.tres` 控制：
 
-| 字段 | 默认值 | 说明 |
-|------|--------|------|
-| `start_time_seconds` | 60.0 | 初始倒计时 |
-| `max_time_seconds` | 120.0 | 时间上限 |
-| `slow_timer_rate` | 2.0 | 慢速模式时间消耗倍率（越大时间走得越快） |
-| `fast_timer_rate` | 0.45 | 快速模式时间消耗倍率（越小时间走得越慢） |
-| `time_throttle_acceleration` | 0.65 | 加速手感 |
-| `time_throttle_return_speed` | 0.42 | 回弹速度 |
+| 字段 | 说明 |
+|---|---|
+| `overdrive_damage_interval` | `fast_overdrive_time` 每跨过多少秒扣一次血，默认 1.0 |
+| `overdrive_damage_amount` | 每次扣多少 lives，默认 1 |
+| `invulnerable_duration` | 扣血后无敌帧时长 |
+| `near_death_grace_duration` | 扣到 0 命后进入濒死救援的时长 |
 
-### 4.3 damage_config.tres — 受伤与救援
+注意：旧版的 `run_balance.fast_overdrive_damage_per_second` 时间惩罚已经不再作为主惩罚使用。当前过载惩罚是扣 lives。
 
-| 字段 | 默认值 | 说明 |
-|------|--------|------|
-| `invulnerable_duration` | 0.9 | 受伤无敌时长（秒） |
-| `near_death_grace` | 3.0 | 濒死挣扎倒计时（秒） |
-| `lives_decrement` | 1 | 每次受伤扣几条命 |
-| `rescue_flash_interval` | 0.45 | 救援闪光持续（秒） |
+### Time Snap / Time Burst
 
-### 4.4 graze_energy_config.tres — 擦弹能量
+改 `data/config/time_snap_burst_config.tres`：
 
-| 字段 | 默认值 | 说明 |
-|------|--------|------|
-| `energy_gain_slow` | 8.0 | 慢速模式每次擦弹获得能量 |
-| `energy_gain_normal` | 16.0 | 中速模式每次擦弹获得能量 |
-| `energy_gain_fast` | 24.0 | 快速模式每次擦弹获得能量 |
-| `max_energy` | 60.0 | 最大能量值 |
-| `combo_drain_slow_mult` | 1.9 | 慢速模式连击消耗倍率 |
-| `combo_drain_fast_mult` | 0.65 | 快速模式连击消耗倍率 |
+| 字段 | 说明 |
+|---|---|
+| `time_snap_duration` | Time Snap 保持时间 |
+| `time_snap_cooldown` | Time Snap 冷却 |
+| `time_snap_energy_cost_ratio` | Time Snap 消耗当前最大能量的比例 |
+| `time_burst_cooldown` | Time Burst 冷却 |
 
-### 4.5 boss_balance_config.tres — Boss 难度
+Time Burst 清除 Hazard 时会在每个 Hazard 的 `global_position` 播放爆炸粒子，并生成终极时间碎片。
 
-| 字段 | 默认值 | 说明 |
-|------|--------|------|
-| `laser_thickness` | 40.0 | Boss 激光射线粗细 |
-| `boss_spawn_x` | 1850.0 | Boss 出生 X 坐标 |
-| `bullet_speed` | 200.0 | Boss 子弹速度 |
-| `bullet_lifetime` | 20.0 | Boss 子弹存活秒数 |
-| `bullet_damage` | 1.0 | Boss 子弹伤害 |
-| `bullet_rate_min` | 2.0 | 子弹发射间隔下限 |
-| `minion_size` | Vector2(66,36) | 随从碰撞大小 |
-| `minion_rate_min` | 2.5 | 随从生成间隔下限 |
-| `shield_mult_floor` | 0.4 | 护盾倍率下限 |
+### Boss 三阶段
 
-### 4.6 death_wall_config.tres — 死亡墙
+内部 `stage` 从 0 开始，但体验上对应：
 
-| 字段 | 默认值 | 说明 |
-|------|--------|------|
-| `death_wall_slow_advance_speed` | 72.0 | 慢速模式推进速度 |
-| `death_wall_normal_advance_speed` | 10.0 | 中速模式推进速度 |
-| `death_wall_fast_retreat_speed` | 175.0 | 快速模式后退速度 |
-| `death_wall_contact_grace` | 0.85 | 碰墙宽限期（秒） |
-| `death_wall_damage_per_second` | 3.0 | 碰墙每秒扣时间 |
-| `death_wall_start_offset` | 110.0 | 墙壁起始偏移 |
-| `skill_death_wall_speed_max_multiplier` | 1.75 | 技能难度最大墙速倍率 |
+| 内部 stage | 体验阶段 | 当前行为 |
+|---|---|---|
+| 0 | Stage 1 | 保持弹幕类型，弹幕数量 x2 |
+| 1 | Stage 2 | 只使用上下两条移动激光带，有碰撞伤害 |
+| 2 | Stage 3 | 激光带 + 弹幕 + 每 4 秒 1-2 个右侧随机增援 |
 
-### 4.7 spawn_config.tres — 敌人生成
+Boss 激光厚度改 `data/config/boss_balance_config.tres` 的 `laser_thickness`。弹幕模式改 `data/boss/boss_patterns_stage0.tres`、`stage1.tres`、`stage2.tres`。
 
-| 字段 | 默认值 | 说明 |
-|------|--------|------|
-| `difficulty_speed_growth` | 0.06 | 难度提升速度（越大敌人加速越快） |
-| `formation_spawn_gap_min` | … | 敌阵间隔下限 |
-| `formation_spawn_gap_max` | … | 敌阵间隔上限 |
-| `formation_min_cooldown` | … | 敌阵冷却下限 |
+### Evolution 局内 Buff
 
-### 4.8 coin_config.tres — 金币与磁铁
+`data/run_buffs/` 下所有 `.tres` 会自动进入 Evolution 三选一池。当前包含普通数值 Buff 和 5 个风格化 Buff：
 
-| 字段 | 默认值 | 说明 |
-|------|--------|------|
-| `coin_score_value` | 35.0 | 每枚金币得分 |
-| `coin_magnet_range` | 160.0 | 磁铁吸引范围 |
-| `magnet_regular_max_speed` | 450.0 | 普通磁铁最大速度 |
-| `magnet_regular_mult` | 7.0 | 普通磁铁拉力系数 |
-| `magnet_ultimate_max_speed` | 800.0 | 终极磁铁最大速度 |
-| `magnet_ultimate_range_offset` | 400.0 | 终极磁铁范围偏移 |
-| `magnet_ultimate_mult` | 12.0 | 终极磁铁拉力系数 |
+| 文件 | 效果 |
+|---|---|
+| `overdrive_mastery.tres` | 过载状态得分 x3，过载扣血间隔 x0.7 |
+| `slow_specialist.tres` | Slow 擦弹能量 x1.5，Fast 得分倍率 -0.5 |
+| `combo_frenzy.tres` | Fever 入口改为 8 combo，最低持续时间改为 1.5 秒 |
+| `shard_recovery_optimization.tres` | 时间碎片可在 Fast/Normal 收集，基础收益改为 1.0 秒，最低仍 0.5 秒 |
+| `charge_command.tres` | rusher/missile 碰撞伤害减半，移动速度 x2 |
 
-### 4.9 fx_config.tres — 视觉效果
+新增 Buff 时优先复用 `scripts/data/run_buff_data.gd` 已有字段。没有字段表达的新机制需要程序扩展。
 
-| 字段 | 默认值 | 说明 |
-|------|--------|------|
-| `screen_shake_amount` | … | 屏幕震动强度 |
-| `shake_duration` | … | 震动持续时长 |
-| `pulse_magnetude` | … | 脉冲强度 |
-| `collect_sound_volume` | … | 收集音效音量 |
+## 敌人数据
 
----
+每种敌人有一个 `data/enemies/*.tres`，通常会指向一个 `scenes/entities/*.tscn`。
 
-## 五、修改敌人属性
+| 文件 | 说明 |
+|---|---|
+| `grunt.tres` | 普通敌人 |
+| `blocker.tres` | 阻挡/追踪类敌人 |
+| `rusher.tres` | 冲刺敌人 |
+| `anchor.tres` | 不受时间变速影响的敌人 |
+| `unstable.tres` | 爆炸敌人 |
+| `sinewave.tres` | 正弦移动敌人 |
+| `missile.tres` | 追踪、锁定、冲刺导弹 |
+| `gravity_hole.tres` | 引力洞 |
+| `mirror_grunt.tres` | 镜像敌人，已使用独立 `mirror_grunt.tscn` |
+| `meteor.tres` | 斜向陨石 |
+| `back_tracker.tres` | 后方追踪弹，5 秒自毁 |
+| `laser_sweep.tres` | 局部激光扫射 |
 
-每个敌人都有独立的 `.tres` 文件，在 `data/enemies/` 目录下。
+常调字段：
 
-### 打开方式
+| 字段 | 说明 |
+|---|---|
+| `base_size` | 碰撞体基础尺寸 |
+| `base_speed_factor` | 速度倍率 |
+| `score_reward` | 击破/通过奖励 |
+| `rush_delay`、`rush_speed` | rusher 行为 |
+| `track_vertical_speed`、`track_activation_threshold` | 追踪行为 |
+| `missile_track_duration`、`missile_lock_duration`、`missile_rush_speed` | missile 行为 |
+| `mirror_track_speed` | mirror_grunt 镜像追踪速度 |
 
-双击 `data/enemies/grunt.tres`（或你想改的敌人），右边会显示：
+## 波次与特殊攻击
 
-```
-Visual
-├── texture         ← 敌人贴图
-└── material        ← 渲染材质
+普通波次在 `data/waves/*.tres`，每个 `WaveData` 里有多个 `WaveSpawnElement`。
 
-Gameplay
-├── subtype         ← 敌人类型
-├── scene           ← 敌人场景
-├── base_size       ← 碰撞体积 (宽, 高)
-├── base_speed_factor← 基础速度倍率
-└── score_reward    ← 击杀得分
+`WaveSpawnElement.kind` 当前支持：
 
-特殊行为：冲刺型
-├── rush_delay      ← 冲刺前蓄力秒数
-└── rush_speed      ← 冲刺速度
+| kind | 用途 |
+|---|---|
+| `hazard` | 普通敌人，使用 `subtype` 指定敌人类型 |
+| `time_shard` | 时间碎片 |
+| `boost_gate` | 弹射门 |
+| `meteor` | 斜向陨石 |
+| `back_tracker` | 后方追踪弹 |
+| `laser_sweep` | 局部激光扫射 |
+| `mirror_enemy` | 镜像敌人 |
 
-特殊行为：追踪型
-├── track_vertical_speed    ← 追踪时垂直移动速度
-└── track_activation_threshold ← 开始追踪的距离阈值
+示例波次：`data/waves/wave_14_special_attacks.tres`。
 
-特殊行为：正弦型
-├── sine_frequency  ← 正弦频率（越大抖得越快）
-└── sine_amplitude  ← 正弦幅度（越大抖得越远）
+## 常见目标
 
-特殊行为：导弹型
-├── missile_track_duration  ← 追踪阶段秒数
-├── missile_lock_duration   ← 锁定阶段秒数
-└── missile_rush_speed      ← 冲刺速度
+| 目标 | 修改位置 |
+|---|---|
+| 游戏整体变难 | `spawn_config.tres` 的刷怪间隔/难度成长，或敌人的 `base_speed_factor` |
+| 过载更危险 | `damage_config.tres` 的 `overdrive_damage_interval` / `overdrive_damage_amount` |
+| 玩家更耐打 | `damage_config.tres` 的 `invulnerable_duration`、玩家生命相关资源 |
+| 擦弹给更多能量 | `graze_energy_config.tres` 的 `energy_gain_*` |
+| Time Snap 更频繁 | `time_snap_burst_config.tres` 的 `time_snap_cooldown` 或能量消耗比例 |
+| Boss 激光更宽 | `boss_balance_config.tres` 的 `laser_thickness` |
+| Fever 更容易进入 | `fever_config.tres` 的 `fever_enter_combo_stacks`，或使用/调整 `combo_frenzy.tres` |
+| 增加新波次 | 新建 `data/waves/*.tres`，复用现有 `WaveSpawnElement.kind` |
 
-爆炸型
-├── explosion_radius ← 爆炸半径
-└── explosion_score  ← 爆炸得分
-```
+## 不建议策划直接改的内容
 
-### 修改示例
+- `scripts/` 下的 GDScript。
+- `.tscn` 场景结构、节点名称、脚本引用。
+- `project.godot` 的 autoload、输入、渲染、主场景设置。
 
-**想让 "导弹兵" 追踪玩家更久？**
-1. 打开 `data/enemies/missile.tres`
-2. 把 `missile_track_duration` 从 `3.0` 改成 `5.0`
-3. 保存
-
-**想让 "爆炸兵" 爆炸范围更大？**
-1. 打开 `data/enemies/unstable.tres`
-2. 把 `explosion_radius` 从 `190.0` 改成 `250.0`
-3. 保存
-
-**想让敌人整体更快？**
-- 改每个敌人的 `base_speed_factor`：打开对应的 `.tres`，改这个值
-- 或者改全局的难度增长速度：打开 `data/config/spawn_config.tres`，改 `difficulty_speed_growth`
-
----
-
-## 六、常见调整场景
-
-| 想做的事情 | 改哪个文件 | 改哪个字段 |
-|-----------|-----------|-----------|
-| 让游戏整体变难 | `spawn_config.tres` | `difficulty_speed_growth` ↑ |
-| 让游戏整体变简单 | `run_balance_config.tres` | `base_score_per_second` ↓, `start_time_seconds` ↑ |
-| 让擦弹给更多能量 | `graze_energy_config.tres` | `energy_gain_normal` ↑, `energy_gain_fast` ↑ |
-| 让死亡墙推进更慢 | `death_wall_config.tres` | 三个 `advance_speed` 都 ↓ |
-| 让受伤无敌更短（更硬核） | `damage_config.tres` | `invulnerable_duration` ↓ |
-| 让 Boss 更容易 | `boss_balance_config.tres` | `bullet_speed` ↓, `bullet_damage` ↓ |
-| 让金币更值钱 | `coin_config.tres` | `coin_score_value` ↑ |
-| 让震动更强 | `fx_config.tres` | `screen_shake_amount` ↑ |
-| 让连击保持更久 | `run_balance_config.tres` | `combo_window_seconds` ↑ |
-| 让特定敌人变强 | `data/enemies/xxx.tres` | 改对应敌人的 `base_speed_factor` |
-
----
-
-## 七、重要规则
-
-1. **改完就保存**，Ctrl+S
-2. **改之前记下原来的值**，方便回调
-3. **一次只改一个值**，改完就进游戏看效果，不要一次改一堆
-4. **务必用 Godot 编辑器打开 .tres 文件**，不要用 Windows 记事本或 VS Code 直接编辑（会破坏文件格式）
-5. **不要改 `subtype` 字段**，改了会导致敌人行为错乱
-6. **如果有不确定的字段**，先问程序员
-7. **所有数值都是"改完即生效"**，不需要重新编译或导出
-
----
-
-## 八、紧急回退
-
-如果改错了不知道改了什么：
-
-1. 在 Godot 编辑器里，按 `Ctrl+Z` 撤销
-2. 或者用 Git 回退（问程序员）
-
----
-
-*最后更新：2026-03*
+最后更新：2026-05

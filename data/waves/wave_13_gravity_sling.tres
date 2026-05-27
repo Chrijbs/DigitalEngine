@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="WaveData" format=3]
+[gd_resource type="Resource" script_class="WaveData" format=3 uid="uid://cgxkgtf61hrh1"]
 
-[ext_resource type="Script" path="res://scripts/data/wave_data.gd" id="1_wave"]
-[ext_resource type="Script" path="res://scripts/data/wave_spawn_element.gd" id="2_spawn"]
+[ext_resource type="Script" uid="uid://cmebebaw85xo0" path="res://scripts/data/wave_data.gd" id="1_wave"]
+[ext_resource type="Script" uid="uid://dbmqcp7ca6308" path="res://scripts/data/wave_spawn_element.gd" id="2_spawn"]
 
 [sub_resource type="Resource" id="Resource_gravity"]
 script = ExtResource("2_spawn")
@@ -13,7 +13,6 @@ delay = 0.25
 [sub_resource type="Resource" id="Resource_top"]
 script = ExtResource("2_spawn")
 description = "波次阵型：引力黑洞主题，用于测试吸引、减速危险和高速弹弓路线。"
-slot = 0
 
 [sub_resource type="Resource" id="Resource_bottom"]
 script = ExtResource("2_spawn")

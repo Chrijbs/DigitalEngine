@@ -73,6 +73,8 @@ func configure(
 
 func reset() -> void:
 	boss_fight_active = false
+	if reward_manager:
+		reward_manager.boss_fight_active = false
 	if boss_controller:
 		boss_controller.stop_boss_fight()
 	evolution_pending = false
@@ -147,6 +149,7 @@ func _start_boss_fight() -> void:
 		boss_controller.start_boss_fight(evolution_stage)
 
 	if reward_manager:
+		reward_manager.boss_fight_active = true
 		reward_manager.fever_active = false
 	if time_controller:
 		time_controller.time_throttle = 0.0
@@ -165,6 +168,8 @@ func _start_boss_fight() -> void:
 
 func _on_loot_collected() -> void:
 	boss_fight_active = false
+	if reward_manager:
+		reward_manager.boss_fight_active = false
 	evolution_screen_active = true
 	evolution_choices = _roll_evolution_choices()
 	if EffectsManager:
@@ -219,7 +224,7 @@ func apply_evolution_choice(index: int, run_buff_manager, _skill_enemy_speed_mul
 	if collision_reward_resolver:
 		collision_reward_resolver.skill_difficulty_level = skill_difficulty_level
 	var step := run_balance.evolution_score_step if run_balance else 100000.0
-	next_evolution_score += step
+	next_evolution_score = maxf(next_evolution_score + step, (reward_manager.score if reward_manager else next_evolution_score) + step)
 	evolution_pending = false
 	evolution_screen_active = false
 	selected_equipment.append(choice_id)
@@ -244,6 +249,7 @@ func trigger_boss_fight() -> void:
 		boss_controller.start_boss_fight(evolution_stage)
 
 	if reward_manager:
+		reward_manager.boss_fight_active = true
 		reward_manager.fever_active = false
 	if time_controller:
 		time_controller.time_throttle = 0.0

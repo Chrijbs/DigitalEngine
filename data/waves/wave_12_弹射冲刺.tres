@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="WaveData" format=3]
+[gd_resource type="Resource" script_class="WaveData" format=3 uid="uid://cj4naya2fa0ho"]
 
-[ext_resource type="Script" path="res://scripts/data/wave_data.gd" id="1_s7761"]
-[ext_resource type="Script" path="res://scripts/data/wave_spawn_element.gd" id="2_387io"]
+[ext_resource type="Script" uid="uid://cmebebaw85xo0" path="res://scripts/data/wave_data.gd" id="1_s7761"]
+[ext_resource type="Script" uid="uid://dbmqcp7ca6308" path="res://scripts/data/wave_spawn_element.gd" id="2_387io"]
 
 [sub_resource type="Resource" id="Resource_ldf1h"]
 script = ExtResource("2_387io")

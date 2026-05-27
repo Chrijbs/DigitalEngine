@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RunBuffData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/run_buff_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "shard_recovery_optimization"
+display_name = "回收优化"
+description = "时间碎片可在 Fast/Normal 收集，但基础收益降为 1.0 秒，技能等级减免后最低 0.5 秒。"
+weight = 1.0
+max_stacks = 1
+shard_collect_any_mode = true
+shard_any_mode_bonus_seconds = 1.0

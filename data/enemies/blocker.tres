@@ -2,10 +2,12 @@
 
 [ext_resource type="PackedScene" uid="uid://e2a2b3c4d5e7" path="res://scenes/entities/blocker.tscn" id="1_gvo41"]
 [ext_resource type="Script" uid="uid://daqshxcntqa54" path="res://scripts/data/enemy_data.gd" id="2_nyd6h"]
+[ext_resource type="Texture2D" uid="uid://ieknamuqdk51" path="res://assets/kenney/space_shooter_raw/PNG/Enemies/enemyRed3.png" id="3_texture"]
 
 [resource]
 script = ExtResource("2_nyd6h")
 description = "封锁敌人：体型更大，用于压缩通道和制造换位压力。"
+texture = ExtResource("3_texture")
 subtype = "blocker"
 scene = ExtResource("1_gvo41")
 base_size = Vector2(90, 90)

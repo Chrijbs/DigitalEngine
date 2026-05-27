@@ -19,10 +19,6 @@ var invulnerable_time := 0.0:
 		if prev_inv != next_inv:
 			invulnerability_changed.emit(next_inv)
 
-func _process(delta: float) -> void:
-	if invulnerable_time > 0.0:
-		invulnerable_time -= delta
-
 func damage(amount: int) -> bool:
 	if invulnerable_time > 0.0 or lives <= 0:
 		return false

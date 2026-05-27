@@ -1,13 +1,15 @@
-[gd_resource type="Resource" script_class="EnemyData" format=3]
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://dkr2fganjj5l5"]
 
-[ext_resource type="PackedScene" path="res://scenes/entities/grunt.tscn" id="1_scene"]
-[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="2_data"]
+[ext_resource type="PackedScene" uid="uid://do57ogyiom723" path="res://scenes/entities/mirror_grunt.tscn" id="1_culc5"]
+[ext_resource type="Script" uid="uid://daqshxcntqa54" path="res://scripts/data/enemy_data.gd" id="2_data"]
+[ext_resource type="Texture2D" uid="uid://dmga1vx4xn8fw" path="res://assets/kenney/space_shooter_raw/PNG/Enemies/enemyBlue4.png" id="3_texture"]
 
 [resource]
 script = ExtResource("2_data")
 description = "镜像敌人：Y轴位置始终是玩家相对于屏幕中心的镜像反转，形成上下夹击效果。"
+texture = ExtResource("3_texture")
 subtype = "mirror_grunt"
-scene = ExtResource("1_scene")
+scene = ExtResource("1_culc5")
 base_size = Vector2(70, 42)
 base_speed_factor = 1.05
 score_reward = 180

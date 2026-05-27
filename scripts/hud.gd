@@ -265,6 +265,20 @@ func show_tutorial_ui() -> void:
 	_set_gameplay_hud_visible(false)
 	if tutorial_screen != null:
 		tutorial_screen.show()
+		# Restore tutorial screen elements if they were hidden by show_tutorial_hint
+		var bg := tutorial_screen.get_node_or_null("Background")
+		if bg != null:
+			bg.show()
+		for label_name in ["TitleLabel", "DescLabel", "ContentColumns"]:
+			var node := tutorial_screen.get_node_or_null("CenterContainer/VBoxContainer/" + label_name)
+			if node != null:
+				node.show()
+		var spacer := tutorial_screen.get_node_or_null("CenterContainer/VBoxContainer/Spacer")
+		if spacer != null:
+			spacer.show()
+		if tutorial_screen.prompt_label != null:
+			tutorial_screen.prompt_label.show()
+			tutorial_screen.prompt_label.text = "游戏已暂停\n\n按 ESC 键继续  |  按 空格键 跳过教程"
 
 func show_tutorial_hint(hint_text: String, _stage: int) -> void:
 	if tutorial_screen == null:
@@ -276,20 +290,22 @@ func show_tutorial_hint(hint_text: String, _stage: int) -> void:
 		module_tree_screen.hide()
 	if run_summary_screen != null:
 		run_summary_screen.hide()
-	if not tutorial_screen.visible:
-		tutorial_screen.show()
-		# Simplify the tutorial screen: hide background, show only prompt
-		var bg := tutorial_screen.get_node_or_null("Background")
-		if bg != null:
-			bg.hide()
-		for label_name in ["TitleLabel", "DescLabel", "ContentColumns"]:
-			var node := tutorial_screen.get_node_or_null("CenterContainer/VBoxContainer/" + label_name)
-			if node != null:
-				node.hide()
-		var spacer := tutorial_screen.get_node_or_null("CenterContainer/VBoxContainer/Spacer")
-		if spacer != null:
-			spacer.hide()
+	
+	tutorial_screen.show()
+	# Simplify the tutorial screen: always hide background, title, desc, and columns
+	var bg := tutorial_screen.get_node_or_null("Background")
+	if bg != null:
+		bg.hide()
+	for label_name in ["TitleLabel", "DescLabel", "ContentColumns"]:
+		var node := tutorial_screen.get_node_or_null("CenterContainer/VBoxContainer/" + label_name)
+		if node != null:
+			node.hide()
+	var spacer := tutorial_screen.get_node_or_null("CenterContainer/VBoxContainer/Spacer")
+	if spacer != null:
+		spacer.hide()
+	
 	if tutorial_screen.prompt_label != null:
+		tutorial_screen.prompt_label.show()
 		tutorial_screen.prompt_label.text = hint_text
 	active_overlay = ""  # Don't block other UI systems
 

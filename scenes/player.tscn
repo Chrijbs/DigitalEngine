@@ -8,8 +8,9 @@
 [ext_resource type="Script" uid="uid://42p1nrjct7lc" path="res://scripts/components/graze_component.gd" id="6_smehm"]
 [ext_resource type="Material" uid="uid://dyr0osd6ujsvs" path="res://scenes/effects/overdrive_spark_material.tres" id="7_smehm"]
 
-[node name="Player" type="Node2D" unique_id=741580622]
+[node name="Player" type="Node2D" unique_id=741580622 node_paths=PackedStringArray("overdrive_spark_particles")]
 script = ExtResource("1_hvmnv")
+overdrive_spark_particles = NodePath("OverdriveSparkParticles")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=538338317]
 rotation = 1.570796

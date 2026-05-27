@@ -10,6 +10,10 @@ const HAZARD := &"hazard"
 const TIME_SHARD := &"time_shard"
 const BOOST_GATE := &"boost_gate"
 const COIN := &"coin"
+const METEOR := &"meteor"
+const BACK_TRACKER := &"back_tracker"
+const LASER_SWEEP := &"laser_sweep"
+const MIRROR_ENEMY := &"mirror_enemy"
 
 # Entity scenes (exported for artist replaceability — catalog-driven)
 @export var enemy_catalog: EnemyCatalog = preload("res://data/enemy_catalog.tres")
@@ -23,6 +27,7 @@ const COIN := &"coin"
 @export var coin_config: CoinConfig
 @export var fever_config: FeverConfig
 @export var reward_manager: RewardManager
+@export var run_buff_manager: RunBuffManager
 
 var rng := RandomNumberGenerator.new()
 var formations: Array = []
@@ -225,6 +230,9 @@ func _spawn_formation_ship(ship_data: Dictionary, play_rect: Rect2) -> void:
 	if spawn_kind == TIME_SHARD or spawn_kind == BOOST_GATE:
 		_spawn_formation_pickup(ship_data, spawn_kind, play_rect)
 		return
+	if spawn_kind == METEOR or spawn_kind == BACK_TRACKER or spawn_kind == LASER_SWEEP or spawn_kind == MIRROR_ENEMY:
+		_spawn_special_attack(ship_data, spawn_kind, play_rect)
+		return
 
 	var subtype: String = String(ship_data.get("subtype", "grunt"))
 	var slot: int = int(ship_data["slot"])
@@ -280,6 +288,36 @@ func create_enemy(subtype: String, spawn_position: Vector2) -> Hazard:
 	entity.position = spawn_position
 	return entity
 
+func _spawn_special_attack(ship_data: Dictionary, spawn_kind: StringName, play_rect: Rect2) -> void:
+	var slot: int = int(ship_data.get("slot", 0))
+	var y := _slot_y(slot, play_rect)
+	var subtype := "grunt"
+	var spawn_pos := Vector2(play_rect.end.x + 48.0, y)
+
+	match spawn_kind:
+		METEOR:
+			subtype = "meteor"
+			spawn_pos = Vector2(play_rect.end.x + 80.0, play_rect.position.y - 70.0)
+		BACK_TRACKER:
+			subtype = "back_tracker"
+			spawn_pos = Vector2(play_rect.position.x - 70.0, y)
+		LASER_SWEEP:
+			subtype = "laser_sweep"
+			var from_top := rng.randf() < 0.5
+			spawn_pos = Vector2(play_rect.position.x + play_rect.size.x * 0.3, play_rect.position.y - 50.0 if from_top else play_rect.end.y + 50.0)
+		MIRROR_ENEMY:
+			subtype = "mirror_grunt"
+			spawn_pos = Vector2(play_rect.position.x - 70.0, y)
+
+	var entity := create_enemy(subtype, spawn_pos)
+	if entity == null:
+		return
+	if spawn_kind == LASER_SWEEP:
+		entity.size = Vector2(play_rect.size.x * 0.6, 44.0)
+	if spawn_kind == MIRROR_ENEMY:
+		entity.speed_factor = -rng.randf_range(0.6, 0.8)
+	entity_spawned.emit(entity)
+
 func _apply_enemy_data(entity: Hazard, enemy_data: EnemyData) -> void:
 	entity.subtype = enemy_data.subtype
 	entity.size = enemy_data.base_size
@@ -297,6 +335,15 @@ func _apply_enemy_data(entity: Hazard, enemy_data: EnemyData) -> void:
 		var shape_node = hb.get_node_or_null("CollisionShape2D") as CollisionShape2D
 		if shape_node and shape_node.shape is RectangleShape2D:
 			shape_node.shape.size = enemy_data.base_size
+
+func apply_runtime_enemy_modifiers(entity: Hazard) -> void:
+	if entity == null or run_buff_manager == null:
+		return
+	if entity.subtype == "rusher" or entity.subtype == "missile":
+		entity.speed_factor *= run_buff_manager.rusher_missile_speed_multiplier
+		entity._missile_rush_speed *= run_buff_manager.rusher_missile_speed_multiplier
+	if entity.subtype == "mirror_grunt" and entity.position.x < 960.0:
+		entity.speed_factor = -absf(entity.speed_factor)
 
 func _spawn_formation_pickup(spawn_data: Dictionary, spawn_kind: StringName, play_rect: Rect2) -> void:
 	if backlash_spawn_multiplier > 1.0:

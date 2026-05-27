@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RunBuffData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/run_buff_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "overdrive_mastery"
+display_name = "过载精通"
+description = "过载状态得分 x3.0，但过载扣血间隔缩短到 0.7 秒。"
+weight = 1.0
+max_stacks = 1
+mult_overdrive_score = 3.0
+mult_overdrive_damage_interval = 0.7

@@ -2,10 +2,12 @@
 
 [ext_resource type="PackedScene" uid="uid://bsiugw30jp7o3" path="res://scenes/entities/gravity_hole.tscn" id="1_8y6uo"]
 [ext_resource type="Script" uid="uid://daqshxcntqa54" path="res://scripts/data/enemy_data.gd" id="2_yqm7h"]
+[ext_resource type="Texture2D" uid="uid://dcmu5gj2w5whr" path="res://assets/kenney/space_shooter_raw/PNG/Enemies/enemyBlue3.png" id="3_texture"]
 
 [resource]
 script = ExtResource("2_yqm7h")
 description = "引力黑洞：对玩家施加吸引，减速时更危险，高速时可形成弹弓位移。"
+texture = ExtResource("3_texture")
 subtype = "gravity_hole"
 scene = ExtResource("1_8y6uo")
 base_size = Vector2(118, 118)

@@ -94,7 +94,6 @@ func save_to_slot() -> void:
 	config.set_value("progression", "equipped_module_ids", progression.equipped_module_ids)
 	config.set_value("progression", "owned_player_variant_ids", progression.owned_player_variant_ids)
 	config.set_value("progression", "unlocked_module_ids", progression.unlocked_module_ids)
-	config.set_value("progression", "unlocked_skill_node_ids", progression.unlocked_skill_node_ids)
 	config.set_value("progression", "tutorial_completed", progression.tutorial_completed)
 	config.save(SAVE_PATH)
 	_has_save = true
@@ -121,8 +120,6 @@ func _load_progression() -> void:
 		progression.owned_player_variant_ids = progression._to_packed_string_array(config.get_value("progression", "owned_player_variant_ids"))
 	if config.has_section_key("progression", "unlocked_module_ids"):
 		progression.unlocked_module_ids = progression._to_packed_string_array(config.get_value("progression", "unlocked_module_ids"))
-	if config.has_section_key("progression", "unlocked_skill_node_ids"):
-		progression.unlocked_skill_node_ids = progression._to_packed_string_array(config.get_value("progression", "unlocked_skill_node_ids"))
 	if config.has_section_key("progression", "tutorial_completed"):
 		progression.tutorial_completed = bool(config.get_value("progression", "tutorial_completed", false))
 	progression.save_state()

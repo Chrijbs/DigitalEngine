@@ -13,4 +13,3 @@ texture = ExtResource("2_mhea3")
 [node name="VisualRoot" type="Node2D" parent="." unique_id=199481407]
 
 [node name="Sprite2D" type="Sprite2D" parent="VisualRoot" unique_id=280160101]
-texture = ExtResource("2_mhea3")

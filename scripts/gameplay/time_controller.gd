@@ -25,6 +25,7 @@ var near_death_grace_timer := 0.0
 var rescue_slowmo_timer := 0.0
 
 var run_modifiers = null
+var run_buff_manager: RunBuffManager = null
 
 # Time Snap state
 signal time_snap_activated()
@@ -230,6 +231,8 @@ func get_score_multiplier() -> float:
 	var fast_score_multiplier := base_fast_score_multiplier
 	if run_modifiers != null and "fast_score_multiplier_add" in run_modifiers:
 		fast_score_multiplier += float(run_modifiers.fast_score_multiplier_add)
+	if run_buff_manager != null:
+		fast_score_multiplier += run_buff_manager.add_fast_score_multiplier
 		
 	var slow_score_multiplier := base_slow_score_multiplier
 	

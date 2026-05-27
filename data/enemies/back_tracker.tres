@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://b87qm7nq2u43o"]
+
+[ext_resource type="PackedScene" uid="uid://cmy1vwerrnyd4" path="res://scenes/entities/missile.tscn" id="1_scene"]
+[ext_resource type="Script" uid="uid://daqshxcntqa54" path="res://scripts/data/enemy_data.gd" id="2_data"]
+[ext_resource type="Texture2D" uid="uid://bq3uuw1w4po4c" path="res://assets/kenney/space_shooter_raw/PNG/Enemies/enemyGreen1.png" id="3_texture"]
+
+[resource]
+script = ExtResource("2_data")
+description = "后方追踪弹：从左侧生成，追踪玩家，5 秒后自毁。"
+texture = ExtResource("3_texture")
+subtype = "back_tracker"
+scene = ExtResource("1_scene")
+base_size = Vector2(62, 34)
+base_speed_factor = 0.9
+score_reward = 180
+track_vertical_speed = 220.0

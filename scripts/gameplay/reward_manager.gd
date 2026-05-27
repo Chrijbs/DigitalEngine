@@ -15,6 +15,7 @@ signal time_backlash_ended()
 @export var fever_config: FeverConfig
 @export var graze_energy_config: GrazeEnergyConfig
 @export var run_buff_manager: RunBuffManager
+@export var time_controller: TimeController
 @export var time_backlash_duration: float = 5.0
 @export var time_backlash_spawn_rate_multiplier: float = 3.0
 
@@ -46,6 +47,7 @@ var fever_active := false:
 			fever_active = value
 			fever_state_changed.emit(fever_active)
 			if fever_active:
+				fever_elapsed = 0.0
 				fever_started.emit()
 			else:
 				fever_ended.emit()
@@ -54,6 +56,7 @@ var fever_elapsed := 0.0
 var time_backlash_active := false
 var time_backlash_timer := 0.0
 var run_modifiers: RunModifiers = null
+var boss_fight_active := false
 
 func reset() -> void:
 	score = 0.0
@@ -64,6 +67,7 @@ func reset() -> void:
 	fever_elapsed = 0.0
 	time_backlash_active = false
 	time_backlash_timer = 0.0
+	boss_fight_active = false
 
 func update(delta: float, active_mode: int) -> void:
 	_update_time_backlash(delta)
@@ -90,12 +94,14 @@ func update(delta: float, active_mode: int) -> void:
 	var fever_enter_stacks := 12
 	if fever_config != null:
 		fever_enter_stacks = fever_config.fever_enter_combo_stacks
+	if run_buff_manager != null and run_buff_manager.fever_enter_combo_override > 0:
+		fever_enter_stacks = run_buff_manager.fever_enter_combo_override
 
 	if fever_active:
 		fever_elapsed += delta
 		if fever_elapsed >= _get_fever_min_duration() and combo_stacks <= _get_fever_exit_combo_stacks():
 			fever_active = false
-	elif combo_stacks >= fever_enter_stacks:
+	elif combo_stacks >= fever_enter_stacks and not boss_fight_active:
 		fever_active = true
 
 func add_combo(amount: int) -> void:
@@ -184,10 +190,14 @@ func get_total_score_multiplier(time_throttle: float) -> float:
 		else:
 			fever_multiplier = 1.25
 	var buff_mult := run_buff_manager.mult_score if run_buff_manager != null else 1.0
+	if run_buff_manager != null and time_controller != null and time_controller.player != null:
+		if time_controller.fast_overdrive_time > time_controller.player.fast_overdrive_grace:
+			buff_mult *= run_buff_manager.mult_overdrive_score
 	return get_score_multiplier(time_throttle) * get_combo_multiplier() * fever_multiplier * buff_mult
 
 func get_coin_value_multiplier() -> float:
 	var progression_multiplier := run_modifiers.coin_value_multiplier if run_modifiers != null else 1.0
+	var run_buff_multiplier := run_buff_manager.mult_coin_value if run_buff_manager != null else 1.0
 		
 	var fever_bonus := run_modifiers.fever_coin_multiplier_add if run_modifiers != null else 0.0
 		
@@ -196,21 +206,35 @@ func get_coin_value_multiplier() -> float:
 		fever_base = fever_config.fever_coin_multiplier
 		
 	var active_fever_multiplier := fever_base + fever_bonus if fever_active else 1.0
-	return progression_multiplier * active_fever_multiplier
+	return progression_multiplier * run_buff_multiplier * active_fever_multiplier
 
 func _get_fever_min_duration() -> float:
 	var base := 3.0
 	if fever_config != null:
 		base = fever_config.fever_min_duration
 	var bonus := run_modifiers.fever_min_duration_add if run_modifiers != null else 0.0
-	return maxf(0.0, base + bonus)
+	var duration := base + bonus
+	if run_buff_manager != null:
+		duration += run_buff_manager.add_fever_duration
+		if run_buff_manager.fever_min_duration_override >= 0.0:
+			duration = run_buff_manager.fever_min_duration_override
+	return maxf(0.0, duration)
 
 func _get_fever_exit_combo_stacks() -> int:
 	var base := 10
 	if fever_config != null:
 		base = fever_config.fever_exit_combo_stacks
 	var tolerance := run_modifiers.fever_exit_combo_tolerance_add if run_modifiers != null else 0
-	return maxi(0, base - tolerance)
+	var exit_stacks := maxi(0, base - tolerance)
+	
+	# Hysteresis buffer: exit stacks must be strictly less than enter stacks
+	var enter_stacks := 12
+	if fever_config != null:
+		enter_stacks = fever_config.fever_enter_combo_stacks
+	if run_buff_manager != null and run_buff_manager.fever_enter_combo_override > 0:
+		enter_stacks = run_buff_manager.fever_enter_combo_override
+		
+	return mini(exit_stacks, enter_stacks - 2)
 
 func trigger_time_backlash() -> void:
 	if not fever_active:

@@ -1,14 +1,16 @@
-[gd_resource type="Resource" script_class="EnemyData" format=3]
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://c0who8txj2ics"]
 
-[ext_resource type="PackedScene" path="res://scenes/entities/anchor.tscn" id="1_qyf1q"]
-[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="2_7rd8j"]
+[ext_resource type="PackedScene" uid="uid://e4a2b3c4d5fa" path="res://scenes/entities/anchor.tscn" id="1_qyf1q"]
+[ext_resource type="Script" uid="uid://daqshxcntqa54" path="res://scripts/data/enemy_data.gd" id="2_7rd8j"]
+[ext_resource type="Texture2D" uid="uid://b2t7igw2sa7mt" path="res://assets/kenney/space_shooter_raw/PNG/Enemies/enemyRed4.png" id="3_texture"]
 
 [resource]
 script = ExtResource("2_7rd8j")
 description = "锚定敌人：抗时间控制的特殊威胁，用于打破无脑减速策略。"
+texture = ExtResource("3_texture")
 subtype = "anchor"
 scene = ExtResource("1_qyf1q")
 base_size = Vector2(60, 60)
-base_speed_factor = 0.0
+base_speed_factor = 0.85
 score_reward = 250
 time_locked = true

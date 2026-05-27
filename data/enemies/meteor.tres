@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://dgq2ddq5otkev"]
+
+[ext_resource type="PackedScene" uid="uid://e1a2b3c4d5e6" path="res://scenes/entities/grunt.tscn" id="1_scene"]
+[ext_resource type="Script" uid="uid://daqshxcntqa54" path="res://scripts/data/enemy_data.gd" id="2_data"]
+[ext_resource type="Texture2D" uid="uid://b2gx3er7jjy23" path="res://assets/kenney/space_shooter_raw/PNG/Enemies/enemyBlue5.png" id="3_texture"]
+
+[resource]
+script = ExtResource("2_data")
+description = "斜向陨石：从右上角 45 度斜下进入。"
+texture = ExtResource("3_texture")
+subtype = "meteor"
+scene = ExtResource("1_scene")
+base_size = Vector2(84, 52)
+base_speed_factor = 1.15
+score_reward = 160

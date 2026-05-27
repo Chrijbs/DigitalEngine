@@ -12,6 +12,7 @@ signal hazard_hit_penalty
 @export var time_controller: TimeController
 @export var fx_controller: FXController
 @export var interaction_manager: Node
+@export var run_buff_manager: RunBuffManager
 
 @export var run_balance: RunBalanceConfig
 @export var coin_config: CoinConfig
@@ -30,9 +31,8 @@ var skill_difficulty_level := 0
 var boss_controller = null
 var time_burst_cooldown := 0.0
 var time_burst_cooldown_remaining := 0.0
-var _overdrive_damage_accumulator := 0.0
-var _overdrive_grace_timer := 0.0
-var _warning_spark_timer := 0.0
+var _last_overdrive_damage_step := 0
+var _rusher_missile_damage_credit := 0.0
 
 var rng := RandomNumberGenerator.new()
 
@@ -45,6 +45,8 @@ func _ready() -> void:
 func reset() -> void:
 	time_burst_cooldown_remaining = 0.0
 	time_burst_cooldown_changed.emit(0.0, time_burst_cooldown)
+	_last_overdrive_damage_step = 0
+	_rusher_missile_damage_credit = 0.0
 
 func on_player_hit_received(hitbox: HitboxComponent) -> void:
 	var entity = hitbox.owner_entity
@@ -74,7 +76,7 @@ func on_collectible_collected(entity: Node2D) -> void:
 		return
 	if entity is TimeShard:
 		var is_slow_mode := time_controller.get_speed_mode() == 0 if time_controller != null else false
-		var can_absorb := is_slow_mode
+		var can_absorb := is_slow_mode or (run_buff_manager != null and run_buff_manager.shard_collect_any_mode)
 		if not can_absorb and not entity.ultimate_shard:
 			if not entity.locked_hint:
 				entity.locked_hint = true
@@ -143,14 +145,15 @@ func trigger_time_burst(_current_energy: float, play_rect: Rect2) -> float:
 
 	var entities = entity_container.get_children() if entity_container != null else []
 	for entity in entities:
-		var pos: Vector2 = entity.position
-		if pos.x > play_rect.position.x - 50.0:
+		var global_pos: Vector2 = entity.global_position
+		var local_pos: Vector2 = entity_container.to_local(global_pos)
+		if global_pos.x > play_rect.position.x - 50.0:
 			if entity is Hazard:
 				entity.queue_free()
 				if spawn_director != null:
-					spawn_director.spawn_time_shard_at(pos, 0.15, true, true)
+					spawn_director.spawn_time_shard_at(local_pos, 0.15, true, true)
 				if fx_controller != null:
-					fx_controller.spawn_burst_shatter(pos)
+					fx_controller.spawn_burst_shatter(global_pos)
 			elif entity is TimeShard and not entity.hit:
 				entity.magnetized = true
 				entity.ultimate_shard = true
@@ -172,7 +175,15 @@ func _hit_hazard(_hitbox: HitboxComponent = null) -> void:
 	if player != null and player.health_component != null:
 		var health := player.health_component
 		var lives_decrement := damage_config.lives_decrement_per_hit if damage_config != null else 1
-		health.lives -= lives_decrement
+		if damage_config != null:
+			health.default_invulnerability_duration = damage_config.invulnerable_duration
+		var source_entity = _hitbox.owner_entity if _hitbox != null else null
+		if _should_ignore_reduced_collision_damage(source_entity):
+			if fx_controller != null:
+				fx_controller.add_floaty_text("减伤", player.position, Color(0.45, 0.9, 1.0))
+			return
+		if not health.damage(lives_decrement):
+			return
 		
 		# Time Backlash: hit during Fever triggers backlash
 		if reward_manager != null and reward_manager.fever_active:
@@ -197,7 +208,6 @@ func _hit_hazard(_hitbox: HitboxComponent = null) -> void:
 			fx_controller.play_hit_sound()
 
 		if health.lives <= 0:
-			health.lives = 0
 			if time_controller != null:
 				time_controller.near_death_grace_timer = damage_config.near_death_grace_duration if damage_config != null else 3.0
 			if fx_controller != null:
@@ -210,10 +220,26 @@ func _hit_hazard(_hitbox: HitboxComponent = null) -> void:
 			hazard_hit_penalty.emit()
 			if time_controller != null:
 				energy_changed.emit(-time_controller.energy)
-			health.invulnerable_time = damage_config.invulnerable_duration if damage_config != null else 0.9
 			if fx_controller != null:
 				fx_controller.trigger_hit_flash(0.25)
 				fx_controller.pulse(0.48, 28.0)
+
+func _should_ignore_reduced_collision_damage(source_entity) -> bool:
+	if run_buff_manager == null or source_entity == null:
+		return false
+	if not ("subtype" in source_entity):
+		return false
+	var subtype := String(source_entity.subtype)
+	if subtype != "rusher" and subtype != "missile":
+		return false
+	var multiplier := clampf(run_buff_manager.rusher_missile_damage_multiplier, 0.0, 1.0)
+	if multiplier >= 1.0:
+		return false
+	_rusher_missile_damage_credit += 1.0 - multiplier
+	if _rusher_missile_damage_credit >= 1.0:
+		_rusher_missile_damage_credit -= 1.0
+		return true
+	return false
 
 func _collect_entity(entity: Node2D) -> void:
 	var coin_text_color := Color(1.0, 0.86, 0.24)
@@ -225,6 +251,8 @@ func _collect_entity(entity: Node2D) -> void:
 
 	if entity is TimeShard:
 		var shard_bonus := _get_time_shard_bonus_seconds(skill_difficulty_level)
+		if run_buff_manager != null and run_buff_manager.shard_any_mode_bonus_seconds >= 0.0:
+			shard_bonus = _get_time_shard_bonus_seconds(skill_difficulty_level, run_buff_manager.shard_any_mode_bonus_seconds)
 		
 		if time_controller != null:
 			time_controller.time_left = minf(time_controller.time_left + shard_bonus, max_time_seconds)
@@ -268,6 +296,77 @@ func _collect_entity(entity: Node2D) -> void:
 			fx_controller.add_floaty_text("+%d" % collected_value, entity.position, coin_text_color)
 			fx_controller.spawn_collect(entity.position)
 
+func trigger_laser_graze(at_position: Vector2) -> void:
+	if EffectsManager != null:
+		EffectsManager.hit_stop(0.2, 0.3)
+
+	if boss_controller != null and boss_controller.active and boss_controller.boss != null:
+		boss_controller.boss.apply_graze_damage_heart(graze_energy_config.graze_boss_damage if graze_energy_config != null else 0.25)
+
+	if time_controller != null and time_controller.near_death_grace_timer > 0.0:
+		time_controller.near_death_grace_timer = 0.0
+		if player != null and player.health_component != null:
+			player.health_component.lives = 1
+		if fx_controller != null:
+			fx_controller.add_floaty_text("极限生还!", player.position if player != null else Vector2.ZERO, Color(0.2, 1.0, 0.4))
+			fx_controller.trigger_rescue_flash(damage_config.rescue_flash_duration if damage_config != null else 0.45)
+		if time_controller != null:
+			time_controller.rescue_slowmo_timer = damage_config.rescue_slowmo_duration if damage_config != null else 0.6
+
+	var active_mode := time_controller.get_speed_mode() if time_controller != null else 1
+	var is_slow := active_mode == 0
+	var base_gain := 0.0
+	if graze_energy_config != null:
+		match active_mode:
+			0: # SpeedMode.SLOW
+				base_gain = graze_energy_config.energy_gain_slow
+			1: # SpeedMode.NORMAL
+				base_gain = graze_energy_config.energy_gain_normal
+			2: # SpeedMode.FAST
+				base_gain = graze_energy_config.energy_gain_fast
+	else:
+		match active_mode:
+			0: # SpeedMode.SLOW
+				base_gain = 8.0
+			1: # SpeedMode.NORMAL
+				base_gain = 16.0
+			2: # SpeedMode.FAST
+				base_gain = 24.0
+
+	var graze_gain_scale := 1.0
+	if reward_manager != null and reward_manager.run_modifiers != null:
+		graze_gain_scale = reward_manager.run_modifiers.graze_gain_multiplier
+	if run_buff_manager != null:
+		graze_gain_scale *= run_buff_manager.mult_graze_gain
+	if is_slow and run_buff_manager != null:
+		graze_gain_scale *= run_buff_manager.mult_slow_graze_gain
+
+	var gain := base_gain * graze_gain_scale
+	if gain > 0.0:
+		energy_changed.emit(gain)
+
+	if reward_manager != null:
+		reward_manager.register_graze(is_slow, active_mode == 2)
+
+	if active_mode == 2: # SpeedMode.FAST
+		if spawn_director != null:
+			var coin_val_mult := reward_manager.get_coin_value_multiplier() if reward_manager != null else 1.0
+			var magnet_delay := coin_config.coin_burst_magnet_delay if coin_config != null else 0.42
+			spawn_director.spawn_coin_burst_deferred(at_position, _get_fast_graze_coin_amount(), coin_val_mult, 1.15, magnet_delay)
+		if fx_controller != null:
+			fx_controller.pulse(0.12, 4.5)
+
+	var text := "充电 +%d" % int(gain) if gain > 0.0 else "擦边得分"
+	if fx_controller != null:
+		fx_controller.add_floaty_text(text, at_position, Color(0.2, 1.0, 0.4) if is_slow else Color(1.0, 0.78, 0.25))
+
+	if EffectsManager != null:
+		EffectsManager.shake(0.12, 4.0)
+
+	if fx_controller != null:
+		fx_controller.spawn_graze(at_position, is_slow)
+		fx_controller.play_collect_sound(1.8 if is_slow else 1.5)
+
 func _trigger_graze(entity: Node2D, at_position: Vector2) -> void:
 	var interaction_context = _run_interaction(entity, at_position, true, false)
 
@@ -310,6 +409,10 @@ func _trigger_graze(entity: Node2D, at_position: Vector2) -> void:
 	var graze_gain_scale := 1.0
 	if reward_manager != null and reward_manager.run_modifiers != null:
 		graze_gain_scale = reward_manager.run_modifiers.graze_gain_multiplier
+	if run_buff_manager != null:
+		graze_gain_scale *= run_buff_manager.mult_graze_gain
+	if is_slow and run_buff_manager != null:
+		graze_gain_scale *= run_buff_manager.mult_slow_graze_gain
 
 	var gain := base_gain * graze_gain_scale
 	if gain > 0.0:
@@ -397,6 +500,9 @@ func _trigger_unstable_explosion(center: Vector2) -> void:
 		if entity is Hazard and not entity.hit:
 			var pos: Vector2 = entity.position
 			if pos.distance_to(center) <= radius:
+				entity.hit = true
+				if entity.subtype == "unstable":
+					call_deferred("_trigger_unstable_explosion", pos)
 				entity.queue_free()
 				if spawn_director != null:
 					spawn_director.spawn_time_shard_at_deferred(pos, 0.18, true, false)
@@ -406,7 +512,7 @@ func _trigger_unstable_explosion(center: Vector2) -> void:
 				if fx_controller != null:
 					fx_controller.spawn_explosion(pos, Color(1.0, 0.45, 0.9), 12)
 
-func _get_time_shard_bonus_seconds(skill_level: int) -> float:
+func _get_time_shard_bonus_seconds(skill_level: int, base_override := -1.0) -> float:
 	var bonus_sec := 2.0
 	var reduction := 0.5
 	var min_bonus := 0.5
@@ -414,6 +520,8 @@ func _get_time_shard_bonus_seconds(skill_level: int) -> float:
 		bonus_sec = run_balance.time_shard_bonus_seconds
 		reduction = run_balance.time_shard_bonus_reduction_per_skill
 		min_bonus = run_balance.time_shard_min_bonus_seconds
+	if base_override >= 0.0:
+		bonus_sec = base_override
 	var reduced_bonus := bonus_sec - float(skill_level) * reduction
 	return maxf(min_bonus, reduced_bonus)
 
@@ -433,33 +541,26 @@ func _process(delta: float) -> void:
 		time_burst_cooldown_remaining = maxf(0.0, time_burst_cooldown_remaining - delta)
 		time_burst_cooldown_changed.emit(time_burst_cooldown_remaining, time_burst_cooldown)
 
-	# Overdrive damage: grace period before first tick, then deal damage at regular intervals
+	# Overdrive damage triggers when fast_overdrive_time crosses interval boundaries.
 	if time_controller != null and not god_mode:
 		var overdrive_time := time_controller.fast_overdrive_time
 		var in_fast := time_controller.get_speed_mode() == 2
 		var interval := damage_config.overdrive_damage_interval if damage_config != null else 1.0
 		var amount := damage_config.overdrive_damage_amount if damage_config != null else 1
-		var grace := damage_config.overdrive_grace_duration if damage_config != null else 4.0
+		if run_buff_manager != null:
+			interval *= run_buff_manager.mult_overdrive_damage_interval
+		interval = maxf(0.05, interval)
 
 		if overdrive_time > 0.0 and in_fast:
-			if _overdrive_grace_timer < grace:
-				_overdrive_grace_timer += delta
-				_overdrive_damage_accumulator = 0.0
-				# Warning sparks: last 1s of grace, brief orange sparks at player
-				if _overdrive_grace_timer >= grace - 1.0:
-					_warning_spark_timer -= delta
-					if _warning_spark_timer <= 0.0 and fx_controller != null and player != null:
-						_warning_spark_timer = 0.12
-						fx_controller.spawn_explosion(player.position + Vector2(randf_range(-18.0, 18.0), randf_range(-14.0, 14.0)), Color(1.0, 0.35, 0.1), 2, 1.5)
-			else:
-				_overdrive_damage_accumulator += delta
-				while _overdrive_damage_accumulator >= interval:
-					_overdrive_damage_accumulator -= interval
+			var current_step := int(floor(overdrive_time / interval))
+			if current_step > _last_overdrive_damage_step:
+				for _i in range(current_step - _last_overdrive_damage_step):
 					_apply_overdrive_damage(amount)
+					if player == null or player.health_component == null or player.health_component.lives <= 0:
+						break
+				_last_overdrive_damage_step = current_step
 		else:
-			_overdrive_damage_accumulator = 0.0
-			_overdrive_grace_timer = 0.0
-			_warning_spark_timer = 0.0
+			_last_overdrive_damage_step = int(floor(overdrive_time / interval)) if overdrive_time > 0.0 else 0
 
 
 func _apply_overdrive_damage(amount: int) -> void:
@@ -469,21 +570,20 @@ func _apply_overdrive_damage(amount: int) -> void:
 		return
 
 	var health := player.health_component
-	health.lives -= amount
+	if damage_config != null:
+		health.default_invulnerability_duration = damage_config.invulnerable_duration
+	if not health.damage(amount):
+		return
 
-	# Overdrive damage feedback (lighter than collision hit)
 	player.flash(0.15)
 	if fx_controller != null:
 		fx_controller.spawn_explosion(player.position, Color(1.0, 0.35, 0.1), 5)
 
 	if health.lives <= 0:
-		health.lives = 0
 		if time_controller != null:
 			time_controller.near_death_grace_timer = damage_config.near_death_grace_duration if damage_config != null else 3.0
 		if fx_controller != null:
 			fx_controller.add_floaty_text("过载崩溃!", player.position, Color(1.0, 0.2, 0.2))
 			fx_controller.pulse(0.4, 20.0)
-	else:
-		health.invulnerable_time = damage_config.invulnerable_duration if damage_config != null else 0.9
-		if fx_controller != null:
-			fx_controller.pulse(0.15, 6.0)
+	elif fx_controller != null:
+		fx_controller.pulse(0.15, 6.0)

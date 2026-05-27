@@ -1,26 +1,7 @@
-[gd_resource type="Resource" script_class="CoinConfig" format=3]
+[gd_resource type="Resource" script_class="CoinConfig" format=3 uid="uid://thpifjeiqnhf"]
 
-[ext_resource type="Script" path="res://scripts/data/coin_config.gd" id="1_coin"]
+[ext_resource type="Script" uid="uid://dlrpxfr2r070p" path="res://scripts/data/coin_config.gd" id="1_coin"]
 
 [resource]
 script = ExtResource("1_coin")
 description = "金币系统配置：调整金币价值、吸附范围、擦边爆金币、金币阵型生成频率和拾取音效音高。"
-coin_base_value = 1
-coin_score_value = 35.0
-coin_magnet_range = 160.0
-coin_magnet_speed_multiplier = 1.0
-coin_burst_speed_range = Vector2(260.0, 620.0)
-coin_burst_magnet_delay = 0.42
-fast_graze_coin_min = 4
-fast_graze_coin_max = 7
-max_combo_coin_bonus = 7
-unstable_kill_coin_amount = 1
-coin_pattern_spawn_min = 4.6
-coin_pattern_spawn_max = 7.2
-coin_pattern_amount = 9
-coin_pattern_min_time = 3.0
-coin_pattern_spacing = Vector2(46.0, 42.0)
-coin_collect_pitch_base = 1.0
-coin_collect_pitch_step = 0.06
-coin_collect_pitch_max = 1.75
-coin_text_color = Color(1.0, 0.86, 0.24, 1.0)

@@ -16,6 +16,10 @@ const TutorialControllerClass := preload("res://scripts/gameplay/tutorial_contro
 @export var death_wall_config: DeathWallConfig
 @export var spawn_config: SpawnConfig
 @export var graze_energy_config: GrazeEnergyConfig
+@export var damage_config: DamageConfig
+@export var boost_catapult_config: BoostCatapultConfig
+@export var time_snap_burst_config: TimeSnapBurstConfig
+@export var fx_config: FXConfig
 
 # Backing variables initialized in _ready from configs
 var start_time_seconds: float:
@@ -434,14 +438,19 @@ func _ready() -> void:
 	if reward_manager != null:
 		reward_manager.fever_started.connect(_on_fever_started)
 		reward_manager.fever_ended.connect(_on_fever_ended)
+		reward_manager.run_buff_manager = run_buff_manager
+		reward_manager.time_controller = time_controller
 
 	if spawn_director != null:
 		spawn_director.entity_spawned.connect(_on_entity_spawned)
 		spawn_director.pattern_announced.connect(_on_pattern_announced)
 		spawn_director.particle_spawned.connect(_on_particle_spawned)
+		spawn_director.run_buff_manager = run_buff_manager
 
 	if time_controller != null:
 		time_controller.player = player
+		time_controller.time_snap_burst_config = time_snap_burst_config
+		time_controller.run_buff_manager = run_buff_manager
 		time_controller.time_snap_energy_consumed.connect(func(amount: float): energy = maxf(0.0, energy - amount))
 	if death_wall_controller != null:
 		death_wall_controller.damage_dealt.connect(func(amt): time_left -= amt)
@@ -453,6 +462,7 @@ func _ready() -> void:
 		fx_controller.hit_sound = hit_sound
 		fx_controller.hud = hud
 		fx_controller.shake_target = self
+		fx_controller.fx_config = fx_config
 
 	if interaction_manager != null:
 		interaction_manager.player = player
@@ -474,8 +484,13 @@ func _ready() -> void:
 		collision_reward_resolver.reward_manager = reward_manager
 		collision_reward_resolver.time_controller = time_controller
 		collision_reward_resolver.fx_controller = fx_controller
+		collision_reward_resolver.damage_config = damage_config
+		collision_reward_resolver.graze_energy_config = graze_energy_config
+		collision_reward_resolver.boost_catapult_config = boost_catapult_config
+		collision_reward_resolver.time_snap_burst_config = time_snap_burst_config
+		collision_reward_resolver.run_buff_manager = run_buff_manager
 		collision_reward_resolver.skill_difficulty_level = skill_difficulty_level
-		collision_reward_resolver.energy_changed.connect(func(gain): energy = minf(max_energy, energy + gain))
+		collision_reward_resolver.energy_changed.connect(func(gain): energy = clampf(energy + gain, 0.0, max_energy))
 		collision_reward_resolver.hazard_hit_penalty.connect(func(): skill_difficulty_level = 0)
 		collision_reward_resolver.interaction_manager = interaction_manager
 
@@ -644,6 +659,8 @@ func _on_entity_spawned(entity: Node2D) -> void:
 		push_error("Main: SpawnDirector emitted a null entity. Check enemy data and scene references.")
 		return
 	entity_container.add_child(entity)
+	if spawn_director != null and entity is Hazard:
+		spawn_director.apply_runtime_enemy_modifiers(entity as Hazard)
 	if entity.has_signal("collected"):
 		entity.collected.connect(func(): _on_collectible_collected(entity))
 
@@ -774,10 +791,6 @@ func _process(delta: float) -> void:
 		var flow_refund := minf(0.55, float(combo_stacks) * fast_combo_time_refund_per_stack) # TODO: move 0.55 cap to config
 		time_left = minf(time_left + gameplay_delta * flow_refund, max_time_seconds)
 	score += gameplay_delta * base_score_per_second * score_multiplier * world_scale
-	if not fever_active and fast_overdrive_time > fast_overdrive_grace:
-		var overdrive_pressure := minf(2.0, fast_overdrive_time - fast_overdrive_grace)
-		time_left -= fast_overdrive_damage_per_second * overdrive_pressure * gameplay_delta
-
 	_update_player(gameplay_delta)
 	if reward_manager != null:
 		reward_manager.update(gameplay_delta, active_mode)
@@ -1337,7 +1350,9 @@ func _update_ui() -> void:
 		else:
 			hud.show_preparation_ui()
 	elif tutorial_active:
-		if tutorial_controller != null:
+		if paused:
+			hud.show_tutorial_ui()
+		elif tutorial_controller != null:
 			hud.show_tutorial_hint(tutorial_controller.get_hint(), tutorial_controller.current_stage)
 	elif evolution_screen_active:
 		hud.show_evolution_ui(evolution_choices)

@@ -18,6 +18,16 @@ var mult_coin_value := 1.0
 var mult_slow_penalty := 1.0
 var add_fever_duration := 0.0
 var mult_score := 1.0
+var mult_overdrive_score := 1.0
+var mult_overdrive_damage_interval := 1.0
+var mult_slow_graze_gain := 1.0
+var add_fast_score_multiplier := 0.0
+var fever_enter_combo_override := 0
+var fever_min_duration_override := -1.0
+var shard_collect_any_mode := false
+var shard_any_mode_bonus_seconds := -1.0
+var rusher_missile_damage_multiplier := 1.0
+var rusher_missile_speed_multiplier := 1.0
 
 
 func reset_run() -> void:
@@ -68,6 +78,16 @@ func _recalc_stats() -> void:
 	mult_slow_penalty = 1.0
 	add_fever_duration = 0.0
 	mult_score = 1.0
+	mult_overdrive_score = 1.0
+	mult_overdrive_damage_interval = 1.0
+	mult_slow_graze_gain = 1.0
+	add_fast_score_multiplier = 0.0
+	fever_enter_combo_override = 0
+	fever_min_duration_override = -1.0
+	shard_collect_any_mode = false
+	shard_any_mode_bonus_seconds = -1.0
+	rusher_missile_damage_multiplier = 1.0
+	rusher_missile_speed_multiplier = 1.0
 
 	for buff in _active_buffs:
 		mult_speed *= buff.mult_speed
@@ -78,3 +98,16 @@ func _recalc_stats() -> void:
 		mult_slow_penalty *= buff.mult_slow_penalty
 		add_fever_duration += buff.add_fever_duration
 		mult_score *= buff.mult_score
+		mult_overdrive_score *= buff.mult_overdrive_score
+		mult_overdrive_damage_interval *= buff.mult_overdrive_damage_interval
+		mult_slow_graze_gain *= buff.mult_slow_graze_gain
+		add_fast_score_multiplier += buff.add_fast_score_multiplier
+		if buff.fever_enter_combo_override > 0:
+			fever_enter_combo_override = buff.fever_enter_combo_override if fever_enter_combo_override <= 0 else mini(fever_enter_combo_override, buff.fever_enter_combo_override)
+		if buff.fever_min_duration_override >= 0.0:
+			fever_min_duration_override = buff.fever_min_duration_override if fever_min_duration_override < 0.0 else minf(fever_min_duration_override, buff.fever_min_duration_override)
+		shard_collect_any_mode = shard_collect_any_mode or buff.shard_collect_any_mode
+		if buff.shard_any_mode_bonus_seconds >= 0.0:
+			shard_any_mode_bonus_seconds = buff.shard_any_mode_bonus_seconds if shard_any_mode_bonus_seconds < 0.0 else minf(shard_any_mode_bonus_seconds, buff.shard_any_mode_bonus_seconds)
+		rusher_missile_damage_multiplier *= buff.rusher_missile_damage_multiplier
+		rusher_missile_speed_multiplier *= buff.rusher_missile_speed_multiplier

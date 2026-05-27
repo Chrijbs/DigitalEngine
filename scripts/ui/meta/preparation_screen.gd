@@ -13,7 +13,6 @@ signal module_tree_requested
 @onready var module_list: VBoxContainer = $Panel/Margin/Root/Body/ModulePanel/Margin/ModuleList
 @onready var module_heading: PulseLabel = $Panel/Margin/Root/Body/ModulePanel/Margin/ModuleList/ModuleHeading
 @onready var start_button: StyledButton = $Panel/Margin/Root/Footer/StartButton
-@onready var extra_panel: PanelContainer = $Panel/Margin/Root/Body/SkillPanel
 
 var _module_tree_button: StyledButton
 
@@ -21,8 +20,6 @@ func _ready() -> void:
 	_apply_static_text()
 	if has_node("Dim"):
 		$Dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if extra_panel != null:
-		extra_panel.hide()
 	start_button.pressed.connect(_on_start_pressed)
 
 	var progression = _progression()

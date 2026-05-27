@@ -1,15 +1,15 @@
-[gd_resource type="Resource" script_class="EnemyData" format=3]
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://bleefqpp2raok"]
 
-[ext_resource type="PackedScene" path="res://scenes/entities/sinewave.tscn" id="1_lgnpm"]
-[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="2_jfi8m"]
+[ext_resource type="PackedScene" uid="uid://bkgyplv832cnd" path="res://scenes/entities/sinewave.tscn" id="1_lgnpm"]
+[ext_resource type="Script" uid="uid://daqshxcntqa54" path="res://scripts/data/enemy_data.gd" id="2_jfi8m"]
+[ext_resource type="Texture2D" uid="uid://brgs2txao74x1" path="res://assets/kenney/space_shooter_raw/PNG/Enemies/enemyBlue1.png" id="3_texture"]
 
 [resource]
 script = ExtResource("2_jfi8m")
 description = "波形敌人：沿曲线移动，制造非直线躲避压力和阵型变化。"
+texture = ExtResource("3_texture")
 subtype = "sinewave"
 scene = ExtResource("1_lgnpm")
 base_size = Vector2(50, 40)
-base_speed_factor = 1.0
 score_reward = 180
-sine_frequency = 3.5
-sine_amplitude = 65.0
+sine_frequency = 2.0

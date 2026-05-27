@@ -1,15 +1,15 @@
-[gd_resource type="Resource" script_class="EnemyData" format=3]
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://c46umd13nctiw"]
 
-[ext_resource type="PackedScene" path="res://scenes/entities/rusher.tscn" id="1_pqqwq"]
-[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="2_owdjp"]
+[ext_resource type="PackedScene" uid="uid://e3a2b3c4d5e8" path="res://scenes/entities/rusher.tscn" id="1_pqqwq"]
+[ext_resource type="Script" uid="uid://daqshxcntqa54" path="res://scripts/data/enemy_data.gd" id="2_owdjp"]
+[ext_resource type="Texture2D" uid="uid://beqpi6bwdk228" path="res://assets/kenney/space_shooter_raw/PNG/Enemies/enemyRed2.png" id="3_texture"]
 
 [resource]
 script = ExtResource("2_owdjp")
 description = "冲刺敌人：短暂预警后高速突进，测试玩家读招和反应。"
+texture = ExtResource("3_texture")
 subtype = "rusher"
 scene = ExtResource("1_pqqwq")
 base_size = Vector2(50, 30)
 base_speed_factor = 2.1
 score_reward = 200
-rush_delay = 0.9
-rush_speed = 2.8

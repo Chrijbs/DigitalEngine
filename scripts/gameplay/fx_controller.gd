@@ -29,8 +29,10 @@ var backlash_shake_intensity := 0.0
 var backlash_vignette_intensity := 0.0
 var time_snap_desaturation := 0.0
 var snap_frost_applied := false
+var _last_ticks_msec := 0.0
 
 var rng := RandomNumberGenerator.new()
+
 
 func _ready() -> void:
 	rng.randomize()
@@ -40,6 +42,7 @@ func _ready() -> void:
 	if time_controller != null:
 		time_controller.time_snap_activated.connect(_on_snap_activated)
 		time_controller.time_snap_ended.connect(_on_snap_ended)
+
 
 func reset() -> void:
 	particles.clear()
@@ -56,10 +59,20 @@ func reset() -> void:
 	backlash_vignette_intensity = 0.0
 	time_snap_desaturation = 0.0
 	snap_frost_applied = false
+	_last_ticks_msec = 0.0
 	if shake_target != null:
 		shake_target.position = Vector2.ZERO
 
+
 func update(delta: float, fever_active: bool, fast_overdrive_time: float, fast_overdrive_grace: float) -> void:
+	# Compute unscaled real-time delta to ensure screen shake decay is independent of time_scale
+	var current_ticks := float(Time.get_ticks_msec())
+	if _last_ticks_msec == 0.0:
+		_last_ticks_msec = current_ticks
+	var real_delta := (current_ticks - _last_ticks_msec) / 1000.0
+	_last_ticks_msec = current_ticks
+	real_delta = minf(real_delta, 0.15)
+
 	# Decrement pitch scale cooldown
 	coin_collect_pitch_timer = maxf(coin_collect_pitch_timer - delta, 0.0)
 	if coin_collect_pitch_timer <= 0.0:
@@ -80,14 +93,15 @@ func update(delta: float, fever_active: bool, fast_overdrive_time: float, fast_o
 			shockwave_active = false
 
 	# Update screen shake
-	_update_screen_shake(delta, fever_active, fast_overdrive_time, fast_overdrive_grace)
+	_update_screen_shake(real_delta, fever_active, fast_overdrive_time, fast_overdrive_grace)
 	_update_backlash_visuals(delta)
 	_update_snap_visuals(delta)
 
-func _update_screen_shake(delta: float, fever_active: bool, fast_overdrive_time: float, fast_overdrive_grace: float) -> void:
+
+func _update_screen_shake(real_delta: float, fever_active: bool, fast_overdrive_time: float, fast_overdrive_grace: float) -> void:
 	var base_shake := 0.0
 	if shake_time > 0.0:
-		shake_time -= delta
+		shake_time -= real_delta
 		base_shake = shake_strength * clampf(shake_time / 0.16, 0.0, 1.0)
 
 	var overdrive_shake := 0.0
