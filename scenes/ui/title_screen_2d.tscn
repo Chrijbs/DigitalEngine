@@ -1,0 +1,168 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/title_screen_2d.gd" id="1_title"]
+
+[sub_resource type="StyleBoxFlat" id="PanelStyle"]
+bg_color = Color(0.045, 0.052, 0.075, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.22, 0.34, 0.5, 0.85)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+content_margin_left = 28.0
+content_margin_top = 24.0
+content_margin_right = 28.0
+content_margin_bottom = 24.0
+
+[sub_resource type="StyleBoxFlat" id="ButtonStyle"]
+bg_color = Color(0.1, 0.13, 0.18, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.28, 0.43, 0.62, 0.9)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="PrimaryButtonStyle"]
+bg_color = Color(0.08, 0.28, 0.42, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.25, 0.85, 1, 0.95)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+
+[node name="TitleScreen2D" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_title")
+
+[node name="Background" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.028, 0.032, 0.048, 1)
+
+[node name="SafeArea" type="MarginContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 96
+theme_override_constants/margin_top = 72
+theme_override_constants/margin_right = 96
+theme_override_constants/margin_bottom = 64
+
+[node name="Layout" type="VBoxContainer" parent="SafeArea"]
+layout_mode = 2
+theme_override_constants/separation = 28
+
+[node name="Header" type="HBoxContainer" parent="SafeArea/Layout"]
+layout_mode = 2
+
+[node name="ProjectLabel" type="Label" parent="SafeArea/Layout/Header"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.54, 0.74, 0.95, 1)
+text = "TIME THROTTLE TRAVERSE"
+
+[node name="HeaderSpacer" type="Control" parent="SafeArea/Layout/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VersionLabel" type="Label" parent="SafeArea/Layout/Header"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.38, 0.55, 0.72, 1)
+text = "RUNTIME"
+horizontal_alignment = 2
+
+[node name="MainRow" type="HBoxContainer" parent="SafeArea/Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 48
+
+[node name="CopyBlock" type="VBoxContainer" parent="SafeArea/Layout/MainRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 12
+
+[node name="TitleLabel" type="Label" parent="SafeArea/Layout/MainRow/CopyBlock"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 46
+theme_override_colors/font_color = Color(0.9, 0.96, 1, 1)
+text = "DigitalEngine"
+
+[node name="SubtitleLabel" type="Label" parent="SafeArea/Layout/MainRow/CopyBlock"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.58, 0.68, 0.78, 1)
+text = "Speed, slow time, graze danger, recover the clock."
+autowrap_mode = 3
+
+[node name="HintLabel" type="Label" parent="SafeArea/Layout/MainRow/CopyBlock"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.42, 0.53, 0.64, 1)
+text = "W/S move    Left Mouse fast    Right Mouse slow    Q Snap    E Burst"
+autowrap_mode = 3
+
+[node name="MenuPanel" type="PanelContainer" parent="SafeArea/Layout/MainRow"]
+custom_minimum_size = Vector2(360, 260)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("PanelStyle")
+
+[node name="VBox" type="VBoxContainer" parent="SafeArea/Layout/MainRow/MenuPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="MenuTitle" type="Label" parent="SafeArea/Layout/MainRow/MenuPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.88, 1, 1)
+text = "Run Setup"
+horizontal_alignment = 1
+
+[node name="StartButton" type="Button" parent="SafeArea/Layout/MainRow/MenuPanel/VBox"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+theme_override_styles/normal = SubResource("PrimaryButtonStyle")
+theme_override_styles/hover = SubResource("PrimaryButtonStyle")
+text = "Start Run"
+
+[node name="ModuleButton" type="Button" parent="SafeArea/Layout/MainRow/MenuPanel/VBox"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+theme_override_styles/normal = SubResource("ButtonStyle")
+theme_override_styles/hover = SubResource("ButtonStyle")
+text = "Build Families"
+
+[node name="QuitButton" type="Button" parent="SafeArea/Layout/MainRow/MenuPanel/VBox"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+theme_override_styles/normal = SubResource("ButtonStyle")
+theme_override_styles/hover = SubResource("ButtonStyle")
+text = "Quit"

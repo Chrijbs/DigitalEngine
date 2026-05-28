@@ -1,0 +1,43 @@
+class_name SpawnFactory2D
+extends RefCounted
+
+var catalog: Resource
+var config: Resource
+
+
+func configure(p_catalog: Resource, p_config: Resource = null) -> void:
+	catalog = p_catalog
+	config = p_config
+
+
+func create_actor(entity_id: StringName, spawn_position: Vector2):
+	if catalog == null:
+		return null
+	var data: Resource = catalog.find_entity(entity_id)
+	if data == null:
+		push_error("SpawnFactory2D: missing entity '%s'." % String(entity_id))
+		return null
+	var actor = null
+	if data.scene != null:
+		actor = data.scene.instantiate()
+	if actor == null:
+		actor = Area2D.new()
+		actor.name = "Actor_%s" % String(entity_id)
+		_add_default_nodes(actor)
+	actor.configure(data)
+	if "visual_config" in actor and config != null:
+		actor.visual_config = config.feedback_visual_config
+	actor.position = spawn_position
+	return actor
+
+
+func _add_default_nodes(actor: Node) -> void:
+	var visual_root := Node2D.new()
+	visual_root.name = "VisualRoot"
+	actor.add_child(visual_root)
+	var sprite := Sprite2D.new()
+	sprite.name = "Sprite2D"
+	visual_root.add_child(sprite)
+	var shape := CollisionShape2D.new()
+	shape.name = "CollisionShape2D"
+	actor.add_child(shape)

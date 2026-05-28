@@ -1,0 +1,81 @@
+class_name HudPresenter2D
+extends Node
+
+var hud: Node
+var run_state: Node
+var reward: Node
+var time_mode: Node
+var player: Node
+var snap_cd := 0.0
+var burst_cd := 0.0
+var snap_total := 1.0
+var burst_total := 1.0
+
+
+func bind(refs: Dictionary) -> void:
+	hud = refs.get("hud")
+	run_state = refs.get("run_state")
+	reward = refs.get("reward")
+	time_mode = refs.get("time_mode")
+	player = refs.get("player")
+	if time_mode != null:
+		time_mode.cooldowns_changed.connect(_on_cooldowns_changed)
+
+
+func _process(_delta: float) -> void:
+	if hud == null:
+		return
+	var mode := "NORMAL"
+	if time_mode != null:
+		match time_mode.speed_mode:
+			2:
+				mode = "FAST"
+			0:
+				mode = "SLOW"
+	var message := ""
+	if run_state != null:
+		match run_state.phase:
+			3:
+				message = "PAUSED"
+			5:
+				message = "GAME OVER"
+			4:
+				message = "BOSS"
+	hud.update_state({
+		"score": reward.score if reward != null else 0.0,
+		"time_left": run_state.time_left if run_state != null else 0.0,
+		"mode": mode,
+		"speed_mode": time_mode.speed_mode if time_mode != null else 1,
+		"time_throttle": time_mode.time_throttle if time_mode != null else 0.0,
+		"overdrive_pressure": _overdrive_pressure(),
+		"lives": player.lives if player != null else 0,
+		"max_lives": player.max_lives if player != null else 0,
+		"energy": reward.energy if reward != null else 0.0,
+		"max_energy": reward.max_energy if reward != null else 0.0,
+		"combo": reward.combo_stacks if reward != null else 0,
+		"max_combo": reward.config.max_combo_stacks if reward != null and reward.config != null else 12,
+		"combo_timer": reward.combo_timer if reward != null else 0.0,
+		"combo_window": reward.config.combo_window_seconds if reward != null and reward.config != null else 1.0,
+		"fever": reward.fever_active if reward != null else false,
+		"coins": reward.coins if reward != null else 0,
+		"snap_cd": snap_cd,
+		"snap_total": snap_total,
+		"burst_cd": burst_cd,
+		"burst_total": burst_total,
+		"time_backlash_active": reward.time_backlash_active if reward != null else false,
+		"time_backlash_remaining": reward.time_backlash_timer if reward != null else 0.0,
+		"message": message,
+	})
+
+
+func _on_cooldowns_changed(snap_remaining: float, _snap_total: float, burst_remaining: float, _burst_total: float) -> void:
+	snap_cd = snap_remaining
+	snap_total = _snap_total
+	burst_cd = burst_remaining
+	burst_total = _burst_total
+
+
+func _overdrive_pressure() -> float:
+	if time_mode == null or time_mode.config == null:
+		return 0.0
+	return clampf((time_mode.fast_overdrive_time - time_mode.config.fast_overdrive_grace) / 2.0, 0.0, 1.0)

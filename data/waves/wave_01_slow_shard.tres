@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="WaveData2D" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/wave_data_2d.gd" id="1_wave"]
+[ext_resource type="Script" path="res://scripts/data/wave_spawn_element_2d.gd" id="2_el"]
+
+[sub_resource type="Resource" id="e0"]
+script = ExtResource("2_el")
+entity_id = &"grunt"
+lane = 0
+
+[sub_resource type="Resource" id="e1"]
+script = ExtResource("2_el")
+entity_id = &"grunt"
+lane = 2
+
+[sub_resource type="Resource" id="e2"]
+script = ExtResource("2_el")
+entity_id = &"grunt"
+lane = 5
+
+[sub_resource type="Resource" id="e3"]
+script = ExtResource("2_el")
+entity_id = &"time_shard"
+lane = 3
+delay = 0.18
+x_offset = 112.0
+
+[resource]
+script = ExtResource("1_wave")
+id = &"slow_shard"
+display_name = "Slow Shard Gate"
+min_time = 6.0
+weight = 1.6
+pattern_family = &"slow_precision"
+intent_tags = Array[StringName]([&"slow_precision", &"shard_route"])
+review_notes = "碎片在压力通道内，鼓励右键慢速精确收集。"
+elements = Array[ExtResource("2_el")]([SubResource("e0"), SubResource("e1"), SubResource("e2"), SubResource("e3")])

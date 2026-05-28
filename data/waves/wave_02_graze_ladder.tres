@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="WaveData2D" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/wave_data_2d.gd" id="1_wave"]
+[ext_resource type="Script" path="res://scripts/data/wave_spawn_element_2d.gd" id="2_el"]
+
+[sub_resource type="Resource" id="e0"]
+script = ExtResource("2_el")
+entity_id = &"sine"
+lane = 1
+
+[sub_resource type="Resource" id="e1"]
+script = ExtResource("2_el")
+entity_id = &"sine"
+lane = 3
+delay = 0.25
+x_offset = 110.0
+
+[sub_resource type="Resource" id="e2"]
+script = ExtResource("2_el")
+entity_id = &"sine"
+lane = 5
+delay = 0.5
+x_offset = 190.0
+
+[resource]
+script = ExtResource("1_wave")
+id = &"graze_ladder"
+display_name = "Graze Ladder"
+min_time = 12.0
+weight = 1.4
+pattern_family = &"graze"
+intent_tags = Array[StringName]([&"graze_gate", &"energy"])
+review_notes = "连续擦边台阶，给能量来源。"
+elements = Array[ExtResource("2_el")]([SubResource("e0"), SubResource("e1"), SubResource("e2")])

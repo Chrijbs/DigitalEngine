@@ -1,7 +1,0 @@
-[gd_resource type="Resource" script_class="DeathWallConfig" format=3 uid="uid://ccfrkkusgx477"]
-
-[ext_resource type="Script" uid="uid://cku1io7nu8fxd" path="res://scripts/data/death_wall_config.gd" id="1_dw"]
-
-[resource]
-script = ExtResource("1_dw")
-description = "死亡墙配置：调整慢速推进、普通推进、加速后退、接触宽限、接触伤害和后期成长上限。"

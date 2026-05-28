@@ -1,0 +1,215 @@
+class_name ScreenEffects2D
+extends CanvasLayer
+
+@export var camera_path: NodePath = ^"../ScreenCamera"
+@export var pixelize_material: ShaderMaterial
+@export var snap_material: ShaderMaterial
+@export var backlash_material: ShaderMaterial
+
+@onready var camera: Camera2D = get_node_or_null(camera_path) as Camera2D
+@onready var pixelize_rect: ColorRect = $PixelizeLayer
+@onready var snap_rect: ColorRect = $SnapLayer
+@onready var backlash_rect: ColorRect = $BacklashLayer
+
+var visual_config: Resource
+var shake_timer := 0.0
+var shake_duration := 0.0
+var shake_amplitude := 0.0
+var shake_frequency := 20.0
+var snap_intensity := 0.0
+var backlash_intensity := 0.0
+var hit_stop_timer := 0.0
+var _last_ticks_msec := 0.0
+var _rng := RandomNumberGenerator.new()
+var _noise := FastNoiseLite.new()
+var _noise_cursor := 0.0
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_rng.randomize()
+	_noise.seed = randi()
+	_noise.frequency = 0.5
+	_noise.fractal_octaves = 2
+	_last_ticks_msec = float(Time.get_ticks_msec())
+	_assign_materials()
+	_apply_fullscreen_layout()
+	if camera != null:
+		camera.make_current()
+
+
+func configure(p_visual_config: Resource) -> void:
+	visual_config = p_visual_config
+	_apply_visual_config()
+
+
+func request_shake(duration: float, amplitude: float, frequency := -1.0) -> void:
+	shake_timer = maxf(shake_timer, duration)
+	shake_duration = maxf(shake_duration, duration)
+	shake_amplitude = maxf(shake_amplitude, amplitude)
+	if frequency > 0.0:
+		shake_frequency = frequency
+
+
+func request_hit_stop(duration: float, time_scale := 0.0) -> void:
+	if duration <= 0.0:
+		return
+	hit_stop_timer = maxf(hit_stop_timer, duration)
+	Engine.time_scale = time_scale
+
+
+func trigger_snap() -> void:
+	snap_intensity = 1.0
+	_set_shader_float(snap_material, &"freeze_intensity", snap_intensity)
+
+
+func set_backlash_intensity(value: float) -> void:
+	backlash_intensity = clampf(value, 0.0, 1.0)
+	_set_shader_float(backlash_material, &"intensity", backlash_intensity)
+	if backlash_rect != null:
+		backlash_rect.visible = backlash_intensity > 0.0
+
+
+func set_overdrive_pressure(value: float) -> void:
+	var pressure := clampf(value, 0.0, 1.0)
+	if pressure <= 0.0:
+		return
+	var amount := _visual_float(&"overdrive_shake_amplitude", 6.8) * pressure
+	request_shake(0.08, amount, _visual_float(&"shake_frequency", 20.0))
+
+
+func _process(_delta: float) -> void:
+	var real_delta := _real_delta()
+	_update_hit_stop(real_delta)
+	_update_camera(real_delta)
+	_update_shader_feedback(real_delta)
+
+
+func _assign_materials() -> void:
+	if pixelize_rect != null and pixelize_material != null:
+		pixelize_rect.material = pixelize_material
+	if snap_rect != null and snap_material != null:
+		snap_rect.material = snap_material
+	if backlash_rect != null and backlash_material != null:
+		backlash_rect.material = backlash_material
+
+
+func _apply_visual_config() -> void:
+	if pixelize_rect != null:
+		pixelize_rect.visible = _visual_bool(&"pixelize_enabled", true)
+	if pixelize_material != null:
+		_set_shader_float(pixelize_material, &"enabled_amount", _visual_float(&"pixelize_amount", 0.92))
+		_set_shader_vector2(pixelize_material, &"virtual_resolution", _visual_vector2(&"pixel_virtual_resolution", Vector2(480.0, 270.0)))
+		_set_shader_float(pixelize_material, &"pixel_grid_strength", _visual_float(&"pixel_grid_strength", 0.08))
+		_set_shader_float(pixelize_material, &"posterize_strength", _visual_float(&"pixel_posterize_strength", 0.42))
+		_set_shader_float(pixelize_material, &"color_steps", _visual_float(&"pixel_color_steps", 24.0))
+		_set_shader_float(pixelize_material, &"dither_strength", _visual_float(&"pixel_dither_strength", 0.16))
+		_set_shader_float(pixelize_material, &"contrast", _visual_float(&"pixel_contrast", 1.08))
+		_set_shader_float(pixelize_material, &"saturation", _visual_float(&"pixel_saturation", 1.08))
+		_set_shader_color(pixelize_material, &"shadow_tint", _visual_color(&"pixel_shadow_tint", Color(0.08, 0.10, 0.16, 1.0)))
+		_set_shader_float(pixelize_material, &"edge_strength", _visual_float(&"pixel_edge_strength", 0.22))
+		_set_shader_float(pixelize_material, &"edge_threshold", _visual_float(&"pixel_edge_threshold", 0.12))
+		_set_shader_float(pixelize_material, &"edge_sample_px", _visual_float(&"pixel_edge_sample_px", 1.0))
+
+
+func _apply_fullscreen_layout() -> void:
+	for rect in [pixelize_rect, snap_rect, backlash_rect]:
+		if rect != null:
+			rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+			rect.offset_left = 0.0
+			rect.offset_top = 0.0
+			rect.offset_right = 0.0
+			rect.offset_bottom = 0.0
+
+
+func _update_camera(real_delta: float) -> void:
+	if camera == null:
+		return
+	camera.position = get_viewport().get_visible_rect().size * 0.5
+	var camera_offset := Vector2.ZERO
+	if shake_timer > 0.0:
+		shake_timer = maxf(0.0, shake_timer - real_delta)
+		_noise_cursor += shake_frequency * real_delta * 100.0
+		var t := shake_timer / maxf(0.01, shake_duration)
+		var amount := shake_amplitude * t
+		camera_offset.x = _noise.get_noise_2d(_noise_cursor, 0.0) * amount
+		camera_offset.y = _noise.get_noise_2d(0.0, _noise_cursor) * amount
+	else:
+		shake_duration = 0.0
+		shake_amplitude = 0.0
+	camera.offset = camera_offset
+
+
+func _update_hit_stop(real_delta: float) -> void:
+	if hit_stop_timer <= 0.0:
+		return
+	hit_stop_timer = maxf(0.0, hit_stop_timer - real_delta)
+	if hit_stop_timer <= 0.0:
+		Engine.time_scale = 1.0
+
+
+func _update_shader_feedback(real_delta: float) -> void:
+	if snap_intensity > 0.0:
+		snap_intensity = maxf(0.0, snap_intensity - real_delta * _visual_float(&"snap_freeze_decay_rate", 4.0))
+		_set_shader_float(snap_material, &"freeze_intensity", snap_intensity)
+	if snap_rect != null:
+		snap_rect.visible = snap_intensity > 0.0
+	if backlash_intensity > 0.0:
+		backlash_intensity = maxf(0.0, backlash_intensity - real_delta * _visual_float(&"backlash_decay_rate", 4.0))
+		_set_shader_float(backlash_material, &"intensity", backlash_intensity)
+	if backlash_rect != null:
+		backlash_rect.visible = backlash_intensity > 0.0
+
+
+func _real_delta() -> float:
+	var now := float(Time.get_ticks_msec())
+	var delta := (now - _last_ticks_msec) / 1000.0
+	_last_ticks_msec = now
+	return minf(maxf(delta, 0.0), 0.15)
+
+
+func _set_shader_float(material: ShaderMaterial, parameter: StringName, value: float) -> void:
+	if material != null:
+		material.set_shader_parameter(parameter, value)
+
+
+func _set_shader_vector2(material: ShaderMaterial, parameter: StringName, value: Vector2) -> void:
+	if material != null:
+		material.set_shader_parameter(parameter, value)
+
+
+func _set_shader_color(material: ShaderMaterial, parameter: StringName, value: Color) -> void:
+	if material != null:
+		material.set_shader_parameter(parameter, value)
+
+
+func _visual_bool(property: StringName, fallback: bool) -> bool:
+	if visual_config != null:
+		var value = visual_config.get(property)
+		if value != null:
+			return bool(value)
+	return fallback
+
+
+func _visual_float(property: StringName, fallback: float) -> float:
+	if visual_config != null:
+		var value = visual_config.get(property)
+		if value != null:
+			return float(value)
+	return fallback
+
+
+func _visual_vector2(property: StringName, fallback: Vector2) -> Vector2:
+	if visual_config != null:
+		var value = visual_config.get(property)
+		if value is Vector2:
+			return value
+	return fallback
+
+
+func _visual_color(property: StringName, fallback: Color) -> Color:
+	if visual_config != null:
+		var value = visual_config.get(property)
+		if value is Color:
+			return value
+	return fallback

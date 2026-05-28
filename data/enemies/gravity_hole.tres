@@ -1,15 +1,28 @@
-[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://cdqbxwr1vh1ct"]
+[gd_resource type="Resource" script_class="EntityData2D" format=3 uid="uid://bnm7360vgahuv"]
 
-[ext_resource type="PackedScene" uid="uid://bsiugw30jp7o3" path="res://scenes/entities/gravity_hole.tscn" id="1_8y6uo"]
-[ext_resource type="Script" uid="uid://daqshxcntqa54" path="res://scripts/data/enemy_data.gd" id="2_yqm7h"]
-[ext_resource type="Texture2D" uid="uid://dcmu5gj2w5whr" path="res://assets/kenney/space_shooter_raw/PNG/Enemies/enemyBlue3.png" id="3_texture"]
+[ext_resource type="Script" path="res://scripts/data/entity_data_2d.gd" id="1_entity"]
+[ext_resource type="Script" path="res://scripts/data/collision_profile_2d.gd" id="2_collision"]
+[ext_resource type="Script" uid="uid://c41wwbqryu5xl" path="res://scripts/data/movement_profile_2d.gd" id="3_move"]
+[ext_resource type="PackedScene" path="res://scenes/entities/actor_2d.tscn" id="4_scene"]
+
+[sub_resource type="Resource" id="collision"]
+script = ExtResource("2_collision")
+shape_type = "Circle"
+radius = 59.0
+
+[sub_resource type="Resource" id="move"]
+script = ExtResource("3_move")
+kind = 5
+speed_factor = 0.82
+gravity_strength = 1300.0
 
 [resource]
-script = ExtResource("2_yqm7h")
-description = "引力黑洞：对玩家施加吸引，减速时更危险，高速时可形成弹弓位移。"
-texture = ExtResource("3_texture")
-subtype = "gravity_hole"
-scene = ExtResource("1_8y6uo")
-base_size = Vector2(118, 118)
-base_speed_factor = 0.82
-score_reward = 260
+script = ExtResource("1_entity")
+id = &"gravity_hole"
+display_name = "Gravity Hole"
+scene = ExtResource("4_scene")
+visual_size = Vector2(118, 118)
+tint = Color(0.55, 0.25, 1, 1)
+collision = SubResource("collision")
+movement = SubResource("move")
+score_value = 260.0

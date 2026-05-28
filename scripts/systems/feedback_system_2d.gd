@@ -1,0 +1,274 @@
+class_name FeedbackSystem2D
+extends Node2D
+
+@export var particles_explosion_scene: PackedScene = preload("res://scenes/effects/particles_explosion.tscn")
+@export var particles_collect_scene: PackedScene = preload("res://scenes/effects/particles_collect.tscn")
+@export var particles_graze_scene: PackedScene = preload("res://scenes/effects/particles_graze.tscn")
+
+var config: Resource
+var visual_config: Resource
+var flash_rect: ColorRect
+var flash_time := 0.0
+var flash_duration := 0.0
+var flash_color := Color.TRANSPARENT
+var shockwave_active := false
+var shockwave_radius := 0.0
+var shockwave_center := Vector2.ZERO
+var effect_root: Node2D
+var screen_effects: Node
+var rings: Array[Dictionary] = []
+var streaks: Array[Dictionary] = []
+
+
+func configure(p_config: Resource, refs := {}) -> void:
+	config = p_config
+	visual_config = config.feedback_visual_config if config != null else null
+	screen_effects = refs.get("screen_effects")
+	if screen_effects != null and screen_effects.has_method("configure"):
+		screen_effects.configure(visual_config)
+	if effect_root != null:
+		return
+	effect_root = Node2D.new()
+	effect_root.name = "EffectRoot"
+	add_child(effect_root)
+	flash_rect = ColorRect.new()
+	flash_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	flash_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	flash_rect.visible = false
+	add_child(flash_rect)
+
+
+func _process(delta: float) -> void:
+	if flash_rect != null:
+		flash_rect.size = get_viewport_rect().size
+	if flash_rect != null and flash_time > 0.0:
+		flash_time = maxf(0.0, flash_time - delta)
+		var alpha: float = flash_time / maxf(0.01, flash_duration)
+		flash_rect.color = Color(flash_color.r, flash_color.g, flash_color.b, flash_color.a * alpha)
+		flash_rect.visible = flash_time > 0.0
+	if shockwave_active:
+		shockwave_radius += _visual_float(&"shockwave_speed", 2400.0) * delta
+		if shockwave_radius >= _visual_float(&"shockwave_max_radius", 1200.0):
+			shockwave_active = false
+	_update_rings(delta)
+	_update_streaks(delta)
+	queue_redraw()
+
+
+func hit() -> void:
+	_flash(config.hit_flash_color if config != null else Color(1.0, 0.1, 0.1, 0.5), _visual_float(&"hit_flash_duration", 0.18))
+	_request_screen_shake(_visual_float(&"hit_shake_duration", 0.16), _visual_float(&"hit_shake_amplitude", 12.0))
+	_request_hit_stop(_visual_float(&"hit_stop_duration", 0.12), _visual_float(&"hit_stop_time_scale", 0.0))
+	_add_vignette_ring(get_viewport_rect().size * 0.5, Color(1.0, 0.12, 0.08, 0.55), 280.0, 920.0, 0.32, 7.0)
+
+
+func burst() -> void:
+	_flash(config.burst_flash_color if config != null else Color(0.2, 0.9, 1.0, 0.45), _visual_float(&"burst_flash_duration", 0.28))
+	_request_screen_shake(_visual_float(&"burst_shake_duration", 0.28), _visual_float(&"burst_shake_amplitude", 22.0))
+	_request_hit_stop(_visual_float(&"burst_hit_stop_duration", 0.08), _visual_float(&"burst_hit_stop_time_scale", 0.12))
+	_add_screen_sweep(Color(0.35, 0.95, 1.0, 0.62), 0.38, 18.0)
+
+
+func snap() -> void:
+	_flash(config.snap_flash_color if config != null else Color(0.4, 0.7, 1.0, 0.32), _visual_float(&"snap_flash_duration", 0.22))
+	if screen_effects != null and screen_effects.has_method("trigger_snap"):
+		screen_effects.trigger_snap()
+	_request_screen_shake(_visual_float(&"snap_shake_duration", 0.12), _visual_float(&"snap_shake_amplitude", 5.0))
+	_add_screen_sweep(Color(0.4, 0.75, 1.0, 0.45), 0.28, -10.0)
+
+
+func fever() -> void:
+	_flash(_visual_color(&"fever_flash_color", Color(1.0, 0.9, 0.2, 0.25)), _visual_float(&"fever_flash_duration", 0.25))
+	_request_screen_shake(_visual_float(&"fever_shake_duration", 0.24), _visual_float(&"fever_shake_amplitude", 4.0))
+	_add_screen_sweep(Color(1.0, 0.76, 0.16, 0.5), 0.42, 0.0)
+
+
+func set_backlash_intensity(intensity: float) -> void:
+	if screen_effects != null and screen_effects.has_method("set_backlash_intensity"):
+		screen_effects.set_backlash_intensity(intensity)
+
+
+func set_overdrive_pressure(pressure: float) -> void:
+	if screen_effects != null and screen_effects.has_method("set_overdrive_pressure"):
+		screen_effects.set_overdrive_pressure(pressure)
+
+
+func spawn_explosion(pos: Vector2, color: Color, amount := 20, scale_max := 8.0) -> void:
+	if particles_explosion_scene == null or effect_root == null:
+		return
+	var particles := particles_explosion_scene.instantiate() as CPUParticles2D
+	particles.position = pos
+	particles.color = color
+	particles.amount = amount
+	particles.scale_amount_max = scale_max
+	effect_root.add_child(particles)
+	_add_vignette_ring(pos, Color(color.r, color.g, color.b, 0.72), 18.0, 135.0, 0.26, 5.0)
+	_add_radial_streaks(pos, Color(color.r, color.g, color.b, 0.55), 10, 52.0, 0.22)
+
+
+func spawn_burst_shatter(pos: Vector2) -> void:
+	if particles_explosion_scene == null or effect_root == null:
+		return
+	var particles := particles_explosion_scene.instantiate() as CPUParticles2D
+	particles.position = pos
+	particles.color = _visual_color(&"burst_shatter_color", Color(0.5, 0.85, 1.0))
+	particles.amount = 30
+	particles.lifetime = 0.35
+	particles.spread = 360.0
+	particles.initial_velocity_min = 200.0
+	particles.initial_velocity_max = 450.0
+	particles.damping_min = 160.0
+	particles.damping_max = 280.0
+	particles.scale_amount_min = 2.0
+	particles.scale_amount_max = 6.0
+	particles.one_shot = true
+	particles.emitting = true
+	effect_root.add_child(particles)
+	_add_vignette_ring(pos, _visual_color(&"burst_shatter_color", Color(0.5, 0.85, 1.0)), 20.0, 180.0, 0.3, 5.0)
+	_add_radial_streaks(pos, Color(0.55, 0.95, 1.0, 0.58), 14, 78.0, 0.26)
+
+
+func spawn_collect(pos: Vector2) -> void:
+	if particles_collect_scene == null or effect_root == null:
+		return
+	var particles := particles_collect_scene.instantiate() as CPUParticles2D
+	particles.position = pos
+	effect_root.add_child(particles)
+	_add_vignette_ring(pos, Color(1.0, 0.82, 0.24, 0.62), 10.0, 64.0, 0.2, 3.0)
+	_add_radial_streaks(pos, Color(1.0, 0.9, 0.35, 0.48), 6, 30.0, 0.18)
+
+
+func spawn_graze(pos: Vector2, is_slow: bool) -> void:
+	if particles_graze_scene == null or effect_root == null:
+		return
+	var particles := particles_graze_scene.instantiate() as CPUParticles2D
+	particles.position = pos
+	particles.amount = 12 if is_slow else 8
+	effect_root.add_child(particles)
+	var color := Color(0.35, 0.95, 1.0, 0.52) if is_slow else Color(1.0, 0.72, 0.18, 0.42)
+	_add_vignette_ring(pos, color, 20.0, 92.0, 0.18, 2.5)
+	_add_directional_streak(pos, color, Vector2.LEFT, 76.0, 0.16)
+
+
+func trigger_shockwave(center: Vector2) -> void:
+	shockwave_center = center
+	shockwave_radius = 0.0
+	shockwave_active = true
+	_add_vignette_ring(center, _visual_color(&"shockwave_color", Color(0.25, 0.95, 1.0, 0.8)), 28.0, 360.0, 0.42, 8.0)
+	_add_radial_streaks(center, Color(0.45, 0.95, 1.0, 0.5), 24, 170.0, 0.32)
+
+
+func _draw() -> void:
+	for ring in rings:
+		var ring_color: Color = ring["color"]
+		var ring_life: float = ring["life"]
+		var ring_duration: float = ring["duration"]
+		var ring_width: float = ring["width"]
+		var t: float = 1.0 - ring_life / maxf(0.01, ring_duration)
+		var radius: float = lerpf(ring["start_radius"], ring["end_radius"], t)
+		var alpha: float = ring_color.a * ring_life / maxf(0.01, ring_duration)
+		draw_arc(ring["center"], radius, 0.0, TAU, 80, Color(ring_color.r, ring_color.g, ring_color.b, alpha), ring_width)
+		draw_arc(ring["center"], maxf(0.0, radius - 14.0), 0.0, TAU, 80, Color(ring_color.r, ring_color.g, ring_color.b, alpha * 0.35), maxf(1.0, ring_width * 0.45))
+	for streak in streaks:
+		var streak_color: Color = streak["color"]
+		var streak_life: float = streak["life"]
+		var streak_duration: float = streak["duration"]
+		var alpha: float = streak_color.a * streak_life / maxf(0.01, streak_duration)
+		var start: Vector2 = streak["start"]
+		var end: Vector2 = start + streak["direction"] * streak["length"]
+		draw_line(start, end, Color(streak_color.r, streak_color.g, streak_color.b, alpha), streak["width"])
+	if shockwave_active:
+		var max_radius: float = _visual_float(&"shockwave_max_radius", 1200.0)
+		var base: Color = _visual_color(&"shockwave_color", Color(0.25, 0.95, 1.0, 0.8))
+		var alpha: float = base.a * (1.0 - shockwave_radius / max_radius)
+		var pulse_color: Color = Color(base.r, base.g, base.b, alpha)
+		draw_arc(shockwave_center, shockwave_radius, 0.0, TAU, 64, pulse_color, 4.0)
+		draw_arc(shockwave_center, maxf(0.0, shockwave_radius - 20.0), 0.0, TAU, 64, Color(pulse_color.r, pulse_color.g, pulse_color.b, pulse_color.a * 0.4), 2.0)
+
+
+func _flash(color: Color, duration: float) -> void:
+	flash_color = color
+	flash_duration = duration
+	flash_time = duration
+	if flash_rect != null:
+		flash_rect.visible = true
+
+
+func _request_screen_shake(duration: float, amplitude: float) -> void:
+	if screen_effects != null and screen_effects.has_method("request_shake"):
+		screen_effects.request_shake(duration, amplitude, _visual_float(&"shake_frequency", 20.0))
+
+
+func _request_hit_stop(duration: float, time_scale: float) -> void:
+	if screen_effects != null and screen_effects.has_method("request_hit_stop"):
+		screen_effects.request_hit_stop(duration, time_scale)
+
+
+func _add_vignette_ring(center: Vector2, color: Color, start_radius: float, end_radius: float, duration: float, width: float) -> void:
+	rings.append({
+		"center": center,
+		"color": color,
+		"start_radius": start_radius,
+		"end_radius": end_radius,
+		"duration": duration,
+		"life": duration,
+		"width": width,
+	})
+
+
+func _add_radial_streaks(center: Vector2, color: Color, count: int, length: float, duration: float) -> void:
+	for i in range(count):
+		var angle := TAU * float(i) / float(maxi(1, count)) + randf_range(-0.12, 0.12)
+		_add_directional_streak(center, color, Vector2(cos(angle), sin(angle)), length * randf_range(0.65, 1.15), duration)
+
+
+func _add_directional_streak(center: Vector2, color: Color, direction: Vector2, length: float, duration: float) -> void:
+	streaks.append({
+		"start": center,
+		"direction": direction.normalized(),
+		"length": length,
+		"duration": duration,
+		"life": duration,
+		"color": color,
+		"width": randf_range(2.0, 5.0),
+	})
+
+
+func _add_screen_sweep(color: Color, duration: float, angle_degrees: float) -> void:
+	var size := get_viewport_rect().size
+	var dir := Vector2.RIGHT.rotated(deg_to_rad(angle_degrees))
+	for i in range(8):
+		var y := size.y * (float(i) + 0.5) / 8.0
+		var start := Vector2(size.x * randf_range(0.05, 0.35), y)
+		_add_directional_streak(start, color, dir, size.x * randf_range(0.28, 0.52), duration)
+
+
+func _update_rings(delta: float) -> void:
+	for i in range(rings.size() - 1, -1, -1):
+		rings[i]["life"] = maxf(0.0, rings[i]["life"] - delta)
+		if rings[i]["life"] <= 0.0:
+			rings.remove_at(i)
+
+
+func _update_streaks(delta: float) -> void:
+	for i in range(streaks.size() - 1, -1, -1):
+		streaks[i]["life"] = maxf(0.0, streaks[i]["life"] - delta)
+		streaks[i]["start"] += streaks[i]["direction"] * 240.0 * delta
+		if streaks[i]["life"] <= 0.0:
+			streaks.remove_at(i)
+
+
+func _visual_color(property: StringName, fallback: Color) -> Color:
+	if visual_config != null:
+		var value = visual_config.get(property)
+		if value is Color:
+			return value
+	return fallback
+
+
+func _visual_float(property: StringName, fallback: float) -> float:
+	if visual_config != null:
+		var value = visual_config.get(property)
+		if value != null:
+			return float(value)
+	return fallback

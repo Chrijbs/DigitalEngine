@@ -1,0 +1,128 @@
+class_name FeedbackVisualConfig2D
+extends Resource
+
+@export_group("Player Boost")
+@export var boost_burst_threshold := 0.68
+@export var flame_pulse_speed := 45.0
+@export var flame_glow_color := Color(1.0, 0.58, 0.12, 1.0)
+@export var flame_line_color := Color(1.0, 0.48, 0.08, 1.0)
+@export var flame_burst_color := Color(1.0, 0.75, 0.22, 1.0)
+@export var flame_burst_circle_color := Color(1.0, 0.74, 0.22, 1.0)
+@export var flame_glow_radius_base := 14.0
+@export var flame_glow_radius_charge := 10.0
+@export var flame_line_count := 3
+@export var flame_line_thickness_base := 3.0
+@export var flame_line_length_base := 20.0
+@export var flame_line_length_charge := 34.0
+@export var flame_line_start_x := -28.0
+@export var flame_line_y_start := -10.0
+@export var flame_line_y_step := 10.0
+@export var flame_burst_line_count := 7
+@export var flame_burst_line_thickness_base := 5.0
+@export var flame_burst_line_start_x := -30.0
+@export var flame_burst_length_base := 58.0
+@export var flame_burst_length_charge := 82.0
+@export var flame_burst_spread_base := 8.0
+@export var flame_burst_circle_radius_base := 20.0
+@export var flame_burst_circle_pulse_px := 9.0
+
+@export_group("Player Slow Indicator")
+@export var slow_indicator_radius := 40.0
+@export var slow_indicator_outer_alpha_base := 0.1
+@export var slow_indicator_alpha_percent := 0.08
+@export var slow_indicator_ring_color := Color(0.18, 0.95, 0.42, 0.36)
+@export var slow_indicator_ring_extra_alpha := 0.18
+@export var slow_indicator_ring_thickness := 1.5
+@export var slow_indicator_inner_circle_radius := 6.0
+@export var slow_indicator_inner_circle_color := Color(0.2, 0.8, 1.0, 0.95)
+@export var slow_indicator_dot_radius := 2.5
+@export var slow_indicator_dot_color := Color(1.0, 1.0, 1.0, 1.0)
+
+@export_group("Background")
+@export var background_fill_color := Color(0.08, 0.09, 0.13, 1.0)
+@export var play_area_fill_color := Color(0.11, 0.13, 0.17, 1.0)
+@export var play_area_border_color := Color(0.22, 0.32, 0.42, 0.72)
+@export var play_area_edge_color := Color(0.45, 0.72, 1.0, 0.55)
+@export var background_streak_color := Color(0.18, 0.28, 0.38, 0.3)
+@export var lane_line_color := Color(0.16, 0.2, 0.26, 0.32)
+@export var formation_preview_color := Color(1.0, 0.7, 0.25, 0.35)
+
+@export_group("Time Overlays")
+@export var fast_overlay_color := Color(1.0, 0.42, 0.08, 1.0)
+@export var fast_line_color := Color(1.0, 0.66, 0.2, 1.0)
+@export var slow_overlay_color := Color(0.08, 0.42, 1.0, 1.0)
+@export var slow_border_color := Color(0.28, 0.75, 1.0, 1.0)
+@export var fever_overlay_alpha := 0.22
+@export var fever_border_alpha := 0.45
+@export var fever_border_pulse_alpha := 0.25
+@export var fever_speed_line_count := 28
+@export var fever_speed_line_alpha := 0.42
+
+@export_group("Entity Fallbacks")
+@export var coin_outer_color := Color(1.0, 0.81, 0.24)
+@export var coin_inner_color := Color(1.0, 0.95, 0.66)
+@export var time_shard_color := Color(0.25, 0.95, 1.0, 1.0)
+@export var boost_gate_color := Color(1.0, 0.72, 0.18, 0.9)
+@export var gravity_outer_color := Color(0.388, 0.188, 1.0, 0.227)
+@export var gravity_core_color := Color(0.086, 0.035, 0.122, 1.0)
+@export var gravity_dot_color := Color(0.847, 0.765, 1.0, 1.0)
+@export var unavailable_pickup_tint := Color(0.35, 0.35, 0.35, 1.0)
+@export var missile_track_color := Color(1.0, 0.12, 0.25, 1.0)
+@export var missile_lock_color := Color(1.0, 0.05, 0.05, 0.9)
+@export var missile_lock_core_color := Color(1.0, 0.85, 0.85, 0.95)
+@export var missile_warning_target_x := 96.0
+
+@export_group("Floaty Text")
+@export var hit_explosion_color := Color(1.0, 0.25, 0.2)
+@export var time_shard_text_color := Color(0.25, 0.95, 1.0)
+@export var boost_gate_text_color := Color(1.0, 0.72, 0.18)
+@export var coin_text_color := Color(1.0, 0.86, 0.24)
+
+@export_group("Effects")
+@export var hit_flash_duration := 0.18
+@export var burst_flash_duration := 0.28
+@export var snap_flash_duration := 0.22
+@export var fever_flash_color := Color(1.0, 0.9, 0.2, 0.25)
+@export var fever_flash_duration := 0.25
+@export var burst_shatter_color := Color(0.5, 0.85, 1.0)
+@export var shockwave_color := Color(0.25, 0.95, 1.0, 0.8)
+@export var shockwave_speed := 2400.0
+@export var shockwave_max_radius := 1200.0
+
+@export_group("Screen Post Process")
+@export var pixelize_enabled := true
+@export_range(0.0, 1.0, 0.01) var pixelize_amount := 0.92
+@export var pixel_virtual_resolution := Vector2(480.0, 270.0)
+@export_range(0.0, 1.0, 0.01) var pixel_grid_strength := 0.08
+@export_range(0.0, 1.0, 0.01) var pixel_posterize_strength := 0.42
+@export_range(4.0, 64.0, 1.0) var pixel_color_steps := 24.0
+@export_range(0.0, 1.0, 0.01) var pixel_dither_strength := 0.16
+@export_range(0.5, 1.8, 0.01) var pixel_contrast := 1.08
+@export_range(0.0, 1.6, 0.01) var pixel_saturation := 1.08
+@export var pixel_shadow_tint := Color(0.08, 0.10, 0.16, 1.0)
+@export_range(0.0, 1.0, 0.01) var pixel_edge_strength := 0.22
+@export_range(0.01, 0.4, 0.01) var pixel_edge_threshold := 0.12
+@export_range(1.0, 4.0, 0.25) var pixel_edge_sample_px := 1.0
+
+@export_group("Screen Shake")
+@export var hit_shake_duration := 0.16
+@export var hit_shake_amplitude := 12.0
+@export var burst_shake_duration := 0.28
+@export var burst_shake_amplitude := 22.0
+@export var snap_shake_duration := 0.12
+@export var snap_shake_amplitude := 5.0
+@export var fever_shake_duration := 0.24
+@export var fever_shake_amplitude := 4.0
+@export var overdrive_shake_amplitude := 6.8
+@export var fever_idle_shake_amplitude := 4.0
+@export var shake_frequency := 20.0
+
+@export_group("Hit Stop")
+@export var hit_stop_duration := 0.12
+@export var hit_stop_time_scale := 0.0
+@export var burst_hit_stop_duration := 0.08
+@export var burst_hit_stop_time_scale := 0.12
+
+@export_group("Screen Shader Feedback")
+@export var snap_freeze_decay_rate := 4.0
+@export var backlash_decay_rate := 4.0

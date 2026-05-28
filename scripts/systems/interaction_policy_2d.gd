@@ -1,0 +1,30 @@
+class_name InteractionPolicy2D
+extends RefCounted
+
+
+func is_hazard(data: Resource) -> bool:
+	return data != null and (data.kind == "hazard" or data.kind == "boss_bullet")
+
+
+func is_collectible(data: Resource) -> bool:
+	return data != null and (data.kind == "coin" or data.kind == "time_shard" or data.kind == "boost_gate")
+
+
+func is_coin(data: Resource) -> bool:
+	return data != null and data.kind == "coin"
+
+
+func is_boost_gate(data: Resource) -> bool:
+	return data != null and data.kind == "boost_gate"
+
+
+func is_gravity_field(data: Resource) -> bool:
+	return data != null and data.kind == "gravity_hole"
+
+
+func is_magnetic_pickup(data: Resource) -> bool:
+	return data != null and (data.kind == "coin" or data.kind == "time_shard")
+
+
+func is_time_shard(data: Resource) -> bool:
+	return data != null and data.kind == "time_shard"

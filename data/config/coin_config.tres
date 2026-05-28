@@ -1,7 +1,0 @@
-[gd_resource type="Resource" script_class="CoinConfig" format=3 uid="uid://thpifjeiqnhf"]
-
-[ext_resource type="Script" uid="uid://dlrpxfr2r070p" path="res://scripts/data/coin_config.gd" id="1_coin"]
-
-[resource]
-script = ExtResource("1_coin")
-description = "金币系统配置：调整金币价值、吸附范围、擦边爆金币、金币阵型生成频率和拾取音效音高。"

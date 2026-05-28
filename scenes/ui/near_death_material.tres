@@ -1,6 +1,6 @@
 [gd_resource type="ShaderMaterial" format=3 uid="uid://dhx6b8mmmpyuh"]
 
-[ext_resource type="Shader" path="res://scenes/ui/near_death_desaturate.gdshader" id="1_oji7x"]
+[ext_resource type="Shader" uid="uid://1cy3dhaovnwj" path="res://scenes/ui/near_death_desaturate.gdshader" id="1_oji7x"]
 
 [resource]
 shader = ExtResource("1_oji7x")

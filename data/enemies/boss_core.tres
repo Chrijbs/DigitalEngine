@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="EntityData2D" format=3 uid="uid://chogs2ouc38ct"]
+
+[ext_resource type="Script" uid="uid://d0v7dl0bjp7ku" path="res://scripts/data/entity_data_2d.gd" id="1_entity"]
+[ext_resource type="Script" uid="uid://dob1n4geqgd8w" path="res://scripts/data/collision_profile_2d.gd" id="2_collision"]
+[ext_resource type="Script" uid="uid://c41wwbqryu5xl" path="res://scripts/data/movement_profile_2d.gd" id="3_move"]
+[ext_resource type="Texture2D" uid="uid://b3b6fc2vs3v5g" path="res://assets/kenney/space_shooter/enemy_ship.png" id="4_texture"]
+[ext_resource type="PackedScene" path="res://scenes/entities/actor_2d.tscn" id="5_scene"]
+
+[sub_resource type="Resource" id="collision"]
+script = ExtResource("2_collision")
+size = Vector2(124, 86)
+
+[sub_resource type="Resource" id="move"]
+script = ExtResource("3_move")
+speed_factor = 0.0
+time_locked = true
+
+[resource]
+script = ExtResource("1_entity")
+id = &"boss_core"
+display_name = "Boss Core"
+kind = "boss"
+scene = ExtResource("5_scene")
+texture = ExtResource("4_texture")
+visual_size = Vector2(132, 92)
+tint = Color(0.85, 0.05, 0.18, 1)
+collision = SubResource("collision")
+movement = SubResource("move")
+score_value = 2000.0
+max_health = 120.0
+burst_drops_time_shard = false

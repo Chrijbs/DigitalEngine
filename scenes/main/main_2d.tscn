@@ -1,0 +1,99 @@
+[gd_scene load_steps=22 format=3]
+
+[ext_resource type="Script" path="res://scripts/main/game_root_2d.gd" id="1_root"]
+[ext_resource type="Resource" path="res://data/config/game_config_2d.tres" id="2_config"]
+[ext_resource type="Resource" path="res://data/content/content_catalog_2d.tres" id="3_catalog"]
+[ext_resource type="PackedScene" path="res://scenes/entities/player_actor_2d.tscn" id="4_player"]
+[ext_resource type="Script" path="res://scripts/systems/run_loop_2d.gd" id="5_run_loop"]
+[ext_resource type="Script" path="res://scripts/systems/run_state_2d.gd" id="6_run_state"]
+[ext_resource type="Script" path="res://scripts/systems/input_controller_2d.gd" id="7_input"]
+[ext_resource type="Script" path="res://scripts/systems/visual_canvas_2d.gd" id="7_visual"]
+[ext_resource type="Script" path="res://scripts/systems/time_mode_controller_2d.gd" id="8_time"]
+[ext_resource type="Script" path="res://scripts/systems/reward_system_2d.gd" id="9_reward"]
+[ext_resource type="Script" path="res://scripts/systems/spawn_system_2d.gd" id="10_spawn"]
+[ext_resource type="Script" path="res://scripts/systems/interaction_system_2d.gd" id="11_interaction"]
+[ext_resource type="Script" path="res://scripts/systems/boss_system_2d.gd" id="12_boss"]
+[ext_resource type="Script" path="res://scripts/systems/audio_system_2d.gd" id="13_audio"]
+[ext_resource type="Script" path="res://scripts/systems/cheat_api_2d.gd" id="14_cheat_api"]
+[ext_resource type="Script" path="res://scripts/systems/feedback_system_2d.gd" id="15_feedback"]
+[ext_resource type="Script" path="res://scripts/ui/hud_presenter_2d.gd" id="16_hud_presenter"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud_2d.tscn" id="17_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/cheat_panel_2d.tscn" id="18_cheat"]
+[ext_resource type="PackedScene" path="res://scenes/ui/run_summary_2d.tscn" id="19_summary"]
+[ext_resource type="Script" path="res://scripts/systems/time_skill_system_2d.gd" id="20_time_skill"]
+[ext_resource type="PackedScene" path="res://scenes/ui/screen_effects_2d.tscn" id="21_screen_effects"]
+
+[node name="GameRoot2D" type="Node2D"]
+script = ExtResource("1_root")
+config = ExtResource("2_config")
+catalog = ExtResource("3_catalog")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.08, 0.09, 0.13, 1)
+
+[node name="ScreenCamera" type="Camera2D" parent="."]
+position = Vector2(960, 540)
+
+[node name="VisualCanvas" type="Node2D" parent="."]
+script = ExtResource("7_visual")
+
+[node name="World" type="Node2D" parent="."]
+
+[node name="EntityContainer" type="Node2D" parent="World"]
+
+[node name="Player" parent="World" instance=ExtResource("4_player")]
+
+[node name="Systems" type="Node" parent="."]
+
+[node name="RunLoop" type="Node" parent="Systems"]
+script = ExtResource("5_run_loop")
+
+[node name="RunState" type="Node" parent="Systems"]
+script = ExtResource("6_run_state")
+
+[node name="InputController" type="Node" parent="Systems"]
+script = ExtResource("7_input")
+
+[node name="TimeModeController" type="Node" parent="Systems"]
+script = ExtResource("8_time")
+
+[node name="RewardSystem" type="Node" parent="Systems"]
+script = ExtResource("9_reward")
+
+[node name="SpawnSystem" type="Node" parent="Systems"]
+script = ExtResource("10_spawn")
+
+[node name="InteractionSystem" type="Node" parent="Systems"]
+script = ExtResource("11_interaction")
+
+[node name="TimeSkillSystem" type="Node" parent="Systems"]
+script = ExtResource("20_time_skill")
+
+[node name="BossSystem" type="Node" parent="Systems"]
+script = ExtResource("12_boss")
+
+[node name="AudioSystem" type="Node" parent="Systems"]
+script = ExtResource("13_audio")
+
+[node name="HudPresenter" type="Node" parent="Systems"]
+script = ExtResource("16_hud_presenter")
+
+[node name="CheatApi" type="Node" parent="Systems"]
+script = ExtResource("14_cheat_api")
+
+[node name="FeedbackSystem" type="Node2D" parent="."]
+script = ExtResource("15_feedback")
+
+[node name="ScreenEffects" parent="." instance=ExtResource("21_screen_effects")]
+
+[node name="HUD" parent="." instance=ExtResource("17_hud")]
+
+[node name="CheatPanel" parent="." instance=ExtResource("18_cheat")]
+
+[node name="RunSummary" parent="." instance=ExtResource("19_summary")]

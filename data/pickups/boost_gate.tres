@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EntityData2D" format=3 uid="uid://cyeag172d6xib"]
+
+[ext_resource type="Script" uid="uid://d0v7dl0bjp7ku" path="res://scripts/data/entity_data_2d.gd" id="1_entity"]
+[ext_resource type="Script" uid="uid://dob1n4geqgd8w" path="res://scripts/data/collision_profile_2d.gd" id="2_collision"]
+[ext_resource type="Script" uid="uid://c41wwbqryu5xl" path="res://scripts/data/movement_profile_2d.gd" id="3_move"]
+[ext_resource type="Texture2D" uid="uid://bi22opde03jqe" path="res://assets/kenney/space_shooter/boost_gate.png" id="4_texture"]
+[ext_resource type="PackedScene" path="res://scenes/entities/pickup_actor_2d.tscn" id="5_scene"]
+
+[sub_resource type="Resource" id="collision"]
+script = ExtResource("2_collision")
+size = Vector2(64, 88)
+
+[sub_resource type="Resource" id="move"]
+script = ExtResource("3_move")
+
+[resource]
+script = ExtResource("1_entity")
+id = &"boost_gate"
+display_name = "Boost Gate"
+kind = "boost_gate"
+scene = ExtResource("5_scene")
+texture = ExtResource("4_texture")
+visual_size = Vector2(54, 54)
+collision = SubResource("collision")
+movement = SubResource("move")
+score_value = 500.0
+time_bonus = 0.5
+burst_drops_time_shard = false

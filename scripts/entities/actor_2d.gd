@@ -1,0 +1,177 @@
+class_name Actor2D
+extends Area2D
+
+signal despawn_requested(actor)
+
+@export var data: Resource
+@export var visual_config: Resource
+@export var debug_fallback_color := Color(1.0, 0.18, 0.12)
+
+var movement_executor := preload("res://scripts/entities/movement_executor_2d.gd").new()
+var velocity := Vector2.ZERO
+var base_position := Vector2.ZERO
+var elapsed := 0.0
+var health := 1.0
+var passed_player := false
+var was_burst_spawned := false
+var magnetized := false
+var magnet_delay := 0.0
+var magnet_speed := 980.0
+var magnet_acceleration := 1400.0
+var magnet_velocity := 0.0
+
+@onready var visual_root: Node2D = $VisualRoot
+@onready var sprite: Sprite2D = $VisualRoot/Sprite2D
+@onready var shape_node: CollisionShape2D = $CollisionShape2D
+
+var _rush_timer := -1.0
+var _track_timer := -1.0
+var _lock_timer := 0.0
+var _locked_y := 0.0
+var _life_timer := -1.0
+var _sweep_dir := 0.0
+
+
+func _ready() -> void:
+	area_entered.connect(func(_area): pass)
+	_setup_from_data()
+
+
+func configure(p_data: Resource) -> void:
+	data = p_data
+	if is_inside_tree():
+		_setup_from_data()
+
+
+func lock_current_y() -> void:
+	_locked_y = position.y
+
+
+func get_locked_y() -> float:
+	return _locked_y
+
+
+func _setup_from_data() -> void:
+	base_position = position
+	if data == null:
+		return
+	match data.kind:
+		"hazard", "boss_bullet":
+			collision_layer = 1 << 1
+			collision_mask = 1 << 0
+		"coin", "time_shard", "boost_gate":
+			collision_layer = 1 << 2
+			collision_mask = 1 << 0
+		"boss":
+			collision_layer = 1 << 1
+			collision_mask = 1 << 0
+	health = maxf(1.0, data.max_health)
+	if sprite != null:
+		sprite.texture = data.texture
+		sprite.modulate = data.tint
+		sprite.rotation = PI / 2.0 if data.kind == "hazard" or data.kind == "boss" or data.kind == "boss_bullet" else 0.0
+		if data.texture != null:
+			var texture_size: Vector2 = data.texture.get_size()
+			if texture_size.x > 0.0 and texture_size.y > 0.0:
+				if data.kind == "hazard" or data.kind == "boss" or data.kind == "boss_bullet":
+					sprite.scale = Vector2.ONE
+				else:
+					sprite.scale = Vector2(data.visual_size.x / texture_size.x, data.visual_size.y / texture_size.y)
+	if shape_node != null and data.collision != null:
+		shape_node.shape = data.collision.make_shape()
+	if data.movement != null:
+		_rush_timer = data.movement.rush_delay
+		_track_timer = data.movement.track_duration
+		_lock_timer = data.movement.lock_duration
+		_life_timer = data.movement.lifetime
+		_sweep_dir = 0.0
+
+
+func update_actor(delta: float, scroll_speed: float, normal_scroll_speed: float, player_pos: Vector2, play_rect: Rect2) -> void:
+	if data == null:
+		return
+	elapsed += delta
+	if magnet_delay > 0.0:
+		magnet_delay = maxf(0.0, magnet_delay - delta)
+	var movement: Resource = data.movement
+	movement_executor.update(self, movement, delta, scroll_speed, normal_scroll_speed, player_pos, play_rect)
+
+	if magnetized and magnet_delay <= 0.0 and data.kind != "hazard":
+		var to_player := player_pos - position
+		if to_player.length_squared() > 0.001:
+			if data.kind == "time_shard":
+				position += to_player.normalized() * magnet_speed * delta
+			else:
+				magnet_velocity = move_toward(magnet_velocity, magnet_speed, magnet_acceleration * delta)
+				position += to_player.normalized() * magnet_velocity * delta
+
+	if _life_timer > 0.0:
+		_life_timer -= delta
+		if _life_timer <= 0.0:
+			despawn_requested.emit(self)
+	if position.x < play_rect.position.x - 220.0 or position.y < play_rect.position.y - 260.0 or position.y > play_rect.end.y + 260.0:
+		despawn_requested.emit(self)
+	queue_redraw()
+
+
+func apply_damage(amount: float) -> bool:
+	health -= amount
+	if health <= 0.0:
+		despawn_requested.emit(self)
+		return true
+	return false
+
+
+func _draw() -> void:
+	if data == null:
+		return
+	var size: Vector2 = data.visual_size if data != null else Vector2(64.0, 40.0)
+	_draw_missile_warning()
+	if data.kind == "coin":
+		draw_colored_polygon(PackedVector2Array([Vector2(0, -15), Vector2(15, 0), Vector2(0, 15), Vector2(-15, 0)]), _visual_color("coin_outer_color", Color(1.0, 0.81, 0.24)))
+		draw_colored_polygon(PackedVector2Array([Vector2(0, -8), Vector2(8, 0), Vector2(0, 8), Vector2(-8, 0)]), _visual_color("coin_inner_color", Color(1.0, 0.95, 0.66)))
+	elif data.kind == "time_shard" and data.texture == null:
+		var shard_color := _visual_color("time_shard_color", Color(0.25, 0.95, 1.0, 1.0))
+		draw_colored_polygon(PackedVector2Array([Vector2(0, -17), Vector2(17, 0), Vector2(0, 17), Vector2(-17, 0)]), shard_color)
+		draw_circle(Vector2.ZERO, 6.0, Color(0.9, 1.0, 1.0))
+	elif data.kind == "boost_gate":
+		var half := Vector2(54.0, 74.0) * 0.5
+		var color := _visual_color("boost_gate_color", Color(1.0, 0.72, 0.18, 0.9))
+		draw_line(Vector2(-half.x, -half.y), Vector2(half.x, -half.y), color, 4.0)
+		draw_line(Vector2(-half.x, -half.y), Vector2(-half.x, half.y), color, 4.0)
+		draw_line(Vector2(half.x, -half.y), Vector2(half.x, half.y), color, 4.0)
+	elif data.kind == "gravity_hole" and data.texture == null:
+		draw_colored_polygon(PackedVector2Array([Vector2(0, -82), Vector2(40, -70), Vector2(70, -40), Vector2(82, 0), Vector2(70, 40), Vector2(40, 70), Vector2(0, 82), Vector2(-40, 70), Vector2(-70, 40), Vector2(-82, 0), Vector2(-70, -40), Vector2(-40, -70)]), _visual_color("gravity_outer_color", Color(0.388, 0.188, 1.0, 0.227)))
+		draw_colored_polygon(PackedVector2Array([Vector2(0, -36), Vector2(25, -25), Vector2(36, 0), Vector2(25, 25), Vector2(0, 36), Vector2(-25, 25), Vector2(-36, 0), Vector2(-25, -25)]), _visual_color("gravity_core_color", Color(0.086, 0.035, 0.122, 1.0)))
+		draw_colored_polygon(PackedVector2Array([Vector2(0, -14), Vector2(10, -10), Vector2(14, 0), Vector2(10, 10), Vector2(0, 14), Vector2(-10, 10), Vector2(-14, 0), Vector2(-10, -10)]), _visual_color("gravity_dot_color", Color(0.847, 0.765, 1.0, 1.0)))
+	elif data.texture == null:
+		draw_rect(Rect2(-size * 0.5, size), debug_fallback_color)
+
+
+func _draw_missile_warning() -> void:
+	if data == null or data.movement == null or data.movement.kind != 3:
+		return
+	var target_x := _visual_float("missile_warning_target_x", 96.0) - global_position.x
+	if _track_timer > 0.0:
+		var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 75.0)
+		var track := _visual_color("missile_track_color", Color(1.0, 0.12, 0.25, 1.0))
+		draw_line(Vector2.ZERO, Vector2(target_x, 0.0), Color(track.r, track.g, track.b, 0.25 + 0.45 * pulse), 2.0)
+	elif _lock_timer > 0.0:
+		draw_line(Vector2.ZERO, Vector2(target_x, 0.0), _visual_color("missile_lock_color", Color(1.0, 0.05, 0.05, 0.9)), 4.5)
+		draw_line(Vector2.ZERO, Vector2(target_x, 0.0), _visual_color("missile_lock_core_color", Color(1.0, 0.85, 0.85, 0.95)), 1.5)
+
+
+func _visual_color(property: StringName, fallback: Color) -> Color:
+	if visual_config != null:
+		var value = visual_config.get(property)
+		if value is Color:
+			return value
+	return fallback
+
+
+func _visual_float(property: StringName, fallback: float) -> float:
+	if visual_config != null:
+		var value = visual_config.get(property)
+		if value != null:
+			return float(value)
+	return fallback

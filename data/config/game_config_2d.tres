@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="GameConfig2D" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/game_config_2d.gd" id="1_config"]
+[ext_resource type="Resource" path="res://data/config/feedback_visual_default.tres" id="2_visual"]
+[ext_resource type="Resource" path="res://data/config/pickup_spawn_default.tres" id="3_pickup_spawn"]
+
+[resource]
+script = ExtResource("1_config")
+feedback_visual_config = ExtResource("2_visual")
+pickup_spawn_config = ExtResource("3_pickup_spawn")
+graze_slow_motion_bonus_seconds = 0.3
+graze_slow_motion_max_seconds = 1.2
+graze_slow_motion_world_scale = 0.35

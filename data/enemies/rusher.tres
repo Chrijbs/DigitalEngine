@@ -1,17 +1,28 @@
-[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://c46umd13nctiw"]
+[gd_resource type="Resource" script_class="EntityData2D" format=3 uid="uid://0txqogisj0vh"]
 
-[ext_resource type="PackedScene" uid="uid://e3a2b3c4d5e8" path="res://scenes/entities/rusher.tscn" id="1_pqqwq"]
-[ext_resource type="Script" uid="uid://daqshxcntqa54" path="res://scripts/data/enemy_data.gd" id="2_owdjp"]
-[ext_resource type="Texture2D" uid="uid://beqpi6bwdk228" path="res://assets/kenney/space_shooter_raw/PNG/Enemies/enemyRed2.png" id="3_texture"]
+[ext_resource type="Script" path="res://scripts/data/entity_data_2d.gd" id="1_entity"]
+[ext_resource type="Script" path="res://scripts/data/collision_profile_2d.gd" id="2_collision"]
+[ext_resource type="Script" uid="uid://c41wwbqryu5xl" path="res://scripts/data/movement_profile_2d.gd" id="3_move"]
+[ext_resource type="Texture2D" uid="uid://beqpi6bwdk228" path="res://assets/kenney/space_shooter_raw/PNG/Enemies/enemyRed2.png" id="4_texture"]
+[ext_resource type="PackedScene" path="res://scenes/entities/actor_2d.tscn" id="5_scene"]
+
+[sub_resource type="Resource" id="collision"]
+script = ExtResource("2_collision")
+size = Vector2(50, 30)
+
+[sub_resource type="Resource" id="move"]
+script = ExtResource("3_move")
+kind = 2
+speed_factor = 2.1
+rush_delay = 0.9
 
 [resource]
-script = ExtResource("2_owdjp")
-description = "冲刺敌人：短暂预警后高速突进，测试玩家读招和反应。"
-texture = ExtResource("3_texture")
-subtype = "rusher"
-scene = ExtResource("1_pqqwq")
-base_size = Vector2(50, 30)
-base_speed_factor = 2.1
-score_reward = 200
-rush_delay = 0.9
-rush_speed = 2.8
+script = ExtResource("1_entity")
+id = &"rusher"
+display_name = "Rusher"
+scene = ExtResource("5_scene")
+texture = ExtResource("4_texture")
+visual_size = Vector2(50, 30)
+collision = SubResource("collision")
+movement = SubResource("move")
+score_value = 200.0

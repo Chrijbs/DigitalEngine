@@ -1,0 +1,156 @@
+class_name TimeModeController2D
+extends Node
+
+signal mode_changed(mode: int)
+signal snap_activated(duration: float)
+signal burst_requested(force: bool)
+signal cooldowns_changed(snap_remaining: float, snap_total: float, burst_remaining: float, burst_total: float)
+
+enum SpeedMode { SLOW, NORMAL, FAST }
+
+var config: Resource
+var time_throttle := 0.0
+var throttle_velocity := 0.0
+var fast_overdrive_time := 0.0
+var speed_mode := SpeedMode.NORMAL
+var snap_cooldown_remaining := 0.0
+var burst_cooldown_remaining := 0.0
+var snap_timer := 0.0
+var graze_slow_motion_timer := 0.0
+
+
+func configure(p_config: Resource) -> void:
+	config = p_config
+
+
+func reset() -> void:
+	time_throttle = 0.0
+	throttle_velocity = 0.0
+	fast_overdrive_time = 0.0
+	speed_mode = SpeedMode.NORMAL
+	snap_cooldown_remaining = 0.0
+	burst_cooldown_remaining = 0.0
+	snap_timer = 0.0
+	graze_slow_motion_timer = 0.0
+	_emit_cooldowns()
+
+
+func update(delta: float, fast_pressed: bool, slow_pressed: bool, fever_active: bool) -> void:
+	if config == null:
+		return
+	if snap_timer > 0.0:
+		snap_timer = maxf(0.0, snap_timer - delta)
+	if graze_slow_motion_timer > 0.0:
+		graze_slow_motion_timer = maxf(0.0, graze_slow_motion_timer - delta)
+	snap_cooldown_remaining = maxf(0.0, snap_cooldown_remaining - delta)
+	burst_cooldown_remaining = maxf(0.0, burst_cooldown_remaining - delta)
+	if fever_active:
+		time_throttle = 1.0
+		throttle_velocity = config.fast_launch_max_speed
+		fast_overdrive_time = 0.0
+	else:
+		_update_throttle(delta, fast_pressed, slow_pressed)
+	var new_mode := get_speed_mode()
+	if new_mode != speed_mode:
+		speed_mode = new_mode
+		mode_changed.emit(speed_mode)
+	_emit_cooldowns()
+
+
+func try_snap(current_energy: float, max_energy: float) -> bool:
+	if config == null or snap_cooldown_remaining > 0.0:
+		return false
+	var cost: float = max_energy * config.time_snap_energy_cost_ratio
+	if current_energy < cost:
+		return false
+	snap_cooldown_remaining = config.time_snap_cooldown
+	snap_timer = config.time_snap_duration
+	snap_activated.emit(snap_timer)
+	_emit_cooldowns()
+	return true
+
+
+func request_burst(force := false) -> void:
+	if config == null:
+		return
+	if not force and burst_cooldown_remaining > 0.0:
+		return
+	burst_requested.emit(force)
+
+
+func mark_burst_used(force := false) -> void:
+	if config != null and not force:
+		burst_cooldown_remaining = config.time_burst_cooldown
+	_emit_cooldowns()
+
+
+func add_graze_slow_motion() -> void:
+	if config == null or config.graze_slow_motion_bonus_seconds <= 0.0:
+		return
+	var max_duration: float = config.graze_slow_motion_max_seconds
+	if max_duration <= 0.0:
+		max_duration = config.graze_slow_motion_bonus_seconds
+	graze_slow_motion_timer = minf(graze_slow_motion_timer + config.graze_slow_motion_bonus_seconds, max_duration)
+
+
+func get_world_scale() -> float:
+	if config == null:
+		return 1.0
+	if snap_timer > 0.0:
+		return config.time_snap_engine_scale
+	if graze_slow_motion_timer > 0.0:
+		return minf(_get_throttle_world_scale(), config.graze_slow_motion_world_scale)
+	return _get_throttle_world_scale()
+
+
+func _get_throttle_world_scale() -> float:
+	if time_throttle > 0.0:
+		return lerpf(1.0, config.fast_world_scale, time_throttle)
+	if time_throttle < 0.0:
+		return lerpf(1.0, config.slow_world_scale, -time_throttle)
+	return 1.0
+
+
+func get_timer_rate() -> float:
+	if config == null:
+		return 1.0
+	if time_throttle > 0.0:
+		var rate := lerpf(1.0, config.fast_timer_rate, time_throttle)
+		if fast_overdrive_time > config.fast_overdrive_grace:
+			var pressure := clampf((fast_overdrive_time - config.fast_overdrive_grace) / 2.0, 0.0, 1.0)
+			return lerpf(1.0, config.fast_overdrive_timer_rate, pressure)
+		return rate
+	if time_throttle < 0.0:
+		return lerpf(1.0, config.slow_timer_rate, -time_throttle)
+	return 1.0
+
+
+func get_speed_mode() -> int:
+	if time_throttle > 0.25:
+		return SpeedMode.FAST
+	if time_throttle < -0.25:
+		return SpeedMode.SLOW
+	return SpeedMode.NORMAL
+
+
+func _update_throttle(delta: float, fast_pressed: bool, slow_pressed: bool) -> void:
+	if fast_pressed and not slow_pressed:
+		throttle_velocity = minf(throttle_velocity + config.fast_launch_acceleration * delta, config.fast_launch_max_speed)
+		time_throttle = minf(1.0, time_throttle + throttle_velocity * delta)
+	elif slow_pressed and not fast_pressed:
+		throttle_velocity = minf(throttle_velocity, 0.0)
+		time_throttle = move_toward(time_throttle, -1.0, config.brake_force * delta)
+	else:
+		throttle_velocity = move_toward(throttle_velocity, 0.0, config.throttle_coast_drag * delta)
+		time_throttle = move_toward(time_throttle, 0.0, config.time_throttle_return_speed * delta)
+	time_throttle = clampf(time_throttle, -1.0, 1.0)
+	if time_throttle > config.fast_overdrive_threshold:
+		var denom := maxf(0.01, 1.0 - config.fast_overdrive_threshold)
+		fast_overdrive_time = minf(fast_overdrive_time + delta * ((time_throttle - config.fast_overdrive_threshold) / denom), config.fast_overdrive_grace + 2.0)
+	else:
+		fast_overdrive_time = maxf(0.0, fast_overdrive_time - delta * 1.35)
+
+
+func _emit_cooldowns() -> void:
+	if config != null:
+		cooldowns_changed.emit(snap_cooldown_remaining, config.time_snap_cooldown, burst_cooldown_remaining, config.time_burst_cooldown)

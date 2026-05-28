@@ -1,7 +1,0 @@
-[gd_scene format=3 uid="uid://ckxsmwy8w6plr"]
-
-[node name="BossShield" type="Node2D" unique_id=211496028]
-
-[node name="ShieldVisual" type="Sprite2D" parent="." unique_id=720177175]
-modulate = Color(0.3, 0.6, 1, 0.5)
-scale = Vector2(2, 2)

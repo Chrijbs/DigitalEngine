@@ -1,15 +1,27 @@
-[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://ddmvhc3xf0qby"]
+[gd_resource type="Resource" script_class="EntityData2D" format=3 uid="uid://r2krep7ctjt7"]
 
-[ext_resource type="PackedScene" uid="uid://e5a2b3c4d5f0" path="res://scenes/entities/unstable.tscn" id="1_adyeg"]
-[ext_resource type="Script" uid="uid://daqshxcntqa54" path="res://scripts/data/enemy_data.gd" id="2_xxmou"]
-[ext_resource type="Texture2D" uid="uid://8upu8rvjky60" path="res://assets/kenney/space_shooter_raw/PNG/Enemies/enemyRed5.png" id="3_texture"]
+[ext_resource type="Script" path="res://scripts/data/entity_data_2d.gd" id="1_entity"]
+[ext_resource type="Script" path="res://scripts/data/collision_profile_2d.gd" id="2_collision"]
+[ext_resource type="Script" uid="uid://c41wwbqryu5xl" path="res://scripts/data/movement_profile_2d.gd" id="3_move"]
+[ext_resource type="Texture2D" uid="uid://8upu8rvjky60" path="res://assets/kenney/space_shooter_raw/PNG/Enemies/enemyRed5.png" id="4_texture"]
+[ext_resource type="PackedScene" path="res://scenes/entities/actor_2d.tscn" id="5_scene"]
+
+[sub_resource type="Resource" id="collision"]
+script = ExtResource("2_collision")
+shape_type = "Circle"
+radius = 20.0
+
+[sub_resource type="Resource" id="move"]
+script = ExtResource("3_move")
+speed_factor = 1.15
 
 [resource]
-script = ExtResource("2_xxmou")
-description = "不稳定能量体：高速擦边可触发连锁爆炸，用于主动清场和风险收益操作。"
-texture = ExtResource("3_texture")
-subtype = "unstable"
-scene = ExtResource("1_adyeg")
-base_size = Vector2(40, 40)
-base_speed_factor = 1.15
-score_reward = 150
+script = ExtResource("1_entity")
+id = &"unstable"
+display_name = "Unstable"
+scene = ExtResource("5_scene")
+texture = ExtResource("4_texture")
+visual_size = Vector2(40, 40)
+collision = SubResource("collision")
+movement = SubResource("move")
+score_value = 150.0

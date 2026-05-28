@@ -1,17 +1,31 @@
-[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://b87qm7nq2u43o"]
+[gd_resource type="Resource" script_class="EntityData2D" format=3 uid="uid://cngy73680omls"]
 
-[ext_resource type="PackedScene" uid="uid://cmy1vwerrnyd4" path="res://scenes/entities/missile.tscn" id="1_scene"]
-[ext_resource type="Script" uid="uid://daqshxcntqa54" path="res://scripts/data/enemy_data.gd" id="2_data"]
-[ext_resource type="Texture2D" uid="uid://bq3uuw1w4po4c" path="res://assets/kenney/space_shooter_raw/PNG/Enemies/enemyGreen1.png" id="3_texture"]
+[ext_resource type="Script" uid="uid://d0v7dl0bjp7ku" path="res://scripts/data/entity_data_2d.gd" id="1_entity"]
+[ext_resource type="Script" uid="uid://dob1n4geqgd8w" path="res://scripts/data/collision_profile_2d.gd" id="2_collision"]
+[ext_resource type="Script" uid="uid://c41wwbqryu5xl" path="res://scripts/data/movement_profile_2d.gd" id="3_move"]
+[ext_resource type="Texture2D" uid="uid://bq3uuw1w4po4c" path="res://assets/kenney/space_shooter_raw/PNG/Enemies/enemyGreen1.png" id="4_texture"]
+[ext_resource type="PackedScene" path="res://scenes/entities/actor_2d.tscn" id="5_scene"]
+
+[sub_resource type="Resource" id="collision"]
+script = ExtResource("2_collision")
+size = Vector2(62, 34)
+
+[sub_resource type="Resource" id="move"]
+script = ExtResource("3_move")
+kind = 7
+speed_factor = 0.9
+track_speed = 220.0
+lifetime = 5.0
 
 [resource]
-script = ExtResource("2_data")
-description = "后方追踪弹：从左侧生成，追踪玩家，5 秒后自毁。"
-texture = ExtResource("3_texture")
-subtype = "back_tracker"
-scene = ExtResource("1_scene")
-base_size = Vector2(62, 34)
-base_speed_factor = 0.9
-score_reward = 180
-track_vertical_speed = 220.0
-back_tracker_lifetime = 5.0
+script = ExtResource("1_entity")
+id = &"back_tracker"
+display_name = "Back Tracker"
+scene = ExtResource("5_scene")
+texture = ExtResource("4_texture")
+visual_size = Vector2(62, 34)
+collision = SubResource("collision")
+movement = SubResource("move")
+score_value = 180.0
+spawn_mode = "left"
+spawn_x_offset = -70.0

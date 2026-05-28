@@ -11,18 +11,13 @@ config_version=5
 [application]
 
 config/name="DigitalEngine"
-run/main_scene="res://scenes/ui/meta/title_screen.tscn"
+run/main_scene="res://scenes/ui/title_screen_2d.tscn"
 config/features=PackedStringArray("4.6", "Forward Plus")
 config/icon="res://icon.svg"
 
 [autoload]
 
-_MCPGameBridge="*uid://cds186n8uv4f0"
-Progression="*res://scripts/meta/progression_state.gd"
-SaveManager="*res://scripts/meta/save_manager.gd"
-SoundManager="*res://scripts/meta/sound_manager.gd"
-TransitionLayer="*res://scenes/ui/transition_layer.tscn"
-EffectsManager="*res://scripts/meta/effects_manager.gd"
+_MCPGameBridge="*res://addons/agent_tools/runtime/game_bridge.gd"
 
 [display]
 

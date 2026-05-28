@@ -1,19 +1,31 @@
-[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://btembhwl0ccbr"]
+[gd_resource type="Resource" script_class="EntityData2D" format=3 uid="uid://cvtfmo5qjfgh1"]
 
-[ext_resource type="PackedScene" uid="uid://cmy1vwerrnyd4" path="res://scenes/entities/missile.tscn" id="1_o04i4"]
-[ext_resource type="Script" uid="uid://daqshxcntqa54" path="res://scripts/data/enemy_data.gd" id="2_ey3i4"]
-[ext_resource type="Texture2D" uid="uid://12gdqibmbxie" path="res://assets/kenney/space_shooter_raw/PNG/Enemies/enemyBlue2.png" id="3_texture"]
+[ext_resource type="Script" path="res://scripts/data/entity_data_2d.gd" id="1_entity"]
+[ext_resource type="Script" path="res://scripts/data/collision_profile_2d.gd" id="2_collision"]
+[ext_resource type="Script" uid="uid://c41wwbqryu5xl" path="res://scripts/data/movement_profile_2d.gd" id="3_move"]
+[ext_resource type="Texture2D" uid="uid://12gdqibmbxie" path="res://assets/kenney/space_shooter_raw/PNG/Enemies/enemyBlue2.png" id="4_texture"]
+[ext_resource type="PackedScene" path="res://scenes/entities/actor_2d.tscn" id="5_scene"]
+
+[sub_resource type="Resource" id="collision"]
+script = ExtResource("2_collision")
+size = Vector2(45, 20)
+
+[sub_resource type="Resource" id="move"]
+script = ExtResource("3_move")
+kind = 3
+speed_factor = 0.0
+rush_speed_factor = 4.2
+track_speed = 250.0
+track_duration = 3.0
+lock_duration = 1.0
 
 [resource]
-script = ExtResource("2_ey3i4")
-description = "导弹敌人：先追踪锁定再高速冲刺，用于制造定点压迫和节奏变化。"
-texture = ExtResource("3_texture")
-subtype = "missile"
-scene = ExtResource("1_o04i4")
-base_size = Vector2(45, 20)
-base_speed_factor = 1.6
-score_reward = 120
-track_vertical_speed = 250.0
-missile_track_duration = 3.0
-missile_lock_duration = 1.0
-missile_rush_speed = 4.2
+script = ExtResource("1_entity")
+id = &"missile"
+display_name = "Missile"
+scene = ExtResource("5_scene")
+texture = ExtResource("4_texture")
+visual_size = Vector2(45, 20)
+collision = SubResource("collision")
+movement = SubResource("move")
+score_value = 120.0

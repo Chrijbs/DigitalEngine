@@ -1,16 +1,31 @@
-[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://dkr2fganjj5l5"]
+[gd_resource type="Resource" script_class="EntityData2D" format=3 uid="uid://bli4v01ho30js"]
 
-[ext_resource type="PackedScene" uid="uid://do57ogyiom723" path="res://scenes/entities/mirror_grunt.tscn" id="1_culc5"]
-[ext_resource type="Script" uid="uid://daqshxcntqa54" path="res://scripts/data/enemy_data.gd" id="2_data"]
-[ext_resource type="Texture2D" uid="uid://dmga1vx4xn8fw" path="res://assets/kenney/space_shooter_raw/PNG/Enemies/enemyBlue4.png" id="3_texture"]
+[ext_resource type="Script" path="res://scripts/data/entity_data_2d.gd" id="1_entity"]
+[ext_resource type="Script" path="res://scripts/data/collision_profile_2d.gd" id="2_collision"]
+[ext_resource type="Script" uid="uid://c41wwbqryu5xl" path="res://scripts/data/movement_profile_2d.gd" id="3_move"]
+[ext_resource type="Texture2D" uid="uid://dmga1vx4xn8fw" path="res://assets/kenney/space_shooter_raw/PNG/Enemies/enemyBlue4.png" id="4_texture"]
+[ext_resource type="PackedScene" path="res://scenes/entities/actor_2d.tscn" id="5_scene"]
+
+[sub_resource type="Resource" id="collision"]
+script = ExtResource("2_collision")
+size = Vector2(70, 42)
+
+[sub_resource type="Resource" id="move"]
+script = ExtResource("3_move")
+kind = 9
+speed_factor = 1.05
+track_speed = 120.0
 
 [resource]
-script = ExtResource("2_data")
-description = "镜像敌人：Y轴位置始终是玩家相对于屏幕中心的镜像反转，形成上下夹击效果。"
-texture = ExtResource("3_texture")
-subtype = "mirror_grunt"
-scene = ExtResource("1_culc5")
-base_size = Vector2(70, 42)
-base_speed_factor = 1.05
-score_reward = 180
-mirror_track_speed = 120.0
+script = ExtResource("1_entity")
+id = &"mirror_grunt"
+display_name = "Mirror Grunt"
+scene = ExtResource("5_scene")
+texture = ExtResource("4_texture")
+visual_size = Vector2(70, 42)
+tint = Color(0.45, 0.95, 1, 1)
+collision = SubResource("collision")
+movement = SubResource("move")
+score_value = 180.0
+spawn_mode = "left"
+spawn_x_offset = -70.0

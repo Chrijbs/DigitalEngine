@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BossData2D" format=3 uid="uid://eg0af8v4cn02"]
+
+[ext_resource type="Script" uid="uid://632avelsd8xd" path="res://scripts/data/boss_data_2d.gd" id="1_boss"]
+[ext_resource type="Resource" uid="uid://chogs2ouc38ct" path="res://data/enemies/boss_core.tres" id="2_core"]
+[ext_resource type="Script" uid="uid://c6yiu3jle1u0p" path="res://scripts/data/boss_pattern_data_2d.gd" id="3_pattern"]
+
+[sub_resource type="Resource" id="pattern0"]
+script = ExtResource("3_pattern")
+
+[resource]
+script = ExtResource("1_boss")
+id = &"boss_stage0"
+display_name = "Core Loop Exam"
+boss_entity = ExtResource("2_core")
+patterns = Array[Resource]([SubResource("pattern0")])
+unlock_tags = Array[StringName]([&"boss_burst", &"core_loop_exam"])
