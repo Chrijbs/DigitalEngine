@@ -19,6 +19,7 @@ var magnet_delay := 0.0
 var magnet_speed := 980.0
 var magnet_acceleration := 1400.0
 var magnet_velocity := 0.0
+var offscreen_padding := Vector2(220.0, 260.0)
 
 @onready var visual_root: Node2D = $VisualRoot
 @onready var sprite: Sprite2D = $VisualRoot/Sprite2D
@@ -109,7 +110,7 @@ func update_actor(delta: float, scroll_speed: float, normal_scroll_speed: float,
 		_life_timer -= delta
 		if _life_timer <= 0.0:
 			despawn_requested.emit(self)
-	if position.x < play_rect.position.x - 220.0 or position.y < play_rect.position.y - 260.0 or position.y > play_rect.end.y + 260.0:
+	if position.x < play_rect.position.x - offscreen_padding.x or position.y < play_rect.position.y - offscreen_padding.y or position.y > play_rect.end.y + offscreen_padding.y:
 		despawn_requested.emit(self)
 	queue_redraw()
 
@@ -120,6 +121,51 @@ func apply_damage(amount: float) -> bool:
 		despawn_requested.emit(self)
 		return true
 	return false
+
+
+func get_timeline_state() -> Dictionary:
+	return {
+		"position": position,
+		"velocity": velocity,
+		"elapsed": elapsed,
+		"base_position": base_position,
+		"health": health,
+		"passed_player": passed_player,
+		"was_burst_spawned": was_burst_spawned,
+		"magnetized": magnetized,
+		"magnet_delay": magnet_delay,
+		"magnet_speed": magnet_speed,
+		"magnet_velocity": magnet_velocity,
+		"rush_timer": _rush_timer,
+		"track_timer": _track_timer,
+		"lock_timer": _lock_timer,
+		"locked_y": _locked_y,
+		"life_timer": _life_timer,
+		"sweep_dir": _sweep_dir,
+	}
+
+
+func apply_timeline_state(state: Dictionary) -> void:
+	if state.has("position"):
+		position = state["position"]
+	if state.has("velocity"):
+		velocity = state["velocity"]
+	elapsed = float(state.get("elapsed", elapsed))
+	base_position = state.get("base_position", base_position)
+	health = float(state.get("health", health))
+	passed_player = bool(state.get("passed_player", passed_player))
+	was_burst_spawned = bool(state.get("was_burst_spawned", was_burst_spawned))
+	magnetized = bool(state.get("magnetized", magnetized))
+	magnet_delay = float(state.get("magnet_delay", magnet_delay))
+	magnet_speed = float(state.get("magnet_speed", magnet_speed))
+	magnet_velocity = float(state.get("magnet_velocity", magnet_velocity))
+	_rush_timer = float(state.get("rush_timer", _rush_timer))
+	_track_timer = float(state.get("track_timer", _track_timer))
+	_lock_timer = float(state.get("lock_timer", _lock_timer))
+	_locked_y = float(state.get("locked_y", _locked_y))
+	_life_timer = float(state.get("life_timer", _life_timer))
+	_sweep_dir = float(state.get("sweep_dir", _sweep_dir))
+	queue_redraw()
 
 
 func _draw() -> void:

@@ -9,13 +9,14 @@ extends Node2D
 @onready var run_loop: Node = $Systems/RunLoop
 @onready var run_state: Node = $Systems/RunState
 @onready var input_controller: Node = $Systems/InputController
+@onready var world_background: Node = $WorldBackground
 @onready var visual_canvas: Node = $VisualCanvas
 @onready var time_mode: Node = $Systems/TimeModeController
 @onready var reward: Node = $Systems/RewardSystem
 @onready var spawn: Node = $Systems/SpawnSystem
 @onready var interaction: Node = $Systems/InteractionSystem
 @onready var time_skill: Node = $Systems/TimeSkillSystem
-@onready var boss: Node = $Systems/BossSystem
+@onready var timeline_rewind: Node = $Systems/TimelineRewindSystem
 @onready var feedback: Node = $FeedbackSystem
 @onready var screen_effects: Node = $ScreenEffects
 @onready var audio: Node = $Systems/AudioSystem
@@ -39,17 +40,20 @@ func _ready() -> void:
 		"spawn": spawn,
 		"interaction": interaction,
 		"time_skill": time_skill,
-		"boss": boss,
+		"timeline_rewind": timeline_rewind,
 		"feedback": feedback,
 		"screen_effects": screen_effects,
 		"audio": audio,
+	})
+	world_background.bind(config, {
+		"run_state": run_state,
+		"time_mode": time_mode,
+		"spawn": spawn,
 	})
 	visual_canvas.bind(config, {
 		"run_state": run_state,
 		"time_mode": time_mode,
 		"reward": reward,
-		"spawn": spawn,
-		"player": player,
 	})
 	hud_presenter.bind({
 		"hud": hud,
@@ -64,7 +68,7 @@ func _ready() -> void:
 	cheat_panel.score_requested.connect(func(amount: float): run_loop.add_score(amount))
 	cheat_panel.god_requested.connect(run_loop.toggle_god_mode)
 	run_loop.run_summary_requested.connect(summary.open)
-	summary.restart_requested.connect(func(): run_loop.start_run(false); summary.hide())
+	summary.restart_requested.connect(func(): run_loop.start_run(false); world_background.reset_scroll(); summary.hide())
 	summary.title_requested.connect(func(): get_tree().change_scene_to_file("res://scenes/ui/title_screen_2d.tscn"))
 	run_loop.start_run(false)
 

@@ -3,17 +3,19 @@ extends Resource
 
 @export_group("Run")
 @export var feedback_visual_config: Resource
+@export var world_background_config: Resource
 @export var pickup_spawn_config: Resource
+@export var rewind_config: Resource
 @export var start_time_seconds := 60.0
 @export var max_time_seconds := 120.0
 @export var base_score_per_second := 28.0
 @export var boss_score_threshold := 100000.0
 
 @export_group("Playfield")
-@export var play_margin_left := 96.0
-@export var play_margin_right := 96.0
-@export var play_margin_top := 180.0
-@export var play_margin_bottom := 110.0
+@export var play_margin_left := 0.0
+@export var play_margin_right := 0.0
+@export var play_margin_top := 0.0
+@export var play_margin_bottom := 0.0
 @export var lane_count := 6
 
 @export_group("Player")
@@ -64,8 +66,6 @@ extends Resource
 @export_range(0.0, 1.0, 0.01) var time_snap_energy_cost_ratio := 0.5
 @export var time_snap_engine_scale := 0.05
 @export var time_burst_cooldown := 20.0
-@export var time_backlash_duration := 5.0
-@export var time_backlash_spawn_mult := 3.0
 @export var max_energy := 60.0
 @export var burst_shard_count := 5
 

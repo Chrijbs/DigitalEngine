@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="WorldBackgroundConfig2D" format=3 uid="uid://dsx0hdvc2hvrs"]
+
+[ext_resource type="Script" path="res://scripts/data/world_background_config_2d.gd" id="1_config"]
+[ext_resource type="Resource" uid="uid://cgp8poort0m2n" path="res://data/config/world_background_back_layer.tres" id="2_back"]
+[ext_resource type="Resource" uid="uid://bkbyh6tx8itef" path="res://data/config/world_background_mid_layer.tres" id="3_mid"]
+[ext_resource type="Resource" uid="uid://btopscu3xc54i" path="res://data/config/world_background_front_layer.tres" id="4_front"]
+
+[resource]
+script = ExtResource("1_config")
+layers = Array[Resource]([ExtResource("2_back"), ExtResource("3_mid"), ExtResource("4_front")])

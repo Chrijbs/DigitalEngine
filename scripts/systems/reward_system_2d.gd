@@ -6,7 +6,6 @@ signal combo_changed(stacks: int, timer: float)
 signal coins_changed(coins: int)
 signal energy_changed(energy: float, max_energy: float)
 signal fever_changed(active: bool)
-signal time_backlash_changed(active: bool, remaining: float, total: float)
 
 var config: Resource
 var score := 0.0:
@@ -38,8 +37,6 @@ var fever_active := false:
 		fever_elapsed = 0.0 if fever_active else fever_elapsed
 		fever_changed.emit(fever_active)
 var fever_elapsed := 0.0
-var time_backlash_active := false
-var time_backlash_timer := 0.0
 
 
 func configure(p_config: Resource) -> void:
@@ -56,16 +53,12 @@ func reset() -> void:
 	energy = 0.0
 	fever_active = false
 	fever_elapsed = 0.0
-	time_backlash_active = false
-	time_backlash_timer = 0.0
-	time_backlash_changed.emit(false, 0.0, config.time_backlash_duration if config != null else 5.0)
 
 
 func update(delta: float, throttle: float, speed_mode: int, world_scale := 1.0) -> void:
 	if config == null:
 		return
 	score += delta * config.base_score_per_second * get_total_score_multiplier(throttle) * world_scale
-	_update_time_backlash(delta)
 	if combo_stacks > 0:
 		var drain := delta
 		if speed_mode == 0:
@@ -80,8 +73,8 @@ func update(delta: float, throttle: float, speed_mode: int, world_scale := 1.0) 
 		fever_elapsed += delta
 		if fever_elapsed >= config.fever_min_duration and combo_stacks <= config.fever_exit_combo_stacks:
 			fever_active = false
-	elif combo_stacks >= config.fever_enter_combo_stacks and not time_backlash_active:
-		fever_active = true
+	else:
+		_try_enter_fever()
 
 
 func add_combo(amount: int) -> void:
@@ -89,6 +82,7 @@ func add_combo(amount: int) -> void:
 		return
 	combo_stacks = mini(config.max_combo_stacks, combo_stacks + amount)
 	combo_timer = config.combo_window_seconds
+	_try_enter_fever()
 
 
 func break_combo() -> void:
@@ -147,20 +141,16 @@ func register_hazard_destroyed(data: Resource, throttle: float) -> void:
 
 
 func register_hit() -> void:
-	if fever_active:
-		trigger_time_backlash()
 	if config != null:
 		score = maxf(score - config.hazard_hit_penalty, 0.0)
 	break_combo()
 
 
-func trigger_time_backlash() -> void:
-	if config == null or not fever_active:
-		return
-	time_backlash_active = true
-	time_backlash_timer = config.time_backlash_duration
+func register_fever_rewind() -> void:
+	if config != null and config.rewind_config != null:
+		score = maxf(score - config.rewind_config.score_penalty, 0.0)
+	break_combo()
 	fever_active = false
-	time_backlash_changed.emit(true, time_backlash_timer, config.time_backlash_duration)
 
 
 func register_near_miss(is_fast: bool) -> void:
@@ -190,11 +180,6 @@ func get_total_score_multiplier(throttle: float) -> float:
 	return get_score_multiplier(throttle) * get_combo_multiplier() * fever_mult
 
 
-func _update_time_backlash(delta: float) -> void:
-	if config == null or not time_backlash_active:
-		return
-	time_backlash_timer = maxf(0.0, time_backlash_timer - delta)
-	time_backlash_changed.emit(time_backlash_active, time_backlash_timer, config.time_backlash_duration)
-	if time_backlash_timer <= 0.0:
-		time_backlash_active = false
-		time_backlash_changed.emit(false, 0.0, config.time_backlash_duration)
+func _try_enter_fever() -> void:
+	if config != null and not fever_active and combo_stacks >= config.fever_enter_combo_stacks:
+		fever_active = true

@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="EntityData2D" format=3 uid="uid://cvtfmo5qjfgh1"]
 
-[ext_resource type="Script" path="res://scripts/data/entity_data_2d.gd" id="1_entity"]
-[ext_resource type="Script" path="res://scripts/data/collision_profile_2d.gd" id="2_collision"]
+[ext_resource type="Script" uid="uid://d0v7dl0bjp7ku" path="res://scripts/data/entity_data_2d.gd" id="1_entity"]
+[ext_resource type="Script" uid="uid://dob1n4geqgd8w" path="res://scripts/data/collision_profile_2d.gd" id="2_collision"]
 [ext_resource type="Script" uid="uid://c41wwbqryu5xl" path="res://scripts/data/movement_profile_2d.gd" id="3_move"]
 [ext_resource type="Texture2D" uid="uid://12gdqibmbxie" path="res://assets/kenney/space_shooter_raw/PNG/Enemies/enemyBlue2.png" id="4_texture"]
 [ext_resource type="PackedScene" path="res://scenes/entities/actor_2d.tscn" id="5_scene"]

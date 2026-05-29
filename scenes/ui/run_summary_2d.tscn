@@ -1,8 +1,12 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3 uid="uid://5tw7ytbjcau1"]
 
-[ext_resource type="Script" path="res://scripts/ui/run_summary_2d.gd" id="1_summary"]
+[ext_resource type="Script" uid="uid://b6xyy8ya42i3j" path="res://scripts/ui/run_summary_2d.gd" id="1_summary"]
 
 [sub_resource type="StyleBoxFlat" id="PanelStyle"]
+content_margin_left = 24.0
+content_margin_top = 22.0
+content_margin_right = 24.0
+content_margin_bottom = 22.0
 bg_color = Color(0.045, 0.052, 0.075, 0.97)
 border_width_left = 1
 border_width_top = 1
@@ -13,12 +17,12 @@ corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
-content_margin_left = 24.0
-content_margin_top = 22.0
-content_margin_right = 24.0
-content_margin_bottom = 22.0
 
 [sub_resource type="StyleBoxFlat" id="ButtonStyle"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
 bg_color = Color(0.1, 0.13, 0.18, 1)
 border_width_left = 1
 border_width_top = 1
@@ -29,12 +33,9 @@ corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
-content_margin_left = 14.0
-content_margin_top = 8.0
-content_margin_right = 14.0
-content_margin_bottom = 8.0
 
-[node name="RunSummary" type="Control"]
+[node name="RunSummary" type="Control" unique_id=1858060327]
+layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -43,8 +44,8 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_summary")
 
-[node name="Dim" type="ColorRect" parent="."]
-anchors_preset = 15
+[node name="Dim" type="ColorRect" parent="." unique_id=222927695]
+layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
@@ -52,61 +53,61 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0, 0, 0, 0.62)
 
-[node name="Center" type="CenterContainer" parent="."]
-anchors_preset = 15
+[node name="Center" type="CenterContainer" parent="." unique_id=1790817804]
+layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Panel" type="PanelContainer" parent="Center"]
+[node name="Panel" type="PanelContainer" parent="Center" unique_id=1459185003]
 custom_minimum_size = Vector2(420, 280)
 layout_mode = 2
 theme_override_styles/panel = SubResource("PanelStyle")
 
-[node name="VBox" type="VBoxContainer" parent="Center/Panel"]
+[node name="VBox" type="VBoxContainer" parent="Center/Panel" unique_id=1013628142]
 layout_mode = 2
 theme_override_constants/separation = 14
 
-[node name="Title" type="Label" parent="Center/Panel/VBox"]
+[node name="Title" type="Label" parent="Center/Panel/VBox" unique_id=391756690]
 layout_mode = 2
-theme_override_font_sizes/font_size = 26
 theme_override_colors/font_color = Color(0.9, 0.96, 1, 1)
+theme_override_font_sizes/font_size = 26
 text = "Run Complete"
 horizontal_alignment = 1
 
-[node name="ScoreValue" type="Label" parent="Center/Panel/VBox"]
+[node name="ScoreValue" type="Label" parent="Center/Panel/VBox" unique_id=1509784273]
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.86, 0.92, 1, 1)
+theme_override_font_sizes/font_size = 22
 text = "Score 000000"
 horizontal_alignment = 1
 
-[node name="CoinsValue" type="Label" parent="Center/Panel/VBox"]
+[node name="CoinsValue" type="Label" parent="Center/Panel/VBox" unique_id=1832507955]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.86, 0.24, 1)
 text = "Coins 00000"
 horizontal_alignment = 1
 
-[node name="Hint" type="Label" parent="Center/Panel/VBox"]
+[node name="Hint" type="Label" parent="Center/Panel/VBox" unique_id=884744771]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.48, 0.6, 0.72, 1)
 text = "Future progression hooks will read this summary."
 horizontal_alignment = 1
 
-[node name="ButtonRow" type="HBoxContainer" parent="Center/Panel/VBox"]
+[node name="ButtonRow" type="HBoxContainer" parent="Center/Panel/VBox" unique_id=172257548]
 layout_mode = 2
 theme_override_constants/separation = 10
 alignment = 1
 
-[node name="RestartButton" type="Button" parent="Center/Panel/VBox/ButtonRow"]
+[node name="RestartButton" type="Button" parent="Center/Panel/VBox/ButtonRow" unique_id=628093067]
 custom_minimum_size = Vector2(140, 40)
 layout_mode = 2
 theme_override_styles/normal = SubResource("ButtonStyle")
 theme_override_styles/hover = SubResource("ButtonStyle")
 text = "Restart"
 
-[node name="TitleButton" type="Button" parent="Center/Panel/VBox/ButtonRow"]
+[node name="TitleButton" type="Button" parent="Center/Panel/VBox/ButtonRow" unique_id=668038755]
 custom_minimum_size = Vector2(140, 40)
 layout_mode = 2
 theme_override_styles/normal = SubResource("ButtonStyle")

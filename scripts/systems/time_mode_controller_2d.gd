@@ -35,6 +35,14 @@ func reset() -> void:
 	_emit_cooldowns()
 
 
+func reset_throttle_after_rewind() -> void:
+	time_throttle = 0.0
+	throttle_velocity = 0.0
+	fast_overdrive_time = 0.0
+	speed_mode = SpeedMode.NORMAL
+	mode_changed.emit(speed_mode)
+
+
 func update(delta: float, fast_pressed: bool, slow_pressed: bool, fever_active: bool) -> void:
 	if config == null:
 		return
@@ -144,9 +152,11 @@ func _update_throttle(delta: float, fast_pressed: bool, slow_pressed: bool) -> v
 		throttle_velocity = move_toward(throttle_velocity, 0.0, config.throttle_coast_drag * delta)
 		time_throttle = move_toward(time_throttle, 0.0, config.time_throttle_return_speed * delta)
 	time_throttle = clampf(time_throttle, -1.0, 1.0)
-	if time_throttle > config.fast_overdrive_threshold:
+	if fast_pressed and time_throttle > config.fast_overdrive_threshold:
 		var denom := maxf(0.01, 1.0 - config.fast_overdrive_threshold)
 		fast_overdrive_time = minf(fast_overdrive_time + delta * ((time_throttle - config.fast_overdrive_threshold) / denom), config.fast_overdrive_grace + 2.0)
+	elif not fast_pressed:
+		fast_overdrive_time = 0.0
 	else:
 		fast_overdrive_time = maxf(0.0, fast_overdrive_time - delta * 1.35)
 

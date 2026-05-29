@@ -1,6 +1,12 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://11gjqf8wp2kj"]
+
+[ext_resource type="Script" uid="uid://bwnxdb8dovrp1" path="res://scripts/systems/world_background_2d.gd" id="1_5e1ba"]
 
 [sub_resource type="StyleBoxFlat" id="PanelStyle"]
+content_margin_left = 24.0
+content_margin_top = 18.0
+content_margin_right = 24.0
+content_margin_bottom = 18.0
 bg_color = Color(0.045, 0.052, 0.075, 0.94)
 border_width_left = 1
 border_width_top = 1
@@ -11,12 +17,12 @@ corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
-content_margin_left = 24.0
-content_margin_top = 18.0
-content_margin_right = 24.0
-content_margin_bottom = 18.0
 
 [sub_resource type="StyleBoxFlat" id="ButtonStyle"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
 bg_color = Color(0.1, 0.13, 0.18, 1)
 border_width_left = 1
 border_width_top = 1
@@ -27,21 +33,18 @@ corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
-content_margin_left = 14.0
-content_margin_top = 8.0
-content_margin_right = 14.0
-content_margin_bottom = 8.0
 
-[node name="PauseScreen2D" type="Control"]
+[node name="PauseScreen2D" type="Control" unique_id=525086401]
 visible = false
+layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Dim" type="ColorRect" parent="."]
-anchors_preset = 15
+[node name="Dim" type="ColorRect" parent="." unique_id=1267608728]
+layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
@@ -49,39 +52,42 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0, 0, 0, 0.48)
 
-[node name="Center" type="CenterContainer" parent="."]
-anchors_preset = 15
+[node name="Center" type="CenterContainer" parent="." unique_id=1101290676]
+layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Panel" type="PanelContainer" parent="Center"]
+[node name="Panel" type="PanelContainer" parent="Center" unique_id=1109802745]
 custom_minimum_size = Vector2(340, 170)
 layout_mode = 2
 theme_override_styles/panel = SubResource("PanelStyle")
 
-[node name="VBox" type="VBoxContainer" parent="Center/Panel"]
+[node name="VBox" type="VBoxContainer" parent="Center/Panel" unique_id=1484120323]
 layout_mode = 2
 theme_override_constants/separation = 10
 alignment = 1
 
-[node name="Title" type="Label" parent="Center/Panel/VBox"]
+[node name="Title" type="Label" parent="Center/Panel/VBox" unique_id=1252366499]
 layout_mode = 2
-theme_override_font_sizes/font_size = 26
 theme_override_colors/font_color = Color(0.9, 0.96, 1, 1)
+theme_override_font_sizes/font_size = 26
 text = "Paused"
 horizontal_alignment = 1
 
-[node name="Hint" type="Label" parent="Center/Panel/VBox"]
+[node name="Hint" type="Label" parent="Center/Panel/VBox" unique_id=26931460]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.5, 0.63, 0.76, 1)
 text = "Press Esc to resume."
 horizontal_alignment = 1
 
-[node name="ResumeButton" type="Button" parent="Center/Panel/VBox"]
+[node name="ResumeButton" type="Button" parent="Center/Panel/VBox" unique_id=1534372570]
 custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 theme_override_styles/normal = SubResource("ButtonStyle")
 theme_override_styles/hover = SubResource("ButtonStyle")
 text = "Resume"
+
+[node name="WorldBackground" type="Node2D" parent="." unique_id=134772709]
+script = ExtResource("1_5e1ba")

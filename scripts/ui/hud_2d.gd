@@ -92,7 +92,6 @@ func update_state(state: Dictionary) -> void:
 	update_hearts(int(state.get("lives", 0)), int(state.get("max_lives", 0)))
 	update_energy(float(state.get("energy", 0.0)), float(state.get("max_energy", 60.0)))
 	update_cooldowns(float(state.get("snap_cd", 0.0)), float(state.get("snap_total", 1.0)), float(state.get("burst_cd", 0.0)), float(state.get("burst_total", 1.0)))
-	update_backlash(1.0 if bool(state.get("time_backlash_active", false)) else 0.0)
 	show_message(String(state.get("message", "")))
 
 

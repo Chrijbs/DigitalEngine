@@ -2,6 +2,7 @@ class_name InteractionSystem2D
 extends Node
 
 signal actor_removed(actor)
+signal fever_rewind_requested(actor)
 
 var config: Resource
 var player: Node
@@ -16,6 +17,7 @@ var grazed_ids := {}
 var policy := preload("res://scripts/systems/interaction_policy_2d.gd").new()
 var visual_config: Resource
 var pickup_spawn_config: Resource
+var interactions_enabled := true
 
 
 func configure(p_config: Resource, refs: Dictionary) -> void:
@@ -37,10 +39,15 @@ func configure(p_config: Resource, refs: Dictionary) -> void:
 
 func reset() -> void:
 	grazed_ids.clear()
+	interactions_enabled = true
+
+
+func set_interactions_enabled(enabled: bool) -> void:
+	interactions_enabled = enabled
 
 
 func update(delta: float) -> void:
-	if player == null:
+	if player == null or not interactions_enabled:
 		return
 	for actor in _actors():
 		if actor.data == null:
@@ -48,10 +55,8 @@ func update(delta: float) -> void:
 		if policy.is_gravity_field(actor.data):
 			_apply_gravity(actor, delta)
 		elif policy.is_coin(actor.data):
-			var can_magnet_coin: bool = reward == null or not reward.time_backlash_active
-			actor.modulate = Color.WHITE if can_magnet_coin else _visual_color(&"unavailable_pickup_tint", Color(0.35, 0.35, 0.35, 1.0))
-			if can_magnet_coin:
-				_apply_magnet(actor, config.coin_magnet_range, config.coin_magnet_speed_multiplier)
+			actor.modulate = Color.WHITE
+			_apply_magnet(actor, config.coin_magnet_range, config.coin_magnet_speed_multiplier)
 		elif policy.is_time_shard(actor.data):
 			var can_absorb := _can_collect_time_shard(actor)
 			actor.modulate = Color.WHITE if can_absorb else _visual_color(&"unavailable_pickup_tint", Color(0.35, 0.35, 0.35, 1.0))
@@ -92,10 +97,15 @@ func clear_hazards_for_burst() -> int:
 
 
 func _on_player_area_entered(area: Area2D) -> void:
+	if not interactions_enabled:
+		return
 	var actor := area
 	if actor == null or actor.data == null:
 		return
 	if policy.is_hazard(actor.data):
+		if reward != null and reward.fever_active:
+			fever_rewind_requested.emit(actor)
+			return
 		player.take_damage(actor.data.damage)
 		reward.register_hit()
 		if feedback != null:
@@ -109,6 +119,8 @@ func _on_player_area_entered(area: Area2D) -> void:
 
 
 func _on_player_grazed(actor) -> void:
+	if not interactions_enabled:
+		return
 	if actor == null or actor.data == null or not policy.is_hazard(actor.data):
 		return
 	if grazed_ids.has(actor.get_instance_id()):
@@ -146,8 +158,6 @@ func _collect(actor) -> void:
 func _can_collect_time_shard(actor) -> bool:
 	if actor != null and "was_burst_spawned" in actor and actor.was_burst_spawned:
 		return true
-	if reward != null and reward.time_backlash_active:
-		return false
 	if reward != null and reward.fever_active:
 		return true
 	return time_mode != null and time_mode.speed_mode == 0

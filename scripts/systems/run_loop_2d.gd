@@ -15,7 +15,7 @@ var reward: Node
 var spawn: Node
 var interaction: Node
 var time_skill: Node
-var boss: Node
+var timeline_rewind: Node
 var feedback: Node
 var audio: Node
 var screen_effects: Node
@@ -32,7 +32,7 @@ func bind(refs: Dictionary) -> void:
 	spawn = refs.get("spawn")
 	interaction = refs.get("interaction")
 	time_skill = refs.get("time_skill")
-	boss = refs.get("boss")
+	timeline_rewind = refs.get("timeline_rewind")
 	feedback = refs.get("feedback")
 	audio = refs.get("audio")
 	screen_effects = refs.get("screen_effects")
@@ -59,7 +59,12 @@ func bind(refs: Dictionary) -> void:
 			"feedback": feedback,
 			"audio": audio,
 		})
-	boss.configure(catalog, {"spawn_system": spawn, "reward": reward, "run_state": run_state})
+	if timeline_rewind != null:
+		timeline_rewind.configure(config, {
+			"player": player,
+			"entity_container": entity_container,
+			"reward": reward,
+		})
 	if feedback != null:
 		feedback.configure(config, {"screen_effects": screen_effects})
 	if audio != null:
@@ -73,11 +78,12 @@ func bind(refs: Dictionary) -> void:
 		input.pause_pressed.connect(toggle_pause)
 	if spawn != null:
 		spawn.actor_spawned.connect(_on_actor_spawned)
+	if interaction != null:
+		interaction.fever_rewind_requested.connect(_on_fever_rewind_requested)
 	if time_mode != null:
 		time_mode.burst_requested.connect(trigger_time_burst)
 	if reward != null:
 		reward.fever_changed.connect(_on_fever_changed)
-		reward.time_backlash_changed.connect(_on_time_backlash_changed)
 	if run_state != null:
 		run_state.run_finished.connect(_on_run_finished)
 
@@ -90,7 +96,8 @@ func start_run(show_tutorial := false) -> void:
 	reward.reset()
 	spawn.reset()
 	interaction.reset()
-	boss.reset()
+	if timeline_rewind != null:
+		timeline_rewind.reset()
 	input.gameplay_input_enabled = true
 	player.reset(Vector2(_play_rect().position.x + config.player_home_x, _play_rect().get_center().y))
 
@@ -99,6 +106,9 @@ func _process(delta: float) -> void:
 	if config == null or run_state == null or run_state.phase == 5:
 		return
 	if run_state.phase == 3:
+		return
+	if timeline_rewind != null and timeline_rewind.is_rewinding():
+		timeline_rewind.update_rewind(delta)
 		return
 	var previous_throttle: float = time_mode.time_throttle
 	time_mode.update(delta, input.fast_pressed, input.slow_pressed, reward.fever_active)
@@ -112,18 +122,23 @@ func _process(delta: float) -> void:
 		run_state.add_time(delta * flow_refund)
 	if player != null and "fast_overdrive_time" in player:
 		player.fast_overdrive_time = time_mode.fast_overdrive_time
+	if player != null and "fever_active" in player:
+		player.fever_active = reward.fever_active
+	if player != null and "fast_input_pressed" in player:
+		player.fast_input_pressed = input.fast_pressed
 	if feedback != null and feedback.has_method("set_overdrive_pressure"):
-		feedback.set_overdrive_pressure(_overdrive_pressure())
+		var overdrive_pressure := _overdrive_pressure() if input.fast_pressed else 0.0
+		feedback.set_overdrive_pressure(overdrive_pressure)
 	player.update_player(delta, input.vertical_axis, time_mode.time_throttle, _play_rect())
 	var scroll_speed: float = config.base_scroll_speed * world_scale
 	var normal_speed: float = config.base_scroll_speed
-	var spawn_multiplier: float = config.time_backlash_spawn_mult if reward.time_backlash_active else 1.0
-	spawn.update(delta, run_state.survival_time, _play_rect(), reward.fever_active, spawn_multiplier, reward.time_backlash_active)
+	spawn.update(delta, run_state.survival_time, _play_rect(), reward.fever_active)
 	for actor in entity_container.get_children():
 		if actor != null and actor.has_method("update_actor"):
 			actor.update_actor(delta, scroll_speed, normal_speed, player.position, _play_rect())
 	interaction.update(delta)
-	boss.update(delta, _play_rect())
+	if timeline_rewind != null:
+		timeline_rewind.capture(delta)
 
 
 func trigger_time_burst(force := false) -> void:
@@ -181,9 +196,33 @@ func _on_fever_changed(active: bool) -> void:
 		feedback.fever()
 
 
-func _on_time_backlash_changed(active: bool, _remaining: float, _total: float) -> void:
-	if active and feedback != null and feedback.has_method("set_backlash_intensity"):
-		feedback.set_backlash_intensity(1.0)
+func _on_fever_rewind_requested(_actor) -> void:
+	if timeline_rewind == null or timeline_rewind.is_rewinding():
+		return
+	input.gameplay_input_enabled = false
+	player.input_enabled = false
+	interaction.set_interactions_enabled(false)
+	if feedback != null:
+		if feedback.has_method("rewind"):
+			feedback.rewind()
+		else:
+			feedback.hit()
+	if timeline_rewind.request_rewind():
+		timeline_rewind.rewind_finished.connect(_on_fever_rewind_finished, CONNECT_ONE_SHOT)
+	else:
+		_on_fever_rewind_finished()
+
+
+func _on_fever_rewind_finished() -> void:
+	if time_mode != null and time_mode.has_method("reset_throttle_after_rewind"):
+		time_mode.reset_throttle_after_rewind()
+	if input != null and input.has_method("suppress_fast_until_released"):
+		input.suppress_fast_until_released()
+	input.gameplay_input_enabled = true
+	player.input_enabled = true
+	if player != null and player.has_method("clear_time_motion_after_rewind"):
+		player.clear_time_motion_after_rewind()
+	interaction.reset()
 
 
 func _play_rect() -> Rect2:

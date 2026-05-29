@@ -62,8 +62,6 @@ func _process(_delta: float) -> void:
 		"snap_total": snap_total,
 		"burst_cd": burst_cd,
 		"burst_total": burst_total,
-		"time_backlash_active": reward.time_backlash_active if reward != null else false,
-		"time_backlash_remaining": reward.time_backlash_timer if reward != null else 0.0,
 		"message": message,
 	})
 

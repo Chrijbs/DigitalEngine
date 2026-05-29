@@ -1,26 +1,21 @@
-[gd_resource type="Resource" script_class="WaveData2D" load_steps=9 format=3]
+[gd_resource type="Resource" script_class="WaveData2D" format=3 uid="uid://qyvi0yenuvh0"]
 
-[ext_resource type="Script" path="res://scripts/data/wave_data_2d.gd" id="1_wave"]
-[ext_resource type="Script" path="res://scripts/data/wave_spawn_element_2d.gd" id="2_el"]
+[ext_resource type="Script" uid="uid://b3e65jv3rpsod" path="res://scripts/data/wave_data_2d.gd" id="1_wave"]
+[ext_resource type="Script" uid="uid://b8ghwkwb2g8kh" path="res://scripts/data/wave_spawn_element_2d.gd" id="2_el"]
 
 [sub_resource type="Resource" id="e0"]
 script = ExtResource("2_el")
-entity_id = &"grunt"
-lane = 0
 
 [sub_resource type="Resource" id="e1"]
 script = ExtResource("2_el")
-entity_id = &"grunt"
 lane = 1
 
 [sub_resource type="Resource" id="e2"]
 script = ExtResource("2_el")
-entity_id = &"grunt"
 lane = 3
 
 [sub_resource type="Resource" id="e3"]
 script = ExtResource("2_el")
-entity_id = &"grunt"
 lane = 4
 
 [sub_resource type="Resource" id="e4"]
@@ -35,8 +30,7 @@ script = ExtResource("1_wave")
 id = &"burst_wall"
 display_name = "Burst Setup Wall"
 min_time = 20.0
-weight = 1.0
 pattern_family = &"burst"
 intent_tags = Array[StringName]([&"burst_setup", &"pressure_spike"])
 review_notes = "大墙加导弹，验证能量清场价值。"
-elements = Array[ExtResource("2_el")]([SubResource("e0"), SubResource("e1"), SubResource("e2"), SubResource("e3"), SubResource("e4")])
+elements = Array[Resource]([SubResource("e0"), SubResource("e1"), SubResource("e2"), SubResource("e3"), SubResource("e4")])

@@ -1,21 +1,17 @@
-[gd_resource type="Resource" script_class="WaveData2D" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="WaveData2D" format=3 uid="uid://dwc1ncftrvjl4"]
 
-[ext_resource type="Script" path="res://scripts/data/wave_data_2d.gd" id="1_wave"]
-[ext_resource type="Script" path="res://scripts/data/wave_spawn_element_2d.gd" id="2_el"]
+[ext_resource type="Script" uid="uid://b3e65jv3rpsod" path="res://scripts/data/wave_data_2d.gd" id="1_wave"]
+[ext_resource type="Script" uid="uid://b8ghwkwb2g8kh" path="res://scripts/data/wave_spawn_element_2d.gd" id="2_el"]
 
 [sub_resource type="Resource" id="e0"]
 script = ExtResource("2_el")
-entity_id = &"grunt"
-lane = 0
 
 [sub_resource type="Resource" id="e1"]
 script = ExtResource("2_el")
-entity_id = &"grunt"
 lane = 2
 
 [sub_resource type="Resource" id="e2"]
 script = ExtResource("2_el")
-entity_id = &"grunt"
 lane = 5
 
 [sub_resource type="Resource" id="e3"]
@@ -34,4 +30,4 @@ weight = 1.6
 pattern_family = &"slow_precision"
 intent_tags = Array[StringName]([&"slow_precision", &"shard_route"])
 review_notes = "碎片在压力通道内，鼓励右键慢速精确收集。"
-elements = Array[ExtResource("2_el")]([SubResource("e0"), SubResource("e1"), SubResource("e2"), SubResource("e3")])
+elements = Array[Resource]([SubResource("e0"), SubResource("e1"), SubResource("e2"), SubResource("e3")])

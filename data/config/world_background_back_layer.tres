@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="WorldBackgroundLayerConfig2D" format=3 uid="uid://cgp8poort0m2n"]
+
+[ext_resource type="Script" path="res://scripts/data/world_background_layer_config_2d.gd" id="1_byxga"]
+[ext_resource type="Texture2D" uid="uid://byjuogmee1ut6" path="res://assets/background/sky2/parallax/skies/Sky_sky.png" id="2_2nnid"]
+
+[resource]
+script = ExtResource("1_byxga")
+id = &"back"
+texture = ExtResource("2_2nnid")
+scroll_speed = 45.0

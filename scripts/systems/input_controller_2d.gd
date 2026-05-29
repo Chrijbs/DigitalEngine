@@ -10,6 +10,7 @@ var vertical_axis := 0.0
 var fast_pressed := false
 var slow_pressed := false
 var gameplay_input_enabled := true
+var _fast_suppressed_until_release := false
 
 
 func _process(_delta: float) -> void:
@@ -21,8 +22,16 @@ func _process(_delta: float) -> void:
 		if Input.is_physical_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
 			vertical_axis += 1.0
 	vertical_axis = clampf(vertical_axis, -1.0, 1.0)
-	fast_pressed = gameplay_input_enabled and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+	var physical_fast_pressed := Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+	if _fast_suppressed_until_release and not physical_fast_pressed:
+		_fast_suppressed_until_release = false
+	fast_pressed = gameplay_input_enabled and physical_fast_pressed and not _fast_suppressed_until_release
 	slow_pressed = gameplay_input_enabled and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
+
+
+func suppress_fast_until_released() -> void:
+	_fast_suppressed_until_release = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+	fast_pressed = false
 
 
 func _unhandled_input(event: InputEvent) -> void:

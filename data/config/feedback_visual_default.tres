@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="FeedbackVisualConfig2D" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="FeedbackVisualConfig2D" format=3 uid="uid://capysku1vktl8"]
 
-[ext_resource type="Script" path="res://scripts/data/feedback_visual_config_2d.gd" id="1_visual"]
+[ext_resource type="Script" uid="uid://c2wn4nxk14pcy" path="res://scripts/data/feedback_visual_config_2d.gd" id="1_visual"]
 
 [resource]
 script = ExtResource("1_visual")

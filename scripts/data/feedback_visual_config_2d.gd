@@ -8,6 +8,33 @@ extends Resource
 @export var flame_line_color := Color(1.0, 0.48, 0.08, 1.0)
 @export var flame_burst_color := Color(1.0, 0.75, 0.22, 1.0)
 @export var flame_burst_circle_color := Color(1.0, 0.74, 0.22, 1.0)
+@export var fever_flame_rainbow_colors: Array[Color] = [
+	Color(1.0, 0.18, 0.2, 1.0),
+	Color(1.0, 0.62, 0.12, 1.0),
+	Color(1.0, 0.95, 0.18, 1.0),
+	Color(0.15, 0.95, 0.35, 1.0),
+	Color(0.18, 0.68, 1.0, 1.0),
+	Color(0.62, 0.32, 1.0, 1.0),
+]
+@export var fever_flame_color_cycle_speed := 7.0
+@export var overdrive_flame_color := Color(1.0, 0.08, 0.04, 1.0)
+@export var overdrive_flame_core_color := Color(1.0, 0.82, 0.24, 1.0)
+@export var overdrive_flame_blend_seconds := 0.35
+@export var overdrive_spark_color := Color(1.0, 0.18, 0.06, 1.0)
+@export var overdrive_spark_core_color := Color(1.0, 0.9, 0.35, 1.0)
+@export var overdrive_spark_count := 14
+@export var overdrive_spark_cycle_speed := 20.0
+@export var overdrive_spark_start_x := -72.0
+@export var overdrive_spark_travel_px := 42.0
+@export var overdrive_spark_min_length := 32.0
+@export var overdrive_spark_max_length := 86.0
+@export var overdrive_spark_y_spread := 54.0
+@export var overdrive_spark_thickness := 5.0
+@export var overdrive_spark_dot_radius := 5.0
+@export var overdrive_spark_alpha_base := 0.42
+@export var overdrive_spark_alpha_peak := 0.58
+@export var overdrive_spark_core_alpha_base := 0.3
+@export var overdrive_spark_core_alpha_peak := 0.7
 @export var flame_glow_radius_base := 14.0
 @export var flame_glow_radius_charge := 10.0
 @export var flame_line_count := 3
@@ -37,15 +64,6 @@ extends Resource
 @export var slow_indicator_inner_circle_color := Color(0.2, 0.8, 1.0, 0.95)
 @export var slow_indicator_dot_radius := 2.5
 @export var slow_indicator_dot_color := Color(1.0, 1.0, 1.0, 1.0)
-
-@export_group("Background")
-@export var background_fill_color := Color(0.08, 0.09, 0.13, 1.0)
-@export var play_area_fill_color := Color(0.11, 0.13, 0.17, 1.0)
-@export var play_area_border_color := Color(0.22, 0.32, 0.42, 0.72)
-@export var play_area_edge_color := Color(0.45, 0.72, 1.0, 0.55)
-@export var background_streak_color := Color(0.18, 0.28, 0.38, 0.3)
-@export var lane_line_color := Color(0.16, 0.2, 0.26, 0.32)
-@export var formation_preview_color := Color(1.0, 0.7, 0.25, 0.35)
 
 @export_group("Time Overlays")
 @export var fast_overlay_color := Color(1.0, 0.42, 0.08, 1.0)
@@ -82,6 +100,8 @@ extends Resource
 @export var hit_flash_duration := 0.18
 @export var burst_flash_duration := 0.28
 @export var snap_flash_duration := 0.22
+@export var rewind_flash_color := Color(0.45, 0.78, 1.0, 0.36)
+@export var rewind_flash_duration := 0.22
 @export var fever_flash_color := Color(1.0, 0.9, 0.2, 0.25)
 @export var fever_flash_duration := 0.25
 @export var burst_shatter_color := Color(0.5, 0.85, 1.0)
@@ -111,6 +131,8 @@ extends Resource
 @export var burst_shake_amplitude := 22.0
 @export var snap_shake_duration := 0.12
 @export var snap_shake_amplitude := 5.0
+@export var rewind_shake_duration := 0.18
+@export var rewind_shake_amplitude := 8.0
 @export var fever_shake_duration := 0.24
 @export var fever_shake_amplitude := 4.0
 @export var overdrive_shake_amplitude := 6.8

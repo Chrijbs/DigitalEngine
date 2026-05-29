@@ -62,6 +62,14 @@ func hit() -> void:
 	_add_vignette_ring(get_viewport_rect().size * 0.5, Color(1.0, 0.12, 0.08, 0.55), 280.0, 920.0, 0.32, 7.0)
 
 
+func rewind() -> void:
+	_flash(_visual_color(&"rewind_flash_color", Color(0.45, 0.78, 1.0, 0.36)), _visual_float(&"rewind_flash_duration", 0.22))
+	if screen_effects != null and screen_effects.has_method("trigger_snap"):
+		screen_effects.trigger_snap()
+	_request_screen_shake(_visual_float(&"rewind_shake_duration", 0.18), _visual_float(&"rewind_shake_amplitude", 8.0))
+	_add_screen_sweep(Color(0.42, 0.82, 1.0, 0.48), 0.36, 180.0)
+
+
 func burst() -> void:
 	_flash(config.burst_flash_color if config != null else Color(0.2, 0.9, 1.0, 0.45), _visual_float(&"burst_flash_duration", 0.28))
 	_request_screen_shake(_visual_float(&"burst_shake_duration", 0.28), _visual_float(&"burst_shake_amplitude", 22.0))

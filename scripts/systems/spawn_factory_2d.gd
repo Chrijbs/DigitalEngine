@@ -27,6 +27,10 @@ func create_actor(entity_id: StringName, spawn_position: Vector2):
 	actor.configure(data)
 	if "visual_config" in actor and config != null:
 		actor.visual_config = config.feedback_visual_config
+	if "offscreen_padding" in actor and config != null and config.rewind_config != null:
+		var rewind_config: Resource = config.rewind_config
+		var padding_x: float = maxf(rewind_config.minimum_offscreen_padding, config.base_scroll_speed * config.fast_world_scale * rewind_config.offscreen_padding_seconds)
+		actor.offscreen_padding = Vector2(padding_x, actor.offscreen_padding.y)
 	actor.position = spawn_position
 	return actor
 

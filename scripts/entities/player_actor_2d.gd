@@ -35,6 +35,8 @@ var brake_forward_drift_decay := 600.0
 var boost_catapult_time := 0.0
 var boost_catapult_velocity := 0.0
 var boost_catapult_decay := 950.0
+var fever_active := false
+var fast_input_pressed := false
 
 @onready var sprite: Sprite2D = $VisualRoot/Sprite2D
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
@@ -138,9 +140,54 @@ func restore_full_health() -> void:
 	health_changed.emit(lives, max_lives)
 
 
+func grant_invulnerability(duration: float) -> void:
+	invulnerable_time = maxf(invulnerable_time, duration)
+
+
 func apply_boost_catapult(duration: float, start_velocity: float) -> void:
 	boost_catapult_time = maxf(0.0, duration)
 	boost_catapult_velocity = maxf(boost_catapult_velocity, start_velocity)
+
+
+func get_timeline_state() -> Dictionary:
+	return {
+		"position": position,
+		"velocity": velocity,
+		"lives": lives,
+		"invulnerable_time": invulnerable_time,
+		"time_throttle": time_throttle,
+		"fast_overdrive_time": fast_overdrive_time,
+		"brake_drift_velocity": brake_drift_velocity,
+		"boost_catapult_time": boost_catapult_time,
+		"boost_catapult_velocity": boost_catapult_velocity,
+	}
+
+
+func apply_timeline_state(state: Dictionary) -> void:
+	if state.has("position"):
+		position = state["position"]
+	if state.has("velocity"):
+		velocity = state["velocity"]
+	lives = int(state.get("lives", lives))
+	invulnerable_time = float(state.get("invulnerable_time", invulnerable_time))
+	time_throttle = float(state.get("time_throttle", time_throttle))
+	fast_overdrive_time = float(state.get("fast_overdrive_time", fast_overdrive_time))
+	brake_drift_velocity = float(state.get("brake_drift_velocity", brake_drift_velocity))
+	boost_catapult_time = float(state.get("boost_catapult_time", boost_catapult_time))
+	boost_catapult_velocity = float(state.get("boost_catapult_velocity", boost_catapult_velocity))
+	_update_shapes()
+	health_changed.emit(lives, max_lives)
+	queue_redraw()
+
+
+func clear_time_motion_after_rewind() -> void:
+	time_throttle = 0.0
+	fast_overdrive_time = 0.0
+	brake_drift_velocity = 0.0
+	boost_catapult_time = 0.0
+	boost_catapult_velocity = 0.0
+	_update_shapes()
+	queue_redraw()
 
 
 func get_active_collision_size() -> Vector2:
@@ -193,21 +240,36 @@ func _draw_boost_flame() -> void:
 	var charge := clampf(time_throttle / threshold, 0.0, 1.0)
 	var burst := clampf((time_throttle - threshold) / maxf(0.01, 1.0 - threshold), 0.0, 1.0)
 	var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() / _visual_float(&"flame_pulse_speed", 45.0))
+	var overdrive_blend := _overdrive_flame_blend()
 	var glow_base := _visual_color(&"flame_glow_color", Color(1.0, 0.58, 0.12, 1.0))
 	var line_base := _visual_color(&"flame_line_color", Color(1.0, 0.48, 0.08, 1.0))
+	if fever_active:
+		glow_base = _fever_flame_color(0)
+		line_base = _fever_flame_color(2)
+	elif overdrive_blend > 0.0:
+		glow_base = glow_base.lerp(_visual_color(&"overdrive_flame_color", Color(1.0, 0.08, 0.04, 1.0)), overdrive_blend)
+		line_base = line_base.lerp(_visual_color(&"overdrive_flame_core_color", Color(1.0, 0.82, 0.24, 1.0)), overdrive_blend)
 	var glow_color := Color(glow_base.r, glow_base.g, glow_base.b, 0.22 + 0.16 * charge)
 	var line_color := Color(line_base.r, line_base.g, line_base.b, 0.2 + 0.28 * charge)
 	if burst <= 0.0:
 		draw_circle(Vector2(-36.0, 0.0), _visual_float(&"flame_glow_radius_base", 14.0) + _visual_float(&"flame_glow_radius_charge", 10.0) * charge + 3.0 * pulse, glow_color)
 		for i in range(int(_visual_float(&"flame_line_count", 3.0))):
+			if fever_active:
+				line_color = _fever_flame_color(i)
 			var length := _visual_float(&"flame_line_length_base", 20.0) + charge * _visual_float(&"flame_line_length_charge", 34.0) + float(i) * 8.0
 			var y := _visual_float(&"flame_line_y_start", -10.0) + float(i) * _visual_float(&"flame_line_y_step", 10.0)
 			var start_x := _visual_float(&"flame_line_start_x", -28.0)
 			draw_line(Vector2(start_x, y), Vector2(start_x - length, y * 0.6), line_color, _visual_float(&"flame_line_thickness_base", 3.0) + 2.0 * charge)
 	else:
 		var burst_base := _visual_color(&"flame_burst_color", Color(1.0, 0.75, 0.22, 1.0))
+		if fever_active:
+			burst_base = _fever_flame_color(0)
+		elif overdrive_blend > 0.0:
+			burst_base = burst_base.lerp(_visual_color(&"overdrive_flame_color", Color(1.0, 0.08, 0.04, 1.0)), overdrive_blend)
 		var burst_color := Color(burst_base.r, burst_base.g, burst_base.b, 0.34 + 0.25 * burst)
 		for i in range(int(_visual_float(&"flame_burst_line_count", 7.0))):
+			if fever_active:
+				burst_color = _with_alpha(_fever_flame_color(i), 0.34 + 0.25 * burst)
 			var length := _visual_float(&"flame_burst_length_base", 58.0) + burst * _visual_float(&"flame_burst_length_charge", 82.0) + float(i) * 18.0
 			var spread := _visual_float(&"flame_burst_spread_base", 8.0) + float(i % 3) * 8.0
 			var y_top := -spread - float(i) * 1.7
@@ -216,7 +278,13 @@ func _draw_boost_flame() -> void:
 			draw_line(Vector2(start_x, y_top), Vector2(start_x - length, y_top * 0.2), burst_color, _visual_float(&"flame_burst_line_thickness_base", 5.0) + burst * 4.0)
 			draw_line(Vector2(start_x, y_bottom), Vector2(start_x - length, y_bottom * 0.2), burst_color, _visual_float(&"flame_burst_line_thickness_base", 5.0) + burst * 4.0)
 		var circle_base := _visual_color(&"flame_burst_circle_color", Color(1.0, 0.74, 0.22, 1.0))
+		if fever_active:
+			circle_base = _fever_flame_color(4)
+		elif overdrive_blend > 0.0:
+			circle_base = circle_base.lerp(_visual_color(&"overdrive_flame_core_color", Color(1.0, 0.82, 0.24, 1.0)), overdrive_blend)
 		draw_circle(Vector2(-46.0, 0.0), _visual_float(&"flame_burst_circle_radius_base", 20.0) + _visual_float(&"flame_burst_circle_pulse_px", 9.0) * pulse, Color(circle_base.r, circle_base.g, circle_base.b, 0.28 + 0.24 * burst))
+	if overdrive_blend > 0.0:
+		_draw_overdrive_sparks(overdrive_blend)
 
 
 func _draw_slow_indicator() -> void:
@@ -243,3 +311,65 @@ func _visual_float(property: StringName, fallback: float) -> float:
 		if value != null:
 			return float(value)
 	return fallback
+
+
+func _fever_flame_color(offset: int) -> Color:
+	if visual_config == null:
+		return _visual_color(&"flame_burst_color", Color(1.0, 0.75, 0.22, 1.0))
+	var colors: Array = visual_config.get("fever_flame_rainbow_colors")
+	if colors == null or colors.is_empty():
+		return _visual_color(&"flame_burst_color", Color(1.0, 0.75, 0.22, 1.0))
+	var speed := _visual_float(&"fever_flame_color_cycle_speed", 7.0)
+	var index := int(Time.get_ticks_msec() / 1000.0 * speed + float(offset)) % colors.size()
+	return colors[index] as Color
+
+
+func _with_alpha(color: Color, alpha: float) -> Color:
+	return Color(color.r, color.g, color.b, alpha)
+
+
+func _is_overdrive_flame_active() -> bool:
+	return fast_input_pressed and fast_overdrive_time > fast_overdrive_grace
+
+
+func _overdrive_flame_blend() -> float:
+	if fever_active or not _is_overdrive_flame_active():
+		return 0.0
+	var blend_seconds := _visual_float(&"overdrive_flame_blend_seconds", 0.35)
+	if blend_seconds <= 0.0:
+		return 1.0
+	var progress := clampf((fast_overdrive_time - fast_overdrive_grace) / blend_seconds, 0.0, 1.0)
+	return progress * progress * (3.0 - 2.0 * progress)
+
+
+func _draw_overdrive_sparks(intensity: float) -> void:
+	intensity = clampf(intensity, 0.0, 1.0)
+	if intensity <= 0.0:
+		return
+	var count := int(_visual_float(&"overdrive_spark_count", 10.0))
+	var speed := _visual_float(&"overdrive_spark_cycle_speed", 18.0)
+	var start_x := _visual_float(&"overdrive_spark_start_x", -42.0)
+	var travel_px := _visual_float(&"overdrive_spark_travel_px", 42.0)
+	var min_length := _visual_float(&"overdrive_spark_min_length", 16.0)
+	var max_length := _visual_float(&"overdrive_spark_max_length", 48.0)
+	var y_spread := _visual_float(&"overdrive_spark_y_spread", 32.0)
+	var thickness := _visual_float(&"overdrive_spark_thickness", 3.0)
+	var dot_radius := _visual_float(&"overdrive_spark_dot_radius", 3.0)
+	var spark_color := _visual_color(&"overdrive_spark_color", Color(1.0, 0.18, 0.06, 1.0))
+	var core_color := _visual_color(&"overdrive_spark_core_color", Color(1.0, 0.9, 0.35, 1.0))
+	var spark_alpha_base := _visual_float(&"overdrive_spark_alpha_base", 0.42)
+	var spark_alpha_peak := _visual_float(&"overdrive_spark_alpha_peak", 0.58)
+	var core_alpha_base := _visual_float(&"overdrive_spark_core_alpha_base", 0.3)
+	var core_alpha_peak := _visual_float(&"overdrive_spark_core_alpha_peak", 0.7)
+	var time_value := Time.get_ticks_msec() / 1000.0
+	for i in range(count):
+		var phase := fmod(time_value * speed + float(i) * 0.618, 1.0)
+		var wave := sin((phase + float(i) * 0.37) * TAU)
+		var y := wave * y_spread * (0.35 + 0.65 * phase)
+		var length := lerpf(min_length, max_length, phase)
+		var start := Vector2(start_x - phase * travel_px, y)
+		var end := start + Vector2(-length, y * 0.18)
+		var alpha := 1.0 - phase
+		var size_intensity := lerpf(0.7, 1.0, intensity)
+		draw_line(start, end, _with_alpha(spark_color, (spark_alpha_base + spark_alpha_peak * alpha) * intensity), thickness * (0.45 + alpha) * size_intensity)
+		draw_circle(end, dot_radius * (0.45 + alpha) * size_intensity, _with_alpha(core_color, (core_alpha_base + core_alpha_peak * alpha) * intensity))

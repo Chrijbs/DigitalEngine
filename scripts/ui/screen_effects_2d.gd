@@ -16,6 +16,7 @@ var shake_timer := 0.0
 var shake_duration := 0.0
 var shake_amplitude := 0.0
 var shake_frequency := 20.0
+var overdrive_shake_pressure := 0.0
 var snap_intensity := 0.0
 var backlash_intensity := 0.0
 var hit_stop_timer := 0.0
@@ -71,11 +72,7 @@ func set_backlash_intensity(value: float) -> void:
 
 
 func set_overdrive_pressure(value: float) -> void:
-	var pressure := clampf(value, 0.0, 1.0)
-	if pressure <= 0.0:
-		return
-	var amount := _visual_float(&"overdrive_shake_amplitude", 6.8) * pressure
-	request_shake(0.08, amount, _visual_float(&"shake_frequency", 20.0))
+	overdrive_shake_pressure = clampf(value, 0.0, 1.0)
 
 
 func _process(_delta: float) -> void:
@@ -127,9 +124,10 @@ func _update_camera(real_delta: float) -> void:
 		return
 	camera.position = get_viewport().get_visible_rect().size * 0.5
 	var camera_offset := Vector2.ZERO
+	if shake_timer > 0.0 or overdrive_shake_pressure > 0.0:
+		_noise_cursor += shake_frequency * real_delta * 100.0
 	if shake_timer > 0.0:
 		shake_timer = maxf(0.0, shake_timer - real_delta)
-		_noise_cursor += shake_frequency * real_delta * 100.0
 		var t := shake_timer / maxf(0.01, shake_duration)
 		var amount := shake_amplitude * t
 		camera_offset.x = _noise.get_noise_2d(_noise_cursor, 0.0) * amount
@@ -137,6 +135,10 @@ func _update_camera(real_delta: float) -> void:
 	else:
 		shake_duration = 0.0
 		shake_amplitude = 0.0
+	if overdrive_shake_pressure > 0.0:
+		var amount := _visual_float(&"overdrive_shake_amplitude", 6.8) * overdrive_shake_pressure
+		camera_offset.x += _noise.get_noise_2d(_noise_cursor, 100.0) * amount
+		camera_offset.y += _noise.get_noise_2d(100.0, _noise_cursor) * amount
 	camera.offset = camera_offset
 
 

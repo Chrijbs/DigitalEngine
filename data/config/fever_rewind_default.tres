@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="RewindConfig2D" format=3 uid="uid://rmxlu7bqjlja"]
+
+[ext_resource type="Script" uid="uid://bsy8275pv70xv" path="res://scripts/data/rewind_config_2d.gd" id="1_n7eup"]
+
+[resource]
+script = ExtResource("1_n7eup")

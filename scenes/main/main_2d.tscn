@@ -1,34 +1,67 @@
-[gd_scene load_steps=22 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/main/game_root_2d.gd" id="1_root"]
 [ext_resource type="Resource" path="res://data/config/game_config_2d.tres" id="2_config"]
 [ext_resource type="Resource" path="res://data/content/content_catalog_2d.tres" id="3_catalog"]
 [ext_resource type="PackedScene" path="res://scenes/entities/player_actor_2d.tscn" id="4_player"]
 [ext_resource type="Script" path="res://scripts/systems/run_loop_2d.gd" id="5_run_loop"]
+[ext_resource type="Script" path="res://scripts/entities/player_actor_2d.gd" id="6_2m4q6"]
 [ext_resource type="Script" path="res://scripts/systems/run_state_2d.gd" id="6_run_state"]
 [ext_resource type="Script" path="res://scripts/systems/input_controller_2d.gd" id="7_input"]
 [ext_resource type="Script" path="res://scripts/systems/visual_canvas_2d.gd" id="7_visual"]
+[ext_resource type="Script" path="res://scripts/systems/world_background_2d.gd" id="7_world_background"]
 [ext_resource type="Script" path="res://scripts/systems/time_mode_controller_2d.gd" id="8_time"]
 [ext_resource type="Script" path="res://scripts/systems/reward_system_2d.gd" id="9_reward"]
 [ext_resource type="Script" path="res://scripts/systems/spawn_system_2d.gd" id="10_spawn"]
 [ext_resource type="Script" path="res://scripts/systems/interaction_system_2d.gd" id="11_interaction"]
-[ext_resource type="Script" path="res://scripts/systems/boss_system_2d.gd" id="12_boss"]
 [ext_resource type="Script" path="res://scripts/systems/audio_system_2d.gd" id="13_audio"]
 [ext_resource type="Script" path="res://scripts/systems/cheat_api_2d.gd" id="14_cheat_api"]
 [ext_resource type="Script" path="res://scripts/systems/feedback_system_2d.gd" id="15_feedback"]
 [ext_resource type="Script" path="res://scripts/ui/hud_presenter_2d.gd" id="16_hud_presenter"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud_2d.tscn" id="17_hud"]
 [ext_resource type="PackedScene" path="res://scenes/ui/cheat_panel_2d.tscn" id="18_cheat"]
+[ext_resource type="Script" path="res://scripts/systems/timeline_rewind_system_2d.gd" id="19_1dbgs"]
 [ext_resource type="PackedScene" path="res://scenes/ui/run_summary_2d.tscn" id="19_summary"]
 [ext_resource type="Script" path="res://scripts/systems/time_skill_system_2d.gd" id="20_time_skill"]
+[ext_resource type="Script" path="res://scripts/ui/screen_effects_2d.gd" id="21_1dbgs"]
 [ext_resource type="PackedScene" path="res://scenes/ui/screen_effects_2d.tscn" id="21_screen_effects"]
+[ext_resource type="Shader" path="res://scenes/ui/orthographic_pixelize.gdshader" id="22_n6k3q"]
+[ext_resource type="Shader" path="res://scenes/ui/time_snap_freeze.gdshader" id="23_fmecs"]
+[ext_resource type="Shader" path="res://scenes/ui/backlash_vignette.gdshader" id="24_1wv50"]
+[ext_resource type="Script" path="res://scripts/ui/hud_2d.gd" id="26_2s5lo"]
+[ext_resource type="Script" path="res://scripts/ui/cheat_panel_2d.gd" id="28_d8lu8"]
+[ext_resource type="Script" path="res://scripts/ui/run_summary_2d.gd" id="30_8uawp"]
 
-[node name="GameRoot2D" type="Node2D"]
+[sub_resource type="ShaderMaterial" id="PixelizeMaterial"]
+shader = ExtResource("22_n6k3q")
+shader_parameter/enabled_amount = 0.92
+shader_parameter/virtual_resolution = Vector2(480, 270)
+shader_parameter/pixel_grid_strength = 0.08
+shader_parameter/posterize_strength = 0.42
+shader_parameter/color_steps = 24.0
+shader_parameter/dither_strength = 0.16
+shader_parameter/contrast = 1.08
+shader_parameter/saturation = 1.08
+shader_parameter/shadow_tint = Color(0.08, 0.1, 0.16, 1)
+shader_parameter/edge_strength = 0.22
+shader_parameter/edge_threshold = 0.12
+shader_parameter/edge_sample_px = 1.0
+
+[sub_resource type="ShaderMaterial" id="SnapMaterial"]
+shader = ExtResource("23_fmecs")
+shader_parameter/freeze_intensity = 0.0
+
+[sub_resource type="ShaderMaterial" id="BacklashMaterial"]
+shader = ExtResource("24_1wv50")
+shader_parameter/intensity = 0.0
+shader_parameter/vignette_color = Color(0.85, 0.05, 0.05, 1)
+
+[node name="GameRoot2D" type="Node2D" unique_id=353802463]
 script = ExtResource("1_root")
 config = ExtResource("2_config")
 catalog = ExtResource("3_catalog")
 
-[node name="Backdrop" type="ColorRect" parent="."]
+[node name="Backdrop" type="ColorRect" parent="." unique_id=1418724112]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -37,63 +70,83 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0.08, 0.09, 0.13, 1)
 
-[node name="ScreenCamera" type="Camera2D" parent="."]
+[node name="ScreenCamera" type="Camera2D" parent="." unique_id=1714637021]
 position = Vector2(960, 540)
 
-[node name="VisualCanvas" type="Node2D" parent="."]
+[node name="WorldBackground" type="Node2D" parent="."]
+script = ExtResource("7_world_background")
+
+[node name="VisualCanvas" type="Node2D" parent="." unique_id=840921898]
 script = ExtResource("7_visual")
 
-[node name="World" type="Node2D" parent="."]
+[node name="World" type="Node2D" parent="." unique_id=1258018485]
 
-[node name="EntityContainer" type="Node2D" parent="World"]
+[node name="EntityContainer" type="Node2D" parent="World" unique_id=1279167816]
 
-[node name="Player" parent="World" instance=ExtResource("4_player")]
+[node name="Player" type="Area2D" parent="World" unique_id=2075202169 instance=ExtResource("4_player")]
+script = ExtResource("6_2m4q6")
 
-[node name="Systems" type="Node" parent="."]
+[node name="Systems" type="Node" parent="." unique_id=1827424662]
 
-[node name="RunLoop" type="Node" parent="Systems"]
+[node name="RunLoop" type="Node" parent="Systems" unique_id=1245529918]
 script = ExtResource("5_run_loop")
 
-[node name="RunState" type="Node" parent="Systems"]
+[node name="RunState" type="Node" parent="Systems" unique_id=1775303396]
 script = ExtResource("6_run_state")
 
-[node name="InputController" type="Node" parent="Systems"]
+[node name="InputController" type="Node" parent="Systems" unique_id=138450938]
 script = ExtResource("7_input")
 
-[node name="TimeModeController" type="Node" parent="Systems"]
+[node name="TimeModeController" type="Node" parent="Systems" unique_id=62608811]
 script = ExtResource("8_time")
 
-[node name="RewardSystem" type="Node" parent="Systems"]
+[node name="RewardSystem" type="Node" parent="Systems" unique_id=404487746]
 script = ExtResource("9_reward")
 
-[node name="SpawnSystem" type="Node" parent="Systems"]
+[node name="SpawnSystem" type="Node" parent="Systems" unique_id=1686958521]
 script = ExtResource("10_spawn")
 
-[node name="InteractionSystem" type="Node" parent="Systems"]
+[node name="InteractionSystem" type="Node" parent="Systems" unique_id=1696605342]
 script = ExtResource("11_interaction")
 
-[node name="TimeSkillSystem" type="Node" parent="Systems"]
+[node name="TimeSkillSystem" type="Node" parent="Systems" unique_id=1374489715]
 script = ExtResource("20_time_skill")
 
-[node name="BossSystem" type="Node" parent="Systems"]
-script = ExtResource("12_boss")
-
-[node name="AudioSystem" type="Node" parent="Systems"]
+[node name="AudioSystem" type="Node" parent="Systems" unique_id=1148886773]
 script = ExtResource("13_audio")
 
-[node name="HudPresenter" type="Node" parent="Systems"]
+[node name="HudPresenter" type="Node" parent="Systems" unique_id=264919587]
 script = ExtResource("16_hud_presenter")
 
-[node name="CheatApi" type="Node" parent="Systems"]
+[node name="CheatApi" type="Node" parent="Systems" unique_id=2010150455]
 script = ExtResource("14_cheat_api")
 
-[node name="FeedbackSystem" type="Node2D" parent="."]
+[node name="TimelineRewindSystem" type="Node" parent="Systems" unique_id=1097479991]
+script = ExtResource("19_1dbgs")
+
+[node name="FeedbackSystem" type="Node2D" parent="." unique_id=2092273013]
 script = ExtResource("15_feedback")
 
-[node name="ScreenEffects" parent="." instance=ExtResource("21_screen_effects")]
+[node name="ScreenEffects" type="CanvasLayer" parent="." unique_id=558164399 instance=ExtResource("21_screen_effects")]
+script = ExtResource("21_1dbgs")
+pixelize_material = SubResource("PixelizeMaterial")
+snap_material = SubResource("SnapMaterial")
+backlash_material = SubResource("BacklashMaterial")
 
-[node name="HUD" parent="." instance=ExtResource("17_hud")]
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1740258450 instance=ExtResource("17_hud")]
+layer = 100
+script = ExtResource("26_2s5lo")
 
-[node name="CheatPanel" parent="." instance=ExtResource("18_cheat")]
+[node name="CheatPanel" type="CanvasLayer" parent="." unique_id=1370404726 instance=ExtResource("18_cheat")]
+layer = 110
+script = ExtResource("28_d8lu8")
 
-[node name="RunSummary" parent="." instance=ExtResource("19_summary")]
+[node name="RunSummary" type="Control" parent="." unique_id=563628313 instance=ExtResource("19_summary")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("30_8uawp")

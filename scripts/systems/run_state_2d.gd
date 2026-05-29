@@ -45,6 +45,10 @@ func update(delta: float, timer_rate: float) -> void:
 		finish(&"time_out")
 
 
+func is_time_advancing() -> bool:
+	return run_active and phase != Phase.PAUSED and phase != Phase.GAME_OVER
+
+
 func add_time(seconds: float) -> void:
 	time_left = minf(time_left + maxf(0.0, seconds), max_time)
 
