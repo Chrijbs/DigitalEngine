@@ -6,6 +6,7 @@ var run_state: Node
 var reward: Node
 var time_mode: Node
 var player: Node
+var upgrade_system: Node
 var snap_cd := 0.0
 var burst_cd := 0.0
 var snap_total := 1.0
@@ -18,6 +19,7 @@ func bind(refs: Dictionary) -> void:
 	reward = refs.get("reward")
 	time_mode = refs.get("time_mode")
 	player = refs.get("player")
+	upgrade_system = refs.get("upgrade_system")
 	if time_mode != null:
 		time_mode.cooldowns_changed.connect(_on_cooldowns_changed)
 
@@ -62,6 +64,8 @@ func _process(_delta: float) -> void:
 		"snap_total": snap_total,
 		"burst_cd": burst_cd,
 		"burst_total": burst_total,
+		"upgrade": _upgrade_progress(),
+		"brake_pressure": _brake_pressure(),
 		"message": message,
 	})
 
@@ -77,3 +81,15 @@ func _overdrive_pressure() -> float:
 	if time_mode == null or time_mode.config == null:
 		return 0.0
 	return clampf((time_mode.fast_overdrive_time - time_mode.config.fast_overdrive_grace) / 2.0, 0.0, 1.0)
+
+
+func _upgrade_progress() -> Dictionary:
+	if upgrade_system == null or reward == null or not upgrade_system.has_method("get_progress_state"):
+		return {}
+	return upgrade_system.get_progress_state(reward.score)
+
+
+func _brake_pressure() -> Dictionary:
+	if player == null or not player.has_method("get_brake_pressure_state"):
+		return {}
+	return player.get_brake_pressure_state()

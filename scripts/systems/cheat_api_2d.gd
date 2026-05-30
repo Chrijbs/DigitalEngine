@@ -18,6 +18,16 @@ func add_score(amount: float) -> void:
 		run_loop.call("add_score", amount)
 
 
+func add_time(amount: float) -> void:
+	if run_loop != null and run_loop.has_method("add_time"):
+		run_loop.call("add_time", amount)
+
+
+func fill_energy() -> void:
+	if run_loop != null and run_loop.has_method("fill_energy"):
+		run_loop.call("fill_energy")
+
+
 func toggle_god_mode() -> void:
 	if run_loop != null and run_loop.has_method("toggle_god_mode"):
 		run_loop.call("toggle_god_mode")

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PlayerVisualConfig2D" format=3 uid="uid://bvc1m3rmk4a38"]
+
+[ext_resource type="Texture2D" uid="uid://d1sagpdu8jbpf" path="res://assets/spritesheets/player/base/player_base_idle.tres" id="1_i1cvn"]
+[ext_resource type="Texture2D" uid="uid://danr1keth7qfp" path="res://assets/spritesheets/player/base/player_base_down.tres" id="2_mno78"]
+[ext_resource type="Script" uid="uid://4g4dnncpqg4f" path="res://scripts/data/player_visual_config_2d.gd" id="3_ayiqb"]
+[ext_resource type="Texture2D" uid="uid://bdcby3ckcd88c" path="res://assets/spritesheets/player/base/player_base_up_return.tres" id="4_jawa5"]
+[ext_resource type="Texture2D" uid="uid://dqqgl6qaulog0" path="res://assets/spritesheets/player/base/player_base_up.tres" id="5_pyrok"]
+[ext_resource type="Texture2D" uid="uid://be68bqwceq8ut" path="res://assets/spritesheets/player/base/player_base_down_return.tres" id="6_down_return"]
+
+[resource]
+script = ExtResource("3_ayiqb")
+idle_texture = ExtResource("1_i1cvn")
+up_texture = ExtResource("5_pyrok")
+up_return_texture = ExtResource("4_jawa5")
+down_texture = ExtResource("2_mno78")
+down_return_texture = ExtResource("6_down_return")

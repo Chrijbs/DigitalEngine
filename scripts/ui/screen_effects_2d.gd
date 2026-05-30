@@ -20,6 +20,9 @@ var overdrive_shake_pressure := 0.0
 var snap_intensity := 0.0
 var backlash_intensity := 0.0
 var hit_stop_timer := 0.0
+var hit_stop_time_scale := 1.0
+var slow_motion_timer := 0.0
+var slow_motion_time_scale := 1.0
 var _last_ticks_msec := 0.0
 var _rng := RandomNumberGenerator.new()
 var _noise := FastNoiseLite.new()
@@ -55,8 +58,19 @@ func request_shake(duration: float, amplitude: float, frequency := -1.0) -> void
 func request_hit_stop(duration: float, time_scale := 0.0) -> void:
 	if duration <= 0.0:
 		return
+	if duration >= hit_stop_timer or time_scale < hit_stop_time_scale:
+		hit_stop_time_scale = time_scale
 	hit_stop_timer = maxf(hit_stop_timer, duration)
-	Engine.time_scale = time_scale
+	_apply_time_scale()
+
+
+func request_slow_motion_bonus(duration: float, time_scale: float, max_duration: float) -> void:
+	if duration <= 0.0:
+		return
+	var duration_cap := max_duration if max_duration > 0.0 else duration
+	slow_motion_timer = minf(slow_motion_timer + duration, duration_cap)
+	slow_motion_time_scale = clampf(time_scale, 0.01, 1.0)
+	_apply_time_scale()
 
 
 func trigger_snap() -> void:
@@ -143,11 +157,30 @@ func _update_camera(real_delta: float) -> void:
 
 
 func _update_hit_stop(real_delta: float) -> void:
-	if hit_stop_timer <= 0.0:
-		return
-	hit_stop_timer = maxf(0.0, hit_stop_timer - real_delta)
-	if hit_stop_timer <= 0.0:
-		Engine.time_scale = 1.0
+	var changed := false
+	if hit_stop_timer > 0.0:
+		hit_stop_timer = maxf(0.0, hit_stop_timer - real_delta)
+		changed = true
+	if hit_stop_timer <= 0.0 and hit_stop_time_scale != 1.0:
+		hit_stop_time_scale = 1.0
+		changed = true
+	if slow_motion_timer > 0.0:
+		slow_motion_timer = maxf(0.0, slow_motion_timer - real_delta)
+		changed = true
+	if slow_motion_timer <= 0.0 and slow_motion_time_scale != 1.0:
+		slow_motion_time_scale = 1.0
+		changed = true
+	if changed:
+		_apply_time_scale()
+
+
+func _apply_time_scale() -> void:
+	var scale := 1.0
+	if hit_stop_timer > 0.0:
+		scale = minf(scale, hit_stop_time_scale)
+	if slow_motion_timer > 0.0:
+		scale = minf(scale, slow_motion_time_scale)
+	Engine.time_scale = scale
 
 
 func _update_shader_feedback(real_delta: float) -> void:

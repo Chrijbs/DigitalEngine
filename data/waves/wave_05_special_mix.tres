@@ -3,29 +3,24 @@
 [ext_resource type="Script" uid="uid://b3e65jv3rpsod" path="res://scripts/data/wave_data_2d.gd" id="1_wave"]
 [ext_resource type="Script" uid="uid://b8ghwkwb2g8kh" path="res://scripts/data/wave_spawn_element_2d.gd" id="2_el"]
 
-[sub_resource type="Resource" id="e0"]
-script = ExtResource("2_el")
-entity_id = &"laser"
-
 [sub_resource type="Resource" id="e1"]
 script = ExtResource("2_el")
 entity_id = &"gravity_hole"
 lane = 3
-delay = 0.35
 x_offset = 210.0
 
 [sub_resource type="Resource" id="e2"]
 script = ExtResource("2_el")
 entity_id = &"meteor"
 lane = 1
-delay = 0.62
+delay = 0.28
 x_offset = 320.0
 
 [sub_resource type="Resource" id="e3"]
 script = ExtResource("2_el")
 entity_id = &"time_shard"
 lane = 4
-delay = 0.85
+delay = 0.55
 x_offset = 400.0
 
 [resource]
@@ -36,4 +31,4 @@ min_time = 42.0
 pattern_family = &"special"
 intent_tags = Array[StringName]([&"slow_precision", &"pressure_spike", &"shard_route"])
 review_notes = "激光、引力和陨石混合，要求提前读阵型。"
-elements = Array[Resource]([SubResource("e0"), SubResource("e1"), SubResource("e2"), SubResource("e3")])
+elements = Array[Resource]([SubResource("e1"), SubResource("e2"), SubResource("e3")])

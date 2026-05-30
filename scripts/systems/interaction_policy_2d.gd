@@ -19,7 +19,7 @@ func is_boost_gate(data: Resource) -> bool:
 
 
 func is_gravity_field(data: Resource) -> bool:
-	return data != null and data.kind == "gravity_hole"
+	return data != null and _resource_id(data) == &"gravity_hole"
 
 
 func is_magnetic_pickup(data: Resource) -> bool:
@@ -28,3 +28,14 @@ func is_magnetic_pickup(data: Resource) -> bool:
 
 func is_time_shard(data: Resource) -> bool:
 	return data != null and data.kind == "time_shard"
+
+
+func _resource_id(data: Resource) -> StringName:
+	if data == null:
+		return &""
+	var value = data.get(&"id")
+	if value is StringName:
+		return value
+	if value is String:
+		return StringName(value)
+	return &""

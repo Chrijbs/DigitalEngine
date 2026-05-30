@@ -11,15 +11,18 @@ var movement_executor := preload("res://scripts/entities/movement_executor_2d.gd
 var velocity := Vector2.ZERO
 var base_position := Vector2.ZERO
 var elapsed := 0.0
+var timeline_id := 0
 var health := 1.0
 var passed_player := false
 var was_burst_spawned := false
 var magnetized := false
+var time_shard_absorb_committed := false
 var magnet_delay := 0.0
 var magnet_speed := 980.0
 var magnet_acceleration := 1400.0
 var magnet_velocity := 0.0
 var offscreen_padding := Vector2(220.0, 260.0)
+var stall_time := 0.0
 
 @onready var visual_root: Node2D = $VisualRoot
 @onready var sprite: Sprite2D = $VisualRoot/Sprite2D
@@ -52,6 +55,12 @@ func get_locked_y() -> float:
 	return _locked_y
 
 
+func ensure_timeline_id() -> int:
+	if timeline_id == 0:
+		timeline_id = get_instance_id()
+	return timeline_id
+
+
 func _setup_from_data() -> void:
 	base_position = position
 	if data == null:
@@ -70,11 +79,14 @@ func _setup_from_data() -> void:
 	if sprite != null:
 		sprite.texture = data.texture
 		sprite.modulate = data.tint
+		sprite.visible = data.id != &"laser"
 		sprite.rotation = PI / 2.0 if data.kind == "hazard" or data.kind == "boss" or data.kind == "boss_bullet" else 0.0
 		if data.texture != null:
 			var texture_size: Vector2 = data.texture.get_size()
 			if texture_size.x > 0.0 and texture_size.y > 0.0:
-				if data.kind == "hazard" or data.kind == "boss" or data.kind == "boss_bullet":
+				if data.id == &"laser":
+					sprite.scale = Vector2(data.visual_size.x / texture_size.x, data.visual_size.y / texture_size.y)
+				elif data.kind == "hazard" or data.kind == "boss" or data.kind == "boss_bullet":
 					sprite.scale = Vector2.ONE
 				else:
 					sprite.scale = Vector2(data.visual_size.x / texture_size.x, data.visual_size.y / texture_size.y)
@@ -92,6 +104,10 @@ func update_actor(delta: float, scroll_speed: float, normal_scroll_speed: float,
 	if data == null:
 		return
 	elapsed += delta
+	if stall_time > 0.0:
+		stall_time = maxf(0.0, stall_time - delta)
+		queue_redraw()
+		return
 	if magnet_delay > 0.0:
 		magnet_delay = maxf(0.0, magnet_delay - delta)
 	var movement: Resource = data.movement
@@ -123,8 +139,15 @@ func apply_damage(amount: float) -> bool:
 	return false
 
 
+func apply_stall(duration: float) -> void:
+	stall_time = maxf(stall_time, duration)
+
+
 func get_timeline_state() -> Dictionary:
+	ensure_timeline_id()
 	return {
+		"timeline_id": timeline_id,
+		"entity_id": data.id if data != null else &"",
 		"position": position,
 		"velocity": velocity,
 		"elapsed": elapsed,
@@ -133,9 +156,11 @@ func get_timeline_state() -> Dictionary:
 		"passed_player": passed_player,
 		"was_burst_spawned": was_burst_spawned,
 		"magnetized": magnetized,
+		"time_shard_absorb_committed": time_shard_absorb_committed,
 		"magnet_delay": magnet_delay,
 		"magnet_speed": magnet_speed,
 		"magnet_velocity": magnet_velocity,
+		"stall_time": stall_time,
 		"rush_timer": _rush_timer,
 		"track_timer": _track_timer,
 		"lock_timer": _lock_timer,
@@ -146,6 +171,8 @@ func get_timeline_state() -> Dictionary:
 
 
 func apply_timeline_state(state: Dictionary) -> void:
+	if state.has("timeline_id"):
+		timeline_id = int(state["timeline_id"])
 	if state.has("position"):
 		position = state["position"]
 	if state.has("velocity"):
@@ -156,9 +183,11 @@ func apply_timeline_state(state: Dictionary) -> void:
 	passed_player = bool(state.get("passed_player", passed_player))
 	was_burst_spawned = bool(state.get("was_burst_spawned", was_burst_spawned))
 	magnetized = bool(state.get("magnetized", magnetized))
+	time_shard_absorb_committed = bool(state.get("time_shard_absorb_committed", time_shard_absorb_committed))
 	magnet_delay = float(state.get("magnet_delay", magnet_delay))
 	magnet_speed = float(state.get("magnet_speed", magnet_speed))
 	magnet_velocity = float(state.get("magnet_velocity", magnet_velocity))
+	stall_time = float(state.get("stall_time", stall_time))
 	_rush_timer = float(state.get("rush_timer", _rush_timer))
 	_track_timer = float(state.get("track_timer", _track_timer))
 	_lock_timer = float(state.get("lock_timer", _lock_timer))
@@ -173,7 +202,9 @@ func _draw() -> void:
 		return
 	var size: Vector2 = data.visual_size if data != null else Vector2(64.0, 40.0)
 	_draw_missile_warning()
-	if data.kind == "coin":
+	if data.id == &"laser":
+		_draw_laser_beam(size)
+	elif data.kind == "coin":
 		draw_colored_polygon(PackedVector2Array([Vector2(0, -15), Vector2(15, 0), Vector2(0, 15), Vector2(-15, 0)]), _visual_color("coin_outer_color", Color(1.0, 0.81, 0.24)))
 		draw_colored_polygon(PackedVector2Array([Vector2(0, -8), Vector2(8, 0), Vector2(0, 8), Vector2(-8, 0)]), _visual_color("coin_inner_color", Color(1.0, 0.95, 0.66)))
 	elif data.kind == "time_shard" and data.texture == null:
@@ -186,7 +217,7 @@ func _draw() -> void:
 		draw_line(Vector2(-half.x, -half.y), Vector2(half.x, -half.y), color, 4.0)
 		draw_line(Vector2(-half.x, -half.y), Vector2(-half.x, half.y), color, 4.0)
 		draw_line(Vector2(half.x, -half.y), Vector2(half.x, half.y), color, 4.0)
-	elif data.kind == "gravity_hole" and data.texture == null:
+	elif data.id == &"gravity_hole" and data.texture == null:
 		draw_colored_polygon(PackedVector2Array([Vector2(0, -82), Vector2(40, -70), Vector2(70, -40), Vector2(82, 0), Vector2(70, 40), Vector2(40, 70), Vector2(0, 82), Vector2(-40, 70), Vector2(-70, 40), Vector2(-82, 0), Vector2(-70, -40), Vector2(-40, -70)]), _visual_color("gravity_outer_color", Color(0.388, 0.188, 1.0, 0.227)))
 		draw_colored_polygon(PackedVector2Array([Vector2(0, -36), Vector2(25, -25), Vector2(36, 0), Vector2(25, 25), Vector2(0, 36), Vector2(-25, 25), Vector2(-36, 0), Vector2(-25, -25)]), _visual_color("gravity_core_color", Color(0.086, 0.035, 0.122, 1.0)))
 		draw_colored_polygon(PackedVector2Array([Vector2(0, -14), Vector2(10, -10), Vector2(14, 0), Vector2(10, 10), Vector2(0, 14), Vector2(-10, 10), Vector2(-14, 0), Vector2(-10, -10)]), _visual_color("gravity_dot_color", Color(0.847, 0.765, 1.0, 1.0)))
@@ -194,17 +225,38 @@ func _draw() -> void:
 		draw_rect(Rect2(-size * 0.5, size), debug_fallback_color)
 
 
+func _draw_laser_beam(size: Vector2) -> void:
+	var half := size * 0.5
+	var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 70.0)
+	var beam_color := _visual_color(&"laser_beam_color", Color(0.18, 1.0, 0.48, 0.34 + 0.2 * pulse))
+	var core_color := _visual_color(&"laser_core_color", Color(0.88, 1.0, 0.92, 0.82))
+	var edge_color := _visual_color(&"laser_edge_color", Color(0.1, 0.65, 0.28, 0.9))
+	draw_rect(Rect2(Vector2(-half.x, -half.y), size), beam_color)
+	draw_rect(Rect2(Vector2(-half.x, -half.y * 0.32), Vector2(size.x, half.y * 0.64)), Color(core_color.r, core_color.g, core_color.b, core_color.a))
+	draw_line(Vector2(-half.x, -half.y), Vector2(half.x, -half.y), edge_color, 3.0)
+	draw_line(Vector2(-half.x, half.y), Vector2(half.x, half.y), edge_color, 3.0)
+
+
 func _draw_missile_warning() -> void:
 	if data == null or data.movement == null or data.movement.kind != 3:
 		return
-	var target_x := _visual_float("missile_warning_target_x", 96.0) - global_position.x
+	var target := _missile_warning_target_local()
 	if _track_timer > 0.0:
 		var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 75.0)
 		var track := _visual_color("missile_track_color", Color(1.0, 0.12, 0.25, 1.0))
-		draw_line(Vector2.ZERO, Vector2(target_x, 0.0), Color(track.r, track.g, track.b, 0.25 + 0.45 * pulse), 2.0)
+		draw_line(Vector2.ZERO, target, Color(track.r, track.g, track.b, 0.25 + 0.45 * pulse), 2.0)
 	elif _lock_timer > 0.0:
-		draw_line(Vector2.ZERO, Vector2(target_x, 0.0), _visual_color("missile_lock_color", Color(1.0, 0.05, 0.05, 0.9)), 4.5)
-		draw_line(Vector2.ZERO, Vector2(target_x, 0.0), _visual_color("missile_lock_core_color", Color(1.0, 0.85, 0.85, 0.95)), 1.5)
+		draw_line(Vector2.ZERO, target, _visual_color("missile_lock_color", Color(1.0, 0.05, 0.05, 0.9)), 4.5)
+		draw_line(Vector2.ZERO, target, _visual_color("missile_lock_core_color", Color(1.0, 0.85, 0.85, 0.95)), 1.5)
+
+
+func _missile_warning_target_local() -> Vector2:
+	var padding := _visual_float("missile_warning_offscreen_padding", 96.0)
+	var canvas_transform := get_canvas_transform()
+	var screen_position := canvas_transform * global_position
+	var target_screen := Vector2(-padding, screen_position.y)
+	var target_global := canvas_transform.affine_inverse() * target_screen
+	return to_local(target_global)
 
 
 func _visual_color(property: StringName, fallback: Color) -> Color:

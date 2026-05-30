@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="UpgradeData2D" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/upgrade_data_2d.gd" id="1_upgrade"]
+
+[resource]
+script = ExtResource("1_upgrade")
+id = &"slow_pressure_shell"
+display_name = "压力护壳"
+description = "刹车压力满后生成一次护壳，下一次受击消耗护壳和部分压力。"
+tree_id = &"slow"
+tier = 2
+effect_key = &"slow_pressure_shell"
+params = {
+"pressure_consume": 65.0,
+"shield_threshold": 100.0
+}

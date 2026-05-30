@@ -16,10 +16,14 @@ var spawn: Node
 var interaction: Node
 var time_skill: Node
 var timeline_rewind: Node
+var death_wall: Node
+var upgrade_system: Node
+var upgrade_choice: Node
 var feedback: Node
 var audio: Node
 var screen_effects: Node
 var god_mode := false
+var _upgrade_choice_open := false
 
 
 func bind(refs: Dictionary) -> void:
@@ -33,6 +37,9 @@ func bind(refs: Dictionary) -> void:
 	interaction = refs.get("interaction")
 	time_skill = refs.get("time_skill")
 	timeline_rewind = refs.get("timeline_rewind")
+	death_wall = refs.get("death_wall")
+	upgrade_system = refs.get("upgrade_system")
+	upgrade_choice = refs.get("upgrade_choice")
 	feedback = refs.get("feedback")
 	audio = refs.get("audio")
 	screen_effects = refs.get("screen_effects")
@@ -40,12 +47,15 @@ func bind(refs: Dictionary) -> void:
 	time_mode.configure(config)
 	reward.configure(config)
 	spawn.configure(config, catalog)
+	if upgrade_system != null:
+		upgrade_system.configure(config, catalog, reward)
 	interaction.configure(config, {
 		"player": player,
 		"reward": reward,
 		"run_state": run_state,
 		"time_mode": time_mode,
 		"spawn_system": spawn,
+		"upgrade_system": upgrade_system,
 		"feedback": feedback,
 		"audio": audio,
 		"entity_container": entity_container,
@@ -56,6 +66,8 @@ func bind(refs: Dictionary) -> void:
 			"time_mode": time_mode,
 			"interaction": interaction,
 			"player": player,
+			"spawn_system": spawn,
+			"upgrade_system": upgrade_system,
 			"feedback": feedback,
 			"audio": audio,
 		})
@@ -63,18 +75,28 @@ func bind(refs: Dictionary) -> void:
 		timeline_rewind.configure(config, {
 			"player": player,
 			"entity_container": entity_container,
+			"spawn_system": spawn,
 			"reward": reward,
 		})
+	if death_wall != null:
+		death_wall.configure(config)
+		death_wall.damage_dealt.connect(_on_death_wall_damage)
+		death_wall.pulse_requested.connect(_on_death_wall_pulse)
+		death_wall.particle_spawned.connect(_on_death_wall_particle)
 	if feedback != null:
 		feedback.configure(config, {"screen_effects": screen_effects})
 	if audio != null:
 		audio.configure(catalog.audio if catalog != null else null)
 	if player != null:
-		player.configure(config, _player_texture())
+		player.configure(config, _player_data())
+		if player.has_method("bind_upgrade_system"):
+			player.bind_upgrade_system(upgrade_system)
 		player.died.connect(_on_player_died)
 	if input != null:
 		input.snap_pressed.connect(_on_snap_pressed)
 		input.burst_pressed.connect(func(): trigger_time_burst(false))
+		if input.has_signal("pressure_release_pressed"):
+			input.pressure_release_pressed.connect(_on_pressure_release_pressed)
 		input.pause_pressed.connect(toggle_pause)
 	if spawn != null:
 		spawn.actor_spawned.connect(_on_actor_spawned)
@@ -84,6 +106,11 @@ func bind(refs: Dictionary) -> void:
 		time_mode.burst_requested.connect(trigger_time_burst)
 	if reward != null:
 		reward.fever_changed.connect(_on_fever_changed)
+	if upgrade_system != null:
+		upgrade_system.upgrade_choices_ready.connect(_on_upgrade_choices_ready)
+		upgrade_system.upgrade_applied.connect(_on_upgrade_applied)
+	if upgrade_choice != null:
+		upgrade_choice.upgrade_selected.connect(_on_upgrade_selected)
 	if run_state != null:
 		run_state.run_finished.connect(_on_run_finished)
 
@@ -94,16 +121,22 @@ func start_run(show_tutorial := false) -> void:
 	run_state.reset(config, show_tutorial)
 	time_mode.reset()
 	reward.reset()
+	if upgrade_system != null:
+		upgrade_system.reset()
 	spawn.reset()
 	interaction.reset()
 	if timeline_rewind != null:
 		timeline_rewind.reset()
+	if death_wall != null:
+		death_wall.reset(_play_rect())
 	input.gameplay_input_enabled = true
 	player.reset(Vector2(_play_rect().position.x + config.player_home_x, _play_rect().get_center().y))
 
 
 func _process(delta: float) -> void:
 	if config == null or run_state == null or run_state.phase == 5:
+		return
+	if _upgrade_choice_open:
 		return
 	if run_state.phase == 3:
 		return
@@ -115,7 +148,7 @@ func _process(delta: float) -> void:
 	var world_scale: float = time_mode.get_world_scale()
 	if input.slow_pressed and not input.fast_pressed and previous_throttle > 0.08 and player != null and "brake_drift_velocity" in player:
 		player.brake_drift_velocity = maxf(player.brake_drift_velocity, config.brake_forward_drift_speed * clampf(previous_throttle, 0.0, 1.0))
-	run_state.update(delta, time_mode.get_timer_rate())
+	run_state.update(delta, time_mode.get_timer_rate() * _timer_difficulty_multiplier())
 	reward.update(delta, time_mode.time_throttle, time_mode.speed_mode, world_scale)
 	if time_mode.speed_mode == 2 and reward.combo_stacks > 0:
 		var flow_refund := minf(config.combo_time_refund_cap, float(reward.combo_stacks) * config.fast_combo_time_refund_per_stack)
@@ -130,6 +163,8 @@ func _process(delta: float) -> void:
 		var overdrive_pressure := _overdrive_pressure() if input.fast_pressed else 0.0
 		feedback.set_overdrive_pressure(overdrive_pressure)
 	player.update_player(delta, input.vertical_axis, time_mode.time_throttle, _play_rect())
+	if death_wall != null:
+		death_wall.update_wall(delta, _play_rect(), time_mode.speed_mode, time_mode.time_throttle, _difficulty_level(), _player_left_edge(), player.position, god_mode)
 	var scroll_speed: float = config.base_scroll_speed * world_scale
 	var normal_speed: float = config.base_scroll_speed
 	spawn.update(delta, run_state.survival_time, _play_rect(), reward.fever_active)
@@ -151,11 +186,23 @@ func add_score(amount: float) -> void:
 		reward.score += amount
 
 
+func add_time(amount: float) -> void:
+	if run_state != null:
+		run_state.add_time(amount)
+
+
+func fill_energy() -> void:
+	if reward != null:
+		reward.energy = reward.max_energy
+
+
 func toggle_god_mode() -> void:
 	god_mode = not god_mode
 
 
 func toggle_pause() -> void:
+	if _upgrade_choice_open:
+		return
 	if run_state.phase == 3:
 		run_state.set_paused(false)
 	else:
@@ -165,6 +212,11 @@ func toggle_pause() -> void:
 func _on_snap_pressed() -> void:
 	if time_skill != null:
 		time_skill.try_snap()
+
+
+func _on_pressure_release_pressed() -> void:
+	if player != null and player.has_method("release_brake_pressure_pulse"):
+		player.release_brake_pressure_pulse(entity_container, feedback)
 
 
 func _on_actor_spawned(actor) -> void:
@@ -184,6 +236,31 @@ func _on_player_died() -> void:
 func _on_run_finished(_reason: StringName) -> void:
 	input.gameplay_input_enabled = false
 	run_summary_requested.emit(reward.score, reward.coins)
+
+
+func _on_upgrade_choices_ready(options: Array) -> void:
+	_upgrade_choice_open = true
+	if input != null:
+		input.gameplay_input_enabled = false
+	if player != null and "input_enabled" in player:
+		player.input_enabled = false
+	if upgrade_choice != null and upgrade_choice.has_method("open"):
+		upgrade_choice.open(options)
+
+
+func _on_upgrade_selected(upgrade_id: StringName) -> void:
+	if upgrade_system != null:
+		upgrade_system.apply_upgrade(upgrade_id)
+
+
+func _on_upgrade_applied(_upgrade: Resource) -> void:
+	_upgrade_choice_open = false
+	if upgrade_choice != null and upgrade_choice.has_method("close"):
+		upgrade_choice.close()
+	if input != null:
+		input.gameplay_input_enabled = true
+	if player != null and "input_enabled" in player:
+		player.input_enabled = true
 
 
 func _on_actor_despawn_requested(actor) -> void:
@@ -225,6 +302,24 @@ func _on_fever_rewind_finished() -> void:
 	interaction.reset()
 
 
+func _on_death_wall_damage(amount: float) -> void:
+	if god_mode or run_state == null or run_state.phase == 5:
+		return
+	run_state.time_left = maxf(0.0, run_state.time_left - amount)
+	if run_state.time_left <= 0.0:
+		run_state.finish(&"death_wall")
+
+
+func _on_death_wall_pulse(duration: float, strength: float) -> void:
+	if feedback != null and feedback.has_method("pulse"):
+		feedback.pulse(duration, strength)
+
+
+func _on_death_wall_particle(pos: Vector2, vel: Vector2, color: Color, life: float) -> void:
+	if feedback != null and feedback.has_method("spawn_death_wall_particle"):
+		feedback.spawn_death_wall_particle(pos, vel, color, life)
+
+
 func _play_rect() -> Rect2:
 	var size := get_viewport().get_visible_rect().size
 	return Rect2(
@@ -233,9 +328,37 @@ func _play_rect() -> Rect2:
 	)
 
 
-func _player_texture() -> Texture2D:
-	var data: Resource = catalog.find_entity(&"player") if catalog != null else null
-	return data.texture if data != null else null
+func _player_data() -> Resource:
+	return catalog.find_entity(&"player") if catalog != null else null
+
+
+func _player_left_edge() -> float:
+	if player == null:
+		return INF
+	if player != null and player.has_method("get_active_collision_size"):
+		return player.position.x - player.get_active_collision_size().x * 0.5
+	return player.position.x
+
+
+func _difficulty_level() -> float:
+	if config == null or run_state == null:
+		return 0.0
+	var stage_seconds: float = config.difficulty_stage_seconds if "difficulty_stage_seconds" in config else 45.0
+	if stage_seconds <= 0.0:
+		return 0.0
+	return maxf(0.0, run_state.survival_time / stage_seconds)
+
+
+func _timer_difficulty_multiplier() -> float:
+	var max_multiplier: float = config.timer_rate_difficulty_max_multiplier if config != null and "timer_rate_difficulty_max_multiplier" in config else 1.0
+	return _difficulty_scale(_difficulty_level(), max_multiplier)
+
+
+func _difficulty_scale(level: float, max_value: float) -> float:
+	level = maxf(0.0, level)
+	if max_value <= 1.0:
+		return 1.0
+	return 1.0 + (max_value - 1.0) * (level / (level + 3.0))
 
 
 func _overdrive_pressure() -> float:

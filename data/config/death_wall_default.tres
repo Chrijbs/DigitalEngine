@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="DeathWallConfig2D" format=3 uid="uid://dxkbnyxuoyjyq"]
+
+[ext_resource type="Script" uid="uid://dea3lr434jsxc" path="res://scripts/data/death_wall_config_2d.gd" id="1_death_wall"]
+
+[resource]
+script = ExtResource("1_death_wall")
+description = "2D death wall configuration copied from the original gameplay defaults."
+normal_advance_speed = 20.0

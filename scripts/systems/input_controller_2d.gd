@@ -3,6 +3,7 @@ extends Node
 
 signal snap_pressed()
 signal burst_pressed()
+signal pressure_release_pressed()
 signal pause_pressed()
 signal cheat_panel_pressed()
 
@@ -44,6 +45,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_E:
 				if gameplay_input_enabled:
 					burst_pressed.emit()
+					get_viewport().set_input_as_handled()
+			KEY_R:
+				if gameplay_input_enabled:
+					pressure_release_pressed.emit()
 					get_viewport().set_input_as_handled()
 			KEY_ESCAPE:
 				pause_pressed.emit()

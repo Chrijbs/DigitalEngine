@@ -6,6 +6,7 @@ var background_config: Resource
 var run_state: Node
 var time_mode: Node
 var spawn: Node
+var upgrade_system: Node
 var _layer_offsets := {}
 var _guide_offset := 0.0
 
@@ -16,6 +17,7 @@ func bind(p_config: Resource, refs: Dictionary) -> void:
 	run_state = refs.get("run_state")
 	time_mode = refs.get("time_mode")
 	spawn = refs.get("spawn")
+	upgrade_system = refs.get("upgrade_system")
 	reset_scroll()
 
 
@@ -167,6 +169,8 @@ func _layer_key(layer: Resource) -> String:
 
 
 func _should_advance_scroll() -> bool:
+	if upgrade_system != null and "waiting_for_choice" in upgrade_system and upgrade_system.waiting_for_choice:
+		return false
 	if run_state == null:
 		return true
 	if run_state.has_method("is_time_advancing"):

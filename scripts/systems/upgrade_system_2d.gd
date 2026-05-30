@@ -1,0 +1,211 @@
+class_name UpgradeSystem2D
+extends Node
+
+signal upgrade_choices_ready(options: Array)
+signal upgrade_applied(upgrade: Resource)
+signal upgrade_state_changed()
+
+var config: Resource
+var catalog: Resource
+var reward: Node
+var level := 0
+var acquired_ids: Array[StringName] = []
+var current_choices: Array[Resource] = []
+var waiting_for_choice := false
+var previous_threshold := 0.0
+var next_threshold := 1000.0
+var _pending_level := 0
+var _rng := RandomNumberGenerator.new()
+var _score_connected := false
+
+
+func configure(p_config: Resource, p_catalog: Resource, p_reward: Node) -> void:
+	config = p_config
+	catalog = p_catalog
+	reward = p_reward
+	_rng.randomize()
+	if reward != null and not _score_connected:
+		reward.score_changed.connect(_on_score_changed)
+		_score_connected = true
+
+
+func reset() -> void:
+	level = 0
+	acquired_ids.clear()
+	current_choices.clear()
+	waiting_for_choice = false
+	_pending_level = 0
+	previous_threshold = 0.0
+	next_threshold = _threshold_for_level(1)
+	upgrade_state_changed.emit()
+
+
+func apply_upgrade(upgrade_id: StringName) -> bool:
+	if not waiting_for_choice:
+		return false
+	var selected := _choice_by_id(upgrade_id)
+	if selected == null:
+		return false
+	acquired_ids.append(_upgrade_id(selected))
+	level = _pending_level
+	previous_threshold = next_threshold
+	next_threshold = _threshold_for_level(level + 1)
+	waiting_for_choice = false
+	current_choices.clear()
+	upgrade_applied.emit(selected)
+	upgrade_state_changed.emit()
+	if reward != null and reward.score >= next_threshold:
+		call_deferred("_on_score_changed", reward.score)
+	return true
+
+
+func has_upgrade(upgrade_id: StringName) -> bool:
+	return acquired_ids.has(upgrade_id)
+
+
+func get_upgrade_params(upgrade_id: StringName) -> Dictionary:
+	for upgrade in _all_upgrades():
+		if _upgrade_id(upgrade) == upgrade_id:
+			var value = upgrade.get(&"params")
+			return value if value is Dictionary else {}
+	return {}
+
+
+func get_progress_state(score: float) -> Dictionary:
+	var span := maxf(1.0, next_threshold - previous_threshold)
+	return {
+		"level": level,
+		"score": score,
+		"previous_threshold": previous_threshold,
+		"next_threshold": next_threshold,
+		"progress": clampf((score - previous_threshold) / span, 0.0, 1.0),
+		"waiting": waiting_for_choice,
+	}
+
+
+func _on_score_changed(score: float) -> void:
+	if waiting_for_choice or config == null:
+		return
+	if score >= next_threshold:
+		_prepare_level_up()
+
+
+func _prepare_level_up() -> void:
+	_pending_level = level + 1
+	current_choices = _pick_choices()
+	if current_choices.is_empty():
+		level = _pending_level
+		previous_threshold = next_threshold
+		next_threshold = _threshold_for_level(level + 1)
+		upgrade_state_changed.emit()
+		return
+	waiting_for_choice = true
+	upgrade_choices_ready.emit(current_choices)
+	upgrade_state_changed.emit()
+
+
+func _pick_choices() -> Array[Resource]:
+	var available := _available_upgrades()
+	available.shuffle()
+	var count := mini(_choice_count(), available.size())
+	var result: Array[Resource] = []
+	for i in range(count):
+		result.append(available[i])
+	return result
+
+
+func _available_upgrades() -> Array[Resource]:
+	var result: Array[Resource] = []
+	for upgrade in _all_upgrades():
+		if upgrade == null:
+			continue
+		var id := _upgrade_id(upgrade)
+		if id == &"" or acquired_ids.has(id):
+			continue
+		if _upgrade_available(upgrade):
+			result.append(upgrade)
+	return result
+
+
+func _upgrade_available(upgrade: Resource) -> bool:
+	var prerequisites: Array = upgrade.get(&"prerequisites") if upgrade.get(&"prerequisites") != null else []
+	for prerequisite in prerequisites:
+		if not acquired_ids.has(StringName(prerequisite)):
+			return false
+	var tier := int(upgrade.get(&"tier")) if upgrade.get(&"tier") != null else 1
+	if tier <= 1:
+		return true
+	var tree_id := _upgrade_tree(upgrade)
+	for acquired_id in acquired_ids:
+		var acquired := _upgrade_by_id(acquired_id)
+		if acquired != null and _upgrade_tree(acquired) == tree_id:
+			var acquired_tier := int(acquired.get(&"tier")) if acquired.get(&"tier") != null else 1
+			if acquired_tier == tier - 1:
+				return true
+	return false
+
+
+func _all_upgrades() -> Array:
+	if catalog == null:
+		return []
+	var value = catalog.get(&"upgrades")
+	return value if value is Array else []
+
+
+func _upgrade_by_id(upgrade_id: StringName) -> Resource:
+	for upgrade in _all_upgrades():
+		if _upgrade_id(upgrade) == upgrade_id:
+			return upgrade
+	return null
+
+
+func _choice_by_id(upgrade_id: StringName) -> Resource:
+	for upgrade in current_choices:
+		if _upgrade_id(upgrade) == upgrade_id:
+			return upgrade
+	return null
+
+
+func _upgrade_id(upgrade: Resource) -> StringName:
+	if upgrade == null:
+		return &""
+	var value = upgrade.get(&"id")
+	if value is StringName:
+		return value
+	if value is String:
+		return StringName(value)
+	return &""
+
+
+func _upgrade_tree(upgrade: Resource) -> StringName:
+	if upgrade == null:
+		return &""
+	var value = upgrade.get(&"tree_id")
+	if value is StringName:
+		return value
+	if value is String:
+		return StringName(value)
+	return &""
+
+
+func _choice_count() -> int:
+	if config != null and "upgrade_choice_count" in config:
+		return maxi(1, int(config.upgrade_choice_count))
+	return 3
+
+
+func _threshold_for_level(target_level: int) -> float:
+	target_level = maxi(1, target_level)
+	var base := 1200.0
+	var growth := 1.55
+	if config != null:
+		if "upgrade_base_score" in config:
+			base = float(config.upgrade_base_score)
+		if "upgrade_score_growth" in config:
+			growth = float(config.upgrade_score_growth)
+	var total := 0.0
+	var step := base
+	for _i in range(target_level):
+		total += step
+		step *= growth
+	return total

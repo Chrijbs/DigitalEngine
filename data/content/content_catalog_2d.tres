@@ -2,12 +2,11 @@
 
 [ext_resource type="Script" uid="uid://mgvsnbx8x6xe" path="res://scripts/data/content_catalog_2d.gd" id="1_catalog"]
 [ext_resource type="Resource" path="res://data/content/audio_catalog_2d.tres" id="2_audio"]
-[ext_resource type="Resource" uid="uid://djwkdjavtt0tr" path="res://data/enemies/player_entity.tres" id="3_player"]
+[ext_resource type="Resource" path="res://data/player/player_entity.tres" id="3_player"]
 [ext_resource type="Resource" uid="uid://entk0gtnota5" path="res://data/enemies/grunt.tres" id="4_grunt"]
 [ext_resource type="Resource" uid="uid://b2ty4r65480jb" path="res://data/enemies/sine.tres" id="5_sine"]
 [ext_resource type="Resource" uid="uid://0txqogisj0vh" path="res://data/enemies/rusher.tres" id="6_rusher"]
 [ext_resource type="Resource" uid="uid://cvtfmo5qjfgh1" path="res://data/enemies/missile.tres" id="7_missile"]
-[ext_resource type="Resource" uid="uid://r7jg7wbx82dx" path="res://data/enemies/laser.tres" id="8_laser"]
 [ext_resource type="Resource" uid="uid://bnm7360vgahuv" path="res://data/enemies/gravity_hole.tres" id="9_gravity"]
 [ext_resource type="Resource" uid="uid://bnmgieed5wmfy" path="res://data/enemies/meteor.tres" id="10_meteor"]
 [ext_resource type="Resource" uid="uid://dpupdudcrgjie" path="res://data/enemies/anchor.tres" id="11_anchor"]
@@ -29,11 +28,20 @@
 [ext_resource type="Resource" path="res://data/build_profiles/graze_charge.tres" id="24_profile2"]
 [ext_resource type="Resource" path="res://data/build_profiles/burst_conversion.tres" id="25_profile3"]
 [ext_resource type="Resource" path="res://data/build_profiles/coin_greed.tres" id="26_profile4"]
+[ext_resource type="Resource" path="res://data/upgrades/slow_micro_frame.tres" id="27_upgrade_slow0"]
+[ext_resource type="Resource" path="res://data/upgrades/slow_compression_dodge.tres" id="28_upgrade_slow1a"]
+[ext_resource type="Resource" path="res://data/upgrades/slow_pressure_shell.tres" id="29_upgrade_slow1b"]
+[ext_resource type="Resource" path="res://data/upgrades/slow_pressure_pulse.tres" id="30_upgrade_slow2"]
+[ext_resource type="Resource" path="res://data/upgrades/burst_residue.tres" id="31_upgrade_burst0"]
+[ext_resource type="Resource" path="res://data/upgrades/burst_shard_absorb.tres" id="32_upgrade_burst1a"]
+[ext_resource type="Resource" path="res://data/upgrades/burst_greed_window.tres" id="33_upgrade_burst1b"]
+[ext_resource type="Resource" path="res://data/upgrades/burst_fever.tres" id="34_upgrade_burst2"]
 
 [resource]
 script = ExtResource("1_catalog")
 audio = ExtResource("2_audio")
-enemies = Array[Resource]([ExtResource("3_player"), ExtResource("4_grunt"), ExtResource("5_sine"), ExtResource("6_rusher"), ExtResource("7_missile"), ExtResource("8_laser"), ExtResource("9_gravity"), ExtResource("10_meteor"), ExtResource("11_anchor"), ExtResource("11_unstable"), ExtResource("11_blocker"), ExtResource("11_back_tracker"), ExtResource("11_mirror")])
+enemies = Array[Resource]([ExtResource("3_player"), ExtResource("4_grunt"), ExtResource("5_sine"), ExtResource("6_rusher"), ExtResource("7_missile"), ExtResource("9_gravity"), ExtResource("10_meteor"), ExtResource("11_anchor"), ExtResource("11_unstable"), ExtResource("11_blocker"), ExtResource("11_back_tracker"), ExtResource("11_mirror")])
 pickups = Array[Resource]([ExtResource("12_coin"), ExtResource("13_shard"), ExtResource("14_boost")])
 waves = Array[Resource]([ExtResource("15_wave0"), ExtResource("16_wave1"), ExtResource("17_wave2"), ExtResource("18_wave3"), ExtResource("19_wave4"), ExtResource("20_wave5")])
 build_profiles = Array[Resource]([ExtResource("22_profile0"), ExtResource("23_profile1"), ExtResource("24_profile2"), ExtResource("25_profile3"), ExtResource("26_profile4")])
+upgrades = Array[Resource]([ExtResource("27_upgrade_slow0"), ExtResource("31_upgrade_burst0"), ExtResource("28_upgrade_slow1a"), ExtResource("29_upgrade_slow1b"), ExtResource("32_upgrade_burst1a"), ExtResource("33_upgrade_burst1b"), ExtResource("30_upgrade_slow2"), ExtResource("34_upgrade_burst2")])

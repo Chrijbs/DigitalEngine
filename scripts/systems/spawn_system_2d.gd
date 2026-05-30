@@ -15,6 +15,10 @@ var wave_cooldown := 1.0
 var shard_timer := 4.0
 var coin_timer := 5.5
 var pickup_spawn_config: Resource
+var burst_greed_timer := 0.0
+var burst_greed_spawn_timer := 0.0
+var burst_greed_remaining := 0
+var burst_greed_spawn_interval := 0.055
 
 
 func configure(p_config: Resource, p_catalog: Resource) -> void:
@@ -31,9 +35,16 @@ func reset() -> void:
 	wave_cooldown = 0.8
 	shard_timer = pickup_spawn_config.time_shard_initial_timer if pickup_spawn_config != null else 3.4
 	coin_timer = rng.randf_range(config.coin_interval.x, config.coin_interval.y)
+	burst_greed_timer = 0.0
+	burst_greed_spawn_timer = 0.0
+	burst_greed_remaining = 0
+	burst_greed_spawn_interval = 0.055
 
 
 func update(delta: float, survival_time: float, play_rect: Rect2, fever_active: bool, spawn_rate_multiplier := 1.0, suppress_pickups := false) -> void:
+	if burst_greed_timer > 0.0:
+		_update_burst_greed_window(delta, play_rect)
+		return
 	for i in range(pending.size() - 1, -1, -1):
 		pending[i]["delay"] = float(pending[i]["delay"]) - delta
 		if float(pending[i]["delay"]) <= 0.0:
@@ -52,6 +63,24 @@ func spawn_entity(entity_id: StringName, position: Vector2):
 	if actor != null:
 		actor_spawned.emit(actor)
 	return actor
+
+
+func start_burst_greed_window(cleared_count: int, params := {}) -> void:
+	if cleared_count <= 0:
+		return
+	pending.clear()
+	var base_delay := _param_float(params, "base_delay", 1.15)
+	var delay_per_enemy := _param_float(params, "delay_per_enemy", 0.16)
+	var max_delay := _param_float(params, "max_delay", 4.0)
+	var duration := minf(max_delay, base_delay + float(cleared_count) * delay_per_enemy)
+	burst_greed_timer = maxf(burst_greed_timer, duration)
+	burst_greed_spawn_timer = 0.0
+	burst_greed_spawn_interval = _param_float(params, "spawn_interval", 0.055)
+	var min_coins := _param_int(params, "min_coins", 8)
+	var coins_per_enemy := _param_int(params, "coins_per_enemy", 2)
+	var max_coins := _param_int(params, "max_coins", 36)
+	burst_greed_remaining = maxi(burst_greed_remaining, mini(max_coins, min_coins + cleared_count * coins_per_enemy))
+	wave_cooldown = maxf(wave_cooldown, burst_greed_timer)
 
 
 func _start_wave(survival_time: float, _play_rect: Rect2, fever_active: bool) -> void:
@@ -145,3 +174,29 @@ func _spawn_coin_diamond(play_rect: Rect2, amount: int) -> void:
 	]
 	for i in range(mini(amount, points.size())):
 		spawn_entity(&"coin", center + points[i])
+
+
+func _update_burst_greed_window(delta: float, play_rect: Rect2) -> void:
+	burst_greed_timer = maxf(0.0, burst_greed_timer - delta)
+	burst_greed_spawn_timer -= delta
+	while burst_greed_remaining > 0 and burst_greed_spawn_timer <= 0.0:
+		var x := play_rect.end.x + rng.randf_range(70.0, 240.0)
+		var y := rng.randf_range(play_rect.position.y + 70.0, play_rect.end.y - 70.0)
+		spawn_entity(&"coin", Vector2(x, y))
+		burst_greed_remaining -= 1
+		burst_greed_spawn_timer += maxf(0.01, burst_greed_spawn_interval)
+	if burst_greed_timer <= 0.0:
+		burst_greed_remaining = 0
+		wave_cooldown = maxf(wave_cooldown, 0.45)
+
+
+func _param_float(params: Dictionary, key: String, fallback: float) -> float:
+	if params.has(key):
+		return float(params[key])
+	return fallback
+
+
+func _param_int(params: Dictionary, key: String, fallback: int) -> int:
+	if params.has(key):
+		return int(params[key])
+	return fallback

@@ -21,6 +21,11 @@ extends CanvasLayer
 @onready var game_over_screen: Control = get_node_or_null("GameOverScreen") as Control
 @onready var boss_hearts_container: HBoxContainer = get_node_or_null("BossHeartsContainer") as HBoxContainer
 @onready var boss_label: Label = get_node_or_null("BossLabel") as Label
+@onready var upgrade_block: Control = get_node_or_null("UpgradeBlock") as Control
+@onready var upgrade_level_label: Label = get_node_or_null("UpgradeBlock/Margin/VBox/UpgradeLevel") as Label
+@onready var upgrade_progress: ProgressBar = get_node_or_null("UpgradeBlock/Margin/VBox/UpgradeProgress") as ProgressBar
+@onready var brake_pressure_block: Control = get_node_or_null("UpgradeBlock/Margin/VBox/BrakePressureBlock") as Control
+@onready var brake_pressure_progress: ProgressBar = get_node_or_null("UpgradeBlock/Margin/VBox/BrakePressureBlock/BrakePressure") as ProgressBar
 
 var _heart_full_rects: Array[TextureRect] = []
 var _heart_empty_rects: Array[TextureRect] = []
@@ -92,6 +97,8 @@ func update_state(state: Dictionary) -> void:
 	update_hearts(int(state.get("lives", 0)), int(state.get("max_lives", 0)))
 	update_energy(float(state.get("energy", 0.0)), float(state.get("max_energy", 60.0)))
 	update_cooldowns(float(state.get("snap_cd", 0.0)), float(state.get("snap_total", 1.0)), float(state.get("burst_cd", 0.0)), float(state.get("burst_total", 1.0)))
+	update_upgrade(state.get("upgrade", {}))
+	update_brake_pressure(state.get("brake_pressure", {}))
 	show_message(String(state.get("message", "")))
 
 
@@ -167,6 +174,25 @@ func update_cooldowns(snap_remaining: float, snap_total: float, burst_remaining:
 		var burst_frac := 0.0 if burst_total <= 0.0 else clampf(burst_remaining / burst_total, 0.0, 1.0)
 		burst_ring.value = (1.0 - burst_frac) * 100.0
 		burst_ring.modulate.a = 1.0 if burst_frac <= 0.0 else 0.45
+
+
+func update_upgrade(state: Dictionary) -> void:
+	if upgrade_level_label != null:
+		var level := int(state.get("level", 0))
+		upgrade_level_label.text = "LV %02d" % level
+	if upgrade_progress != null:
+		upgrade_progress.max_value = 100.0
+		upgrade_progress.value = clampf(float(state.get("progress", 0.0)), 0.0, 1.0) * 100.0
+
+
+func update_brake_pressure(state: Dictionary) -> void:
+	var enabled := bool(state.get("enabled", false))
+	if brake_pressure_block != null:
+		brake_pressure_block.visible = enabled
+	if brake_pressure_progress != null:
+		var max_pressure := maxf(1.0, float(state.get("max", 100.0)))
+		brake_pressure_progress.max_value = max_pressure
+		brake_pressure_progress.value = clampf(float(state.get("current", 0.0)), 0.0, max_pressure)
 
 
 func update_backlash(intensity: float) -> void:
@@ -266,6 +292,8 @@ func _set_gameplay_hud_visible(visible: bool) -> void:
 		bottom_hud_bar.visible = visible
 	if score_label != null:
 		score_label.visible = visible
+	if upgrade_block != null:
+		upgrade_block.visible = visible
 	if boss_label != null:
 		boss_label.visible = visible and boss_label.text != ""
 	if boss_hearts_container != null:

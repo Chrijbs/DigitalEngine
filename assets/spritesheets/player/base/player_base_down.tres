@@ -1,0 +1,7 @@
+[gd_resource type="AtlasTexture" format=3 uid="uid://danr1keth7qfp"]
+
+[ext_resource type="Texture2D" uid="uid://b3uq52ujjc3pa" path="res://assets/spritesheets/_atlases/player_base/shumped_asset.png" id="1_xy74r"]
+
+[resource]
+atlas = ExtResource("1_xy74r")
+region = Rect2(80.88884, 48.02164, 14.128387, 15.998356)

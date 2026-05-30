@@ -6,6 +6,7 @@ var reward: Node
 var time_mode: Node
 var interaction: Node
 var player: Node
+var upgrade_system: Node
 var feedback: Node
 var audio: Node
 
@@ -16,6 +17,7 @@ func configure(p_config: Resource, refs: Dictionary) -> void:
 	time_mode = refs.get("time_mode")
 	interaction = refs.get("interaction")
 	player = refs.get("player")
+	upgrade_system = refs.get("upgrade_system")
 	feedback = refs.get("feedback")
 	audio = refs.get("audio")
 
@@ -43,8 +45,6 @@ func trigger_burst(force := false) -> bool:
 		if reward.energy < reward.max_energy:
 			return false
 	reward.energy = 0.0
-	if player != null and player.has_method("restore_full_health"):
-		player.restore_full_health()
 	if time_mode != null:
 		time_mode.mark_burst_used(force)
 	if feedback != null:
@@ -52,6 +52,12 @@ func trigger_burst(force := false) -> bool:
 	if audio != null:
 		audio.play_burst()
 	interaction.clear_hazards_for_burst()
+	if _has_upgrade(&"burst_fever"):
+		reward.fever_active = true
 	if feedback != null and feedback.has_method("trigger_shockwave") and player != null:
 		feedback.trigger_shockwave(player.position)
 	return true
+
+
+func _has_upgrade(upgrade_id: StringName) -> bool:
+	return upgrade_system != null and upgrade_system.has_method("has_upgrade") and upgrade_system.has_upgrade(upgrade_id)

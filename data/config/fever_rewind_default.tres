@@ -4,3 +4,6 @@
 
 [resource]
 script = ExtResource("1_n7eup")
+slowdown_seconds = 0.35
+playback_seconds = 1.25
+playback_ease_power = 2.6

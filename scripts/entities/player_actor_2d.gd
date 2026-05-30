@@ -37,6 +37,19 @@ var boost_catapult_velocity := 0.0
 var boost_catapult_decay := 950.0
 var fever_active := false
 var fast_input_pressed := false
+var sprite_idle_texture: Texture2D
+var sprite_up_texture: Texture2D
+var sprite_up_return_texture: Texture2D
+var sprite_down_texture: Texture2D
+var sprite_down_return_texture: Texture2D
+var sprite_return_seconds := 0.12
+var upgrade_system: Node
+var brake_pressure := 0.0
+var pressure_shell_active := false
+var _sprite_input_axis := 0
+var _sprite_press_timer := 0.0
+var _sprite_return_from_axis := 0
+var _sprite_return_timer := 0.0
 
 @onready var sprite: Sprite2D = $VisualRoot/Sprite2D
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
@@ -54,7 +67,7 @@ func _ready() -> void:
 	_update_shapes()
 
 
-func configure(config: Resource, p_texture: Texture2D) -> void:
+func configure(config: Resource, entity_data: Resource) -> void:
 	move_speed = config.player_move_speed
 	acceleration = config.player_acceleration
 	drag = config.player_drag
@@ -73,10 +86,16 @@ func configure(config: Resource, p_texture: Texture2D) -> void:
 	boost_catapult_decay = config.boost_collect_catapult_decay
 	max_lives = config.player_lives
 	visual_config = config.feedback_visual_config
-	texture = p_texture
+	_apply_player_visual_config(config.player_visual_config if "player_visual_config" in config else null)
+	texture = entity_data.texture if entity_data != null else null
+	visual_size = entity_data.visual_size if entity_data != null else visual_size
 	reset(Vector2.ZERO)
 	_apply_visual()
 	_update_shapes()
+
+
+func bind_upgrade_system(system: Node) -> void:
+	upgrade_system = system
 
 
 func reset(start_pos: Vector2) -> void:
@@ -88,12 +107,20 @@ func reset(start_pos: Vector2) -> void:
 	brake_drift_velocity = 0.0
 	boost_catapult_time = 0.0
 	boost_catapult_velocity = 0.0
+	brake_pressure = 0.0
+	pressure_shell_active = false
+	_sprite_input_axis = 0
+	_sprite_press_timer = 0.0
+	_sprite_return_from_axis = 0
+	_sprite_return_timer = 0.0
+	_set_sprite_texture(_idle_texture())
 	health_changed.emit(lives, max_lives)
 
 
 func update_player(delta: float, vertical_axis: float, throttle: float, play_rect: Rect2) -> void:
 	time_throttle = throttle
 	invulnerable_time = maxf(0.0, invulnerable_time - delta)
+	_update_brake_pressure(delta)
 	var mode_scale := 1.0
 	if throttle > 0.0:
 		mode_scale = lerpf(1.0, fast_speed_scale, throttle)
@@ -121,12 +148,15 @@ func update_player(delta: float, vertical_axis: float, throttle: float, play_rec
 	var bounds := play_rect.grow(-18.0)
 	position.x = clampf(position.x, bounds.position.x, bounds.end.x)
 	position.y = clampf(position.y, bounds.position.y, bounds.end.y)
+	_update_sprite_tilt(delta, vertical_axis if input_enabled else 0.0)
 	_update_shapes()
 	queue_redraw()
 
 
 func take_damage(amount: int) -> void:
 	if invulnerable_time > 0.0:
+		return
+	if _consume_pressure_shell():
 		return
 	lives = maxi(0, lives - amount)
 	invulnerable_time = invulnerable_duration
@@ -158,6 +188,8 @@ func get_timeline_state() -> Dictionary:
 		"time_throttle": time_throttle,
 		"fast_overdrive_time": fast_overdrive_time,
 		"brake_drift_velocity": brake_drift_velocity,
+		"brake_pressure": brake_pressure,
+		"pressure_shell_active": pressure_shell_active,
 		"boost_catapult_time": boost_catapult_time,
 		"boost_catapult_velocity": boost_catapult_velocity,
 	}
@@ -173,6 +205,8 @@ func apply_timeline_state(state: Dictionary) -> void:
 	time_throttle = float(state.get("time_throttle", time_throttle))
 	fast_overdrive_time = float(state.get("fast_overdrive_time", fast_overdrive_time))
 	brake_drift_velocity = float(state.get("brake_drift_velocity", brake_drift_velocity))
+	brake_pressure = float(state.get("brake_pressure", brake_pressure))
+	pressure_shell_active = bool(state.get("pressure_shell_active", pressure_shell_active))
 	boost_catapult_time = float(state.get("boost_catapult_time", boost_catapult_time))
 	boost_catapult_velocity = float(state.get("boost_catapult_velocity", boost_catapult_velocity))
 	_update_shapes()
@@ -184,26 +218,173 @@ func clear_time_motion_after_rewind() -> void:
 	time_throttle = 0.0
 	fast_overdrive_time = 0.0
 	brake_drift_velocity = 0.0
+	brake_pressure = 0.0
+	pressure_shell_active = false
 	boost_catapult_time = 0.0
 	boost_catapult_velocity = 0.0
+	_sprite_input_axis = 0
+	_sprite_press_timer = 0.0
+	_sprite_return_timer = 0.0
+	_set_sprite_texture(_idle_texture())
 	_update_shapes()
 	queue_redraw()
 
 
+func _apply_player_visual_config(player_visual: Resource) -> void:
+	sprite_idle_texture = null
+	sprite_up_texture = null
+	sprite_up_return_texture = null
+	sprite_down_texture = null
+	sprite_down_return_texture = null
+	sprite_return_seconds = 0.12
+	if player_visual == null:
+		return
+	sprite_idle_texture = player_visual.idle_texture
+	sprite_up_texture = player_visual.up_texture
+	sprite_up_return_texture = player_visual.up_return_texture
+	sprite_down_texture = player_visual.down_texture
+	sprite_down_return_texture = player_visual.down_return_texture
+	sprite_return_seconds = player_visual.return_seconds
+
+
 func get_active_collision_size() -> Vector2:
-	if time_throttle < -0.25:
-		return slow_collision_size
 	var overdrive_pressure := clampf((fast_overdrive_time - fast_overdrive_grace) / 2.0, 0.0, 1.0)
-	return collision_size * (1.0 + fast_overdrive_hitbox_scale * overdrive_pressure)
+	var active_size := collision_size * (1.0 + fast_overdrive_hitbox_scale * overdrive_pressure)
+	if _slow_upgrade_active():
+		active_size = collision_size * _slow_hitbox_scale()
+	return active_size
+
+
+func get_brake_pressure_state() -> Dictionary:
+	return {
+		"enabled": _has_upgrade(&"slow_micro_frame"),
+		"current": brake_pressure,
+		"max": _brake_pressure_max(),
+	}
+
+
+func release_brake_pressure_pulse(entity_container: Node, feedback: Node = null) -> bool:
+	if not _has_upgrade(&"slow_pressure_pulse"):
+		return false
+	var params := _upgrade_params(&"slow_pressure_pulse")
+	var max_pressure := _brake_pressure_max()
+	var min_pressure := _param_float(params, "min_pressure", 25.0)
+	if brake_pressure < min_pressure:
+		return false
+	var ratio := clampf(brake_pressure / maxf(1.0, max_pressure), 0.0, 1.0)
+	var radius := lerpf(_param_float(params, "min_radius", 180.0), _param_float(params, "max_radius", 430.0), ratio)
+	var push := lerpf(_param_float(params, "min_push", 90.0), _param_float(params, "max_push", 260.0), ratio)
+	var stall := lerpf(_param_float(params, "min_stall", 0.18), _param_float(params, "max_stall", 0.65), ratio)
+	if entity_container != null:
+		for child in entity_container.get_children():
+			if child == null or not is_instance_valid(child) or not ("data" in child) or child.data == null:
+				continue
+			if child.data.kind != "hazard" and child.data.kind != "boss_bullet":
+				continue
+			var offset: Vector2 = child.position - position
+			var distance := offset.length()
+			if distance > radius:
+				continue
+			var direction := offset.normalized() if distance > 0.001 else Vector2.RIGHT
+			var falloff := 1.0 - clampf(distance / radius, 0.0, 1.0)
+			child.position += direction * push * (0.35 + falloff * 0.65)
+			if child.has_method("apply_stall"):
+				child.apply_stall(stall * (0.35 + falloff * 0.65))
+	brake_pressure = 0.0
+	pressure_shell_active = false
+	if feedback != null and feedback.has_method("trigger_shockwave"):
+		feedback.trigger_shockwave(position)
+	_update_shapes()
+	return true
 
 
 func _apply_visual() -> void:
 	if sprite == null:
 		return
-	sprite.texture = texture
 	sprite.rotation = PI / 2.0
-	if texture != null:
+	sprite.region_enabled = false
+	_set_sprite_texture(_idle_texture())
+
+
+func _update_sprite_tilt(delta: float, vertical_axis: float) -> void:
+	if sprite == null:
+		return
+	var axis := 0
+	if vertical_axis < -0.01:
+		axis = -1
+	elif vertical_axis > 0.01:
+		axis = 1
+	if axis != 0:
+		if _sprite_input_axis != axis:
+			_sprite_input_axis = axis
+			_sprite_press_timer = sprite_return_seconds
+		_sprite_return_from_axis = axis
+		_sprite_return_timer = 0.0
+		if _sprite_press_timer > 0.0:
+			_sprite_press_timer = maxf(0.0, _sprite_press_timer - delta)
+			if _sprite_press_timer > sprite_return_seconds * 0.5:
+				_set_sprite_texture(_transition_texture(axis))
+			else:
+				_set_sprite_texture(_hold_texture(axis))
+			return
+		_set_sprite_texture(_up_texture() if axis < 0 else _down_texture())
+		return
+	if _sprite_input_axis != 0:
+		_sprite_return_from_axis = _sprite_input_axis
+		_sprite_input_axis = 0
+		_sprite_press_timer = 0.0
+		_sprite_return_timer = sprite_return_seconds
+	if _sprite_return_timer > 0.0:
+		_sprite_return_timer = maxf(0.0, _sprite_return_timer - delta)
+		if _sprite_return_timer > sprite_return_seconds * 0.5:
+			_set_sprite_texture(_transition_texture(_sprite_return_from_axis))
+		else:
+			_set_sprite_texture(_idle_texture())
+		return
+	_set_sprite_texture(_idle_texture())
+
+
+func _set_sprite_texture(frame_texture: Texture2D) -> void:
+	if sprite == null:
+		return
+	sprite.texture = frame_texture
+	if frame_texture == null:
 		sprite.scale = Vector2.ONE
+		return
+	var frame_size := frame_texture.get_size()
+	if frame_size.x <= 0.0 or frame_size.y <= 0.0:
+		sprite.scale = Vector2.ONE
+		return
+	sprite.scale = Vector2(visual_size.x / frame_size.x, visual_size.y / frame_size.y)
+	_apply_sprite_scale()
+
+
+func _hold_texture(axis: int) -> Texture2D:
+	return _up_texture() if axis < 0 else _down_texture()
+
+
+func _transition_texture(axis: int) -> Texture2D:
+	return _up_return_texture() if axis < 0 else _down_return_texture()
+
+
+func _idle_texture() -> Texture2D:
+	return sprite_idle_texture if sprite_idle_texture != null else texture
+
+
+func _up_texture() -> Texture2D:
+	return sprite_up_texture if sprite_up_texture != null else _idle_texture()
+
+
+func _up_return_texture() -> Texture2D:
+	return sprite_up_return_texture if sprite_up_return_texture != null else _idle_texture()
+
+
+func _down_texture() -> Texture2D:
+	return sprite_down_texture if sprite_down_texture != null else _idle_texture()
+
+
+func _down_return_texture() -> Texture2D:
+	return sprite_down_return_texture if sprite_down_return_texture != null else _idle_texture()
 
 
 func _update_shapes() -> void:
@@ -221,6 +402,88 @@ func _update_shapes() -> void:
 			graze_shape.shape = graze_rect
 		var graze_distance := slow_graze_distance if time_throttle < -0.25 else normal_graze_distance
 		graze_rect.size = get_active_collision_size() + Vector2(graze_distance, graze_distance) * 2.0
+	_apply_sprite_scale()
+
+
+func _update_brake_pressure(delta: float) -> void:
+	if not _has_upgrade(&"slow_micro_frame"):
+		brake_pressure = 0.0
+		pressure_shell_active = false
+		return
+	var max_pressure := _brake_pressure_max()
+	if time_throttle < -0.25 and input_enabled:
+		var params := _upgrade_params(&"slow_micro_frame")
+		brake_pressure = minf(max_pressure, brake_pressure + _param_float(params, "pressure_charge_rate", 24.0) * delta)
+	if _has_upgrade(&"slow_pressure_shell"):
+		var shell_params := _upgrade_params(&"slow_pressure_shell")
+		var threshold := _param_float(shell_params, "shield_threshold", max_pressure)
+		if brake_pressure >= threshold:
+			pressure_shell_active = true
+
+
+func _consume_pressure_shell() -> bool:
+	if not pressure_shell_active or not _has_upgrade(&"slow_pressure_shell"):
+		return false
+	var params := _upgrade_params(&"slow_pressure_shell")
+	brake_pressure = maxf(0.0, brake_pressure - _param_float(params, "pressure_consume", 65.0))
+	pressure_shell_active = false
+	invulnerable_time = invulnerable_duration
+	return true
+
+
+func _slow_upgrade_active() -> bool:
+	return time_throttle < -0.25 and _has_upgrade(&"slow_micro_frame")
+
+
+func _slow_hitbox_scale() -> float:
+	var params := _upgrade_params(&"slow_micro_frame")
+	var base_scale := _param_float(params, "slow_hitbox_scale", 0.72)
+	if _has_upgrade(&"slow_compression_dodge"):
+		var compression_params := _upgrade_params(&"slow_compression_dodge")
+		var min_scale := _param_float(compression_params, "min_hitbox_scale", 0.54)
+		return lerpf(base_scale, min_scale, clampf(brake_pressure / _brake_pressure_max(), 0.0, 1.0))
+	return base_scale
+
+
+func _slow_sprite_scale() -> float:
+	var params := _upgrade_params(&"slow_micro_frame")
+	var base_scale := _param_float(params, "slow_sprite_scale", 0.82)
+	if _slow_upgrade_active() and _has_upgrade(&"slow_compression_dodge"):
+		var compression_params := _upgrade_params(&"slow_compression_dodge")
+		var min_scale := _param_float(compression_params, "min_sprite_scale", 0.66)
+		return lerpf(base_scale, min_scale, clampf(brake_pressure / _brake_pressure_max(), 0.0, 1.0))
+	return base_scale
+
+
+func _apply_sprite_scale() -> void:
+	if sprite == null or sprite.texture == null:
+		return
+	var frame_size := sprite.texture.get_size()
+	if frame_size.x <= 0.0 or frame_size.y <= 0.0:
+		return
+	var scale_multiplier := _slow_sprite_scale() if _slow_upgrade_active() else 1.0
+	sprite.scale = Vector2(visual_size.x / frame_size.x, visual_size.y / frame_size.y) * scale_multiplier
+
+
+func _brake_pressure_max() -> float:
+	var params := _upgrade_params(&"slow_micro_frame")
+	return maxf(1.0, _param_float(params, "pressure_max", 100.0))
+
+
+func _has_upgrade(upgrade_id: StringName) -> bool:
+	return upgrade_system != null and upgrade_system.has_method("has_upgrade") and upgrade_system.has_upgrade(upgrade_id)
+
+
+func _upgrade_params(upgrade_id: StringName) -> Dictionary:
+	if upgrade_system == null or not upgrade_system.has_method("get_upgrade_params"):
+		return {}
+	return upgrade_system.get_upgrade_params(upgrade_id)
+
+
+func _param_float(params: Dictionary, key: String, fallback: float) -> float:
+	if params.has(key):
+		return float(params[key])
+	return fallback
 
 
 func _on_graze_area_entered(area: Area2D) -> void:

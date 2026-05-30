@@ -16,7 +16,6 @@ var speed_mode := SpeedMode.NORMAL
 var snap_cooldown_remaining := 0.0
 var burst_cooldown_remaining := 0.0
 var snap_timer := 0.0
-var graze_slow_motion_timer := 0.0
 
 
 func configure(p_config: Resource) -> void:
@@ -31,7 +30,6 @@ func reset() -> void:
 	snap_cooldown_remaining = 0.0
 	burst_cooldown_remaining = 0.0
 	snap_timer = 0.0
-	graze_slow_motion_timer = 0.0
 	_emit_cooldowns()
 
 
@@ -48,8 +46,6 @@ func update(delta: float, fast_pressed: bool, slow_pressed: bool, fever_active: 
 		return
 	if snap_timer > 0.0:
 		snap_timer = maxf(0.0, snap_timer - delta)
-	if graze_slow_motion_timer > 0.0:
-		graze_slow_motion_timer = maxf(0.0, graze_slow_motion_timer - delta)
 	snap_cooldown_remaining = maxf(0.0, snap_cooldown_remaining - delta)
 	burst_cooldown_remaining = maxf(0.0, burst_cooldown_remaining - delta)
 	if fever_active:
@@ -92,22 +88,11 @@ func mark_burst_used(force := false) -> void:
 	_emit_cooldowns()
 
 
-func add_graze_slow_motion() -> void:
-	if config == null or config.graze_slow_motion_bonus_seconds <= 0.0:
-		return
-	var max_duration: float = config.graze_slow_motion_max_seconds
-	if max_duration <= 0.0:
-		max_duration = config.graze_slow_motion_bonus_seconds
-	graze_slow_motion_timer = minf(graze_slow_motion_timer + config.graze_slow_motion_bonus_seconds, max_duration)
-
-
 func get_world_scale() -> float:
 	if config == null:
 		return 1.0
 	if snap_timer > 0.0:
 		return config.time_snap_engine_scale
-	if graze_slow_motion_timer > 0.0:
-		return minf(_get_throttle_world_scale(), config.graze_slow_motion_world_scale)
 	return _get_throttle_world_scale()
 
 

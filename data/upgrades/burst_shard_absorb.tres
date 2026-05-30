@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="UpgradeData2D" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/upgrade_data_2d.gd" id="1_upgrade"]
+
+[resource]
+script = ExtResource("1_upgrade")
+id = &"burst_shard_absorb"
+display_name = "碎片吸附"
+description = "Burst 残渣转成时间碎片，需要玩家按正常规则吸收或收集。"
+tree_id = &"burst"
+tier = 2
+effect_key = &"burst_shard_absorb"

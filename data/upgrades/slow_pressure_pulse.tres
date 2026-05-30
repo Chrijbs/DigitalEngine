@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="UpgradeData2D" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/upgrade_data_2d.gd" id="1_upgrade"]
+
+[resource]
+script = ExtResource("1_upgrade")
+id = &"slow_pressure_pulse"
+display_name = "释压脉冲"
+description = "按 R 释放刹车压力，推开并短暂停滞附近敌人。"
+tree_id = &"slow"
+tier = 3
+effect_key = &"slow_pressure_pulse"
+params = {
+"min_pressure": 25.0,
+"min_radius": 180.0,
+"max_radius": 430.0,
+"min_push": 90.0,
+"max_push": 260.0,
+"min_stall": 0.18,
+"max_stall": 0.65
+}

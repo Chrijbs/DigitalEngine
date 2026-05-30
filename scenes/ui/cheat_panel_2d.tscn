@@ -49,7 +49,7 @@ grow_vertical = 2
 offset_left = 32.0
 offset_top = 96.0
 offset_right = 360.0
-offset_bottom = 318.0
+offset_bottom = 420.0
 theme_override_styles/panel = SubResource("PanelStyle")
 
 [node name="VBox" type="VBoxContainer" parent="Root/Panel"]
@@ -82,6 +82,22 @@ focus_mode = 0
 theme_override_styles/normal = SubResource("ButtonStyle")
 theme_override_styles/hover = SubResource("ButtonStyle")
 text = "+10000 Score"
+
+[node name="TimeButton" type="Button" parent="Root/Panel/VBox"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+focus_mode = 0
+theme_override_styles/normal = SubResource("ButtonStyle")
+theme_override_styles/hover = SubResource("ButtonStyle")
+text = "+30 Time"
+
+[node name="EnergyButton" type="Button" parent="Root/Panel/VBox"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+focus_mode = 0
+theme_override_styles/normal = SubResource("ButtonStyle")
+theme_override_styles/hover = SubResource("ButtonStyle")
+text = "Fill Energy"
 
 [node name="GodButton" type="Button" parent="Root/Panel/VBox"]
 custom_minimum_size = Vector2(0, 36)

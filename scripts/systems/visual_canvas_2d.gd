@@ -6,6 +6,8 @@ var visual_config: Resource
 var run_state: Node
 var time_mode: Node
 var reward: Node
+var death_wall: Node
+var player: Node
 
 
 func bind(p_config: Resource, refs: Dictionary) -> void:
@@ -14,6 +16,8 @@ func bind(p_config: Resource, refs: Dictionary) -> void:
 	run_state = refs.get("run_state")
 	time_mode = refs.get("time_mode")
 	reward = refs.get("reward")
+	death_wall = refs.get("death_wall")
+	player = refs.get("player")
 
 
 func _process(_delta: float) -> void:
@@ -27,6 +31,7 @@ func _draw() -> void:
 	var throttle: float = time_mode.time_throttle if time_mode != null else 0.0
 	var fever_active: bool = reward.fever_active if reward != null else false
 	_draw_time_overlay(fever_active, throttle, survival_time)
+	_draw_death_wall()
 
 
 func _play_rect() -> Rect2:
@@ -69,6 +74,41 @@ func _draw_time_overlay(fever_active: bool, time_throttle: float, survival_time:
 		for i in range(4):
 			var border_color := _visual_color(&"slow_border_color", Color(0.28, 0.75, 1.0, 1.0))
 			draw_rect(play.grow(float(i) * 8.0), Color(border_color.r, border_color.g, border_color.b, 0.08 * slow), false, 1.0)
+
+
+func _draw_death_wall() -> void:
+	if death_wall == null or not ("wall_x" in death_wall):
+		return
+	var play := _play_rect()
+	if death_wall.has_method("is_visible") and not death_wall.is_visible(play):
+		return
+	var wall_x: float = death_wall.wall_x
+	if wall_x <= play.position.x:
+		return
+	var pulse := sin(Time.get_ticks_msec() / 150.0)
+	var fill := _visual_color(&"death_wall_fill_color", Color(1.0, 0.15, 0.15, 0.14))
+	var line := _visual_color(&"death_wall_line_color", Color(1.0, 0.2, 0.2, 0.8))
+	var secondary := _visual_color(&"death_wall_secondary_line_color", Color(1.0, 0.4, 0.4, 0.35))
+	draw_rect(
+		Rect2(play.position, Vector2(wall_x - play.position.x, play.size.y)),
+		Color(fill.r, fill.g, fill.b, fill.a + _visual_float(&"death_wall_pulse_alpha", 0.04) * pulse)
+	)
+	draw_line(Vector2(wall_x, play.position.y), Vector2(wall_x, play.end.y), line, _visual_float(&"death_wall_line_width", 5.0))
+	draw_line(Vector2(wall_x - 3.0, play.position.y), Vector2(wall_x - 3.0, play.end.y), secondary, _visual_float(&"death_wall_secondary_line_width", 2.0))
+
+	if player == null or not ("position" in player) or not death_wall.has_method("contact_pressure"):
+		return
+	var pressure: float = death_wall.contact_pressure()
+	if pressure <= 0.0:
+		return
+	var bar_width := _visual_float(&"death_wall_contact_bar_width", 68.0)
+	var bar_height := _visual_float(&"death_wall_contact_bar_height", 5.0)
+	var bar_pos := Vector2(player.position.x - bar_width * 0.5, player.position.y - 42.0)
+	var contact_fill := _visual_color(&"death_wall_contact_fill_color", Color(1.0, 0.18, 0.12, 0.9))
+	var contact_outline := _visual_color(&"death_wall_contact_outline_color", Color(1.0, 0.55, 0.42, 0.45))
+	draw_rect(Rect2(bar_pos, Vector2(bar_width * pressure, bar_height)), contact_fill)
+	draw_rect(Rect2(bar_pos, Vector2(bar_width, bar_height)), contact_outline, false, 1.0)
+
 
 func _visual_color(property: StringName, fallback: Color) -> Color:
 	if visual_config != null:

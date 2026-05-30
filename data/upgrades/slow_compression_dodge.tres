@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="UpgradeData2D" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/upgrade_data_2d.gd" id="1_upgrade"]
+
+[resource]
+script = ExtResource("1_upgrade")
+id = &"slow_compression_dodge"
+display_name = "压缩闪避"
+description = "刹车压力越高，减速时碰撞体和机体越小。"
+tree_id = &"slow"
+tier = 2
+effect_key = &"slow_compression_dodge"
+params = {
+"min_hitbox_scale": 0.54,
+"min_sprite_scale": 0.66
+}

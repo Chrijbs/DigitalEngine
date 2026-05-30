@@ -55,11 +55,12 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
-func hit() -> void:
+func hit(pos := Vector2.INF) -> void:
 	_flash(config.hit_flash_color if config != null else Color(1.0, 0.1, 0.1, 0.5), _visual_float(&"hit_flash_duration", 0.18))
 	_request_screen_shake(_visual_float(&"hit_shake_duration", 0.16), _visual_float(&"hit_shake_amplitude", 12.0))
 	_request_hit_stop(_visual_float(&"hit_stop_duration", 0.12), _visual_float(&"hit_stop_time_scale", 0.0))
-	_add_vignette_ring(get_viewport_rect().size * 0.5, Color(1.0, 0.12, 0.08, 0.55), 280.0, 920.0, 0.32, 7.0)
+	var ring_center := get_viewport_rect().size * 0.5 if pos == Vector2.INF else pos
+	_add_vignette_ring(ring_center, Color(1.0, 0.12, 0.08, 0.55), 280.0, 920.0, 0.32, 7.0)
 
 
 func rewind() -> void:
@@ -99,6 +100,16 @@ func set_backlash_intensity(intensity: float) -> void:
 func set_overdrive_pressure(pressure: float) -> void:
 	if screen_effects != null and screen_effects.has_method("set_overdrive_pressure"):
 		screen_effects.set_overdrive_pressure(pressure)
+
+
+func pulse(duration: float, strength: float) -> void:
+	_request_screen_shake(duration, strength)
+
+
+func spawn_death_wall_particle(pos: Vector2, vel: Vector2, color: Color, life: float) -> void:
+	var direction := vel.normalized()
+	var length := clampf(vel.length() * 0.16, 18.0, 52.0)
+	_add_directional_streak(pos, color, direction, length, life)
 
 
 func spawn_explosion(pos: Vector2, color: Color, amount := 20, scale_max := 8.0) -> void:
@@ -156,6 +167,16 @@ func spawn_graze(pos: Vector2, is_slow: bool) -> void:
 	var color := Color(0.35, 0.95, 1.0, 0.52) if is_slow else Color(1.0, 0.72, 0.18, 0.42)
 	_add_vignette_ring(pos, color, 20.0, 92.0, 0.18, 2.5)
 	_add_directional_streak(pos, color, Vector2.LEFT, 76.0, 0.16)
+
+
+func graze_slow_motion() -> void:
+	if config == null or screen_effects == null or not screen_effects.has_method("request_slow_motion_bonus"):
+		return
+	screen_effects.request_slow_motion_bonus(
+		config.graze_slow_motion_bonus_seconds,
+		config.graze_slow_motion_time_scale,
+		config.graze_slow_motion_max_seconds
+	)
 
 
 func trigger_shockwave(center: Vector2) -> void:

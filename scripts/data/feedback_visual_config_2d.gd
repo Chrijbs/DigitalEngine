@@ -76,6 +76,18 @@ extends Resource
 @export var fever_speed_line_count := 28
 @export var fever_speed_line_alpha := 0.42
 
+@export_group("Death Wall")
+@export var death_wall_fill_color := Color(1.0, 0.15, 0.15, 0.14)
+@export var death_wall_line_color := Color(1.0, 0.2, 0.2, 0.8)
+@export var death_wall_secondary_line_color := Color(1.0, 0.4, 0.4, 0.35)
+@export var death_wall_contact_fill_color := Color(1.0, 0.18, 0.12, 0.9)
+@export var death_wall_contact_outline_color := Color(1.0, 0.55, 0.42, 0.45)
+@export var death_wall_line_width := 5.0
+@export var death_wall_secondary_line_width := 2.0
+@export var death_wall_pulse_alpha := 0.04
+@export var death_wall_contact_bar_width := 68.0
+@export var death_wall_contact_bar_height := 5.0
+
 @export_group("Entity Fallbacks")
 @export var coin_outer_color := Color(1.0, 0.81, 0.24)
 @export var coin_inner_color := Color(1.0, 0.95, 0.66)
@@ -88,7 +100,7 @@ extends Resource
 @export var missile_track_color := Color(1.0, 0.12, 0.25, 1.0)
 @export var missile_lock_color := Color(1.0, 0.05, 0.05, 0.9)
 @export var missile_lock_core_color := Color(1.0, 0.85, 0.85, 0.95)
-@export var missile_warning_target_x := 96.0
+@export var missile_warning_offscreen_padding := 96.0
 
 @export_group("Floaty Text")
 @export var hit_explosion_color := Color(1.0, 0.25, 0.2)

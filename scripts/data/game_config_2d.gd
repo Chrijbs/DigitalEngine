@@ -6,6 +6,7 @@ extends Resource
 @export var world_background_config: Resource
 @export var pickup_spawn_config: Resource
 @export var rewind_config: Resource
+@export var death_wall_config: Resource
 @export var start_time_seconds := 60.0
 @export var max_time_seconds := 120.0
 @export var base_score_per_second := 28.0
@@ -19,6 +20,7 @@ extends Resource
 @export var lane_count := 6
 
 @export_group("Player")
+@export var player_visual_config: Resource
 @export var player_home_x := 180.0
 @export var player_homing_strength := 4.0
 @export var player_move_speed := 600.0
@@ -58,7 +60,16 @@ extends Resource
 @export var combo_time_refund_cap := 0.55
 @export var graze_slow_motion_bonus_seconds := 0.0
 @export var graze_slow_motion_max_seconds := 0.0
-@export_range(0.01, 1.0, 0.01) var graze_slow_motion_world_scale := 1.0
+@export_range(0.01, 1.0, 0.01) var graze_slow_motion_time_scale := 0.3
+
+@export_group("Run Difficulty")
+@export var difficulty_stage_seconds := 45.0
+@export var timer_rate_difficulty_max_multiplier := 3.0
+
+@export_group("Upgrade Progression")
+@export var upgrade_base_score := 20000.0
+@export var upgrade_score_growth := 1.65
+@export var upgrade_choice_count := 3
 
 @export_group("Time Skills")
 @export var time_snap_duration := 1.0
@@ -86,6 +97,8 @@ extends Resource
 @export var graze_score_normal := 190.0
 @export var hazard_hit_penalty := 120.0
 @export var time_shard_bonus_seconds := 2.0
+@export var time_shard_bonus_reduction_per_difficulty := 0.5
+@export var time_shard_min_bonus_seconds := 0.5
 @export var boost_gate_bonus_seconds := 0.5
 @export var boost_collect_catapult_duration := 0.7
 @export var boost_collect_catapult_velocity := 950.0

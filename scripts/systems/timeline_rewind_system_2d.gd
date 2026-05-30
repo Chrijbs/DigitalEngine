@@ -10,6 +10,7 @@ var config: Resource
 var rewind_config: Resource
 var player: Node
 var entity_container: Node2D
+var spawn_system: Node
 var reward: Node
 
 var _phase := Phase.IDLE
@@ -27,6 +28,7 @@ func configure(p_config: Resource, refs: Dictionary) -> void:
 	rewind_config = config.rewind_config if config != null else null
 	player = refs.get("player")
 	entity_container = refs.get("entity_container")
+	spawn_system = refs.get("spawn_system")
 	reward = refs.get("reward")
 
 
@@ -91,7 +93,9 @@ func _make_snapshot(time_value: float) -> Dictionary:
 	var actors := {}
 	for actor in _actors():
 		if actor.has_method("get_timeline_state"):
-			actors[actor.get_instance_id()] = actor.get_timeline_state()
+			var state: Dictionary = actor.get_timeline_state()
+			var actor_id := int(state.get("timeline_id", actor.get_instance_id()))
+			actors[actor_id] = state
 	var player_state := {}
 	if player != null and player.has_method("get_timeline_state"):
 		player_state = player.get_timeline_state()
@@ -126,8 +130,9 @@ func _apply_player_state(previous: Dictionary, next: Dictionary, t: float) -> vo
 func _apply_actor_states(previous: Dictionary, next: Dictionary, t: float, final_sample: bool) -> void:
 	var previous_actors: Dictionary = previous.get("actors", {})
 	var next_actors: Dictionary = next.get("actors", previous_actors)
+	_revive_missing_actors(previous_actors, next_actors)
 	for actor in _actors():
-		var actor_id: int = actor.get_instance_id()
+		var actor_id := _actor_timeline_id(actor)
 		var has_previous := previous_actors.has(actor_id)
 		var has_next := next_actors.has(actor_id)
 		if not has_previous and not has_next:
@@ -141,6 +146,7 @@ func _apply_actor_states(previous: Dictionary, next: Dictionary, t: float, final
 		if actor.has_method("apply_timeline_state"):
 			actor.apply_timeline_state(_blend_state(previous_state, next_state, t))
 		actor.visible = true
+		_absent_actor_ids.erase(actor_id)
 		if "monitoring" in actor:
 			actor.monitoring = true
 	if final_sample:
@@ -148,6 +154,55 @@ func _apply_actor_states(previous: Dictionary, next: Dictionary, t: float, final
 			var actor = _absent_actor_ids[actor_id]
 			if is_instance_valid(actor):
 				actor.queue_free()
+
+
+func _revive_missing_actors(previous_actors: Dictionary, next_actors: Dictionary) -> void:
+	if spawn_system == null:
+		return
+	var actor_map := _actor_map()
+	for actor_id in _timeline_actor_ids(previous_actors, next_actors):
+		if actor_map.has(actor_id):
+			continue
+		var state: Dictionary = previous_actors.get(actor_id, next_actors.get(actor_id, {}))
+		var entity_id := StringName(state.get("entity_id", &""))
+		if entity_id == &"":
+			continue
+		var position: Vector2 = state.get("position", Vector2.ZERO)
+		var actor = spawn_system.spawn_entity(entity_id, position)
+		if actor == null:
+			continue
+		if "timeline_id" in actor:
+			actor.timeline_id = int(actor_id)
+		if actor.has_method("apply_timeline_state"):
+			actor.apply_timeline_state(state)
+		actor.visible = true
+		if "monitoring" in actor:
+			actor.monitoring = true
+
+
+func _timeline_actor_ids(previous_actors: Dictionary, next_actors: Dictionary) -> Array:
+	var result: Array = []
+	for actor_id in previous_actors.keys():
+		result.append(actor_id)
+	for actor_id in next_actors.keys():
+		if not result.has(actor_id):
+			result.append(actor_id)
+	return result
+
+
+func _actor_map() -> Dictionary:
+	var result := {}
+	for actor in _actors():
+		result[_actor_timeline_id(actor)] = actor
+	return result
+
+
+func _actor_timeline_id(actor) -> int:
+	if actor != null and actor.has_method("ensure_timeline_id"):
+		return actor.ensure_timeline_id()
+	if actor != null and "timeline_id" in actor and actor.timeline_id != 0:
+		return int(actor.timeline_id)
+	return actor.get_instance_id() if actor != null else 0
 
 
 func _finish_rewind() -> void:

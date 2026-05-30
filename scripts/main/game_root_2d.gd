@@ -17,10 +17,13 @@ extends Node2D
 @onready var interaction: Node = $Systems/InteractionSystem
 @onready var time_skill: Node = $Systems/TimeSkillSystem
 @onready var timeline_rewind: Node = $Systems/TimelineRewindSystem
+@onready var death_wall: Node = $Systems/DeathWallSystem
+@onready var upgrade_system: Node = $Systems/UpgradeSystem
 @onready var feedback: Node = $FeedbackSystem
 @onready var screen_effects: Node = $ScreenEffects
 @onready var audio: Node = $Systems/AudioSystem
 @onready var hud: Node = $HUD
+@onready var upgrade_choice: Node = $UpgradeChoice
 @onready var hud_presenter: Node = $Systems/HudPresenter
 @onready var cheat_panel: Node = $CheatPanel
 @onready var cheat_api: Node = $Systems/CheatApi
@@ -41,6 +44,9 @@ func _ready() -> void:
 		"interaction": interaction,
 		"time_skill": time_skill,
 		"timeline_rewind": timeline_rewind,
+		"death_wall": death_wall,
+		"upgrade_system": upgrade_system,
+		"upgrade_choice": upgrade_choice,
 		"feedback": feedback,
 		"screen_effects": screen_effects,
 		"audio": audio,
@@ -49,11 +55,14 @@ func _ready() -> void:
 		"run_state": run_state,
 		"time_mode": time_mode,
 		"spawn": spawn,
+		"upgrade_system": upgrade_system,
 	})
 	visual_canvas.bind(config, {
 		"run_state": run_state,
 		"time_mode": time_mode,
 		"reward": reward,
+		"death_wall": death_wall,
+		"player": player,
 	})
 	hud_presenter.bind({
 		"hud": hud,
@@ -61,11 +70,14 @@ func _ready() -> void:
 		"reward": reward,
 		"time_mode": time_mode,
 		"player": player,
+		"upgrade_system": upgrade_system,
 	})
 	cheat_api.bind(run_loop)
 	input_controller.cheat_panel_pressed.connect(cheat_panel.toggle)
 	cheat_panel.burst_requested.connect(_trigger_time_burst)
 	cheat_panel.score_requested.connect(func(amount: float): run_loop.add_score(amount))
+	cheat_panel.time_requested.connect(func(amount: float): run_loop.add_time(amount))
+	cheat_panel.energy_requested.connect(run_loop.fill_energy)
 	cheat_panel.god_requested.connect(run_loop.toggle_god_mode)
 	run_loop.run_summary_requested.connect(summary.open)
 	summary.restart_requested.connect(func(): run_loop.start_run(false); world_background.reset_scroll(); summary.hide())

@@ -11,25 +11,40 @@ extends Resource
 @export var run_buffs: Array[Resource] = []
 @export var modules: Array[Resource] = []
 @export var player_variants: Array[Resource] = []
+@export var upgrades: Array[Resource] = []
 
 
 func find_entity(id: StringName) -> Resource:
 	for entity in enemies:
-		if entity != null and entity.id == id:
+		if _resource_id(entity) == id:
 			return entity
 	for entity in pickups:
-		if entity != null and entity.id == id:
+		if _resource_id(entity) == id:
 			return entity
 	for boss in bosses:
-		if boss != null and boss.boss_entity != null and boss.boss_entity.id == id:
-			return boss.boss_entity
+		var boss_entity: Resource = boss.get(&"boss_entity") if boss != null else null
+		if _resource_id(boss_entity) == id:
+			return boss_entity
 	return null
 
 
 func find_boss_for_score(score: float) -> Resource:
 	var result: Resource = null
 	for boss in bosses:
-		if boss != null and score >= boss.score_threshold:
-			if result == null or boss.score_threshold > result.score_threshold:
+		var threshold := float(boss.get(&"score_threshold")) if boss != null and boss.get(&"score_threshold") != null else INF
+		if boss != null and score >= threshold:
+			var result_threshold := float(result.get(&"score_threshold")) if result != null and result.get(&"score_threshold") != null else -INF
+			if result == null or threshold > result_threshold:
 				result = boss
 	return result
+
+
+func _resource_id(resource: Resource) -> StringName:
+	if resource == null:
+		return &""
+	var value = resource.get(&"id")
+	if value is StringName:
+		return value
+	if value is String:
+		return StringName(value)
+	return &""
