@@ -29,6 +29,9 @@ func _ready() -> void:
 		# Tool mode — don't do anything inside the editor. The bridge only
 		# makes sense in the running game.
 		return
+	if OS.has_feature("release") and not OS.has_feature("editor"):
+		# Do not run the local agent bridge inside exported release builds.
+		return
 	_initialized = true
 	_ensure_bridge_dir()
 	# Poll for editor requests on a timer so we don't eat a _process callback.
@@ -130,5 +133,4 @@ func _write_response(payload: Dictionary) -> void:
 		return
 	f.store_string(JSON.stringify(payload))
 	f.close()
-
 

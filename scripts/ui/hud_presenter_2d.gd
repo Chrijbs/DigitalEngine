@@ -59,6 +59,8 @@ func _process(_delta: float) -> void:
 		"combo_timer": reward.combo_timer if reward != null else 0.0,
 		"combo_window": reward.config.combo_window_seconds if reward != null and reward.config != null else 1.0,
 		"fever": reward.fever_active if reward != null else false,
+		"fever_elapsed": reward.fever_elapsed if reward != null else 0.0,
+		"fever_min_duration": reward.config.fever_min_duration if reward != null and reward.config != null else 1.0,
 		"coins": reward.coins if reward != null else 0,
 		"snap_cd": snap_cd,
 		"snap_total": snap_total,
