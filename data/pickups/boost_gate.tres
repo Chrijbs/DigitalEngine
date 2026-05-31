@@ -16,7 +16,7 @@ script = ExtResource("3_move")
 [resource]
 script = ExtResource("1_entity")
 id = &"boost_gate"
-display_name = "Boost Gate"
+display_name = "加速门"
 kind = "boost_gate"
 scene = ExtResource("5_scene")
 texture = ExtResource("4_texture")

@@ -1,0 +1,74 @@
+[gd_scene format=3 uid="uid://o1w20y0fg66h"]
+
+[ext_resource type="Script" path="res://scripts/ui/tutorial_overlay_2d.gd" id="1_h7thk"]
+[ext_resource type="StyleBox" uid="uid://bp24ehvgwkhyh" path="res://scenes/ui/styles/vi_screen_panel.tres" id="2_qk5m8"]
+[ext_resource type="FontFile" uid="uid://hgcln18v8acu" path="res://assets/ui/fonts/de_line.ttf" id="3_jfmw3"]
+[ext_resource type="StyleBox" uid="uid://c0sosieqnjnvn" path="res://scenes/ui/styles/vi_bar_bg.tres" id="4_yc8ud"]
+[ext_resource type="StyleBox" uid="uid://c45w8yijfg8mc" path="res://scenes/ui/styles/vi_bar_fill_green.tres" id="5_w0ul2"]
+
+[node name="TutorialOverlay" type="CanvasLayer" unique_id=1827471764]
+layer = 80
+script = ExtResource("1_h7thk")
+
+[node name="Root" type="Control" parent="." unique_id=1519180209]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="Root" unique_id=600142755]
+custom_minimum_size = Vector2(520, 0)
+layout_mode = 0
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -260.0
+offset_top = 40.0
+offset_right = 260.0
+offset_bottom = 240.0
+grow_horizontal = 2
+theme_override_styles/panel = ExtResource("2_qk5m8")
+
+[node name="Margin" type="MarginContainer" parent="Root/Panel" unique_id=1234812504]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 16
+
+[node name="VBox" type="VBoxContainer" parent="Root/Panel/Margin" unique_id=254026232]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Root/Panel/Margin/VBox" unique_id=1908263515]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.92941177, 0.58431375, 1)
+theme_override_fonts/font = ExtResource("3_jfmw3")
+theme_override_font_sizes/font_size = 24
+text = "教程"
+horizontal_alignment = 1
+
+[node name="Body" type="Label" parent="Root/Panel/Margin/VBox" unique_id=1232480867]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.99607843, 1, 1, 1)
+theme_override_fonts/font = ExtResource("3_jfmw3")
+theme_override_font_sizes/font_size = 16
+text = "教程说明"
+autowrap_mode = 3
+
+[node name="Goal" type="Label" parent="Root/Panel/Margin/VBox" unique_id=1166508777]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.9098039, 0.36078432, 1)
+theme_override_fonts/font = ExtResource("3_jfmw3")
+theme_override_font_sizes/font_size = 16
+text = "目标"
+autowrap_mode = 3
+
+[node name="Progress" type="ProgressBar" parent="Root/Panel/Margin/VBox" unique_id=498299583]
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+theme_override_styles/background = ExtResource("4_yc8ud")
+theme_override_styles/fill = ExtResource("5_w0ul2")
+show_percentage = false

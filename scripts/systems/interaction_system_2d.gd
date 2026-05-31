@@ -19,6 +19,9 @@ var grazed_ids := {}
 var policy := preload("res://scripts/systems/interaction_policy_2d.gd").new()
 var visual_config: Resource
 var pickup_spawn_config: Resource
+var reward_config: Resource
+var run_config: Resource
+var player_config: Resource
 var interactions_enabled := true
 var run_modifiers := {}
 var time_shard_absorb_window_timer := 0.0
@@ -37,8 +40,11 @@ func configure(p_config: Resource, refs: Dictionary) -> void:
 	feedback = refs.get("feedback")
 	audio = refs.get("audio")
 	entity_container = refs.get("entity_container")
-	visual_config = config.feedback_visual_config if config != null else null
-	pickup_spawn_config = config.pickup_spawn_config if config != null else null
+	visual_config = _resource_property(config, &"feedback_visual_config", null) as Resource
+	pickup_spawn_config = _resource_property(config, &"pickup_spawn_config", null) as Resource
+	reward_config = _resource_property(config, &"reward_config", config) as Resource
+	run_config = _resource_property(config, &"run_balance_config", config) as Resource
+	player_config = _resource_property(config, &"player_tuning_config", config) as Resource
 	if player != null:
 		player.area_entered.connect(_on_player_area_entered)
 		player.grazed.connect(_on_player_grazed)
@@ -74,12 +80,12 @@ func update(delta: float) -> void:
 			_apply_gravity(actor, delta)
 		elif policy.is_coin(actor.data):
 			actor.modulate = Color.WHITE
-			_apply_magnet(actor, config.coin_magnet_range * _coin_magnet_range_multiplier(), config.coin_magnet_speed_multiplier)
+			_apply_magnet(actor, _pickup_float(&"coin_magnet_range", 160.0) * _coin_magnet_range_multiplier(), _pickup_float(&"coin_magnet_speed_multiplier", 1.0))
 		elif policy.is_slow_collect_pickup(actor.data):
 			var absorption_active := _is_slow_pickup_absorption_committed(actor) or _try_commit_slow_pickup_absorption(actor)
 			actor.modulate = Color.WHITE if absorption_active else _visual_color(&"unavailable_pickup_tint", Color(0.35, 0.35, 0.35, 1.0))
 			if absorption_active:
-				_apply_magnet(actor, _slow_pickup_magnet_range(actor), config.regular_magnet_speed_multiplier, true)
+				_apply_magnet(actor, _slow_pickup_magnet_range(actor), _pickup_float(&"regular_magnet_speed_multiplier", 7.0), true)
 				_collect_slow_pickup_if_reached(actor)
 
 
@@ -142,7 +148,7 @@ func _on_player_grazed(actor) -> void:
 	if audio != null:
 		audio.play_graze()
 	if feedback != null and feedback.has_method("spawn_graze"):
-		feedback.spawn_graze(actor.position, time_mode != null and time_mode.speed_mode == 0)
+		feedback.spawn_graze(actor.position, time_mode != null and time_mode.speed_mode == TimeModeController2D.SpeedMode.SLOW)
 	if _has_upgrade(&"magnet_graze_coin") and spawn_system != null:
 		var params := _upgrade_params(&"magnet_graze_coin")
 		var count := int(params.get("coin_count", 1))
@@ -158,18 +164,27 @@ func _collect(actor) -> void:
 	if policy.is_time_shard(actor.data) and run_state != null:
 		var bonus := _time_shard_bonus(actor.data)
 		var overflow := maxf(0.0, run_state.time_left + bonus - run_state.max_time)
+		var time_before: float = run_state.time_left
 		run_state.add_time(bonus)
+		if reward != null and reward.has_method("register_time_gain"):
+			reward.register_time_gain(&"time_shard", run_state.time_left - time_before)
 		_record_time_shard_collected()
 		if overflow > 0.0 and _has_upgrade(&"time_overflow") and reward != null:
 			var params := _upgrade_params(&"time_overflow")
-			reward.add_energy(overflow * _param_float(params, "energy_per_second", 8.0))
+			var overflow_energy := overflow * _param_float(params, "energy_per_second", 8.0)
+			reward.add_energy(overflow_energy)
+			if reward.has_method("register_overflow_energy"):
+				reward.register_overflow_energy(overflow_energy)
 	elif policy.is_health_pickup(actor.data) and player != null and player.has_method("heal"):
 		player.heal(actor.data.health_bonus)
 	elif policy.is_boost_gate(actor.data) and run_state != null:
-		run_state.add_time(actor.data.time_bonus if actor.data.time_bonus > 0.0 else config.boost_gate_bonus_seconds)
+		var boost_time_before: float = run_state.time_left
+		run_state.add_time(actor.data.time_bonus if actor.data.time_bonus > 0.0 else _reward_float(&"boost_gate_bonus_seconds", 0.5))
+		if reward != null and reward.has_method("register_time_gain"):
+			reward.register_time_gain(&"boost_gate", run_state.time_left - boost_time_before)
 		if player != null and player.has_method("apply_boost_catapult"):
-			var duration: float = config.boost_collect_catapult_duration
-			var velocity: float = config.boost_collect_catapult_velocity
+			var duration := _reward_float(&"boost_collect_catapult_duration", 0.7)
+			var velocity := _reward_float(&"boost_collect_catapult_velocity", 950.0)
 			var decay_multiplier: float = 1.0
 			if _has_upgrade(&"boost_gate_stable"):
 				var stable_params := _upgrade_params(&"boost_gate_stable")
@@ -227,7 +242,7 @@ func _slow_pickup_absorption_allowed(actor) -> bool:
 			var threshold := _param_float(params, "time_threshold", 18.0)
 			if run_state.time_left <= threshold:
 				return true
-	return time_mode != null and time_mode.speed_mode == 0
+	return time_mode != null and time_mode.speed_mode == TimeModeController2D.SpeedMode.SLOW
 
 
 func _slow_pickup_in_absorb_range(actor) -> bool:
@@ -250,19 +265,19 @@ func _collect_slow_pickup_if_reached(actor) -> void:
 
 
 func _time_shard_bonus(data: Resource) -> float:
-	if config == null:
+	if reward_config == null:
 		return 0.0
-	var base_bonus: float = data.time_bonus if data != null and data.time_bonus > 0.0 else config.time_shard_bonus_seconds
-	var stage_seconds: float = config.difficulty_stage_seconds if "difficulty_stage_seconds" in config else 45.0
+	var base_bonus: float = data.time_bonus if data != null and data.time_bonus > 0.0 else _reward_float(&"time_shard_bonus_seconds", 2.0)
+	var stage_seconds := _run_float(&"difficulty_stage_seconds", 45.0)
 	var level := 0.0
 	if run_state != null and stage_seconds > 0.0:
 		level = maxf(0.0, run_state.survival_time / stage_seconds)
-	var reduction: float = config.time_shard_bonus_reduction_per_difficulty if "time_shard_bonus_reduction_per_difficulty" in config else 0.0
+	var reduction := _reward_float(&"time_shard_bonus_reduction_per_difficulty", 0.0)
 	if _has_upgrade(&"time_chain_recovery") and time_shard_chain_count > 0:
 		var params := _upgrade_params(&"time_chain_recovery")
 		var reduction_multiplier := _param_float(params, "reduction_multiplier", 0.55)
 		reduction *= reduction_multiplier
-	var minimum: float = config.time_shard_min_bonus_seconds if "time_shard_min_bonus_seconds" in config else base_bonus
+	var minimum := _reward_float(&"time_shard_min_bonus_seconds", base_bonus)
 	var bonus := maxf(minimum, base_bonus - reduction * level)
 	bonus += float(run_modifiers.get("time_shard_bonus_add", 0.0))
 	return bonus
@@ -294,13 +309,13 @@ func _apply_magnet(actor, range_px: float, speed_multiplier: float, ignore_range
 	if "magnet_speed" in actor:
 		if policy.is_slow_collect_pickup(actor.data):
 			if ultimate:
-				actor.magnet_speed = maxf(config.ultimate_magnet_base_speed, (config.ultimate_magnet_range_offset - distance) * config.ultimate_magnet_speed_multiplier)
+				actor.magnet_speed = maxf(_pickup_float(&"ultimate_magnet_base_speed", 800.0), (_pickup_float(&"ultimate_magnet_range_offset", 400.0) - distance) * _pickup_float(&"ultimate_magnet_speed_multiplier", 12.0))
 			else:
-				actor.magnet_speed = maxf(config.time_shard_magnet_base_speed, (range_px - distance) * speed_multiplier * _slow_pickup_magnet_speed_multiplier(actor))
+				actor.magnet_speed = maxf(_pickup_float(&"time_shard_magnet_base_speed", 450.0), (range_px - distance) * speed_multiplier * _slow_pickup_magnet_speed_multiplier(actor))
 		elif policy.is_coin(actor.data):
-			actor.magnet_speed = config.coin_magnet_base_speed * speed_multiplier
+			actor.magnet_speed = _pickup_float(&"coin_magnet_base_speed", 980.0) * speed_multiplier
 			if "magnet_acceleration" in actor:
-				actor.magnet_acceleration = config.coin_magnet_acceleration * speed_multiplier
+				actor.magnet_acceleration = _pickup_float(&"coin_magnet_acceleration", 1400.0) * speed_multiplier
 
 
 func _apply_gravity(actor, delta: float) -> void:
@@ -313,13 +328,13 @@ func _apply_gravity(actor, delta: float) -> void:
 		return
 	var falloff := maxf(movement.gravity_minimum_pull_ratio, 1.0 - clampf(distance / movement.gravity_radius, 0.0, 1.0))
 	var direction := offset / distance
-	var resistance: float = config.gravity_resistance if config != null else 0.0
+	var resistance := _player_float(&"gravity_resistance", 0.0)
 	var pull: float = movement.gravity_strength * falloff * maxf(0.0, 1.0 - resistance)
 	var speed_mode: int = time_mode.speed_mode if time_mode != null else 1
 	var throttle: float = time_mode.time_throttle if time_mode != null else 0.0
-	if speed_mode == 0:
+	if speed_mode == TimeModeController2D.SpeedMode.SLOW:
 		pull *= movement.gravity_slow_pull_multiplier
-	elif speed_mode == 2:
+	elif speed_mode == TimeModeController2D.SpeedMode.FAST:
 		pull *= movement.gravity_fast_pull_multiplier
 		var sign_y := signf(player.position.y - actor.position.y)
 		if is_zero_approx(sign_y):
@@ -363,7 +378,7 @@ func _coin_magnet_range_multiplier() -> float:
 
 
 func _slow_pickup_magnet_range(actor) -> float:
-	return config.time_shard_magnet_range * _slow_pickup_magnet_range_multiplier(actor)
+	return _pickup_float(&"time_shard_magnet_range", 220.0) * _slow_pickup_magnet_range_multiplier(actor)
 
 
 func _slow_pickup_magnet_range_multiplier(actor) -> float:
@@ -392,6 +407,29 @@ func _param_float(params: Dictionary, key: String, fallback: float) -> float:
 	if params.has(key):
 		return float(params[key])
 	return fallback
+
+
+func _resource_property(resource: Resource, property: StringName, fallback: Variant = null) -> Variant:
+	if resource == null:
+		return fallback
+	var value = resource.get(property)
+	return fallback if value == null else value
+
+
+func _pickup_float(property: StringName, fallback: float) -> float:
+	return float(_resource_property(pickup_spawn_config, property, fallback))
+
+
+func _reward_float(property: StringName, fallback: float) -> float:
+	return float(_resource_property(reward_config, property, fallback))
+
+
+func _run_float(property: StringName, fallback: float) -> float:
+	return float(_resource_property(run_config, property, fallback))
+
+
+func _player_float(property: StringName, fallback: float) -> float:
+	return float(_resource_property(player_config, property, fallback))
 
 
 func _actors() -> Array:

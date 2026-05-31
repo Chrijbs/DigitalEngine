@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="SpawnTuningConfig2D" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/spawn_tuning_config_2d.gd" id="1_spawn_tuning"]
+
+[resource]
+script = ExtResource("1_spawn_tuning")

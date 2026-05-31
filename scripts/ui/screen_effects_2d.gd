@@ -171,30 +171,30 @@ func _update_camera(real_delta: float) -> void:
 
 
 func _update_hit_stop(real_delta: float) -> void:
-	var changed := false
+	var time_scale_changed := false
 	if hit_stop_timer > 0.0:
 		hit_stop_timer = maxf(0.0, hit_stop_timer - real_delta)
-		changed = true
+		time_scale_changed = true
 	if hit_stop_timer <= 0.0 and hit_stop_time_scale != 1.0:
 		hit_stop_time_scale = 1.0
-		changed = true
+		time_scale_changed = true
 	if slow_motion_timer > 0.0:
 		slow_motion_timer = maxf(0.0, slow_motion_timer - real_delta)
-		changed = true
+		time_scale_changed = true
 	if slow_motion_timer <= 0.0 and slow_motion_time_scale != 1.0:
 		slow_motion_time_scale = 1.0
-		changed = true
-	if changed:
+		time_scale_changed = true
+	if time_scale_changed:
 		_apply_time_scale()
 
 
 func _apply_time_scale() -> void:
-	var scale := 1.0
+	var target_time_scale := 1.0
 	if hit_stop_timer > 0.0:
-		scale = minf(scale, hit_stop_time_scale)
+		target_time_scale = minf(target_time_scale, hit_stop_time_scale)
 	if slow_motion_timer > 0.0:
-		scale = minf(scale, slow_motion_time_scale)
-	Engine.time_scale = scale
+		target_time_scale = minf(target_time_scale, slow_motion_time_scale)
+	Engine.time_scale = target_time_scale
 
 
 func _update_shader_feedback(real_delta: float) -> void:

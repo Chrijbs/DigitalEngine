@@ -2,12 +2,14 @@ class_name SpawnRequestBuilder2D
 extends RefCounted
 
 var config: Resource
+var run_config: Resource
 var catalog: Resource
 var rng := RandomNumberGenerator.new()
 
 
 func configure(p_config: Resource, p_catalog: Resource = null) -> void:
 	config = p_config
+	run_config = _resource_property(config, &"run_balance_config", config) as Resource
 	catalog = p_catalog
 	rng.randomize()
 
@@ -31,9 +33,6 @@ func build_requests(wave: Resource, play_rect: Rect2) -> Array[Dictionary]:
 					y = play_rect.position.y + data_y_offset
 				"left":
 					x = play_rect.position.x + data_x_offset
-				"laser_edge":
-					x = play_rect.position.x + play_rect.size.x * 0.3
-					y = play_rect.position.y + data_y_offset if rng.randf() < 0.5 else play_rect.end.y - data_y_offset
 		result.append({
 			"entity_id": entity_id,
 			"position": Vector2(x, y),
@@ -52,7 +51,7 @@ func get_wave_display_name(wave: Resource) -> String:
 
 
 func _lane_y(lane: int, play_rect: Rect2) -> float:
-	var lane_count := maxi(1, config.lane_count)
+	var lane_count := maxi(1, int(_resource_property(run_config, &"lane_count", 6)))
 	var t := (float(clampi(lane, 0, lane_count - 1)) + 0.5) / float(lane_count)
 	return lerpf(play_rect.position.y, play_rect.end.y, t)
 
@@ -87,3 +86,10 @@ func _element_x_offset(element: Resource) -> float:
 func _element_y_offset(element: Resource) -> float:
 	var offset = element.get("y_offset")
 	return float(offset) if offset != null else 0.0
+
+
+func _resource_property(resource: Resource, property: StringName, fallback: Variant = null) -> Variant:
+	if resource == null:
+		return fallback
+	var value = resource.get(property)
+	return fallback if value == null else value

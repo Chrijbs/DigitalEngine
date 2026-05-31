@@ -19,7 +19,7 @@ gravity_strength = 1300.0
 [resource]
 script = ExtResource("1_entity")
 id = &"gravity_hole"
-display_name = "Gravity Hole"
+display_name = "重力洞"
 scene = ExtResource("4_scene")
 visual_size = Vector2(118, 118)
 tint = Color(0.55, 0.25, 1, 1)

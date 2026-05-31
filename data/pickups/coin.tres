@@ -17,7 +17,7 @@ speed_factor = 0.72
 [resource]
 script = ExtResource("1_entity")
 id = &"coin"
-display_name = "Coin"
+display_name = "金币"
 kind = "coin"
 scene = ExtResource("4_scene")
 visual_size = Vector2(26, 26)

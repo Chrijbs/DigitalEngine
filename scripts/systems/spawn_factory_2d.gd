@@ -3,11 +3,15 @@ extends RefCounted
 
 var catalog: Resource
 var config: Resource
+var spawn_config: Resource
+var time_config: Resource
 
 
 func configure(p_catalog: Resource, p_config: Resource = null) -> void:
 	catalog = p_catalog
 	config = p_config
+	spawn_config = _resource_property(config, &"spawn_tuning_config", config) as Resource
+	time_config = _resource_property(config, &"time_mode_config", config) as Resource
 
 
 func create_actor(entity_id: StringName, spawn_position: Vector2):
@@ -29,7 +33,9 @@ func create_actor(entity_id: StringName, spawn_position: Vector2):
 		actor.visual_config = config.feedback_visual_config
 	if "offscreen_padding" in actor and config != null and config.rewind_config != null:
 		var rewind_config: Resource = config.rewind_config
-		var padding_x: float = maxf(rewind_config.minimum_offscreen_padding, config.base_scroll_speed * config.fast_world_scale * rewind_config.offscreen_padding_seconds)
+		var base_scroll_speed := float(_resource_property(spawn_config, &"base_scroll_speed", 360.0))
+		var fast_world_scale := float(_resource_property(time_config, &"fast_world_scale", 3.0))
+		var padding_x: float = maxf(rewind_config.minimum_offscreen_padding, base_scroll_speed * fast_world_scale * rewind_config.offscreen_padding_seconds)
 		actor.offscreen_padding = Vector2(padding_x, actor.offscreen_padding.y)
 	actor.position = spawn_position
 	return actor
@@ -45,3 +51,10 @@ func _add_default_nodes(actor: Node) -> void:
 	var shape := CollisionShape2D.new()
 	shape.name = "CollisionShape2D"
 	actor.add_child(shape)
+
+
+func _resource_property(resource: Resource, property: StringName, fallback: Variant = null) -> Variant:
+	if resource == null:
+		return fallback
+	var value = resource.get(property)
+	return fallback if value == null else value

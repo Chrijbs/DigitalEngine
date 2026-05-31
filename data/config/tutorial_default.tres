@@ -1,0 +1,100 @@
+[gd_resource type="Resource" script_class="TutorialConfig2D" format=3 uid="uid://b1wgxx2cbepm3"]
+
+[ext_resource type="Script" uid="uid://dreebr81vgn1p" path="res://scripts/data/tutorial_config_2d.gd" id="1_config"]
+[ext_resource type="Script" uid="uid://bw616o5i1dbev" path="res://scripts/data/tutorial_step_data_2d.gd" id="2_step"]
+
+[sub_resource type="Resource" id="StepIntro"]
+script = ExtResource("2_step")
+id = &"intro"
+tutorial_stage = -1
+title = "飞行目标"
+body = "这一局的目标是在时间耗尽前尽可能得分、收集金币，并用加速、减速、擦边、Snap 和 Burst 管理风险。"
+goal_text = "目标：观察飞行节奏"
+target_value = 4.5
+min_seconds = 0.0
+spawns_enabled = false
+
+[sub_resource type="Resource" id="StepCollect"]
+script = ExtResource("2_step")
+id = &"collect"
+title = "收集金币"
+body = "移动飞船靠近金币。金币会被磁吸过来，是局外解锁和永久加成的主要资源。"
+goal_text = "目标：收集 5 枚金币"
+completion_key = &"collect_coin"
+target_value = 5.0
+
+[sub_resource type="Resource" id="StepFast"]
+script = ExtResource("2_step")
+id = &"fast"
+tutorial_stage = 1
+title = "加速推进"
+body = "按住鼠标左键进入加速。加速会提高推进效率和得分节奏，但长时间过载会变危险。"
+goal_text = "目标：按住加速累计 2 秒"
+completion_key = &"fast_hold"
+target_value = 2.0
+
+[sub_resource type="Resource" id="StepSlow"]
+script = ExtResource("2_step")
+id = &"slow"
+tutorial_stage = 2
+title = "减速穿越"
+body = "按住鼠标右键进入减速。它适合穿过窄缝，但不能一直依赖。"
+goal_text = "目标：减速累计 2 秒"
+completion_key = &"slow_hold"
+target_value = 2.0
+
+[sub_resource type="Resource" id="StepGraze"]
+script = ExtResource("2_step")
+id = &"graze"
+tutorial_stage = 3
+title = "擦边"
+body = "贴近敌人但不碰撞会触发擦边。擦边有短慢动作反馈，并能产生能量和分数。"
+goal_text = "目标：完成 3 次擦边"
+completion_key = &"graze_count"
+target_value = 3.0
+
+[sub_resource type="Resource" id="StepShard"]
+script = ExtResource("2_step")
+id = &"time_shard"
+tutorial_stage = 4
+title = "时间碎片"
+body = "时间是生命线。时间碎片需要在减速状态下稳定吸收，用它把时间补回安全区。"
+goal_text = "目标：收集 3 个时间碎片"
+completion_key = &"collect_time_shard"
+target_value = 3.0
+start_time_left = 24.0
+
+[sub_resource type="Resource" id="StepSnap"]
+script = ExtResource("2_step")
+id = &"snap"
+tutorial_stage = 5
+title = "Time Snap"
+body = "按 Q 触发 Time Snap。它会短暂冻结时间节奏，用来处理即将失控的局面。"
+goal_text = "目标：按 Q 触发一次 Snap"
+completion_key = &"snap"
+grant_energy_ratio = 1.0
+
+[sub_resource type="Resource" id="StepBurst"]
+script = ExtResource("2_step")
+id = &"burst"
+tutorial_stage = 6
+title = "Burst"
+body = "按 E 触发 Burst。Burst 会清掉敌人并恢复生命，但不会自动收集掉落资源。"
+goal_text = "目标：按 E 触发一次 Burst"
+completion_key = &"burst"
+grant_energy_ratio = 1.0
+
+[sub_resource type="Resource" id="StepUpgrade"]
+script = ExtResource("2_step")
+id = &"upgrade"
+tutorial_stage = 7
+title = "选择升级"
+body = "分数达到阈值后会升级。局内升级来自你携带的技能树，会逐步改变这一局的玩法方式。"
+goal_text = "目标：选择一次升级"
+completion_key = &"upgrade"
+grant_score_to_next_upgrade = true
+
+[resource]
+script = ExtResource("1_config")
+steps = Array[Resource]([SubResource("StepIntro"), SubResource("StepCollect"), SubResource("StepFast"), SubResource("StepSlow"), SubResource("StepGraze"), SubResource("StepShard"), SubResource("StepSnap"), SubResource("StepBurst"), SubResource("StepUpgrade")])
+completion_body = "核心操作已经完成。现在进入第一局正式游戏。"

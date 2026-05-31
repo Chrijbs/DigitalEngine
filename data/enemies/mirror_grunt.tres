@@ -19,7 +19,7 @@ track_speed = 120.0
 [resource]
 script = ExtResource("1_entity")
 id = &"mirror_grunt"
-display_name = "Mirror Grunt"
+display_name = "镜像敌人"
 scene = ExtResource("5_scene")
 texture = ExtResource("4_texture")
 visual_size = Vector2(70, 42)

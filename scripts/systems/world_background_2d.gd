@@ -171,10 +171,7 @@ func _play_rect() -> Rect2:
 	var size := get_viewport_rect().size
 	if config != null and config.has_method("get_play_rect"):
 		return config.get_play_rect(size)
-	return Rect2(
-		Vector2(config.play_margin_left, config.play_margin_top),
-		Vector2(size.x - config.play_margin_left - config.play_margin_right, size.y - config.play_margin_top - config.play_margin_bottom)
-	)
+	return Rect2(Vector2.ZERO, size)
 
 
 func _background_layers() -> Array:

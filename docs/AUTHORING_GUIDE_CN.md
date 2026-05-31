@@ -35,7 +35,7 @@
 - HUD：`res://scenes/ui/hud_2d.tscn`
 - 暂停界面：内置在 `res://scenes/ui/hud_2d.tscn`
 - 结算：`res://scenes/ui/run_summary_2d.tscn`
-- 构筑展示：`res://scenes/ui/module_tree_2d.tscn`
+- 局外准备与构筑选择：`res://scenes/ui/preparation_screen_2d.tscn`
 - Cheat Panel：`res://scenes/ui/cheat_panel_2d.tscn`
 
 UI 脚本只通过导出的 `NodePath` 找节点。美术可以调整布局、Margin、颜色、字号、StyleBox、按钮尺寸；如果改了关键节点位置，需要在 Inspector 里同步更新对应脚本的 NodePath。

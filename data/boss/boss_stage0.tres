@@ -10,7 +10,7 @@ script = ExtResource("3_pattern")
 [resource]
 script = ExtResource("1_boss")
 id = &"boss_stage0"
-display_name = "Core Loop Exam"
+display_name = "核心循环考验"
 boss_entity = ExtResource("2_core")
 patterns = Array[Resource]([SubResource("pattern0")])
 unlock_tags = Array[StringName]([&"boss_burst", &"core_loop_exam"])

@@ -15,7 +15,7 @@ script = ExtResource("3_move")
 [resource]
 script = ExtResource("1_entity")
 id = &"player"
-display_name = "Player"
+display_name = "玩家"
 kind = "player"
 texture = ExtResource("4_texture")
 visual_size = Vector2(64, 64)

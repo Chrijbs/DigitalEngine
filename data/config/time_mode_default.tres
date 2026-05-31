@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="TimeModeConfig2D" format=3 uid="uid://uyr8mgag25f1"]
+
+[ext_resource type="Script" uid="uid://yaybiwbeqr4a" path="res://scripts/data/time_mode_config_2d.gd" id="1_time_mode"]
+
+[resource]
+script = ExtResource("1_time_mode")

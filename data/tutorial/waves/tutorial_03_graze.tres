@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="WaveData2D" format=3 uid="uid://dl23v02khjk7x"]
+
+[ext_resource type="Script" uid="uid://b3e65jv3rpsod" path="res://scripts/data/wave_data_2d.gd" id="1_wave"]
+[ext_resource type="Script" uid="uid://b8ghwkwb2g8kh" path="res://scripts/data/wave_spawn_element_2d.gd" id="2_element"]
+
+[sub_resource type="Resource" id="E0"]
+script = ExtResource("2_element")
+lane = 2
+x_offset = 90.0
+
+[sub_resource type="Resource" id="E1"]
+script = ExtResource("2_element")
+lane = 3
+delay = 0.55
+x_offset = 110.0
+
+[sub_resource type="Resource" id="E2"]
+script = ExtResource("2_element")
+lane = 2
+delay = 1.1
+x_offset = 130.0
+
+[sub_resource type="Resource" id="E3"]
+script = ExtResource("2_element")
+entity_id = &"coin"
+lane = 3
+delay = 1.25
+x_offset = 270.0
+
+[resource]
+script = ExtResource("1_wave")
+id = &"tutorial_graze"
+display_name = "教程：擦边"
+pattern_family = &"tutorial"
+tutorial_stage = 3
+intent_tags = Array[StringName]([&"tutorial"])
+elements = Array[Resource]([SubResource("E0"), SubResource("E1"), SubResource("E2"), SubResource("E3")])

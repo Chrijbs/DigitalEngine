@@ -20,7 +20,7 @@ lifetime = 5.0
 [resource]
 script = ExtResource("1_entity")
 id = &"back_tracker"
-display_name = "Back Tracker"
+display_name = "回追敌人"
 scene = ExtResource("5_scene")
 texture = ExtResource("4_texture")
 visual_size = Vector2(62, 34)

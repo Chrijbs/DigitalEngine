@@ -1,0 +1,216 @@
+[gd_scene format=3 uid="uid://koa6hyaf3pj1"]
+
+[ext_resource type="Script" path="res://scripts/ui/save_slot_screen_2d.gd" id="1_8k2ty"]
+[ext_resource type="Script" uid="uid://b1t682kalw64w" path="res://scripts/meta/progression_repository_2d.gd" id="2_yk1b7"]
+[ext_resource type="StyleBox" uid="uid://bp24ehvgwkhyh" path="res://scenes/ui/styles/vi_screen_panel.tres" id="3_5r2g6"]
+[ext_resource type="FontFile" uid="uid://hgcln18v8acu" path="res://assets/ui/fonts/de_line.ttf" id="4_s1edx"]
+[ext_resource type="StyleBox" uid="uid://b381h304cit4s" path="res://scenes/ui/styles/vi_screen_card.tres" id="5_ebrqd"]
+[ext_resource type="StyleBox" uid="uid://bn418vc6bwbpl" path="res://scenes/ui/styles/vi_screen_button_primary.tres" id="6_xsuym"]
+[ext_resource type="StyleBox" uid="uid://bro4v3blpjstl" path="res://scenes/ui/styles/vi_screen_button.tres" id="7_y6bgg"]
+[ext_resource type="StyleBox" uid="uid://d0o2r1hoowelc" path="res://scenes/ui/styles/vi_screen_warning_panel.tres" id="8_7rd60"]
+
+[node name="SaveSlotScreen" type="Control" unique_id=1745490928]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_8k2ty")
+
+[node name="ProgressionRepository" type="Node" parent="." unique_id=297648861]
+script = ExtResource("2_yk1b7")
+
+[node name="Background" type="ColorRect" parent="." unique_id=1353734389]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.015686275, 0.019607844, 0.03137255, 1)
+
+[node name="SafeArea" type="MarginContainer" parent="." unique_id=1770240798]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 96
+theme_override_constants/margin_top = 72
+theme_override_constants/margin_right = 96
+theme_override_constants/margin_bottom = 72
+
+[node name="Center" type="CenterContainer" parent="SafeArea" unique_id=1319728855]
+layout_mode = 2
+
+[node name="Panel" type="PanelContainer" parent="SafeArea/Center" unique_id=227739683]
+custom_minimum_size = Vector2(760, 0)
+layout_mode = 2
+theme_override_styles/panel = ExtResource("3_5r2g6")
+
+[node name="Margin" type="MarginContainer" parent="SafeArea/Center/Panel" unique_id=2014385543]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 24
+
+[node name="VBox" type="VBoxContainer" parent="SafeArea/Center/Panel/Margin" unique_id=1792422984]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Title" type="Label" parent="SafeArea/Center/Panel/Margin/VBox" unique_id=717446668]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.92941177, 0.58431375, 1)
+theme_override_fonts/font = ExtResource("4_s1edx")
+theme_override_font_sizes/font_size = 34
+text = "继续游戏"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="SafeArea/Center/Panel/Margin/VBox" unique_id=927218646]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4862745, 0.47843137, 0.5686275, 1)
+theme_override_fonts/font = ExtResource("4_s1edx")
+theme_override_font_sizes/font_size = 16
+text = "选择一个存档槽位。"
+horizontal_alignment = 1
+
+[node name="SlotList" type="VBoxContainer" parent="SafeArea/Center/Panel/Margin/VBox" unique_id=456384479]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Slot1" type="Button" parent="SafeArea/Center/Panel/Margin/VBox/SlotList" unique_id=1307231339]
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_s1edx")
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = ExtResource("5_ebrqd")
+theme_override_styles/pressed = ExtResource("6_xsuym")
+theme_override_styles/hover = ExtResource("6_xsuym")
+text = "槽位 1"
+autowrap_mode = 3
+
+[node name="Slot2" type="Button" parent="SafeArea/Center/Panel/Margin/VBox/SlotList" unique_id=1241682879]
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_s1edx")
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = ExtResource("5_ebrqd")
+theme_override_styles/pressed = ExtResource("6_xsuym")
+theme_override_styles/hover = ExtResource("6_xsuym")
+text = "槽位 2"
+autowrap_mode = 3
+
+[node name="Slot3" type="Button" parent="SafeArea/Center/Panel/Margin/VBox/SlotList" unique_id=330026328]
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_s1edx")
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = ExtResource("5_ebrqd")
+theme_override_styles/pressed = ExtResource("6_xsuym")
+theme_override_styles/hover = ExtResource("6_xsuym")
+text = "槽位 3"
+autowrap_mode = 3
+
+[node name="ButtonRow" type="HBoxContainer" parent="SafeArea/Center/Panel/Margin/VBox" unique_id=1810489625]
+layout_mode = 2
+
+[node name="Spacer" type="Control" parent="SafeArea/Center/Panel/Margin/VBox/ButtonRow" unique_id=1394464805]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="BackButton" type="Button" parent="SafeArea/Center/Panel/Margin/VBox/ButtonRow" unique_id=1280149200]
+custom_minimum_size = Vector2(160, 42)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_s1edx")
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = ExtResource("7_y6bgg")
+theme_override_styles/pressed = ExtResource("7_y6bgg")
+theme_override_styles/hover = ExtResource("7_y6bgg")
+text = "返回标题"
+
+[node name="ConfirmOverlay" type="Control" parent="." unique_id=1168561553]
+visible = false
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="ConfirmOverlay" unique_id=145216284]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.015686275, 0.023529412, 0.039215688, 0.78)
+
+[node name="Center" type="CenterContainer" parent="ConfirmOverlay" unique_id=254317327]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="ConfirmOverlay/Center" unique_id=363859345]
+custom_minimum_size = Vector2(520, 0)
+layout_mode = 2
+theme_override_styles/panel = ExtResource("8_7rd60")
+
+[node name="Margin" type="MarginContainer" parent="ConfirmOverlay/Center/Panel" unique_id=28662592]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 22
+
+[node name="VBox" type="VBoxContainer" parent="ConfirmOverlay/Center/Panel/Margin" unique_id=1123805997]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="ConfirmOverlay/Center/Panel/Margin/VBox" unique_id=249265213]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.22352941, 0.3647059, 1)
+theme_override_fonts/font = ExtResource("4_s1edx")
+theme_override_font_sizes/font_size = 24
+text = "覆盖存档"
+horizontal_alignment = 1
+
+[node name="Body" type="Label" parent="ConfirmOverlay/Center/Panel/Margin/VBox" unique_id=1492819166]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.99607843, 1, 1, 1)
+theme_override_fonts/font = ExtResource("4_s1edx")
+theme_override_font_sizes/font_size = 17
+text = "确认覆盖？"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="ButtonRow" type="HBoxContainer" parent="ConfirmOverlay/Center/Panel/Margin/VBox" unique_id=1385684628]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="CancelButton" type="Button" parent="ConfirmOverlay/Center/Panel/Margin/VBox/ButtonRow" unique_id=43118065]
+custom_minimum_size = Vector2(150, 42)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_s1edx")
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = ExtResource("7_y6bgg")
+theme_override_styles/pressed = ExtResource("7_y6bgg")
+theme_override_styles/hover = ExtResource("7_y6bgg")
+text = "取消"
+
+[node name="Spacer" type="Control" parent="ConfirmOverlay/Center/Panel/Margin/VBox/ButtonRow" unique_id=1030825045]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ConfirmButton" type="Button" parent="ConfirmOverlay/Center/Panel/Margin/VBox/ButtonRow" unique_id=1566966324]
+custom_minimum_size = Vector2(150, 42)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_s1edx")
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = ExtResource("6_xsuym")
+theme_override_styles/pressed = ExtResource("6_xsuym")
+theme_override_styles/hover = ExtResource("6_xsuym")
+text = "确认覆盖"

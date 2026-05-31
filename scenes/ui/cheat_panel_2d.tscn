@@ -1,10 +1,10 @@
 [gd_scene format=3 uid="uid://4vtll2i0ctuv"]
 
 [ext_resource type="Script" uid="uid://bk6emjjsrx4xp" path="res://scripts/ui/cheat_panel_2d.gd" id="1_cheat"]
-[ext_resource type="StyleBox" path="res://scenes/ui/styles/vi_screen_warning_panel.tres" id="2_0x3yv"]
+[ext_resource type="StyleBox" uid="uid://d0o2r1hoowelc" path="res://scenes/ui/styles/vi_screen_warning_panel.tres" id="2_0x3yv"]
 [ext_resource type="FontFile" uid="uid://hgcln18v8acu" path="res://assets/ui/fonts/de_line.ttf" id="3_yrqld"]
-[ext_resource type="StyleBox" path="res://scenes/ui/styles/vi_screen_button.tres" id="4_tf5g4"]
-[ext_resource type="StyleBox" path="res://scenes/ui/styles/vi_screen_button_primary.tres" id="5_ge7ja"]
+[ext_resource type="StyleBox" uid="uid://bro4v3blpjstl" path="res://scenes/ui/styles/vi_screen_button.tres" id="4_tf5g4"]
+[ext_resource type="StyleBox" uid="uid://bn418vc6bwbpl" path="res://scenes/ui/styles/vi_screen_button_primary.tres" id="5_ge7ja"]
 
 [node name="CheatPanel" type="CanvasLayer" unique_id=550938235]
 layer = 110
@@ -34,13 +34,13 @@ theme_override_constants/separation = 8
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.22352941, 0.3647059, 1)
 theme_override_fonts/font = ExtResource("3_yrqld")
-text = "TEST PANEL"
+text = "测试面板"
 
 [node name="Hint" type="Label" parent="Root/Panel/VBox" unique_id=1196098944]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.4862745, 0.47843137, 0.5686275, 1)
 theme_override_fonts/font = ExtResource("3_yrqld")
-text = "MOUSE ONLY / GAMEPLAY KEYS RESERVED"
+text = "仅鼠标操作 / 保留游戏按键"
 autowrap_mode = 3
 
 [node name="BurstButton" type="Button" parent="Root/Panel/VBox" unique_id=1601805598]
@@ -50,7 +50,7 @@ focus_mode = 0
 theme_override_fonts/font = ExtResource("3_yrqld")
 theme_override_styles/normal = ExtResource("4_tf5g4")
 theme_override_styles/hover = ExtResource("5_ge7ja")
-text = "BURST / NO CD"
+text = "爆发 / 无冷却"
 
 [node name="ScoreButton" type="Button" parent="Root/Panel/VBox" unique_id=1548686679]
 custom_minimum_size = Vector2(0, 36)
@@ -59,7 +59,7 @@ focus_mode = 0
 theme_override_fonts/font = ExtResource("3_yrqld")
 theme_override_styles/normal = ExtResource("4_tf5g4")
 theme_override_styles/hover = ExtResource("5_ge7ja")
-text = "+10000 SCORE"
+text = "+10000 分数"
 
 [node name="TimeButton" type="Button" parent="Root/Panel/VBox" unique_id=1531639051]
 custom_minimum_size = Vector2(0, 36)
@@ -68,7 +68,7 @@ focus_mode = 0
 theme_override_fonts/font = ExtResource("3_yrqld")
 theme_override_styles/normal = ExtResource("4_tf5g4")
 theme_override_styles/hover = ExtResource("5_ge7ja")
-text = "+30 TIME"
+text = "+30 时间"
 
 [node name="EnergyButton" type="Button" parent="Root/Panel/VBox" unique_id=712514393]
 custom_minimum_size = Vector2(0, 36)
@@ -77,7 +77,7 @@ focus_mode = 0
 theme_override_fonts/font = ExtResource("3_yrqld")
 theme_override_styles/normal = ExtResource("4_tf5g4")
 theme_override_styles/hover = ExtResource("5_ge7ja")
-text = "FILL ENERGY"
+text = "充满能量"
 
 [node name="GodButton" type="Button" parent="Root/Panel/VBox" unique_id=1083230030]
 custom_minimum_size = Vector2(0, 36)
@@ -86,4 +86,4 @@ focus_mode = 0
 theme_override_fonts/font = ExtResource("3_yrqld")
 theme_override_styles/normal = ExtResource("4_tf5g4")
 theme_override_styles/hover = ExtResource("5_ge7ja")
-text = "TOGGLE GOD"
+text = "切换无敌"

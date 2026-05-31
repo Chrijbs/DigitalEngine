@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="PlayerTuningConfig2D" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/player_tuning_config_2d.gd" id="1_player_tuning"]
+[ext_resource type="Resource" uid="uid://bvc1m3rmk4a38" path="res://data/player/player_base_visual.tres" id="2_player_visual"]
+
+[resource]
+script = ExtResource("1_player_tuning")
+player_visual_config = ExtResource("2_player_visual")

@@ -18,7 +18,7 @@ speed_factor = 1.15
 [resource]
 script = ExtResource("1_entity")
 id = &"meteor"
-display_name = "Meteor"
+display_name = "陨石"
 scene = ExtResource("5_scene")
 texture = ExtResource("4_texture")
 visual_size = Vector2(84, 52)

@@ -3,13 +3,10 @@ extends Node
 
 signal changed()
 
-const SAVE_PATH := "user://progression.cfg"
-const DEFAULT_SKILL_TREE_SLOTS := 2
-const MAX_SKILL_TREE_SLOTS := 4
-const SLOT_COSTS := {
-	3: 1200,
-	4: 3200,
-}
+const SaveSlotManager2D := preload("res://scripts/meta/save_slot_manager_2d.gd")
+
+@export var progression_config: Resource = preload("res://data/config/meta_progression_default.tres")
+@export_range(0, 3, 1) var save_slot_index := 0
 
 var catalog: Resource
 var currency := 0
@@ -20,19 +17,27 @@ var owned_player_variant_ids: PackedStringArray = ["standard"]
 var selected_player_variant_id := "standard"
 var unlocked_skill_tree_ids: PackedStringArray = []
 var equipped_skill_tree_ids: PackedStringArray = []
-var unlocked_skill_tree_slot_count := DEFAULT_SKILL_TREE_SLOTS
+var unlocked_skill_tree_slot_count := 0
 var permanent_upgrade_levels := {}
 
 
-func configure(p_catalog: Resource) -> void:
+func configure(p_catalog: Resource, p_progression_config: Resource = null) -> void:
 	catalog = p_catalog
+	if p_progression_config != null:
+		progression_config = p_progression_config
+	if unlocked_skill_tree_slot_count <= 0:
+		unlocked_skill_tree_slot_count = _default_skill_tree_slots()
 	load_state()
 	_apply_catalog_defaults()
 
 
+func set_save_slot(slot_index: int) -> void:
+	save_slot_index = clampi(slot_index, 1, SaveSlotManager2D.SLOT_COUNT)
+
+
 func load_state() -> void:
 	var config_file := ConfigFile.new()
-	if config_file.load(SAVE_PATH) != OK:
+	if config_file.load(_save_path()) != OK:
 		return
 	currency = int(config_file.get_value("progression", "currency", currency))
 	best_score = int(config_file.get_value("progression", "best_score", best_score))
@@ -60,8 +65,31 @@ func save_state() -> void:
 	config_file.set_value("progression", "equipped_skill_tree_ids", equipped_skill_tree_ids)
 	config_file.set_value("progression", "unlocked_skill_tree_slot_count", unlocked_skill_tree_slot_count)
 	config_file.set_value("progression", "permanent_upgrade_levels", permanent_upgrade_levels)
-	config_file.save(SAVE_PATH)
+	config_file.set_value("meta", "updated_at_unix", Time.get_unix_time_from_system())
+	config_file.save(_save_path())
 	changed.emit()
+
+
+func reset_to_new_save() -> void:
+	currency = 0
+	best_score = 0
+	tutorial_completed = false
+	unlocked_module_ids = PackedStringArray()
+	owned_player_variant_ids = PackedStringArray(["standard"])
+	selected_player_variant_id = "standard"
+	unlocked_skill_tree_ids = PackedStringArray()
+	equipped_skill_tree_ids = PackedStringArray()
+	unlocked_skill_tree_slot_count = _default_skill_tree_slots()
+	permanent_upgrade_levels = {}
+	_apply_catalog_defaults()
+	save_state()
+
+
+func mark_tutorial_completed() -> void:
+	if tutorial_completed:
+		return
+	tutorial_completed = true
+	save_state()
 
 
 func record_run(score: int, coins: int) -> void:
@@ -119,9 +147,9 @@ func purchase_skill_tree(id: StringName) -> bool:
 
 func purchase_skill_tree_slot() -> bool:
 	var next_slot := get_skill_tree_slot_count() + 1
-	if next_slot > MAX_SKILL_TREE_SLOTS:
+	if next_slot > _max_skill_tree_slots():
 		return false
-	var cost := int(SLOT_COSTS.get(next_slot, 0))
+	var cost := _slot_cost(next_slot)
 	if not _spend(_discounted_cost(cost)):
 		return false
 	unlocked_skill_tree_slot_count = next_slot
@@ -160,16 +188,16 @@ func is_skill_tree_unlocked(id: StringName) -> bool:
 
 
 func get_skill_tree_slot_count() -> int:
-	return clampi(unlocked_skill_tree_slot_count, DEFAULT_SKILL_TREE_SLOTS, MAX_SKILL_TREE_SLOTS)
+	return clampi(unlocked_skill_tree_slot_count, _default_skill_tree_slots(), _max_skill_tree_slots())
 
 
 func get_max_skill_tree_slots() -> int:
-	return MAX_SKILL_TREE_SLOTS
+	return _max_skill_tree_slots()
 
 
 func get_next_skill_tree_slot_cost() -> int:
 	var next_slot := get_skill_tree_slot_count() + 1
-	return int(SLOT_COSTS.get(next_slot, 0)) if next_slot <= MAX_SKILL_TREE_SLOTS else 0
+	return _slot_cost(next_slot) if next_slot <= _max_skill_tree_slots() else 0
 
 
 func get_permanent_upgrade_level(id: StringName) -> int:
@@ -241,30 +269,30 @@ func _to_packed(value: Variant) -> PackedStringArray:
 func _apply_catalog_defaults() -> void:
 	if catalog == null:
 		return
-	var changed := false
+	var defaults_changed := false
 	for variant in catalog.player_variants:
 		if variant != null and bool(variant.get(&"default_unlocked")):
 			var id := String(_resource_id(variant))
 			if not owned_player_variant_ids.has(id):
 				owned_player_variant_ids.append(id)
-				changed = true
+				defaults_changed = true
 	if owned_player_variant_ids.is_empty():
 		owned_player_variant_ids.append("standard")
-		changed = true
+		defaults_changed = true
 	if selected_player_variant_id == "" or not owned_player_variant_ids.has(selected_player_variant_id):
 		selected_player_variant_id = owned_player_variant_ids[0]
-		changed = true
+		defaults_changed = true
 	for tree in catalog.skill_trees:
 		if tree != null and bool(tree.get(&"default_unlocked")):
 			var tree_id := String(_resource_id(tree))
 			if not unlocked_skill_tree_ids.has(tree_id):
 				unlocked_skill_tree_ids.append(tree_id)
-				changed = true
+				defaults_changed = true
 	if equipped_skill_tree_ids.is_empty():
 		equipped_skill_tree_ids = _default_equipped_skill_trees()
-		changed = true
-	unlocked_skill_tree_slot_count = clampi(unlocked_skill_tree_slot_count, DEFAULT_SKILL_TREE_SLOTS, MAX_SKILL_TREE_SLOTS)
-	if changed:
+		defaults_changed = true
+	unlocked_skill_tree_slot_count = get_skill_tree_slot_count()
+	if defaults_changed:
 		save_state()
 
 
@@ -287,7 +315,7 @@ func _spend(cost: int) -> bool:
 
 
 func _discounted_cost(cost: int) -> int:
-	var discount := clampf(get_permanent_effect_value(&"shop_discount"), 0.0, 0.6)
+	var discount := clampf(get_permanent_effect_value(&"shop_discount"), 0.0, _max_shop_discount())
 	return int(ceil(float(maxi(0, cost)) * (1.0 - discount)))
 
 
@@ -307,3 +335,38 @@ func _variant_float(variant: Resource, property: StringName, fallback: float) ->
 		return fallback
 	var value = variant.get(property)
 	return float(value) if value != null else fallback
+
+
+func _save_path() -> String:
+	if save_slot_index > 0:
+		return SaveSlotManager2D.slot_path(save_slot_index)
+	var configured := String(_config_property(&"save_path", "user://progression.cfg"))
+	if configured != "user://progression.cfg":
+		return configured
+	return SaveSlotManager2D.active_slot_path()
+
+
+func _default_skill_tree_slots() -> int:
+	return maxi(1, int(_config_property(&"default_skill_tree_slots", 2)))
+
+
+func _max_skill_tree_slots() -> int:
+	return maxi(_default_skill_tree_slots(), int(_config_property(&"max_skill_tree_slots", 4)))
+
+
+func _slot_cost(slot: int) -> int:
+	var costs = _config_property(&"skill_tree_slot_costs", {})
+	if costs is Dictionary:
+		return int(costs.get(slot, 0))
+	return 0
+
+
+func _max_shop_discount() -> float:
+	return clampf(float(_config_property(&"max_shop_discount", 0.6)), 0.0, 0.95)
+
+
+func _config_property(property: StringName, fallback: Variant) -> Variant:
+	if progression_config == null:
+		return fallback
+	var value = progression_config.get(property)
+	return fallback if value == null else value

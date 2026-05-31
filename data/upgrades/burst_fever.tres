@@ -6,7 +6,7 @@
 script = ExtResource("1_upgrade")
 id = &"burst_fever"
 display_name = "爆发升温"
-description = "Burst 后进入 Fever。"
+description = "爆发后进入狂热。"
 tree_id = &"burst"
 tree_display_name = "爆发转换"
 tier = 3

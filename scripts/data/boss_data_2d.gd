@@ -2,7 +2,7 @@ class_name BossData2D
 extends Resource
 
 @export var id: StringName = &"boss_0"
-@export var display_name := "Boss"
+@export var display_name := "首领"
 @export var boss_entity: Resource
 @export var score_threshold := 100000.0
 @export var health := 120.0

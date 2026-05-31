@@ -24,7 +24,7 @@ x_offset = 112.0
 [resource]
 script = ExtResource("1_wave")
 id = &"slow_shard"
-display_name = "Slow Shard Gate"
+display_name = "减速碎片门"
 min_time = 6.0
 weight = 1.6
 pattern_family = &"slow_precision"

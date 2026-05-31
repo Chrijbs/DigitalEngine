@@ -6,7 +6,7 @@
 script = ExtResource("1_upgrade")
 id = &"burst_greed_window"
 display_name = "清场贪婪"
-description = "Burst 后生成金币窗口。"
+description = "爆发后生成金币窗口。"
 tree_id = &"burst"
 tree_display_name = "爆发转换"
 tier = 2

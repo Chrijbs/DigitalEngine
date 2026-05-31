@@ -17,7 +17,7 @@ func update(actor: Node2D, movement: Resource, delta: float, scroll_speed: float
 		3:
 			_update_missile(actor, movement, delta, actor_scroll_speed, player_pos, tracking_scale)
 		4:
-			_update_laser(actor, delta, actor_scroll_speed, speed_factor, play_rect)
+			actor.position.x -= actor_scroll_speed * speed_factor * delta
 		5:
 			actor.position.x -= actor_scroll_speed * speed_factor * delta
 		6:
@@ -62,9 +62,3 @@ func _update_missile(actor: Node2D, movement: Resource, delta: float, scroll_spe
 	else:
 		actor.position.y = actor.get_locked_y()
 		actor.position.x -= scroll_speed * movement.rush_speed_factor * delta
-
-
-func _update_laser(actor: Node2D, delta: float, actor_scroll_speed: float, speed_factor: float, play_rect: Rect2) -> void:
-	if is_zero_approx(actor._sweep_dir):
-		actor._sweep_dir = 1.0 if actor.position.y < play_rect.get_center().y else -1.0
-	actor.position.y += actor_scroll_speed * speed_factor * actor._sweep_dir * delta

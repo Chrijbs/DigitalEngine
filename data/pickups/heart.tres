@@ -8,7 +8,7 @@
 [resource]
 script = ExtResource("4_anvgt")
 id = &"heart"
-display_name = "Heart"
+display_name = "心"
 kind = "heart"
 scene = ExtResource("3_4nrhb")
 visual_size = Vector2(42, 42)

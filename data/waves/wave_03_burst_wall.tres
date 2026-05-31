@@ -28,7 +28,7 @@ x_offset = 190.0
 [resource]
 script = ExtResource("1_wave")
 id = &"burst_wall"
-display_name = "Burst Setup Wall"
+display_name = "爆发清墙"
 min_time = 20.0
 pattern_family = &"burst"
 intent_tags = Array[StringName]([&"burst_setup", &"pressure_spike"])

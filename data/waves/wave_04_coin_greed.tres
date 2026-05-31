@@ -38,7 +38,7 @@ x_offset = 260.0
 [resource]
 script = ExtResource("1_wave")
 id = &"coin_greed"
-display_name = "Coin Greed Route"
+display_name = "金币贪路线"
 min_time = 28.0
 weight = 1.25
 pattern_family = &"coin"

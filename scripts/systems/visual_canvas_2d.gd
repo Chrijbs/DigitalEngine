@@ -38,16 +38,13 @@ func _play_rect() -> Rect2:
 	var size := get_viewport_rect().size
 	if config != null and config.has_method("get_play_rect"):
 		return config.get_play_rect(size)
-	return Rect2(
-		Vector2(config.play_margin_left, config.play_margin_top),
-		Vector2(size.x - config.play_margin_left - config.play_margin_right, size.y - config.play_margin_top - config.play_margin_bottom)
-	)
+	return Rect2(Vector2.ZERO, size)
 
 
 func _draw_time_overlay(fever_active: bool, time_throttle: float, survival_time: float) -> void:
 	var play := _play_rect()
 	if fever_active:
-		var fever_color: Color = config.fever_color
+		var fever_color := _visual_color(&"fever_color", Color(1.0, 0.9, 0.25, 1.0))
 		draw_rect(play, Color(fever_color.r, fever_color.g, fever_color.b, _visual_float(&"fever_overlay_alpha", 0.22)))
 		var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 55.0)
 		draw_rect(play, Color(fever_color.r, fever_color.g, fever_color.b, _visual_float(&"fever_border_alpha", 0.45) + _visual_float(&"fever_border_pulse_alpha", 0.25) * pulse), false, 8.0)

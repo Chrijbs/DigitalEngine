@@ -21,7 +21,7 @@ var _score_connected := false
 
 
 func configure(p_config: Resource, p_catalog: Resource, p_reward: Node, p_allowed_tree_ids: Array = []) -> void:
-	config = p_config
+	config = _resource_property(p_config, &"run_balance_config", p_config) as Resource
 	catalog = p_catalog
 	reward = p_reward
 	set_allowed_tree_ids(p_allowed_tree_ids)
@@ -237,3 +237,10 @@ func _threshold_for_level(target_level: int) -> float:
 		total += step
 		step *= growth
 	return total
+
+
+func _resource_property(resource: Resource, property: StringName, fallback: Variant = null) -> Variant:
+	if resource == null:
+		return fallback
+	var value = resource.get(property)
+	return fallback if value == null else value

@@ -2,9 +2,10 @@
 
 [ext_resource type="Script" uid="uid://cv3t8mmnc8pmt" path="res://scripts/ui/title_screen_2d.gd" id="1_title"]
 [ext_resource type="FontFile" uid="uid://hgcln18v8acu" path="res://assets/ui/fonts/de_line.ttf" id="2_7v4s0"]
-[ext_resource type="StyleBox" path="res://scenes/ui/styles/vi_screen_panel.tres" id="3_y3a6f"]
-[ext_resource type="StyleBox" path="res://scenes/ui/styles/vi_screen_button_primary.tres" id="4_yst6a"]
-[ext_resource type="StyleBox" path="res://scenes/ui/styles/vi_screen_button.tres" id="5_c6dv3"]
+[ext_resource type="StyleBox" uid="uid://bp24ehvgwkhyh" path="res://scenes/ui/styles/vi_screen_panel.tres" id="3_y3a6f"]
+[ext_resource type="StyleBox" uid="uid://bn418vc6bwbpl" path="res://scenes/ui/styles/vi_screen_button_primary.tres" id="4_yst6a"]
+[ext_resource type="StyleBox" uid="uid://bro4v3blpjstl" path="res://scenes/ui/styles/vi_screen_button.tres" id="5_c6dv3"]
+[ext_resource type="Script" path="res://scripts/meta/settings_repository_2d.gd" id="6_y3a6f"]
 
 [node name="TitleScreen2D" type="Control" unique_id=70924150]
 layout_mode = 3
@@ -47,7 +48,7 @@ layout_mode = 2
 layout_mode = 2
 theme_override_colors/font_color = Color(0.3882353, 0.54509807, 1, 1)
 theme_override_fonts/font = ExtResource("2_7v4s0")
-text = "DIGITAL ENGINE // TIME THROTTLE"
+text = "数字引擎 // 时间节流"
 
 [node name="HeaderSpacer" type="Control" parent="SafeArea/Layout/Header" unique_id=259069249]
 layout_mode = 2
@@ -57,7 +58,7 @@ size_flags_horizontal = 3
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 0.92941177, 0.58431375, 1)
 theme_override_fonts/font = ExtResource("2_7v4s0")
-text = "RUN CORE 2D"
+text = "2D 核心模式"
 horizontal_alignment = 2
 
 [node name="MainRow" type="HBoxContainer" parent="SafeArea/Layout" unique_id=1547268130]
@@ -76,18 +77,18 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.99607843, 1, 1, 1)
 theme_override_fonts/font = ExtResource("2_7v4s0")
 theme_override_font_sizes/font_size = 58
-text = "DIGITALENGINE"
+text = "时间油门"
 
 [node name="SubtitleLabel" type="Label" parent="SafeArea/Layout/MainRow/CopyBlock" unique_id=1453581470]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.4862745, 0.47843137, 0.5686275, 1)
 theme_override_fonts/font = ExtResource("2_7v4s0")
 theme_override_font_sizes/font_size = 18
-text = "SPEED / BRAKE / GRAZE / REWIND"
+text = "加速 / 减速 / 擦边 / 回溯"
 autowrap_mode = 3
 
 [node name="MenuPanel" type="PanelContainer" parent="SafeArea/Layout/MainRow" unique_id=1125848168]
-custom_minimum_size = Vector2(360, 260)
+custom_minimum_size = Vector2(360, 368)
 layout_mode = 2
 size_flags_vertical = 4
 theme_override_styles/panel = ExtResource("3_y3a6f")
@@ -112,11 +113,32 @@ theme_override_styles/pressed = ExtResource("4_yst6a")
 theme_override_styles/hover = ExtResource("4_yst6a")
 text = "准备开始"
 
-[node name="QuitButton" type="Button" parent="SafeArea/Layout/MainRow/MenuPanel/VBox" unique_id=302060601]
+[node name="ContinueButton" type="Button" parent="SafeArea/Layout/MainRow/MenuPanel/VBox" unique_id=791379186]
 custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("2_7v4s0")
 theme_override_styles/normal = ExtResource("5_c6dv3")
 theme_override_styles/pressed = ExtResource("5_c6dv3")
 theme_override_styles/hover = ExtResource("5_c6dv3")
-text = "SHUTDOWN"
+text = "继续游戏"
+
+[node name="SettingsButton" type="Button" parent="SafeArea/Layout/MainRow/MenuPanel/VBox" unique_id=305113807]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_7v4s0")
+theme_override_styles/normal = ExtResource("5_c6dv3")
+theme_override_styles/pressed = ExtResource("5_c6dv3")
+theme_override_styles/hover = ExtResource("5_c6dv3")
+text = "设置"
+
+[node name="QuitButton" type="Button" parent="SafeArea/Layout/MainRow/MenuPanel/VBox" unique_id=1916614048]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_7v4s0")
+theme_override_styles/normal = ExtResource("5_c6dv3")
+theme_override_styles/pressed = ExtResource("5_c6dv3")
+theme_override_styles/hover = ExtResource("5_c6dv3")
+text = "退出游戏"
+
+[node name="SettingsRepository" type="Node" parent="." unique_id=233846655]
+script = ExtResource("6_y3a6f")

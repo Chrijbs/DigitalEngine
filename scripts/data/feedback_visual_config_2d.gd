@@ -122,6 +122,10 @@ extends Resource
 @export var coin_text_color := Color(1.0, 0.86, 0.24)
 
 @export_group("Effects")
+@export var hit_flash_color := Color(1.0, 0.15, 0.1, 0.55)
+@export var burst_flash_color := Color(0.2, 0.95, 1.0, 0.45)
+@export var snap_flash_color := Color(0.45, 0.78, 1.0, 0.34)
+@export var fever_color := Color(1.0, 0.9, 0.25, 1.0)
 @export var hit_flash_duration := 0.18
 @export var burst_flash_duration := 0.28
 @export var snap_flash_duration := 0.22

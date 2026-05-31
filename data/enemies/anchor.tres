@@ -19,7 +19,7 @@ time_locked = true
 [resource]
 script = ExtResource("1_entity")
 id = &"anchor"
-display_name = "Anchor"
+display_name = "锚定敌人"
 scene = ExtResource("5_scene")
 texture = ExtResource("4_texture")
 visual_size = Vector2(60, 60)

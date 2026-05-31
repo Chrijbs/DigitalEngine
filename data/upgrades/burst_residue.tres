@@ -6,7 +6,7 @@
 script = ExtResource("1_upgrade")
 id = &"burst_residue"
 display_name = "残渣转化"
-description = "Burst 清敌后留下残渣。"
+description = "爆发清敌后留下残渣。"
 tree_id = &"burst"
 tree_display_name = "爆发转换"
 effect_key = &"burst_residue"

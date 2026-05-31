@@ -22,6 +22,7 @@ var slow_speed_scale := 0.5
 var fast_speed_scale := 2.0
 var invulnerable_duration := 0.9
 var fast_overdrive_grace := 1.25
+var fast_overdrive_ramp_seconds := 2.0
 var fast_overdrive_hitbox_scale := 0.22
 var lives := 3
 var max_lives := 3
@@ -70,28 +71,32 @@ func _ready() -> void:
 
 
 func configure(config: Resource, entity_data: Resource, player_variant: Resource = null, modifiers := {}) -> void:
-	move_speed = config.player_move_speed
-	acceleration = config.player_acceleration
-	drag = config.player_drag
-	home_x = config.player_home_x
-	homing_strength = config.player_homing_strength
-	collision_size = config.player_collision_size
-	slow_collision_size = config.player_slow_collision_size
-	normal_graze_distance = config.player_normal_graze_distance
-	slow_graze_distance = config.player_slow_graze_distance
-	slow_speed_scale = config.player_slow_speed_scale
-	fast_speed_scale = config.player_fast_speed_scale
-	invulnerable_duration = config.player_invulnerable_duration
-	fast_overdrive_grace = config.fast_overdrive_grace
-	fast_overdrive_hitbox_scale = config.fast_overdrive_hitbox_scale
-	brake_forward_drift_decay = config.brake_forward_drift_decay
-	boost_catapult_decay = config.boost_collect_catapult_decay
-	max_lives = config.player_lives
-	visual_config = config.feedback_visual_config
+	var player_config := _resource_property(config, &"player_tuning_config", config) as Resource
+	var time_config := _resource_property(config, &"time_mode_config", config) as Resource
+	var reward_config := _resource_property(config, &"reward_config", config) as Resource
+	move_speed = _resource_float(player_config, &"player_move_speed", move_speed)
+	acceleration = _resource_float(player_config, &"player_acceleration", acceleration)
+	drag = _resource_float(player_config, &"player_drag", drag)
+	home_x = _resource_float(player_config, &"player_home_x", home_x)
+	homing_strength = _resource_float(player_config, &"player_homing_strength", homing_strength)
+	collision_size = _resource_vector2(player_config, &"player_collision_size", collision_size)
+	slow_collision_size = _resource_vector2(player_config, &"player_slow_collision_size", slow_collision_size)
+	normal_graze_distance = _resource_float(player_config, &"player_normal_graze_distance", normal_graze_distance)
+	slow_graze_distance = _resource_float(player_config, &"player_slow_graze_distance", slow_graze_distance)
+	slow_speed_scale = _resource_float(player_config, &"player_slow_speed_scale", slow_speed_scale)
+	fast_speed_scale = _resource_float(player_config, &"player_fast_speed_scale", fast_speed_scale)
+	invulnerable_duration = _resource_float(player_config, &"player_invulnerable_duration", invulnerable_duration)
+	fast_overdrive_grace = _resource_float(time_config, &"fast_overdrive_grace", fast_overdrive_grace)
+	fast_overdrive_ramp_seconds = _resource_float(time_config, &"fast_overdrive_ramp_seconds", fast_overdrive_ramp_seconds)
+	fast_overdrive_hitbox_scale = _resource_float(player_config, &"fast_overdrive_hitbox_scale", fast_overdrive_hitbox_scale)
+	brake_forward_drift_decay = _resource_float(player_config, &"brake_forward_drift_decay", brake_forward_drift_decay)
+	boost_catapult_decay = _resource_float(reward_config, &"boost_collect_catapult_decay", boost_catapult_decay)
+	max_lives = _resource_int(player_config, &"player_lives", max_lives)
+	visual_config = _resource_property(config, &"feedback_visual_config", null) as Resource
 	var variant_entity: Resource = player_variant.get(&"entity_data") if player_variant != null else null
 	var active_entity: Resource = variant_entity if variant_entity != null else entity_data
 	var variant_visual: Resource = player_variant.get(&"visual_config") if player_variant != null else null
-	var active_visual: Resource = variant_visual if variant_visual != null else (config.player_visual_config if "player_visual_config" in config else null)
+	var active_visual: Resource = variant_visual if variant_visual != null else (_resource_property(player_config, &"player_visual_config", null) as Resource)
 	_apply_player_visual_config(active_visual)
 	texture = active_entity.texture if active_entity != null else null
 	visual_size = active_entity.visual_size if active_entity != null else visual_size
@@ -296,7 +301,7 @@ func _apply_run_modifiers(modifiers: Dictionary) -> void:
 
 
 func get_active_collision_size() -> Vector2:
-	var overdrive_pressure := clampf((fast_overdrive_time - fast_overdrive_grace) / 2.0, 0.0, 1.0)
+	var overdrive_pressure := clampf((fast_overdrive_time - fast_overdrive_grace) / maxf(0.01, fast_overdrive_ramp_seconds), 0.0, 1.0)
 	var active_size := collision_size * (1.0 + fast_overdrive_hitbox_scale * overdrive_pressure)
 	if _slow_upgrade_active():
 		active_size = collision_size * _slow_hitbox_scale()
@@ -540,6 +545,26 @@ func _variant_float(variant: Resource, property: StringName, fallback: float) ->
 		return fallback
 	var value = variant.get(property)
 	return float(value) if value != null else fallback
+
+
+func _resource_property(resource: Resource, property: StringName, fallback: Variant = null) -> Variant:
+	if resource == null:
+		return fallback
+	var value = resource.get(property)
+	return fallback if value == null else value
+
+
+func _resource_float(resource: Resource, property: StringName, fallback: float) -> float:
+	return float(_resource_property(resource, property, fallback))
+
+
+func _resource_int(resource: Resource, property: StringName, fallback: int) -> int:
+	return int(_resource_property(resource, property, fallback))
+
+
+func _resource_vector2(resource: Resource, property: StringName, fallback: Vector2) -> Vector2:
+	var value = _resource_property(resource, property, fallback)
+	return value if value is Vector2 else fallback
 
 
 func _on_graze_area_entered(area: Area2D) -> void:

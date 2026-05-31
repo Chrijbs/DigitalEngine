@@ -7,6 +7,7 @@ extends Node2D
 
 var config: Resource
 var visual_config: Resource
+var reward_config: Resource
 var flash_rect: ColorRect
 var flash_time := 0.0
 var flash_duration := 0.0
@@ -23,6 +24,7 @@ var streaks: Array[Dictionary] = []
 func configure(p_config: Resource, refs := {}) -> void:
 	config = p_config
 	visual_config = config.feedback_visual_config if config != null else null
+	reward_config = _resource_property(config, &"reward_config", config) as Resource
 	screen_effects = refs.get("screen_effects")
 	if screen_effects != null and screen_effects.has_method("configure"):
 		screen_effects.configure(visual_config, config)
@@ -58,7 +60,7 @@ func _process(delta: float) -> void:
 
 
 func hit(pos := Vector2.INF) -> void:
-	_flash(config.hit_flash_color if config != null else Color(1.0, 0.1, 0.1, 0.5), _visual_float(&"hit_flash_duration", 0.18))
+	_flash(_visual_color(&"hit_flash_color", Color(1.0, 0.1, 0.1, 0.5)), _visual_float(&"hit_flash_duration", 0.18))
 	_request_screen_shake(_visual_float(&"hit_shake_duration", 0.16), _visual_float(&"hit_shake_amplitude", 12.0))
 	_request_hit_stop(_visual_float(&"hit_stop_duration", 0.12), _visual_float(&"hit_stop_time_scale", 0.0))
 	var ring_center := get_viewport_rect().size * 0.5 if pos == Vector2.INF else pos
@@ -85,14 +87,14 @@ func post_rewind_slow_motion() -> void:
 
 
 func burst() -> void:
-	_flash(config.burst_flash_color if config != null else Color(0.2, 0.9, 1.0, 0.45), _visual_float(&"burst_flash_duration", 0.28))
+	_flash(_visual_color(&"burst_flash_color", Color(0.2, 0.9, 1.0, 0.45)), _visual_float(&"burst_flash_duration", 0.28))
 	_request_screen_shake(_visual_float(&"burst_shake_duration", 0.28), _visual_float(&"burst_shake_amplitude", 22.0))
 	_request_hit_stop(_visual_float(&"burst_hit_stop_duration", 0.08), _visual_float(&"burst_hit_stop_time_scale", 0.12))
 	_add_screen_sweep(Color(0.35, 0.95, 1.0, 0.62), 0.38, 18.0)
 
 
 func snap() -> void:
-	_flash(config.snap_flash_color if config != null else Color(0.4, 0.7, 1.0, 0.32), _visual_float(&"snap_flash_duration", 0.22))
+	_flash(_visual_color(&"snap_flash_color", Color(0.4, 0.7, 1.0, 0.32)), _visual_float(&"snap_flash_duration", 0.22))
 	if screen_effects != null and screen_effects.has_method("trigger_snap"):
 		screen_effects.trigger_snap()
 	_request_screen_shake(_visual_float(&"snap_shake_duration", 0.12), _visual_float(&"snap_shake_amplitude", 5.0))
@@ -183,12 +185,12 @@ func spawn_graze(pos: Vector2, is_slow: bool) -> void:
 
 
 func graze_slow_motion() -> void:
-	if config == null or screen_effects == null or not screen_effects.has_method("request_slow_motion_bonus"):
+	if reward_config == null or screen_effects == null or not screen_effects.has_method("request_slow_motion_bonus"):
 		return
 	screen_effects.request_slow_motion_bonus(
-		config.graze_slow_motion_bonus_seconds,
-		config.graze_slow_motion_time_scale,
-		config.graze_slow_motion_max_seconds
+		reward_config.graze_slow_motion_bonus_seconds,
+		reward_config.graze_slow_motion_time_scale,
+		reward_config.graze_slow_motion_max_seconds
 	)
 
 
@@ -329,3 +331,10 @@ func _rewind_float(rewind_config: Resource, property: StringName, fallback: floa
 		if value != null:
 			return float(value)
 	return fallback
+
+
+func _resource_property(resource: Resource, property: StringName, fallback: Variant = null) -> Variant:
+	if resource == null:
+		return fallback
+	var value = resource.get(property)
+	return fallback if value == null else value

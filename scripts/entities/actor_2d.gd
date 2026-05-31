@@ -79,14 +79,12 @@ func _setup_from_data() -> void:
 	if sprite != null:
 		sprite.texture = data.texture
 		sprite.modulate = data.tint
-		sprite.visible = data.id != &"laser"
+		sprite.visible = true
 		sprite.rotation = PI / 2.0 if data.kind == "hazard" or data.kind == "boss" or data.kind == "boss_bullet" else 0.0
 		if data.texture != null:
 			var texture_size: Vector2 = data.texture.get_size()
 			if texture_size.x > 0.0 and texture_size.y > 0.0:
-				if data.id == &"laser":
-					sprite.scale = Vector2(data.visual_size.x / texture_size.x, data.visual_size.y / texture_size.y)
-				elif data.kind == "hazard" or data.kind == "boss" or data.kind == "boss_bullet":
+				if data.kind == "hazard" or data.kind == "boss" or data.kind == "boss_bullet":
 					sprite.scale = Vector2.ONE
 				else:
 					sprite.scale = Vector2(data.visual_size.x / texture_size.x, data.visual_size.y / texture_size.y)
@@ -202,9 +200,7 @@ func _draw() -> void:
 		return
 	var size: Vector2 = data.visual_size if data != null else Vector2(64.0, 40.0)
 	_draw_missile_warning()
-	if data.id == &"laser":
-		_draw_laser_beam(size)
-	elif data.kind == "coin":
+	if data.kind == "coin":
 		draw_colored_polygon(PackedVector2Array([Vector2(0, -15), Vector2(15, 0), Vector2(0, 15), Vector2(-15, 0)]), _visual_color("coin_outer_color", Color(1.0, 0.81, 0.24)))
 		draw_colored_polygon(PackedVector2Array([Vector2(0, -8), Vector2(8, 0), Vector2(0, 8), Vector2(-8, 0)]), _visual_color("coin_inner_color", Color(1.0, 0.95, 0.66)))
 	elif data.kind == "time_shard" and data.texture == null:
@@ -233,18 +229,6 @@ func _draw() -> void:
 		draw_colored_polygon(PackedVector2Array([Vector2(0, -14), Vector2(10, -10), Vector2(14, 0), Vector2(10, 10), Vector2(0, 14), Vector2(-10, 10), Vector2(-14, 0), Vector2(-10, -10)]), _visual_color("gravity_dot_color", Color(0.847, 0.765, 1.0, 1.0)))
 	elif data.texture == null:
 		draw_rect(Rect2(-size * 0.5, size), debug_fallback_color)
-
-
-func _draw_laser_beam(size: Vector2) -> void:
-	var half := size * 0.5
-	var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 70.0)
-	var beam_color := _visual_color(&"laser_beam_color", Color(0.18, 1.0, 0.48, 0.34 + 0.2 * pulse))
-	var core_color := _visual_color(&"laser_core_color", Color(0.88, 1.0, 0.92, 0.82))
-	var edge_color := _visual_color(&"laser_edge_color", Color(0.1, 0.65, 0.28, 0.9))
-	draw_rect(Rect2(Vector2(-half.x, -half.y), size), beam_color)
-	draw_rect(Rect2(Vector2(-half.x, -half.y * 0.32), Vector2(size.x, half.y * 0.64)), Color(core_color.r, core_color.g, core_color.b, core_color.a))
-	draw_line(Vector2(-half.x, -half.y), Vector2(half.x, -half.y), edge_color, 3.0)
-	draw_line(Vector2(-half.x, half.y), Vector2(half.x, half.y), edge_color, 3.0)
 
 
 func _draw_missile_warning() -> void:

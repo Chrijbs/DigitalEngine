@@ -1,7 +1,7 @@
 class_name MovementProfile2D
 extends Resource
 
-enum Kind { LINEAR, SINE, RUSH, MISSILE, LASER_SWEEP, GRAVITY_HOLE, METEOR, BACK_TRACKER, TRACK_PLAYER_Y, MIRROR_PLAYER_Y }
+enum Kind { LINEAR, SINE, RUSH, MISSILE, RESERVED_REMOVED, GRAVITY_HOLE, METEOR, BACK_TRACKER, TRACK_PLAYER_Y, MIRROR_PLAYER_Y }
 
 @export var kind: Kind = Kind.LINEAR
 @export var speed_factor := 1.0

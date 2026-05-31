@@ -21,7 +21,7 @@ x_offset = 92.0
 [resource]
 script = ExtResource("1_wave")
 id = &"safe_boost"
-display_name = "Safe Boost"
+display_name = "安全加速"
 weight = 2.0
 pattern_family = &"intro"
 intent_tags = Array[StringName]([&"accelerate_reward", &"safe_release"])

@@ -18,7 +18,7 @@ speed_factor = 1.15
 [resource]
 script = ExtResource("1_entity")
 id = &"unstable"
-display_name = "Unstable"
+display_name = "不稳定敌人"
 scene = ExtResource("5_scene")
 texture = ExtResource("4_texture")
 visual_size = Vector2(40, 40)

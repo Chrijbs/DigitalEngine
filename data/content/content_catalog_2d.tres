@@ -24,6 +24,14 @@
 [ext_resource type="Resource" uid="uid://qyvi0yenuvh0" path="res://data/waves/wave_03_burst_wall.tres" id="18_wave3"]
 [ext_resource type="Resource" uid="uid://n5ys8ufn5jej" path="res://data/waves/wave_04_coin_greed.tres" id="19_wave4"]
 [ext_resource type="Resource" uid="uid://dwngl7t8s8t3c" path="res://data/waves/wave_05_special_mix.tres" id="20_wave5"]
+[ext_resource type="Resource" path="res://data/tutorial/waves/tutorial_00_collect.tres" id="21_tutorial0"]
+[ext_resource type="Resource" path="res://data/tutorial/waves/tutorial_01_fast.tres" id="22_tutorial1"]
+[ext_resource type="Resource" path="res://data/tutorial/waves/tutorial_02_slow.tres" id="23_tutorial2"]
+[ext_resource type="Resource" path="res://data/tutorial/waves/tutorial_03_graze.tres" id="24_tutorial3"]
+[ext_resource type="Resource" path="res://data/tutorial/waves/tutorial_04_time_shard.tres" id="25_tutorial4"]
+[ext_resource type="Resource" path="res://data/tutorial/waves/tutorial_05_snap.tres" id="26_tutorial5"]
+[ext_resource type="Resource" path="res://data/tutorial/waves/tutorial_06_burst.tres" id="27_tutorial6"]
+[ext_resource type="Resource" path="res://data/tutorial/waves/tutorial_07_upgrade.tres" id="28_tutorial7"]
 [ext_resource type="Resource" uid="uid://dlp5yweawwkxt" path="res://data/player/variants/standard.tres" id="30_player_standard"]
 [ext_resource type="Resource" uid="uid://dp0cqdvqfkhbu" path="res://data/player/variants/needle.tres" id="31_player_needle"]
 [ext_resource type="Resource" uid="uid://m0mpasb5kxfm" path="res://data/player/variants/comet.tres" id="32_player_comet"]
@@ -68,6 +76,7 @@ audio = ExtResource("2_audio")
 enemies = Array[Resource]([ExtResource("3_player"), ExtResource("4_grunt"), ExtResource("5_sine"), ExtResource("6_rusher"), ExtResource("7_missile"), ExtResource("9_gravity"), ExtResource("10_meteor"), ExtResource("11_anchor"), ExtResource("11_unstable"), ExtResource("11_blocker"), ExtResource("11_back_tracker"), ExtResource("11_mirror")])
 pickups = Array[Resource]([ExtResource("12_coin"), ExtResource("13_shard"), ExtResource("13_heart"), ExtResource("14_boost")])
 waves = Array[Resource]([ExtResource("15_wave0"), ExtResource("16_wave1"), ExtResource("17_wave2"), ExtResource("18_wave3"), ExtResource("19_wave4"), ExtResource("20_wave5")])
+tutorial_waves = Array[Resource]([ExtResource("21_tutorial0"), ExtResource("22_tutorial1"), ExtResource("23_tutorial2"), ExtResource("24_tutorial3"), ExtResource("25_tutorial4"), ExtResource("26_tutorial5"), ExtResource("27_tutorial6"), ExtResource("28_tutorial7")])
 player_variants = Array[Resource]([ExtResource("30_player_standard"), ExtResource("31_player_needle"), ExtResource("32_player_comet"), ExtResource("33_player_collector"), ExtResource("34_player_anchor")])
 skill_trees = Array[Resource]([ExtResource("40_tree_slow"), ExtResource("41_tree_burst"), ExtResource("42_tree_time"), ExtResource("43_tree_magnet"), ExtResource("44_tree_gate")])
 permanent_upgrades = Array[Resource]([ExtResource("50_perm_hull"), ExtResource("51_perm_engine"), ExtResource("52_perm_collector"), ExtResource("53_perm_time"), ExtResource("54_perm_recovery"), ExtResource("55_perm_buffer"), ExtResource("56_perm_license")])

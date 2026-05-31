@@ -4,5 +4,5 @@
 
 [resource]
 script = ExtResource("1_death_wall")
-description = "2D death wall configuration copied from the original gameplay defaults."
+description = "从原版玩法默认值复刻的 2D 死亡墙配置。"
 normal_advance_speed = 20.0

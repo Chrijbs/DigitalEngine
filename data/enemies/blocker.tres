@@ -21,7 +21,7 @@ track_activation_threshold = 30.0
 [resource]
 script = ExtResource("1_entity")
 id = &"blocker"
-display_name = "Blocker"
+display_name = "阻挡敌人"
 scene = ExtResource("5_scene")
 texture = ExtResource("4_texture")
 visual_size = Vector2(90, 90)

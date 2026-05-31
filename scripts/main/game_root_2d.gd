@@ -2,6 +2,7 @@ class_name GameRoot2D
 extends Node2D
 
 const TITLE_SCREEN_PATH := "res://scenes/ui/title_screen_2d.tscn"
+const PREPARATION_SCREEN_PATH := "res://scenes/ui/preparation_screen_2d.tscn"
 
 @export var config: Resource
 @export var catalog: Resource
@@ -22,10 +23,12 @@ const TITLE_SCREEN_PATH := "res://scenes/ui/title_screen_2d.tscn"
 @onready var death_wall: Node = $Systems/DeathWallSystem
 @onready var upgrade_system: Node = $Systems/UpgradeSystem
 @onready var progression: Node = get_node_or_null("Systems/ProgressionRepository")
+@onready var tutorial_system: Node = $Systems/TutorialSystem
 @onready var feedback: Node = $FeedbackSystem
 @onready var screen_effects: Node = $ScreenEffects
 @onready var audio: Node = $Systems/AudioSystem
 @onready var hud: Node = $HUD
+@onready var tutorial_overlay: Node = $TutorialOverlay
 @onready var upgrade_choice: Node = $UpgradeChoice
 @onready var hud_presenter: Node = $Systems/HudPresenter
 @onready var cheat_panel: Node = $CheatPanel
@@ -49,6 +52,8 @@ func _ready() -> void:
 		"timeline_rewind": timeline_rewind,
 		"death_wall": death_wall,
 		"upgrade_system": upgrade_system,
+		"tutorial_system": tutorial_system,
+		"tutorial_overlay": tutorial_overlay,
 		"progression": progression,
 		"upgrade_choice": upgrade_choice,
 		"feedback": feedback,
@@ -93,8 +98,11 @@ func _ready() -> void:
 		hud.connect("pause_quit_requested", _quit_game)
 	run_loop.run_summary_requested.connect(summary.open)
 	summary.restart_requested.connect(_restart_run_from_ui)
+	summary.preparation_requested.connect(_return_to_preparation)
 	summary.title_requested.connect(_return_to_title)
-	run_loop.start_run(false)
+	if tutorial_system != null and tutorial_system.has_signal("completed"):
+		tutorial_system.completed.connect(_on_tutorial_completed)
+	run_loop.start_run(_should_start_tutorial())
 
 
 func _trigger_time_burst() -> void:
@@ -108,13 +116,28 @@ func _resume_run_from_ui() -> void:
 func _restart_run_from_ui() -> void:
 	if summary != null:
 		summary.hide()
-	run_loop.start_run(false)
+	run_loop.start_run(_should_start_tutorial())
 	world_background.reset_scroll()
+
+
+func _on_tutorial_completed() -> void:
+	if progression != null and progression.has_method("mark_tutorial_completed"):
+		progression.mark_tutorial_completed()
+	if run_loop != null and run_loop.has_method("finish_tutorial_into_play"):
+		run_loop.finish_tutorial_into_play()
 
 
 func _return_to_title() -> void:
 	get_tree().change_scene_to_file(TITLE_SCREEN_PATH)
 
 
+func _return_to_preparation() -> void:
+	get_tree().change_scene_to_file(PREPARATION_SCREEN_PATH)
+
+
 func _quit_game() -> void:
 	get_tree().quit()
+
+
+func _should_start_tutorial() -> bool:
+	return progression != null and "tutorial_completed" in progression and not progression.tutorial_completed

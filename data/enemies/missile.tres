@@ -22,7 +22,7 @@ lock_duration = 1.0
 [resource]
 script = ExtResource("1_entity")
 id = &"missile"
-display_name = "Missile"
+display_name = "导弹敌人"
 scene = ExtResource("5_scene")
 texture = ExtResource("4_texture")
 visual_size = Vector2(45, 20)

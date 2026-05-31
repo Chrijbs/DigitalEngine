@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="MetaProgressionConfig2D" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/meta_progression_config_2d.gd" id="1_meta_progression"]
+
+[resource]
+script = ExtResource("1_meta_progression")

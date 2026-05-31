@@ -1,10 +1,10 @@
 [gd_scene format=3 uid="uid://5tw7ytbjcau1"]
 
 [ext_resource type="Script" uid="uid://b6xyy8ya42i3j" path="res://scripts/ui/run_summary_2d.gd" id="1_summary"]
-[ext_resource type="StyleBox" path="res://scenes/ui/styles/vi_screen_panel.tres" id="2_mu2mr"]
+[ext_resource type="StyleBox" uid="uid://bp24ehvgwkhyh" path="res://scenes/ui/styles/vi_screen_panel.tres" id="2_mu2mr"]
 [ext_resource type="FontFile" uid="uid://hgcln18v8acu" path="res://assets/ui/fonts/de_line.ttf" id="3_phsuf"]
-[ext_resource type="StyleBox" path="res://scenes/ui/styles/vi_screen_button_primary.tres" id="4_hjtim"]
-[ext_resource type="StyleBox" path="res://scenes/ui/styles/vi_screen_button.tres" id="5_27bkb"]
+[ext_resource type="StyleBox" uid="uid://bn418vc6bwbpl" path="res://scenes/ui/styles/vi_screen_button_primary.tres" id="4_hjtim"]
+[ext_resource type="StyleBox" uid="uid://bro4v3blpjstl" path="res://scenes/ui/styles/vi_screen_button.tres" id="5_27bkb"]
 
 [node name="RunSummary" type="CanvasLayer" unique_id=774935298]
 layer = 45
@@ -56,7 +56,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0, 0.92941177, 0.58431375, 1)
 theme_override_fonts/font = ExtResource("3_phsuf")
 theme_override_font_sizes/font_size = 34
-text = "RUN REPORT"
+text = "本局结算"
 horizontal_alignment = 1
 
 [node name="ScoreValue" type="Label" parent="Root/Center/Panel/Margin/VBox" unique_id=540820630]
@@ -64,7 +64,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.99607843, 1, 1, 1)
 theme_override_fonts/font = ExtResource("3_phsuf")
 theme_override_font_sizes/font_size = 42
-text = "SCORE 000000"
+text = "分数 000000"
 horizontal_alignment = 1
 
 [node name="CoinsValue" type="Label" parent="Root/Center/Panel/Margin/VBox" unique_id=595829089]
@@ -72,7 +72,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.9098039, 0.36078432, 1)
 theme_override_fonts/font = ExtResource("3_phsuf")
 theme_override_font_sizes/font_size = 28
-text = "COIN +00000"
+text = "金币 +00000"
 horizontal_alignment = 1
 
 [node name="SettlementValue" type="Label" parent="Root/Center/Panel/Margin/VBox" unique_id=1304268151]
@@ -80,12 +80,12 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.4862745, 0.47843137, 0.5686275, 1)
 theme_override_fonts/font = ExtResource("3_phsuf")
 theme_override_font_sizes/font_size = 20
-text = "SURVIVAL 00:00
-TIME LEFT 00
-UPGRADE LV 00 / MODULES 00
-MAX COMBO 00
-WALLET 00000
-CAUSE --"
+text = "存活 00:00
+剩余时间 00
+升级 00 / 技能 00
+最高连击 00
+钱包 00000
+原因 --"
 horizontal_alignment = 1
 
 [node name="ButtonRow" type="HBoxContainer" parent="Root/Center/Panel/Margin/VBox" unique_id=287331965]
@@ -94,19 +94,45 @@ theme_override_constants/separation = 14
 alignment = 1
 
 [node name="RestartButton" type="Button" parent="Root/Center/Panel/Margin/VBox/ButtonRow" unique_id=1722002941]
-custom_minimum_size = Vector2(150, 42)
+custom_minimum_size = Vector2(128, 42)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("3_phsuf")
 theme_override_styles/normal = ExtResource("4_hjtim")
 theme_override_styles/pressed = ExtResource("4_hjtim")
 theme_override_styles/hover = ExtResource("4_hjtim")
-text = "RESTART"
+text = "重新开始"
 
-[node name="TitleButton" type="Button" parent="Root/Center/Panel/Margin/VBox/ButtonRow" unique_id=882036333]
-custom_minimum_size = Vector2(150, 42)
+[node name="PreparationButton" type="Button" parent="Root/Center/Panel/Margin/VBox/ButtonRow" unique_id=2086488048]
+custom_minimum_size = Vector2(128, 42)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("3_phsuf")
 theme_override_styles/normal = ExtResource("5_27bkb")
 theme_override_styles/pressed = ExtResource("5_27bkb")
 theme_override_styles/hover = ExtResource("5_27bkb")
-text = "TITLE"
+text = "出发准备"
+
+[node name="TitleButton" type="Button" parent="Root/Center/Panel/Margin/VBox/ButtonRow" unique_id=882036333]
+custom_minimum_size = Vector2(128, 42)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_phsuf")
+theme_override_styles/normal = ExtResource("5_27bkb")
+theme_override_styles/pressed = ExtResource("5_27bkb")
+theme_override_styles/hover = ExtResource("5_27bkb")
+text = "标题页"
+
+[node name="DetailsButton" type="Button" parent="Root/Center/Panel/Margin/VBox/ButtonRow" unique_id=210246729]
+custom_minimum_size = Vector2(128, 42)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_phsuf")
+theme_override_styles/normal = ExtResource("5_27bkb")
+theme_override_styles/pressed = ExtResource("5_27bkb")
+theme_override_styles/hover = ExtResource("5_27bkb")
+text = "详细信息"
+
+[node name="DetailsValue" type="Label" parent="Root/Center/Panel/Margin/VBox" unique_id=1311145911]
+visible = false
+custom_minimum_size = Vector2(0, 190)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4862745, 0.47843137, 0.5686275, 1)
+theme_override_fonts/font = ExtResource("3_phsuf")
+theme_override_font_sizes/font_size = 16

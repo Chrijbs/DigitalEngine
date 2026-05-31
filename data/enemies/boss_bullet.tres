@@ -17,7 +17,7 @@ speed_factor = 0.555556
 [resource]
 script = ExtResource("1_entity")
 id = &"boss_bullet"
-display_name = "Boss Bullet"
+display_name = "首领弹幕"
 kind = "boss_bullet"
 scene = ExtResource("4_scene")
 visual_size = Vector2(40, 40)

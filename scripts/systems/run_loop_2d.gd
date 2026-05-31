@@ -19,6 +19,7 @@ var timeline_rewind: Node
 var death_wall: Node
 var upgrade_system: Node
 var upgrade_choice: Node
+var tutorial_system: Node
 var feedback: Node
 var audio: Node
 var screen_effects: Node
@@ -28,6 +29,12 @@ var _upgrade_choice_open := false
 var _run_modifiers := {}
 var _selected_player_variant: Resource
 var _allowed_skill_tree_ids: Array[StringName] = []
+var run_config: Resource
+var player_config: Resource
+var time_config: Resource
+var reward_config: Resource
+var spawn_config: Resource
+var loadout_resolver := preload("res://scripts/meta/loadout_resolver_2d.gd").new()
 
 
 func bind(refs: Dictionary) -> void:
@@ -44,10 +51,12 @@ func bind(refs: Dictionary) -> void:
 	death_wall = refs.get("death_wall")
 	upgrade_system = refs.get("upgrade_system")
 	upgrade_choice = refs.get("upgrade_choice")
+	tutorial_system = refs.get("tutorial_system")
 	feedback = refs.get("feedback")
 	audio = refs.get("audio")
 	screen_effects = refs.get("screen_effects")
 	progression = refs.get("progression")
+	_configure_subconfigs()
 	_prepare_loadout()
 
 	time_mode.configure(config)
@@ -129,6 +138,16 @@ func bind(refs: Dictionary) -> void:
 		upgrade_choice.upgrade_selected.connect(_on_upgrade_selected)
 	if run_state != null:
 		run_state.run_finished.connect(_on_run_finished)
+	if tutorial_system != null and tutorial_system.has_method("configure"):
+		tutorial_system.configure(config, {
+			"overlay": refs.get("tutorial_overlay"),
+			"reward": reward,
+			"run_state": run_state,
+			"time_mode": time_mode,
+			"spawn": spawn,
+			"upgrade_system": upgrade_system,
+			"entity_container": entity_container,
+		})
 
 
 func start_run(show_tutorial := false) -> void:
@@ -146,28 +165,67 @@ func start_run(show_tutorial := false) -> void:
 	if death_wall != null:
 		death_wall.reset(_play_rect())
 	input.gameplay_input_enabled = true
-	player.reset(Vector2(_play_rect().position.x + config.player_home_x, _play_rect().get_center().y))
+	player.reset(Vector2(_play_rect().position.x + _player_float(&"player_home_x", 180.0), _play_rect().get_center().y))
+	if tutorial_system != null:
+		if show_tutorial and tutorial_system.has_method("start"):
+			tutorial_system.start()
+		elif tutorial_system.has_method("stop"):
+			tutorial_system.stop()
+
+
+func finish_tutorial_into_play() -> void:
+	_upgrade_choice_open = false
+	if upgrade_choice != null and upgrade_choice.has_method("close"):
+		upgrade_choice.close()
+	if tutorial_system != null and tutorial_system.has_method("stop"):
+		tutorial_system.stop()
+	if run_state != null and run_state.has_method("start_playing_from_tutorial"):
+		run_state.start_playing_from_tutorial(config, _run_modifiers)
+	if time_mode != null:
+		time_mode.reset()
+	if reward != null:
+		reward.reset()
+	if upgrade_system != null:
+		upgrade_system.reset()
+	if spawn != null:
+		spawn.reset()
+	if interaction != null:
+		interaction.reset()
+	if timeline_rewind != null:
+		timeline_rewind.reset()
+	if death_wall != null:
+		death_wall.reset(_play_rect())
+	if input != null:
+		input.gameplay_input_enabled = true
+	if player != null and "input_enabled" in player:
+		player.input_enabled = true
 
 
 func _process(delta: float) -> void:
-	if config == null or run_state == null or run_state.phase == 5:
+	if config == null or run_state == null or run_state.phase == RunState2D.Phase.GAME_OVER:
 		return
 	if _upgrade_choice_open:
 		return
-	if run_state.phase == 3:
+	if run_state.phase == RunState2D.Phase.PAUSED:
 		return
 	if timeline_rewind != null and timeline_rewind.is_rewinding():
 		timeline_rewind.update_rewind(delta)
 		return
+	var tutorial_active: bool = run_state.phase == RunState2D.Phase.TUTORIAL
 	var previous_throttle: float = time_mode.time_throttle
 	time_mode.update(delta, input.fast_pressed, input.slow_pressed, reward.fever_active)
 	var world_scale: float = time_mode.get_world_scale()
 	if input.slow_pressed and not input.fast_pressed and previous_throttle > 0.08 and player != null and "brake_drift_velocity" in player:
-		player.brake_drift_velocity = maxf(player.brake_drift_velocity, config.brake_forward_drift_speed * clampf(previous_throttle, 0.0, 1.0))
-	run_state.update(delta, time_mode.get_timer_rate() * _timer_difficulty_multiplier())
+		player.brake_drift_velocity = maxf(player.brake_drift_velocity, _player_float(&"brake_forward_drift_speed", 400.0) * clampf(previous_throttle, 0.0, 1.0))
+	var timer_rate: float = time_mode.get_timer_rate() * _timer_difficulty_multiplier()
+	if tutorial_active and _tutorial_pauses_timer():
+		timer_rate = 0.0
+	run_state.update(delta, timer_rate)
+	if timer_rate > 0.0 and reward != null and reward.has_method("register_timer_drain"):
+		reward.register_timer_drain(delta * timer_rate, time_mode.speed_mode)
 	reward.update(delta, time_mode.time_throttle, time_mode.speed_mode, world_scale)
-	if time_mode.speed_mode == 2 and reward.combo_stacks > 0:
-		var flow_refund := minf(config.combo_time_refund_cap, float(reward.combo_stacks) * config.fast_combo_time_refund_per_stack)
+	if time_mode.speed_mode == TimeModeController2D.SpeedMode.FAST and reward.combo_stacks > 0:
+		var flow_refund := minf(_reward_float(&"combo_time_refund_cap", 0.55), float(reward.combo_stacks) * _reward_float(&"fast_combo_time_refund_per_stack", 0.045))
 		run_state.add_time(delta * flow_refund)
 	if player != null and "fast_overdrive_time" in player:
 		player.fast_overdrive_time = time_mode.fast_overdrive_time
@@ -180,10 +238,15 @@ func _process(delta: float) -> void:
 		feedback.set_overdrive_pressure(overdrive_pressure)
 	player.update_player(delta, input.vertical_axis, time_mode.time_throttle, _play_rect())
 	if death_wall != null:
-		death_wall.update_wall(delta, _play_rect(), time_mode.speed_mode, time_mode.time_throttle, _difficulty_level(), _player_left_edge(), player.position, god_mode)
-	var scroll_speed: float = config.base_scroll_speed * world_scale
-	var normal_speed: float = config.base_scroll_speed
-	spawn.update(delta, run_state.survival_time, _play_rect(), reward.fever_active)
+		if tutorial_active and _tutorial_disables_death_wall():
+			death_wall.reset(_play_rect())
+		else:
+			death_wall.update_wall(delta, _play_rect(), time_mode.speed_mode, time_mode.time_throttle, _difficulty_level(), _player_left_edge(), player.position, god_mode)
+	var normal_speed: float = _spawn_float(&"base_scroll_speed", 360.0)
+	var scroll_speed: float = normal_speed * world_scale
+	var tutorial_stage: int = tutorial_system.get_tutorial_stage() if tutorial_active and tutorial_system != null and tutorial_system.has_method("get_tutorial_stage") else -1
+	if not tutorial_active or _tutorial_spawns_enabled():
+		spawn.update(delta, run_state.survival_time, _play_rect(), reward.fever_active, 1.0, tutorial_active, tutorial_stage)
 	for actor in entity_container.get_children():
 		if actor != null and actor.has_method("update_actor"):
 			actor.update_actor(delta, scroll_speed, normal_speed, player.position, _play_rect())
@@ -219,7 +282,7 @@ func toggle_god_mode() -> void:
 func toggle_pause() -> void:
 	if _upgrade_choice_open:
 		return
-	if run_state.phase == 3:
+	if run_state.phase == RunState2D.Phase.PAUSED:
 		run_state.set_paused(false)
 	else:
 		run_state.set_paused(true)
@@ -245,6 +308,10 @@ func _on_actor_spawned(actor) -> void:
 func _on_player_died() -> void:
 	if god_mode:
 		player.lives = player.max_lives
+		return
+	if run_state != null and run_state.phase == RunState2D.Phase.TUTORIAL:
+		if player != null and player.has_method("restore_full_health"):
+			player.restore_full_health()
 		return
 	run_state.finish(&"player_dead")
 
@@ -337,7 +404,7 @@ func _on_fever_rewind_finished() -> void:
 
 
 func _on_death_wall_damage(amount: float) -> void:
-	if god_mode or run_state == null or run_state.phase == 5:
+	if god_mode or run_state == null or run_state.phase == RunState2D.Phase.GAME_OVER:
 		return
 	run_state.time_left = maxf(0.0, run_state.time_left - amount)
 	if run_state.time_left <= 0.0:
@@ -358,10 +425,7 @@ func _play_rect() -> Rect2:
 	var size := get_viewport().get_visible_rect().size
 	if config != null and config.has_method("get_play_rect"):
 		return config.get_play_rect(size)
-	return Rect2(
-		Vector2(config.play_margin_left, config.play_margin_top),
-		Vector2(size.x - config.play_margin_left - config.play_margin_right, size.y - config.play_margin_top - config.play_margin_bottom)
-	)
+	return Rect2(Vector2.ZERO, size)
 
 
 func _player_data() -> Resource:
@@ -379,14 +443,14 @@ func _player_left_edge() -> float:
 func _difficulty_level() -> float:
 	if config == null or run_state == null:
 		return 0.0
-	var stage_seconds: float = config.difficulty_stage_seconds if "difficulty_stage_seconds" in config else 45.0
+	var stage_seconds := _run_float(&"difficulty_stage_seconds", 45.0)
 	if stage_seconds <= 0.0:
 		return 0.0
 	return maxf(0.0, run_state.survival_time / stage_seconds)
 
 
 func _timer_difficulty_multiplier() -> float:
-	var max_multiplier: float = config.timer_rate_difficulty_max_multiplier if config != null and "timer_rate_difficulty_max_multiplier" in config else 1.0
+	var max_multiplier := _run_float(&"timer_rate_difficulty_max_multiplier", 1.0)
 	return _difficulty_scale(_difficulty_level(), max_multiplier)
 
 
@@ -398,31 +462,23 @@ func _difficulty_scale(level: float, max_value: float) -> float:
 
 
 func _prepare_loadout() -> void:
-	_run_modifiers = {}
-	_selected_player_variant = null
 	_allowed_skill_tree_ids.clear()
-	if progression == null:
-		_allowed_skill_tree_ids.append(&"slow")
-		_allowed_skill_tree_ids.append(&"burst")
-		return
-	if progression.has_method("configure"):
-		progression.configure(catalog)
-	if progression.has_method("build_run_modifiers"):
-		_run_modifiers = progression.build_run_modifiers()
-	if progression.has_method("get_selected_player_variant"):
-		_selected_player_variant = progression.get_selected_player_variant()
-	if progression.has_method("get_equipped_skill_tree_ids"):
-		for id in progression.get_equipped_skill_tree_ids():
-			_allowed_skill_tree_ids.append(StringName(id))
-	if _allowed_skill_tree_ids.is_empty():
-		_allowed_skill_tree_ids.append(&"slow")
-		_allowed_skill_tree_ids.append(&"burst")
+	var loadout := loadout_resolver.resolve(catalog, progression, _resource_property(config, &"meta_progression_config", null) as Resource)
+	_run_modifiers = loadout.get("run_modifiers", {})
+	_selected_player_variant = loadout.get("player_variant", null)
+	for id in loadout.get("skill_tree_ids", []):
+		_allowed_skill_tree_ids.append(StringName(id))
 
 
 func _overdrive_pressure() -> float:
 	if time_mode == null or config == null:
 		return 0.0
-	return clampf((time_mode.fast_overdrive_time - config.fast_overdrive_grace) / 2.0, 0.0, 1.0)
+	return clampf(
+		(time_mode.fast_overdrive_time - _time_float(&"fast_overdrive_grace", 1.25))
+			/ maxf(0.01, _time_float(&"fast_overdrive_ramp_seconds", 2.0)),
+		0.0,
+		1.0
+	)
 
 
 func _build_run_summary(reason: StringName) -> Dictionary:
@@ -440,6 +496,8 @@ func _build_run_summary(reason: StringName) -> Dictionary:
 		"upgrade_level": upgrade_system.level if upgrade_system != null and "level" in upgrade_system else 0,
 		"upgrade_count": upgrade_system.acquired_ids.size() if upgrade_system != null and "acquired_ids" in upgrade_system else 0,
 		"best_combo": reward.best_combo_stacks if reward != null and "best_combo_stacks" in reward else reward.combo_stacks if reward != null else 0,
+		"run_stats": reward.get_run_stats() if reward != null and reward.has_method("get_run_stats") else {},
+		"upgrades": _acquired_upgrade_labels(),
 	}
 
 
@@ -450,3 +508,80 @@ func _settlement_coins() -> int:
 	if progression != null and progression.has_method("get_settlement_coin_multiplier"):
 		multiplier = progression.get_settlement_coin_multiplier()
 	return int(round(float(reward.coins) * multiplier))
+
+
+func _acquired_upgrade_labels() -> Array[String]:
+	var result: Array[String] = []
+	if upgrade_system == null or not ("acquired_ids" in upgrade_system):
+		return result
+	for upgrade_id in upgrade_system.acquired_ids:
+		var upgrade := _upgrade_by_id(StringName(upgrade_id))
+		if upgrade == null:
+			result.append(String(upgrade_id))
+			continue
+		var display_name := String(_resource_property(upgrade, &"display_name", String(upgrade_id)))
+		var tree_name := String(_resource_property(upgrade, &"tree_display_name", ""))
+		var label := display_name
+		if tree_name != "":
+			label = "%s / %s" % [tree_name, display_name]
+		result.append(label)
+	return result
+
+
+func _upgrade_by_id(upgrade_id: StringName) -> Resource:
+	if catalog == null:
+		return null
+	var upgrades = catalog.get(&"upgrades")
+	if not (upgrades is Array):
+		return null
+	for upgrade in upgrades:
+		if upgrade != null and _resource_property(upgrade, &"id", &"") == upgrade_id:
+			return upgrade
+	return null
+
+
+func _configure_subconfigs() -> void:
+	run_config = _resource_property(config, &"run_balance_config", config) as Resource
+	player_config = _resource_property(config, &"player_tuning_config", config) as Resource
+	time_config = _resource_property(config, &"time_mode_config", config) as Resource
+	reward_config = _resource_property(config, &"reward_config", config) as Resource
+	spawn_config = _resource_property(config, &"spawn_tuning_config", config) as Resource
+
+
+func _resource_property(resource: Resource, property: StringName, fallback: Variant = null) -> Variant:
+	if resource == null:
+		return fallback
+	var value = resource.get(property)
+	return fallback if value == null else value
+
+
+func _run_float(property: StringName, fallback: float) -> float:
+	return float(_resource_property(run_config, property, fallback))
+
+
+func _player_float(property: StringName, fallback: float) -> float:
+	return float(_resource_property(player_config, property, fallback))
+
+
+func _time_float(property: StringName, fallback: float) -> float:
+	return float(_resource_property(time_config, property, fallback))
+
+
+func _reward_float(property: StringName, fallback: float) -> float:
+	return float(_resource_property(reward_config, property, fallback))
+
+
+func _spawn_float(property: StringName, fallback: float) -> float:
+	return float(_resource_property(spawn_config, property, fallback))
+
+
+func _tutorial_pauses_timer() -> bool:
+	return tutorial_system != null and tutorial_system.has_method("pauses_timer") and tutorial_system.pauses_timer()
+
+
+func _tutorial_disables_death_wall() -> bool:
+	return tutorial_system != null and tutorial_system.has_method("disables_death_wall") and tutorial_system.disables_death_wall()
+
+
+func _tutorial_spawns_enabled() -> bool:
+	return tutorial_system != null and tutorial_system.has_method("spawns_enabled") and tutorial_system.spawns_enabled()

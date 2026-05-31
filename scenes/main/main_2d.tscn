@@ -22,14 +22,16 @@
 [ext_resource type="Script" uid="uid://c6lfal6bthtgg" path="res://scripts/systems/timeline_rewind_system_2d.gd" id="19_1dbgs"]
 [ext_resource type="PackedScene" uid="uid://5tw7ytbjcau1" path="res://scenes/ui/run_summary_2d.tscn" id="19_summary"]
 [ext_resource type="Script" uid="uid://nfcmu4qcfhku" path="res://scripts/systems/time_skill_system_2d.gd" id="20_time_skill"]
-[ext_resource type="Script" path="res://scripts/meta/progression_repository_2d.gd" id="21_2m4q6"]
+[ext_resource type="Script" uid="uid://b1t682kalw64w" path="res://scripts/meta/progression_repository_2d.gd" id="21_2m4q6"]
 [ext_resource type="PackedScene" path="res://scenes/ui/screen_effects_2d.tscn" id="21_screen_effects"]
-[ext_resource type="Shader" path="res://scenes/ui/shaders/orthographic_pixelize.gdshader" id="22_n6k3q"]
-[ext_resource type="Shader" path="res://scenes/ui/shaders/time_snap_freeze.gdshader" id="23_fmecs"]
-[ext_resource type="Shader" path="res://scenes/ui/shaders/backlash_vignette.gdshader" id="24_1wv50"]
+[ext_resource type="Script" uid="uid://c04xwny8onhh1" path="res://scripts/systems/tutorial_system_2d.gd" id="22_fmecs"]
+[ext_resource type="Shader" uid="uid://dcrs6xptb8n0q" path="res://scenes/ui/shaders/orthographic_pixelize.gdshader" id="22_n6k3q"]
+[ext_resource type="Shader" uid="uid://b6xu3i6knoux8" path="res://scenes/ui/shaders/time_snap_freeze.gdshader" id="23_fmecs"]
+[ext_resource type="Shader" uid="uid://yh60ypkqf5bk" path="res://scenes/ui/shaders/backlash_vignette.gdshader" id="24_1wv50"]
 [ext_resource type="Script" uid="uid://dmjo3cmdyr2j8" path="res://scripts/systems/death_wall_system_2d.gd" id="25_death_wall"]
 [ext_resource type="Script" uid="uid://devoc07wdwvd0" path="res://scripts/systems/upgrade_system_2d.gd" id="26_upgrade_system"]
 [ext_resource type="PackedScene" uid="uid://vho4gcw208um" path="res://scenes/ui/upgrade_choice_2d.tscn" id="27_upgrade_choice"]
+[ext_resource type="PackedScene" uid="uid://o1w20y0fg66h" path="res://scenes/ui/tutorial_overlay_2d.tscn" id="32_1wv50"]
 
 [sub_resource type="ShaderMaterial" id="PixelizeMaterial"]
 shader = ExtResource("22_n6k3q")
@@ -131,6 +133,9 @@ script = ExtResource("26_upgrade_system")
 [node name="ProgressionRepository" type="Node" parent="Systems" unique_id=1553824994]
 script = ExtResource("21_2m4q6")
 
+[node name="TutorialSystem" type="Node" parent="Systems" unique_id=260695132]
+script = ExtResource("22_fmecs")
+
 [node name="FeedbackSystem" type="Node2D" parent="." unique_id=2092273013]
 script = ExtResource("15_feedback")
 
@@ -146,3 +151,5 @@ backlash_material = SubResource("BacklashMaterial")
 [node name="CheatPanel" parent="." unique_id=1370404726 instance=ExtResource("18_cheat")]
 
 [node name="RunSummary" parent="." unique_id=563628313 instance=ExtResource("19_summary")]
+
+[node name="TutorialOverlay" parent="." unique_id=1827471764 instance=ExtResource("32_1wv50")]

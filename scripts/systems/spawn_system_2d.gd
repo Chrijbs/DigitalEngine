@@ -16,6 +16,8 @@ var shard_timer := 4.0
 var heart_timer := 14.0
 var coin_timer := 5.5
 var pickup_spawn_config: Resource
+var run_config: Resource
+var spawn_config: Resource
 var burst_greed_timer := 0.0
 var burst_greed_spawn_timer := 0.0
 var burst_greed_remaining := 0
@@ -27,7 +29,9 @@ var run_modifiers := {}
 func configure(p_config: Resource, p_catalog: Resource) -> void:
 	config = p_config
 	catalog = p_catalog
-	pickup_spawn_config = config.pickup_spawn_config if config != null else null
+	pickup_spawn_config = _resource_property(config, &"pickup_spawn_config", null) as Resource
+	run_config = _resource_property(config, &"run_balance_config", config) as Resource
+	spawn_config = _resource_property(config, &"spawn_tuning_config", config) as Resource
 	factory.configure(catalog, config)
 	request_builder.configure(config, catalog)
 	rng.randomize()
@@ -43,17 +47,17 @@ func apply_run_modifiers(modifiers: Dictionary) -> void:
 
 func reset() -> void:
 	pending.clear()
-	wave_cooldown = 0.8
-	shard_timer = pickup_spawn_config.time_shard_initial_timer if pickup_spawn_config != null else 3.4
-	heart_timer = pickup_spawn_config.heart_initial_timer if pickup_spawn_config != null else 14.0
-	coin_timer = rng.randf_range(config.coin_interval.x, config.coin_interval.y)
+	wave_cooldown = _spawn_float(&"initial_wave_cooldown", 0.8)
+	shard_timer = _pickup_float(&"time_shard_initial_timer", 3.4)
+	heart_timer = _pickup_float(&"heart_initial_timer", 14.0)
+	coin_timer = _rand_range(_pickup_vector2(&"coin_interval", Vector2(4.6, 7.2)))
 	burst_greed_timer = 0.0
 	burst_greed_spawn_timer = 0.0
 	burst_greed_remaining = 0
 	burst_greed_spawn_interval = 0.055
 
 
-func update(delta: float, survival_time: float, play_rect: Rect2, fever_active: bool, spawn_rate_multiplier := 1.0, suppress_pickups := false) -> void:
+func update(delta: float, survival_time: float, play_rect: Rect2, fever_active: bool, spawn_rate_multiplier := 1.0, suppress_pickups := false, tutorial_stage := -1) -> void:
 	if burst_greed_timer > 0.0:
 		_update_burst_greed_window(delta, play_rect)
 		return
@@ -65,7 +69,7 @@ func update(delta: float, survival_time: float, play_rect: Rect2, fever_active: 
 	if pending.is_empty():
 		wave_cooldown -= delta * spawn_rate_multiplier
 		if wave_cooldown <= 0.0:
-			_start_wave(survival_time, play_rect, fever_active)
+			_start_wave(survival_time, play_rect, fever_active, tutorial_stage)
 	if not suppress_pickups:
 		_update_pickup_timers(delta, survival_time, play_rect)
 
@@ -96,14 +100,23 @@ func start_burst_greed_window(cleared_count: int, params := {}) -> void:
 	wave_cooldown = maxf(wave_cooldown, burst_greed_timer)
 
 
-func _start_wave(survival_time: float, _play_rect: Rect2, fever_active: bool) -> void:
-	var wave: Resource = scheduler.select_wave(catalog.waves if catalog != null else [], survival_time, -1, fever_active)
+func _start_wave(survival_time: float, _play_rect: Rect2, fever_active: bool, tutorial_stage := -1) -> void:
+	var wave_source: Array = []
+	if catalog != null:
+		if tutorial_stage >= 0 and not catalog.tutorial_waves.is_empty():
+			wave_source = catalog.tutorial_waves
+		else:
+			wave_source = catalog.waves
+	var wave: Resource = scheduler.select_wave(wave_source, survival_time, tutorial_stage, fever_active)
 	if wave == null:
 		return
 	var requests := request_builder.build_requests(wave, _play_rect)
 	_apply_boost_gate_concentration(requests, _play_rect)
 	pending.append_array(requests)
-	wave_cooldown = maxf(config.wave_min_cooldown, rng.randf_range(config.wave_gap_min, config.wave_gap_max) - survival_time * config.wave_gap_difficulty_reduction)
+	wave_cooldown = maxf(
+		_spawn_float(&"wave_min_cooldown", 0.95),
+		rng.randf_range(_spawn_float(&"wave_gap_min", 2.15), _spawn_float(&"wave_gap_max", 3.25)) - survival_time * _spawn_float(&"wave_gap_difficulty_reduction", 0.009)
+	)
 	wave_announced.emit(request_builder.get_wave_display_name(wave))
 
 
@@ -119,19 +132,19 @@ func _update_pickup_timers(delta: float, survival_time: float, play_rect: Rect2)
 	shard_timer -= delta
 	if shard_timer <= 0.0:
 		_spawn_time_shard_pattern(play_rect)
-		shard_timer = rng.randf_range(config.time_shard_interval.x, config.time_shard_interval.y)
+		shard_timer = _rand_range(_pickup_vector2(&"time_shard_interval", Vector2(3.2, 4.8)))
 	heart_timer -= delta
 	if heart_timer <= 0.0:
 		_spawn_heart(play_rect)
 		var interval: Vector2 = pickup_spawn_config.heart_interval if pickup_spawn_config != null else Vector2(20.0, 32.0)
 		heart_timer = rng.randf_range(interval.x, interval.y)
-	var coin_min_time: float = pickup_spawn_config.coin_pattern_min_time if pickup_spawn_config != null else config.coin_pattern_min_time
+	var coin_min_time := _pickup_float(&"coin_pattern_min_time", 3.0)
 	if survival_time < coin_min_time:
 		return
 	coin_timer -= delta
 	if coin_timer <= 0.0:
 		_spawn_coin_pattern(play_rect)
-		coin_timer = rng.randf_range(config.coin_interval.x, config.coin_interval.y)
+		coin_timer = _rand_range(_pickup_vector2(&"coin_interval", Vector2(4.6, 7.2)))
 
 
 func _spawn_time_shard_pattern(play_rect: Rect2) -> void:
@@ -179,7 +192,7 @@ func _spawn_time_shard_stagger(play_rect: Rect2, amount: int) -> void:
 
 
 func _time_shard_base_y(play_rect: Rect2) -> float:
-	var edge_bias: float = config.time_shard_edge_bias
+	var edge_bias := _pickup_float(&"time_shard_edge_bias", 0.7)
 	var use_top := rng.randf() < 0.5
 	var edge_y := lerpf(play_rect.position.y, play_rect.end.y, 1.0 - edge_bias if use_top else edge_bias)
 	var jitter: float = pickup_spawn_config.time_shard_y_jitter if pickup_spawn_config != null else 42.0
@@ -200,7 +213,7 @@ func _spawn_pickup_in_play_rect(entity_id: StringName, position: Vector2, play_r
 
 
 func _spawn_coin_pattern(play_rect: Rect2) -> void:
-	var amount := maxi(1, int(round(float(config.coin_pattern_amount) * _coin_spawn_multiplier())))
+	var amount := maxi(1, int(round(_pickup_float(&"coin_pattern_amount", 9.0) * _coin_spawn_multiplier())))
 	match rng.randi_range(0, 2):
 		0:
 			_spawn_coin_ribbon(play_rect, amount)
@@ -213,32 +226,38 @@ func _spawn_coin_pattern(play_rect: Rect2) -> void:
 func _spawn_coin_ribbon(play_rect: Rect2, amount: int) -> void:
 	var columns: int = pickup_spawn_config.coin_ribbon_columns if pickup_spawn_config != null else 4
 	var spawn_x_offset: float = pickup_spawn_config.coin_spawn_x_offset if pickup_spawn_config != null else 70.0
-	var lane_height: float = play_rect.size.y / float(maxi(1, config.lane_count))
-	var base_y: float = rng.randf_range(play_rect.position.y + lane_height * 1.2, play_rect.end.y - lane_height * 1.2)
+	var lane_height: float = play_rect.size.y / float(maxi(1, _run_int(&"lane_count", 6)))
+	var lane_margin := _pickup_float(&"coin_ribbon_lane_margin", 1.2)
+	var spacing := _pickup_vector2(&"coin_pattern_spacing", Vector2(46.0, 42.0))
+	var base_y: float = rng.randf_range(play_rect.position.y + lane_height * lane_margin, play_rect.end.y - lane_height * lane_margin)
 	for i in range(amount):
-		var x: float = play_rect.end.x + spawn_x_offset + float(i % columns) * config.coin_pattern_spacing.x
+		var x: float = play_rect.end.x + spawn_x_offset + float(i % columns) * spacing.x
 		var t: float = float(i) / maxf(1.0, float(amount - 1))
-		var y: float = base_y + sin(t * TAU) * lane_height * 1.05
+		var y: float = base_y + sin(t * TAU) * lane_height * _pickup_float(&"coin_ribbon_amplitude_multiplier", 1.05)
 		spawn_entity(&"coin", Vector2(x, clampf(y, play_rect.position.y + 28.0, play_rect.end.y - 28.0)))
 
 
 func _spawn_coin_arc(play_rect: Rect2, amount: int) -> void:
 	amount = maxi(3, amount)
-	var center := Vector2(play_rect.end.x + 150.0, rng.randf_range(play_rect.position.y + 120.0, play_rect.end.y - 120.0))
-	var radius: float = config.coin_pattern_spacing.y * 1.8
+	var y_padding := _pickup_float(&"coin_arc_y_padding", 120.0)
+	var center := Vector2(play_rect.end.x + _pickup_float(&"coin_arc_center_x_offset", 150.0), rng.randf_range(play_rect.position.y + y_padding, play_rect.end.y - y_padding))
+	var radius: float = _pickup_vector2(&"coin_pattern_spacing", Vector2(46.0, 42.0)).y * _pickup_float(&"coin_arc_radius_multiplier", 1.8)
 	for i in range(amount):
 		var t: float = float(i) / maxf(1.0, float(amount - 1))
-		var angle: float = lerpf(-PI * 0.72, PI * 0.72, t)
+		var angle_half_turns := _pickup_float(&"coin_arc_angle_half_turns", 0.72)
+		var angle: float = lerpf(-PI * angle_half_turns, PI * angle_half_turns, t)
 		spawn_entity(&"coin", center + Vector2(cos(angle) * radius, sin(angle) * radius))
 
 
 func _spawn_coin_diamond(play_rect: Rect2, amount: int) -> void:
-	var center := Vector2(play_rect.end.x + 150.0, rng.randf_range(play_rect.position.y + 115.0, play_rect.end.y - 115.0))
-	var spacing: Vector2 = config.coin_pattern_spacing
+	var y_padding := _pickup_float(&"coin_diamond_y_padding", 115.0)
+	var center := Vector2(play_rect.end.x + _pickup_float(&"coin_diamond_center_x_offset", 150.0), rng.randf_range(play_rect.position.y + y_padding, play_rect.end.y - y_padding))
+	var spacing := _pickup_vector2(&"coin_pattern_spacing", Vector2(46.0, 42.0))
+	var vertical_multiplier := _pickup_float(&"coin_diamond_vertical_multiplier", 1.35)
 	var points := [
-		Vector2(0.0, -spacing.y * 1.35),
+		Vector2(0.0, -spacing.y * vertical_multiplier),
 		Vector2(spacing.x, 0.0),
-		Vector2(0.0, spacing.y * 1.35),
+		Vector2(0.0, spacing.y * vertical_multiplier),
 		Vector2(-spacing.x, 0.0),
 		Vector2.ZERO,
 		Vector2(spacing.x * 2.0, 0.0),
@@ -254,14 +273,16 @@ func _update_burst_greed_window(delta: float, play_rect: Rect2) -> void:
 	burst_greed_timer = maxf(0.0, burst_greed_timer - delta)
 	burst_greed_spawn_timer -= delta
 	while burst_greed_remaining > 0 and burst_greed_spawn_timer <= 0.0:
-		var x := play_rect.end.x + rng.randf_range(70.0, 240.0)
-		var y := rng.randf_range(play_rect.position.y + 70.0, play_rect.end.y - 70.0)
+		var x_range := _pickup_vector2(&"burst_greed_x_range", Vector2(70.0, 240.0))
+		var y_padding := _pickup_float(&"burst_greed_y_padding", 70.0)
+		var x := play_rect.end.x + rng.randf_range(x_range.x, x_range.y)
+		var y := rng.randf_range(play_rect.position.y + y_padding, play_rect.end.y - y_padding)
 		spawn_entity(&"coin", Vector2(x, y))
 		burst_greed_remaining -= 1
 		burst_greed_spawn_timer += maxf(0.01, burst_greed_spawn_interval)
 	if burst_greed_timer <= 0.0:
 		burst_greed_remaining = 0
-		wave_cooldown = maxf(wave_cooldown, 0.45)
+		wave_cooldown = maxf(wave_cooldown, _pickup_float(&"burst_greed_end_wave_cooldown", 0.45))
 
 
 func _param_float(params: Dictionary, key: String, fallback: float) -> float:
@@ -283,6 +304,8 @@ func _apply_boost_gate_concentration(requests: Array, play_rect: Rect2) -> void:
 	var extra_count := int(params.get("extra_count", 2))
 	var lane_step := int(params.get("lane_step", 1))
 	var x_step := float(params.get("x_step", 72.0))
+	var delay_step := float(params.get("delay_step", 0.12))
+	var lane_count := _run_int(&"lane_count", 6)
 	var additions: Array[Dictionary] = []
 	for request in requests:
 		if StringName(request.get("entity_id", &"")) != &"boost_gate":
@@ -290,14 +313,15 @@ func _apply_boost_gate_concentration(requests: Array, play_rect: Rect2) -> void:
 		var lane := int(request.get("lane", 0))
 		for i in range(extra_count):
 			var direction := -1 if i % 2 == 0 else 1
-			var new_lane := clampi(lane + direction * lane_step * (1 + i / 2), 0, maxi(0, config.lane_count - 1))
-			var duplicate: Dictionary = request.duplicate()
-			duplicate["lane"] = new_lane
-			duplicate["delay"] = float(request.get("delay", 0.0)) + 0.12 * float(i + 1)
+			var lane_offset_steps := 1 + int(floor(float(i) / 2.0))
+			var new_lane := clampi(lane + direction * lane_step * lane_offset_steps, 0, maxi(0, lane_count - 1))
+			var extra_request: Dictionary = request.duplicate()
+			extra_request["lane"] = new_lane
+			extra_request["delay"] = float(request.get("delay", 0.0)) + delay_step * float(i + 1)
 			var position: Vector2 = request.get("position", Vector2.ZERO)
-			var lane_height: float = play_rect.size.y / float(maxi(1, config.lane_count))
-			duplicate["position"] = position + Vector2(x_step * float(i + 1), float(new_lane - lane) * lane_height)
-			additions.append(duplicate)
+			var lane_height: float = play_rect.size.y / float(maxi(1, lane_count))
+			extra_request["position"] = position + Vector2(x_step * float(i + 1), float(new_lane - lane) * lane_height)
+			additions.append(extra_request)
 	requests.append_array(additions)
 
 
@@ -321,3 +345,31 @@ func _upgrade_params(upgrade_id: StringName) -> Dictionary:
 func _upgrade_float(upgrade_id: StringName, key: String, fallback: float) -> float:
 	var params := _upgrade_params(upgrade_id)
 	return float(params[key]) if params.has(key) else fallback
+
+
+func _resource_property(resource: Resource, property: StringName, fallback: Variant = null) -> Variant:
+	if resource == null:
+		return fallback
+	var value = resource.get(property)
+	return fallback if value == null else value
+
+
+func _pickup_float(property: StringName, fallback: float) -> float:
+	return float(_resource_property(pickup_spawn_config, property, fallback))
+
+
+func _pickup_vector2(property: StringName, fallback: Vector2) -> Vector2:
+	var value = _resource_property(pickup_spawn_config, property, fallback)
+	return value if value is Vector2 else fallback
+
+
+func _spawn_float(property: StringName, fallback: float) -> float:
+	return float(_resource_property(spawn_config, property, fallback))
+
+
+func _run_int(property: StringName, fallback: int) -> int:
+	return int(_resource_property(run_config, property, fallback))
+
+
+func _rand_range(interval: Vector2) -> float:
+	return rng.randf_range(interval.x, interval.y)

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="WaveData2D" format=3 uid="uid://dbcrbnhvep77t"]
+
+[ext_resource type="Script" uid="uid://b3e65jv3rpsod" path="res://scripts/data/wave_data_2d.gd" id="1_wave"]
+[ext_resource type="Script" uid="uid://b8ghwkwb2g8kh" path="res://scripts/data/wave_spawn_element_2d.gd" id="2_element"]
+
+[sub_resource type="Resource" id="E0"]
+script = ExtResource("2_element")
+entity_id = &"coin"
+lane = 3
+x_offset = 220.0
+
+[resource]
+script = ExtResource("1_wave")
+id = &"tutorial_upgrade"
+display_name = "教程：升级"
+pattern_family = &"tutorial"
+tutorial_stage = 7
+intent_tags = Array[StringName]([&"tutorial"])
+elements = Array[Resource]([SubResource("E0")])

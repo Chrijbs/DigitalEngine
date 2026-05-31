@@ -23,6 +23,6 @@ extends Resource
 @export var burst_drops_time_shard := true
 @export var tags: Array[StringName] = []
 @export_group("Spawn")
-@export_enum("default", "meteor", "left", "laser_edge") var spawn_mode := "default"
+@export_enum("default", "meteor", "left") var spawn_mode := "default"
 @export var spawn_x_offset := 32.0
 @export var spawn_y_offset := 0.0

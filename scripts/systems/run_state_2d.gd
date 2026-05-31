@@ -25,18 +25,34 @@ var max_time := 120.0:
 		time_changed.emit(time_left, max_time)
 var run_active := false
 var boss_active := false
+var phase_before_pause := Phase.PLAYING
 
 
 func reset(config: Resource, show_tutorial: bool, modifiers := {}) -> void:
 	survival_time = 0.0
-	var max_time_bonus := float(modifiers.get("max_time_bonus", 0.0)) if modifiers is Dictionary else 0.0
-	var start_time_bonus := float(modifiers.get("start_time_bonus", 0.0)) if modifiers is Dictionary else 0.0
-	max_time = config.max_time_seconds + max_time_bonus
-	start_time = minf(config.start_time_seconds + start_time_bonus, max_time)
-	time_left = start_time
+	_apply_time_config(config, modifiers)
 	boss_active = false
+	phase_before_pause = Phase.TUTORIAL if show_tutorial else Phase.PLAYING
 	run_active = true
 	phase = Phase.TUTORIAL if show_tutorial else Phase.PLAYING
+
+
+func start_playing_from_tutorial(config: Resource, modifiers := {}) -> void:
+	survival_time = 0.0
+	_apply_time_config(config, modifiers)
+	boss_active = false
+	phase_before_pause = Phase.PLAYING
+	run_active = true
+	phase = Phase.PLAYING
+
+
+func _apply_time_config(config: Resource, modifiers := {}) -> void:
+	var run_config := _resource_property(config, &"run_balance_config", config) as Resource
+	var max_time_bonus := float(modifiers.get("max_time_bonus", 0.0)) if modifiers is Dictionary else 0.0
+	var start_time_bonus := float(modifiers.get("start_time_bonus", 0.0)) if modifiers is Dictionary else 0.0
+	max_time = _resource_float(run_config, &"max_time_seconds", 120.0) + max_time_bonus
+	start_time = minf(_resource_float(run_config, &"start_time_seconds", 60.0) + start_time_bonus, max_time)
+	time_left = start_time
 
 
 func update(delta: float, timer_rate: float) -> void:
@@ -60,7 +76,12 @@ func add_time(seconds: float) -> void:
 func set_paused(paused: bool) -> void:
 	if phase == Phase.GAME_OVER:
 		return
-	phase = Phase.PAUSED if paused else (Phase.BOSS if boss_active else Phase.PLAYING)
+	if paused:
+		if phase != Phase.PAUSED:
+			phase_before_pause = phase
+		phase = Phase.PAUSED
+	else:
+		phase = phase_before_pause if phase_before_pause != Phase.PAUSED else (Phase.BOSS if boss_active else Phase.PLAYING)
 
 
 func start_boss() -> void:
@@ -79,3 +100,15 @@ func finish(reason: StringName) -> void:
 	run_active = false
 	phase = Phase.GAME_OVER
 	run_finished.emit(reason)
+
+
+func _resource_property(resource: Resource, property: StringName, fallback: Variant = null) -> Variant:
+	if resource == null:
+		return fallback
+	var value = resource.get(property)
+	return fallback if value == null else value
+
+
+func _resource_float(resource: Resource, property: StringName, fallback: float) -> float:
+	var value = _resource_property(resource, property, fallback)
+	return float(value)

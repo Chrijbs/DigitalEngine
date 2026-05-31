@@ -12,20 +12,22 @@ var config: Resource
 var time_throttle := 0.0
 var throttle_velocity := 0.0
 var fast_overdrive_time := 0.0
-var speed_mode := SpeedMode.NORMAL
+var slow_overload_time := 0.0
+var speed_mode: SpeedMode = SpeedMode.NORMAL
 var snap_cooldown_remaining := 0.0
 var burst_cooldown_remaining := 0.0
 var snap_timer := 0.0
 
 
 func configure(p_config: Resource) -> void:
-	config = p_config
+	config = _resource_property(p_config, &"time_mode_config", p_config) as Resource
 
 
 func reset() -> void:
 	time_throttle = 0.0
 	throttle_velocity = 0.0
 	fast_overdrive_time = 0.0
+	slow_overload_time = 0.0
 	speed_mode = SpeedMode.NORMAL
 	snap_cooldown_remaining = 0.0
 	burst_cooldown_remaining = 0.0
@@ -37,6 +39,7 @@ func reset_throttle_after_rewind() -> void:
 	time_throttle = 0.0
 	throttle_velocity = 0.0
 	fast_overdrive_time = 0.0
+	slow_overload_time = 0.0
 	speed_mode = SpeedMode.NORMAL
 	mode_changed.emit(speed_mode)
 
@@ -52,9 +55,10 @@ func update(delta: float, fast_pressed: bool, slow_pressed: bool, fever_active: 
 		time_throttle = 1.0
 		throttle_velocity = config.fast_launch_max_speed
 		fast_overdrive_time = 0.0
+		slow_overload_time = 0.0
 	else:
 		_update_throttle(delta, fast_pressed, slow_pressed)
-	var new_mode := get_speed_mode()
+	var new_mode: SpeedMode = get_speed_mode()
 	if new_mode != speed_mode:
 		speed_mode = new_mode
 		mode_changed.emit(speed_mode)
@@ -110,15 +114,18 @@ func get_timer_rate() -> float:
 	if time_throttle > 0.0:
 		var rate := lerpf(1.0, config.fast_timer_rate, time_throttle)
 		if fast_overdrive_time > config.fast_overdrive_grace:
-			var pressure := clampf((fast_overdrive_time - config.fast_overdrive_grace) / 2.0, 0.0, 1.0)
+			var pressure := clampf((fast_overdrive_time - config.fast_overdrive_grace) / maxf(0.01, config.fast_overdrive_ramp_seconds), 0.0, 1.0)
 			return lerpf(1.0, config.fast_overdrive_timer_rate, pressure)
 		return rate
 	if time_throttle < 0.0:
-		return lerpf(1.0, config.slow_timer_rate, -time_throttle)
+		if slow_overload_time > config.slow_overload_grace:
+			var pressure := clampf((slow_overload_time - config.slow_overload_grace) / maxf(0.01, config.slow_overload_ramp_seconds), 0.0, 1.0)
+			return lerpf(1.0, config.slow_timer_rate, pressure)
+		return 1.0
 	return 1.0
 
 
-func get_speed_mode() -> int:
+func get_speed_mode() -> SpeedMode:
 	if time_throttle > 0.25:
 		return SpeedMode.FAST
 	if time_throttle < -0.25:
@@ -127,25 +134,52 @@ func get_speed_mode() -> int:
 
 
 func _update_throttle(delta: float, fast_pressed: bool, slow_pressed: bool) -> void:
-	if fast_pressed and not slow_pressed:
+	var active_fast := fast_pressed and not slow_pressed
+	var active_slow := slow_pressed and not fast_pressed
+	if active_fast:
 		throttle_velocity = minf(throttle_velocity + config.fast_launch_acceleration * delta, config.fast_launch_max_speed)
 		time_throttle = minf(1.0, time_throttle + throttle_velocity * delta)
-	elif slow_pressed and not fast_pressed:
+	elif active_slow:
 		throttle_velocity = minf(throttle_velocity, 0.0)
 		time_throttle = move_toward(time_throttle, -1.0, config.brake_force * delta)
 	else:
 		throttle_velocity = move_toward(throttle_velocity, 0.0, config.throttle_coast_drag * delta)
 		time_throttle = move_toward(time_throttle, 0.0, config.time_throttle_return_speed * delta)
 	time_throttle = clampf(time_throttle, -1.0, 1.0)
+	_update_fast_overdrive(delta, active_fast)
+	_update_slow_overload(delta, active_slow)
+
+
+func _update_fast_overdrive(delta: float, fast_pressed: bool) -> void:
 	if fast_pressed and time_throttle > config.fast_overdrive_threshold:
 		var denom := maxf(0.01, 1.0 - config.fast_overdrive_threshold)
-		fast_overdrive_time = minf(fast_overdrive_time + delta * ((time_throttle - config.fast_overdrive_threshold) / denom), config.fast_overdrive_grace + 2.0)
+		var ramp_seconds: float = maxf(0.01, config.fast_overdrive_ramp_seconds)
+		fast_overdrive_time = minf(fast_overdrive_time + delta * ((time_throttle - config.fast_overdrive_threshold) / denom), config.fast_overdrive_grace + ramp_seconds)
 	elif not fast_pressed:
 		fast_overdrive_time = 0.0
 	else:
-		fast_overdrive_time = maxf(0.0, fast_overdrive_time - delta * 1.35)
+		fast_overdrive_time = maxf(0.0, fast_overdrive_time - delta * config.fast_overdrive_recovery_speed)
+
+
+func _update_slow_overload(delta: float, slow_pressed: bool) -> void:
+	var slow_depth := -time_throttle
+	if slow_pressed and slow_depth > config.slow_overload_threshold:
+		var denom := maxf(0.01, 1.0 - config.slow_overload_threshold)
+		var ramp_seconds: float = maxf(0.01, config.slow_overload_ramp_seconds)
+		slow_overload_time = minf(slow_overload_time + delta * ((slow_depth - config.slow_overload_threshold) / denom), config.slow_overload_grace + ramp_seconds)
+	elif not slow_pressed:
+		slow_overload_time = 0.0
+	else:
+		slow_overload_time = maxf(0.0, slow_overload_time - delta * config.slow_overload_recovery_speed)
 
 
 func _emit_cooldowns() -> void:
 	if config != null:
 		cooldowns_changed.emit(snap_cooldown_remaining, config.time_snap_cooldown, burst_cooldown_remaining, config.time_burst_cooldown)
+
+
+func _resource_property(resource: Resource, property: StringName, fallback: Variant = null) -> Variant:
+	if resource == null:
+		return fallback
+	var value = resource.get(property)
+	return fallback if value == null else value

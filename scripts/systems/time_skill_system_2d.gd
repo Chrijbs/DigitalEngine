@@ -12,7 +12,7 @@ var audio: Node
 
 
 func configure(p_config: Resource, refs: Dictionary) -> void:
-	config = p_config
+	config = _resource_property(p_config, &"time_mode_config", p_config) as Resource
 	reward = refs.get("reward")
 	time_mode = refs.get("time_mode")
 	interaction = refs.get("interaction")
@@ -29,6 +29,8 @@ func try_snap() -> bool:
 		return false
 	var cost: float = floor(reward.energy * config.time_snap_energy_cost_ratio)
 	reward.energy -= cost
+	if reward.has_method("register_snap"):
+		reward.register_snap(cost)
 	if feedback != null:
 		feedback.snap()
 	if audio != null:
@@ -53,7 +55,9 @@ func trigger_burst(force := false) -> bool:
 		feedback.burst()
 	if audio != null:
 		audio.play_burst()
-	interaction.clear_hazards_for_burst()
+	var cleared_hazards: int = interaction.clear_hazards_for_burst()
+	if reward.has_method("register_burst"):
+		reward.register_burst(cleared_hazards, force)
 	if _has_upgrade(&"burst_fever"):
 		reward.fever_active = true
 	if feedback != null and feedback.has_method("trigger_shockwave") and player != null:
@@ -63,3 +67,10 @@ func trigger_burst(force := false) -> bool:
 
 func _has_upgrade(upgrade_id: StringName) -> bool:
 	return upgrade_system != null and upgrade_system.has_method("has_upgrade") and upgrade_system.has_upgrade(upgrade_id)
+
+
+func _resource_property(resource: Resource, property: StringName, fallback: Variant = null) -> Variant:
+	if resource == null:
+		return fallback
+	var value = resource.get(property)
+	return fallback if value == null else value

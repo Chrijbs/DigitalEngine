@@ -26,7 +26,7 @@ x_offset = 400.0
 [resource]
 script = ExtResource("1_wave")
 id = &"special_mix"
-display_name = "Special Mix"
+display_name = "特殊混合"
 min_time = 42.0
 pattern_family = &"special"
 intent_tags = Array[StringName]([&"slow_precision", &"pressure_spike", &"shard_route"])

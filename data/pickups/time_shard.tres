@@ -17,7 +17,7 @@ speed_factor = 0.92
 [resource]
 script = ExtResource("1_entity")
 id = &"time_shard"
-display_name = "Time Shard"
+display_name = "时间碎片"
 kind = "time_shard"
 scene = ExtResource("5_scene")
 texture = ExtResource("4_texture")

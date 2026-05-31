@@ -83,7 +83,7 @@ func _on_cooldowns_changed(snap_remaining: float, _snap_total: float, burst_rema
 func _overdrive_pressure() -> float:
 	if time_mode == null or time_mode.config == null:
 		return 0.0
-	return clampf((time_mode.fast_overdrive_time - time_mode.config.fast_overdrive_grace) / 2.0, 0.0, 1.0)
+	return clampf((time_mode.fast_overdrive_time - time_mode.config.fast_overdrive_grace) / maxf(0.01, time_mode.config.fast_overdrive_ramp_seconds), 0.0, 1.0)
 
 
 func _upgrade_progress() -> Dictionary:

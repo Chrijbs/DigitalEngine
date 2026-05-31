@@ -18,7 +18,7 @@ time_locked = true
 [resource]
 script = ExtResource("1_entity")
 id = &"boss_core"
-display_name = "Boss Core"
+display_name = "首领核心"
 kind = "boss"
 scene = ExtResource("5_scene")
 texture = ExtResource("4_texture")
