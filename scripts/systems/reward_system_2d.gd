@@ -8,6 +8,8 @@ signal energy_changed(energy: float, max_energy: float)
 signal fever_changed(active: bool)
 
 var config: Resource
+var upgrade_system: Node
+var run_modifiers := {}
 var score := 0.0:
 	set(value):
 		score = maxf(0.0, value)
@@ -19,6 +21,7 @@ var coins := 0:
 var combo_stacks := 0:
 	set(value):
 		combo_stacks = value
+		best_combo_stacks = maxi(best_combo_stacks, combo_stacks)
 		combo_changed.emit(combo_stacks, combo_timer)
 var combo_timer := 0.0:
 	set(value):
@@ -29,6 +32,7 @@ var energy := 0.0:
 		energy = clampf(value, 0.0, max_energy)
 		energy_changed.emit(energy, max_energy)
 var max_energy := 80.0
+var best_combo_stacks := 0
 var fever_active := false:
 	set(value):
 		if fever_active == value:
@@ -39,14 +43,20 @@ var fever_active := false:
 var fever_elapsed := 0.0
 
 
-func configure(p_config: Resource) -> void:
+func configure(p_config: Resource, modifiers := {}) -> void:
 	config = p_config
+	run_modifiers = modifiers if modifiers is Dictionary else {}
 	max_energy = config.max_energy
+
+
+func bind_upgrade_system(system: Node) -> void:
+	upgrade_system = system
 
 
 func reset() -> void:
 	score = 0.0
 	coins = 0
+	best_combo_stacks = 0
 	combo_stacks = 0
 	combo_timer = 0.0
 	max_energy = config.max_energy if config != null else 80.0
@@ -106,11 +116,13 @@ func collect_entity(data: Resource, throttle: float) -> void:
 		return
 	match data.kind:
 		"coin":
-			coins += maxi(1, data.coin_value)
+			coins += maxi(1, int(round(float(data.coin_value) * _coin_value_multiplier())))
 			score += data.score_value * get_total_score_multiplier(throttle)
 		"time_shard":
 			score += data.score_value * get_total_score_multiplier(throttle)
 			add_combo(1)
+		"heart":
+			score += data.score_value * get_total_score_multiplier(throttle)
 		"boost_gate":
 			score += data.score_value * get_total_score_multiplier(throttle)
 			add_combo(2)
@@ -183,3 +195,21 @@ func get_total_score_multiplier(throttle: float) -> float:
 func _try_enter_fever() -> void:
 	if config != null and not fever_active and combo_stacks >= config.fever_enter_combo_stacks:
 		fever_active = true
+
+
+func _coin_value_multiplier() -> float:
+	var multiplier := 1.0
+	if _has_upgrade(&"magnet_coin_value"):
+		multiplier *= _upgrade_float(&"magnet_coin_value", "coin_multiplier", 2.0)
+	return multiplier
+
+
+func _has_upgrade(upgrade_id: StringName) -> bool:
+	return upgrade_system != null and upgrade_system.has_method("has_upgrade") and upgrade_system.has_upgrade(upgrade_id)
+
+
+func _upgrade_float(upgrade_id: StringName, key: String, fallback: float) -> float:
+	if upgrade_system == null or not upgrade_system.has_method("get_upgrade_params"):
+		return fallback
+	var params: Dictionary = upgrade_system.get_upgrade_params(upgrade_id)
+	return float(params[key]) if params.has(key) else fallback

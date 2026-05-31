@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="CollisionProfile2D" format=3 uid="uid://q1u7osf0qsd2"]
+
+[ext_resource type="Script" uid="uid://dob1n4geqgd8w" path="res://scripts/data/collision_profile_2d.gd" id="1_a48ig"]
+
+[resource]
+script = ExtResource("1_a48ig")
+size = Vector2(34, 34)

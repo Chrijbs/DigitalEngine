@@ -1,0 +1,22 @@
+class_name PreparationUIText2D
+extends Resource
+
+@export var currency_format := ""
+@export var selected_prefix := ""
+@export var selected_ship_format := ""
+@export var no_ship_text := ""
+@export var selected_trees_format := ""
+@export var shop_title_ships := ""
+@export var shop_title_trees := ""
+@export var shop_title_permanent := ""
+@export var skill_slot_unlock_format := ""
+@export var skill_slot_full_text := ""
+@export var owned_text := ""
+@export var unlocked_text := ""
+@export var max_level_text := ""
+@export var price_format := ""
+@export var selection_item_format := ""
+@export var owned_item_format := ""
+@export var shop_item_format := ""
+@export var permanent_max_format := ""
+@export var permanent_item_format := ""

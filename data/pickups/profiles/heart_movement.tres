@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="MovementProfile2D" format=3 uid="uid://dnc7x43eboh6t"]
+
+[ext_resource type="Script" uid="uid://c41wwbqryu5xl" path="res://scripts/data/movement_profile_2d.gd" id="1_y426w"]
+
+[resource]
+script = ExtResource("1_y426w")
+speed_factor = 0.92

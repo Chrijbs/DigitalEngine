@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="UpgradeData2D" format=3 uid="uid://cjuahi3byb6nt"]
+
+[ext_resource type="Script" uid="uid://cwshbfm78y8r2" path="res://scripts/data/upgrade_data_2d.gd" id="1_sa34r"]
+
+[resource]
+script = ExtResource("1_sa34r")
+id = &"time_overflow"
+display_name = "时间溢出"
+description = "时间满时，碎片溢出转为能量。"
+tree_id = &"time_recovery"
+tree_display_name = "时间回收"
+tier = 3
+effect_key = &"time_overflow"
+params = {
+"energy_per_second": 8.0
+}

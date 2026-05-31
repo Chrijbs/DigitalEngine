@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PermanentUpgradeData2D" format=3 uid="uid://b45glsxu5i6nj"]
+
+[ext_resource type="Script" uid="uid://cf702acgc1o4p" path="res://scripts/data/permanent_upgrade_data_2d.gd" id="1_0cn4c"]
+
+[resource]
+script = ExtResource("1_0cn4c")
+id = &"recovery_circuit"
+display_name = "回收回路"
+description = "时间碎片收益提高。"
+base_cost = 280
+cost_growth = 1.72
+effect_key = &"time_shard_bonus_add"
+value_per_level = 0.25
+value_suffix = "秒"

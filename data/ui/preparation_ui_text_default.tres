@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="PreparationUIText2D" format=3 uid="uid://bt3cb2fttt4ft"]
+
+[ext_resource type="Script" path="res://scripts/data/preparation_ui_text_2d.gd" id="1_elc6y"]
+
+[resource]
+script = ExtResource("1_elc6y")
+currency_format = "金币 %05d"
+selected_prefix = "✓ "
+selected_ship_format = "飞船：%s"
+no_ship_text = "未选择"
+selected_trees_format = "技能树：%d/%d"
+shop_title_ships = "商店 / 飞船"
+shop_title_trees = "商店 / 技能树"
+shop_title_permanent = "商店 / 永久加成"
+skill_slot_unlock_format = "解锁技能槽 %d / 价格 %d"
+skill_slot_full_text = "技能槽已满"
+owned_text = "已拥有"
+unlocked_text = "已解锁"
+max_level_text = "已满级"
+price_format = "价格 %d"
+selection_item_format = "%s%s
+%s"
+owned_item_format = "%s
+%s"
+shop_item_format = "%s
+%s
+%s"
+permanent_max_format = "%s  %d/%d
+%s"
+permanent_item_format = "%s  %d/%d
+%s
+%s"

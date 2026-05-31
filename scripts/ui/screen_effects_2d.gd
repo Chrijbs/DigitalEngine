@@ -12,6 +12,7 @@ extends CanvasLayer
 @onready var backlash_rect: ColorRect = $BacklashLayer
 
 var visual_config: Resource
+var game_config: Resource
 var shake_timer := 0.0
 var shake_duration := 0.0
 var shake_amplitude := 0.0
@@ -42,9 +43,11 @@ func _ready() -> void:
 		camera.make_current()
 
 
-func configure(p_visual_config: Resource) -> void:
+func configure(p_visual_config: Resource, p_game_config: Resource = null) -> void:
 	visual_config = p_visual_config
+	game_config = p_game_config
 	_apply_visual_config()
+	_apply_effect_layout()
 
 
 func request_shake(duration: float, amplitude: float, frequency := -1.0) -> void:
@@ -91,6 +94,7 @@ func set_overdrive_pressure(value: float) -> void:
 
 func _process(_delta: float) -> void:
 	var real_delta := _real_delta()
+	_apply_effect_layout()
 	_update_hit_stop(real_delta)
 	_update_camera(real_delta)
 	_update_shader_feedback(real_delta)
@@ -124,13 +128,23 @@ func _apply_visual_config() -> void:
 
 
 func _apply_fullscreen_layout() -> void:
+	_apply_effect_layout()
+
+
+func _apply_effect_layout() -> void:
+	var effect_rect := _effect_rect()
 	for rect in [pixelize_rect, snap_rect, backlash_rect]:
 		if rect != null:
-			rect.set_anchors_preset(Control.PRESET_FULL_RECT)
-			rect.offset_left = 0.0
-			rect.offset_top = 0.0
-			rect.offset_right = 0.0
-			rect.offset_bottom = 0.0
+			rect.set_anchors_preset(Control.PRESET_TOP_LEFT)
+			rect.position = effect_rect.position
+			rect.size = effect_rect.size
+
+
+func _effect_rect() -> Rect2:
+	var size := get_viewport().get_visible_rect().size
+	if game_config != null and game_config.has_method("get_play_rect"):
+		return game_config.get_play_rect(size)
+	return Rect2(Vector2.ZERO, size)
 
 
 func _update_camera(real_delta: float) -> void:

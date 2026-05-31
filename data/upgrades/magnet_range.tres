@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="UpgradeData2D" format=3 uid="uid://v008fcdv3hvp"]
+
+[ext_resource type="Script" uid="uid://cwshbfm78y8r2" path="res://scripts/data/upgrade_data_2d.gd" id="1_4hi34"]
+
+[resource]
+script = ExtResource("1_4hi34")
+id = &"magnet_range"
+display_name = "磁吸扩展"
+description = "金币磁吸范围增加。"
+tree_id = &"magnet_economy"
+tree_display_name = "金币回收"
+effect_key = &"magnet_range"
+params = {
+"range_multiplier": 1.65
+}

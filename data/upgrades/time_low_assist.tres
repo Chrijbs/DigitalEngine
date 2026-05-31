@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="UpgradeData2D" format=3 uid="uid://b5w6ae7g6rg5k"]
+
+[ext_resource type="Script" uid="uid://cwshbfm78y8r2" path="res://scripts/data/upgrade_data_2d.gd" id="1_k1jhf"]
+
+[resource]
+script = ExtResource("1_k1jhf")
+id = &"time_low_assist"
+display_name = "低时保险"
+description = "时间较低时，碎片更容易吸收。"
+tree_id = &"time_recovery"
+tree_display_name = "时间回收"
+tier = 2
+effect_key = &"time_low_assist"
+params = {
+"range_multiplier": 1.75,
+"speed_multiplier": 1.45,
+"time_threshold": 18.0
+}

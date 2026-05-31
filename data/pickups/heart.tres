@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="EntityData2D" format=3 uid="uid://dwpi4jg5t5cey"]
+
+[ext_resource type="Resource" uid="uid://q1u7osf0qsd2" path="res://data/pickups/profiles/heart_collision.tres" id="1_p2awq"]
+[ext_resource type="Resource" uid="uid://dnc7x43eboh6t" path="res://data/pickups/profiles/heart_movement.tres" id="2_gwry1"]
+[ext_resource type="PackedScene" path="res://scenes/entities/pickup_actor_2d.tscn" id="3_4nrhb"]
+[ext_resource type="Script" uid="uid://d0v7dl0bjp7ku" path="res://scripts/data/entity_data_2d.gd" id="4_anvgt"]
+
+[resource]
+script = ExtResource("4_anvgt")
+id = &"heart"
+display_name = "Heart"
+kind = "heart"
+scene = ExtResource("3_4nrhb")
+visual_size = Vector2(42, 42)
+tint = Color(1, 0.18, 0.26, 1)
+collision = ExtResource("1_p2awq")
+movement = ExtResource("2_gwry1")
+collect_requires_slow = true
+use_direct_magnet = true
+score_value = 260.0
+health_bonus = 1
+burst_drops_time_shard = false

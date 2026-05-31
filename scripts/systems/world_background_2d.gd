@@ -37,6 +37,7 @@ func _draw() -> void:
 	var size := get_viewport_rect().size
 	_draw_fallback(size)
 	_draw_layers(size)
+	_draw_reserved_ui_bands(size)
 	if _background_bool(&"draw_play_area_guides", true):
 		_draw_play_area_guides()
 	_draw_formation_preview()
@@ -44,6 +45,29 @@ func _draw() -> void:
 
 func _draw_fallback(size: Vector2) -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), _background_color(&"background_fill_color", Color(0.08, 0.09, 0.13, 1.0)))
+
+
+func _draw_reserved_ui_bands(size: Vector2) -> void:
+	if not _background_bool(&"draw_reserved_ui_bands", true):
+		return
+	var play := _play_rect()
+	var band_color := _background_color(&"reserved_ui_band_color", Color(0.025, 0.027, 0.04, 1.0))
+	if play.position.y > 0.0:
+		draw_rect(Rect2(Vector2.ZERO, Vector2(size.x, play.position.y)), band_color)
+	if play.end.y < size.y:
+		draw_rect(Rect2(Vector2(0.0, play.end.y), Vector2(size.x, size.y - play.end.y)), band_color)
+	if play.position.x > 0.0:
+		draw_rect(Rect2(Vector2.ZERO, Vector2(play.position.x, size.y)), band_color)
+	if play.end.x < size.x:
+		draw_rect(Rect2(Vector2(play.end.x, 0.0), Vector2(size.x - play.end.x, size.y)), band_color)
+	var border_width := _background_float(&"reserved_ui_band_border_width", 2.0)
+	if border_width <= 0.0:
+		return
+	var border_color := _background_color(&"reserved_ui_band_border_color", Color(0.2, 0.36, 0.62, 0.35))
+	if play.position.y > 0.0:
+		draw_line(Vector2(play.position.x, play.position.y), Vector2(play.end.x, play.position.y), border_color, border_width)
+	if play.end.y < size.y:
+		draw_line(Vector2(play.position.x, play.end.y), Vector2(play.end.x, play.end.y), border_color, border_width)
 
 
 func _update_scroll_offsets(delta: float) -> void:
@@ -145,6 +169,8 @@ func _draw_formation_preview() -> void:
 
 func _play_rect() -> Rect2:
 	var size := get_viewport_rect().size
+	if config != null and config.has_method("get_play_rect"):
+		return config.get_play_rect(size)
 	return Rect2(
 		Vector2(config.play_margin_left, config.play_margin_top),
 		Vector2(size.x - config.play_margin_left - config.play_margin_right, size.y - config.play_margin_top - config.play_margin_bottom)

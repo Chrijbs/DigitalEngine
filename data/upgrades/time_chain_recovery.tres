@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="UpgradeData2D" format=3 uid="uid://cgndgeqyrasgm"]
+
+[ext_resource type="Script" uid="uid://cwshbfm78y8r2" path="res://scripts/data/upgrade_data_2d.gd" id="1_tbspb"]
+
+[resource]
+script = ExtResource("1_tbspb")
+id = &"time_chain_recovery"
+display_name = "连续回收"
+description = "连续吸收碎片时，时间衰减更慢。"
+tree_id = &"time_recovery"
+tree_display_name = "时间回收"
+tier = 2
+effect_key = &"time_chain_recovery"
+params = {
+"chain_seconds": 2.2,
+"reduction_multiplier": 0.55
+}

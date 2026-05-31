@@ -1,108 +1,89 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3 uid="uid://4vtll2i0ctuv"]
 
-[ext_resource type="Script" path="res://scripts/ui/cheat_panel_2d.gd" id="1_cheat"]
+[ext_resource type="Script" uid="uid://bk6emjjsrx4xp" path="res://scripts/ui/cheat_panel_2d.gd" id="1_cheat"]
+[ext_resource type="StyleBox" path="res://scenes/ui/styles/vi_screen_warning_panel.tres" id="2_0x3yv"]
+[ext_resource type="FontFile" uid="uid://hgcln18v8acu" path="res://assets/ui/fonts/de_line.ttf" id="3_yrqld"]
+[ext_resource type="StyleBox" path="res://scenes/ui/styles/vi_screen_button.tres" id="4_tf5g4"]
+[ext_resource type="StyleBox" path="res://scenes/ui/styles/vi_screen_button_primary.tres" id="5_ge7ja"]
 
-[sub_resource type="StyleBoxFlat" id="PanelStyle"]
-bg_color = Color(0.035, 0.04, 0.055, 0.96)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.42, 0.32, 0.16, 0.95)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
-content_margin_left = 12.0
-content_margin_top = 10.0
-content_margin_right = 12.0
-content_margin_bottom = 10.0
-
-[sub_resource type="StyleBoxFlat" id="ButtonStyle"]
-bg_color = Color(0.11, 0.1, 0.08, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.65, 0.48, 0.24, 0.9)
-corner_radius_top_left = 5
-corner_radius_top_right = 5
-corner_radius_bottom_right = 5
-corner_radius_bottom_left = 5
-content_margin_left = 10.0
-content_margin_top = 7.0
-content_margin_right = 10.0
-content_margin_bottom = 7.0
-
-[node name="CheatPanel" type="CanvasLayer"]
+[node name="CheatPanel" type="CanvasLayer" unique_id=550938235]
 layer = 110
 script = ExtResource("1_cheat")
 
-[node name="Root" type="Control" parent="."]
+[node name="Root" type="Control" parent="." unique_id=1301403954]
+layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Panel" type="PanelContainer" parent="Root"]
+[node name="Panel" type="PanelContainer" parent="Root" unique_id=1880986438]
+layout_mode = 0
 offset_left = 32.0
 offset_top = 96.0
 offset_right = 360.0
 offset_bottom = 420.0
-theme_override_styles/panel = SubResource("PanelStyle")
+theme_override_styles/panel = ExtResource("2_0x3yv")
 
-[node name="VBox" type="VBoxContainer" parent="Root/Panel"]
+[node name="VBox" type="VBoxContainer" parent="Root/Panel" unique_id=57572349]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Title" type="Label" parent="Root/Panel/VBox"]
+[node name="Title" type="Label" parent="Root/Panel/VBox" unique_id=1404562611]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.78, 0.38, 1)
-text = "Cheat Panel"
+theme_override_colors/font_color = Color(1, 0.22352941, 0.3647059, 1)
+theme_override_fonts/font = ExtResource("3_yrqld")
+text = "TEST PANEL"
 
-[node name="Hint" type="Label" parent="Root/Panel/VBox"]
+[node name="Hint" type="Label" parent="Root/Panel/VBox" unique_id=1196098944]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.62, 0.56, 0.48, 1)
-text = "Mouse only. Keyboard remains reserved for gameplay."
+theme_override_colors/font_color = Color(0.4862745, 0.47843137, 0.5686275, 1)
+theme_override_fonts/font = ExtResource("3_yrqld")
+text = "MOUSE ONLY / GAMEPLAY KEYS RESERVED"
 autowrap_mode = 3
 
-[node name="BurstButton" type="Button" parent="Root/Panel/VBox"]
+[node name="BurstButton" type="Button" parent="Root/Panel/VBox" unique_id=1601805598]
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 focus_mode = 0
-theme_override_styles/normal = SubResource("ButtonStyle")
-theme_override_styles/hover = SubResource("ButtonStyle")
-text = "Burst (no cooldown)"
+theme_override_fonts/font = ExtResource("3_yrqld")
+theme_override_styles/normal = ExtResource("4_tf5g4")
+theme_override_styles/hover = ExtResource("5_ge7ja")
+text = "BURST / NO CD"
 
-[node name="ScoreButton" type="Button" parent="Root/Panel/VBox"]
+[node name="ScoreButton" type="Button" parent="Root/Panel/VBox" unique_id=1548686679]
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 focus_mode = 0
-theme_override_styles/normal = SubResource("ButtonStyle")
-theme_override_styles/hover = SubResource("ButtonStyle")
-text = "+10000 Score"
+theme_override_fonts/font = ExtResource("3_yrqld")
+theme_override_styles/normal = ExtResource("4_tf5g4")
+theme_override_styles/hover = ExtResource("5_ge7ja")
+text = "+10000 SCORE"
 
-[node name="TimeButton" type="Button" parent="Root/Panel/VBox"]
+[node name="TimeButton" type="Button" parent="Root/Panel/VBox" unique_id=1531639051]
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 focus_mode = 0
-theme_override_styles/normal = SubResource("ButtonStyle")
-theme_override_styles/hover = SubResource("ButtonStyle")
-text = "+30 Time"
+theme_override_fonts/font = ExtResource("3_yrqld")
+theme_override_styles/normal = ExtResource("4_tf5g4")
+theme_override_styles/hover = ExtResource("5_ge7ja")
+text = "+30 TIME"
 
-[node name="EnergyButton" type="Button" parent="Root/Panel/VBox"]
+[node name="EnergyButton" type="Button" parent="Root/Panel/VBox" unique_id=712514393]
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 focus_mode = 0
-theme_override_styles/normal = SubResource("ButtonStyle")
-theme_override_styles/hover = SubResource("ButtonStyle")
-text = "Fill Energy"
+theme_override_fonts/font = ExtResource("3_yrqld")
+theme_override_styles/normal = ExtResource("4_tf5g4")
+theme_override_styles/hover = ExtResource("5_ge7ja")
+text = "FILL ENERGY"
 
-[node name="GodButton" type="Button" parent="Root/Panel/VBox"]
+[node name="GodButton" type="Button" parent="Root/Panel/VBox" unique_id=1083230030]
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 focus_mode = 0
-theme_override_styles/normal = SubResource("ButtonStyle")
-theme_override_styles/hover = SubResource("ButtonStyle")
-text = "Toggle God"
+theme_override_fonts/font = ExtResource("3_yrqld")
+theme_override_styles/normal = ExtResource("4_tf5g4")
+theme_override_styles/hover = ExtResource("5_ge7ja")
+text = "TOGGLE GOD"

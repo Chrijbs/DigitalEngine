@@ -1,0 +1,7 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://dhx6b8mmmpyuh"]
+
+[ext_resource type="Shader" path="res://scenes/ui/shaders/near_death_desaturate.gdshader" id="1_oji7x"]
+
+[resource]
+shader = ExtResource("1_oji7x")
+shader_parameter/desaturation = 0.0

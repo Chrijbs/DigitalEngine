@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PermanentUpgradeData2D" format=3 uid="uid://vt4sacn5o4eb"]
+
+[ext_resource type="Script" uid="uid://cf702acgc1o4p" path="res://scripts/data/permanent_upgrade_data_2d.gd" id="1_0rdwd"]
+
+[resource]
+script = ExtResource("1_0rdwd")
+id = &"shop_license"
+display_name = "金币许可"
+description = "结算金币增加。"
+base_cost = 300
+cost_growth = 1.75
+effect_key = &"settlement_coin_multiplier"
+value_per_level = 0.08
+value_suffix = "结算"

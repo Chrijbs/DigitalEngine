@@ -14,6 +14,7 @@ var phase := Phase.PREPARATION:
 		phase = value
 		phase_changed.emit(phase)
 var survival_time := 0.0
+var start_time := 60.0
 var time_left := 60.0:
 	set(value):
 		time_left = value
@@ -26,10 +27,13 @@ var run_active := false
 var boss_active := false
 
 
-func reset(config: Resource, show_tutorial: bool) -> void:
+func reset(config: Resource, show_tutorial: bool, modifiers := {}) -> void:
 	survival_time = 0.0
-	max_time = config.max_time_seconds
-	time_left = minf(config.start_time_seconds, max_time)
+	var max_time_bonus := float(modifiers.get("max_time_bonus", 0.0)) if modifiers is Dictionary else 0.0
+	var start_time_bonus := float(modifiers.get("start_time_bonus", 0.0)) if modifiers is Dictionary else 0.0
+	max_time = config.max_time_seconds + max_time_bonus
+	start_time = minf(config.start_time_seconds + start_time_bonus, max_time)
+	time_left = start_time
 	boss_active = false
 	run_active = true
 	phase = Phase.TUTORIAL if show_tutorial else Phase.PLAYING

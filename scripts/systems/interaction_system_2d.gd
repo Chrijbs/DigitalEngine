@@ -3,6 +3,7 @@ extends Node
 
 signal actor_removed(actor)
 signal fever_rewind_requested(actor)
+signal pickup_collected(actor)
 
 var config: Resource
 var player: Node
@@ -19,6 +20,10 @@ var policy := preload("res://scripts/systems/interaction_policy_2d.gd").new()
 var visual_config: Resource
 var pickup_spawn_config: Resource
 var interactions_enabled := true
+var run_modifiers := {}
+var time_shard_absorb_window_timer := 0.0
+var time_shard_chain_timer := 0.0
+var time_shard_chain_count := 0
 
 
 func configure(p_config: Resource, refs: Dictionary) -> void:
@@ -39,9 +44,16 @@ func configure(p_config: Resource, refs: Dictionary) -> void:
 		player.grazed.connect(_on_player_grazed)
 
 
+func apply_run_modifiers(modifiers: Dictionary) -> void:
+	run_modifiers = modifiers
+
+
 func reset() -> void:
 	grazed_ids.clear()
 	interactions_enabled = true
+	time_shard_absorb_window_timer = 0.0
+	time_shard_chain_timer = 0.0
+	time_shard_chain_count = 0
 
 
 func set_interactions_enabled(enabled: bool) -> void:
@@ -49,6 +61,10 @@ func set_interactions_enabled(enabled: bool) -> void:
 
 
 func update(delta: float) -> void:
+	time_shard_absorb_window_timer = maxf(0.0, time_shard_absorb_window_timer - delta)
+	time_shard_chain_timer = maxf(0.0, time_shard_chain_timer - delta)
+	if time_shard_chain_timer <= 0.0:
+		time_shard_chain_count = 0
 	if player == null or not interactions_enabled:
 		return
 	for actor in _actors():
@@ -58,13 +74,13 @@ func update(delta: float) -> void:
 			_apply_gravity(actor, delta)
 		elif policy.is_coin(actor.data):
 			actor.modulate = Color.WHITE
-			_apply_magnet(actor, config.coin_magnet_range, config.coin_magnet_speed_multiplier)
-		elif policy.is_time_shard(actor.data):
-			var absorption_active := _is_time_shard_absorption_committed(actor) or _try_commit_time_shard_absorption(actor)
+			_apply_magnet(actor, config.coin_magnet_range * _coin_magnet_range_multiplier(), config.coin_magnet_speed_multiplier)
+		elif policy.is_slow_collect_pickup(actor.data):
+			var absorption_active := _is_slow_pickup_absorption_committed(actor) or _try_commit_slow_pickup_absorption(actor)
 			actor.modulate = Color.WHITE if absorption_active else _visual_color(&"unavailable_pickup_tint", Color(0.35, 0.35, 0.35, 1.0))
 			if absorption_active:
-				_apply_magnet(actor, config.time_shard_magnet_range, config.regular_magnet_speed_multiplier, true)
-				_collect_time_shard_if_reached(actor)
+				_apply_magnet(actor, _slow_pickup_magnet_range(actor), config.regular_magnet_speed_multiplier, true)
+				_collect_slow_pickup_if_reached(actor)
 
 
 func clear_hazards_for_burst() -> int:
@@ -127,71 +143,106 @@ func _on_player_grazed(actor) -> void:
 		audio.play_graze()
 	if feedback != null and feedback.has_method("spawn_graze"):
 		feedback.spawn_graze(actor.position, time_mode != null and time_mode.speed_mode == 0)
+	if _has_upgrade(&"magnet_graze_coin") and spawn_system != null:
+		var params := _upgrade_params(&"magnet_graze_coin")
+		var count := int(params.get("coin_count", 1))
+		for i in range(maxi(1, count)):
+			spawn_system.spawn_entity(&"coin", actor.position + Vector2(float(i) * 18.0, 0.0))
 
 
 func _collect(actor) -> void:
 	if actor == null or actor.data == null:
 		return
-	if policy.is_time_shard(actor.data) and not _can_collect_time_shard(actor):
+	if policy.is_slow_collect_pickup(actor.data) and not _can_collect_slow_pickup(actor):
 		return
 	if policy.is_time_shard(actor.data) and run_state != null:
-		run_state.add_time(_time_shard_bonus(actor.data))
+		var bonus := _time_shard_bonus(actor.data)
+		var overflow := maxf(0.0, run_state.time_left + bonus - run_state.max_time)
+		run_state.add_time(bonus)
+		_record_time_shard_collected()
+		if overflow > 0.0 and _has_upgrade(&"time_overflow") and reward != null:
+			var params := _upgrade_params(&"time_overflow")
+			reward.add_energy(overflow * _param_float(params, "energy_per_second", 8.0))
+	elif policy.is_health_pickup(actor.data) and player != null and player.has_method("heal"):
+		player.heal(actor.data.health_bonus)
 	elif policy.is_boost_gate(actor.data) and run_state != null:
 		run_state.add_time(actor.data.time_bonus if actor.data.time_bonus > 0.0 else config.boost_gate_bonus_seconds)
 		if player != null and player.has_method("apply_boost_catapult"):
-			player.apply_boost_catapult(config.boost_collect_catapult_duration, config.boost_collect_catapult_velocity)
+			var duration: float = config.boost_collect_catapult_duration
+			var velocity: float = config.boost_collect_catapult_velocity
+			var decay_multiplier: float = 1.0
+			if _has_upgrade(&"boost_gate_stable"):
+				var stable_params := _upgrade_params(&"boost_gate_stable")
+				duration *= _param_float(stable_params, "duration_multiplier", 0.78)
+				velocity *= _param_float(stable_params, "velocity_multiplier", 0.78)
+				decay_multiplier = _param_float(stable_params, "decay_multiplier", 1.35)
+			player.apply_boost_catapult(duration, velocity, decay_multiplier)
+		if player != null and player.has_method("grant_invulnerability"):
+			if _has_upgrade(&"boost_gate_long_shield"):
+				player.grant_invulnerability(_upgrade_float(&"boost_gate_long_shield", "duration", 1.0))
+			elif _has_upgrade(&"boost_gate_shield"):
+				player.grant_invulnerability(_upgrade_float(&"boost_gate_shield", "duration", 0.5))
 	reward.collect_entity(actor.data, time_mode.time_throttle if time_mode != null else 0.0)
 	if audio != null:
 		audio.play_collect()
 	if feedback != null:
 		if feedback.has_method("spawn_collect"):
 			feedback.spawn_collect(actor.position)
+	pickup_collected.emit(actor)
 	_remove_actor(actor)
 
 
-func _can_collect_time_shard(actor) -> bool:
-	if _is_time_shard_absorption_committed(actor):
+func _can_collect_slow_pickup(actor) -> bool:
+	if _is_slow_pickup_absorption_committed(actor):
 		return true
-	return _try_commit_time_shard_absorption(actor)
+	return _try_commit_slow_pickup_absorption(actor)
 
 
-func _try_commit_time_shard_absorption(actor) -> bool:
-	if actor == null or actor.data == null or not policy.is_time_shard(actor.data):
+func _try_commit_slow_pickup_absorption(actor) -> bool:
+	if actor == null or actor.data == null or not policy.is_slow_collect_pickup(actor.data):
 		return false
-	if _is_time_shard_absorption_committed(actor):
+	if _is_slow_pickup_absorption_committed(actor):
 		return true
-	if not _time_shard_absorption_allowed(actor):
+	if not _slow_pickup_absorption_allowed(actor):
 		return false
-	if not _time_shard_in_absorb_range(actor):
+	if not _slow_pickup_in_absorb_range(actor):
 		return false
-	actor.time_shard_absorb_committed = true
+	actor.slow_collect_absorb_committed = true
 	actor.magnetized = true
 	if "magnet_delay" in actor:
 		actor.magnet_delay = 0.0
 	return true
 
 
-func _time_shard_absorption_allowed(actor) -> bool:
+func _slow_pickup_absorption_allowed(actor) -> bool:
 	if actor != null and "was_burst_spawned" in actor and actor.was_burst_spawned:
 		return true
 	if reward != null and reward.fever_active:
 		return true
+	if policy.is_time_shard(actor.data):
+		if _has_upgrade(&"time_absorb_window") and time_shard_absorb_window_timer > 0.0:
+			return true
+		if _has_upgrade(&"time_low_assist") and run_state != null:
+			var params := _upgrade_params(&"time_low_assist")
+			var threshold := _param_float(params, "time_threshold", 18.0)
+			if run_state.time_left <= threshold:
+				return true
 	return time_mode != null and time_mode.speed_mode == 0
 
 
-func _time_shard_in_absorb_range(actor) -> bool:
+func _slow_pickup_in_absorb_range(actor) -> bool:
 	if actor == null or player == null:
 		return false
 	if "was_burst_spawned" in actor and actor.was_burst_spawned:
 		return true
-	return actor.position.distance_to(player.position) <= config.time_shard_magnet_range
+	return actor.position.distance_to(player.position) <= _slow_pickup_magnet_range(actor)
 
 
-func _is_time_shard_absorption_committed(actor) -> bool:
-	return actor != null and "time_shard_absorb_committed" in actor and actor.time_shard_absorb_committed
+func _is_slow_pickup_absorption_committed(actor) -> bool:
+	return actor != null and "slow_collect_absorb_committed" in actor and actor.slow_collect_absorb_committed
 
 
-func _collect_time_shard_if_reached(actor) -> void:
+func _collect_slow_pickup_if_reached(actor) -> void:
 	if actor == null or player == null or not is_instance_valid(actor):
 		return
 	if actor.position.distance_to(player.position) <= _pickup_collect_distance(actor):
@@ -207,8 +258,14 @@ func _time_shard_bonus(data: Resource) -> float:
 	if run_state != null and stage_seconds > 0.0:
 		level = maxf(0.0, run_state.survival_time / stage_seconds)
 	var reduction: float = config.time_shard_bonus_reduction_per_difficulty if "time_shard_bonus_reduction_per_difficulty" in config else 0.0
+	if _has_upgrade(&"time_chain_recovery") and time_shard_chain_count > 0:
+		var params := _upgrade_params(&"time_chain_recovery")
+		var reduction_multiplier := _param_float(params, "reduction_multiplier", 0.55)
+		reduction *= reduction_multiplier
 	var minimum: float = config.time_shard_min_bonus_seconds if "time_shard_min_bonus_seconds" in config else base_bonus
-	return maxf(minimum, base_bonus - reduction * level)
+	var bonus := maxf(minimum, base_bonus - reduction * level)
+	bonus += float(run_modifiers.get("time_shard_bonus_add", 0.0))
+	return bonus
 
 
 func _pickup_collect_distance(actor) -> float:
@@ -235,11 +292,11 @@ func _apply_magnet(actor, range_px: float, speed_multiplier: float, ignore_range
 	if "magnetized" in actor:
 		actor.magnetized = true
 	if "magnet_speed" in actor:
-		if policy.is_time_shard(actor.data):
+		if policy.is_slow_collect_pickup(actor.data):
 			if ultimate:
 				actor.magnet_speed = maxf(config.ultimate_magnet_base_speed, (config.ultimate_magnet_range_offset - distance) * config.ultimate_magnet_speed_multiplier)
 			else:
-				actor.magnet_speed = maxf(config.time_shard_magnet_base_speed, (range_px - distance) * speed_multiplier)
+				actor.magnet_speed = maxf(config.time_shard_magnet_base_speed, (range_px - distance) * speed_multiplier * _slow_pickup_magnet_speed_multiplier(actor))
 		elif policy.is_coin(actor.data):
 			actor.magnet_speed = config.coin_magnet_base_speed * speed_multiplier
 			if "magnet_acceleration" in actor:
@@ -288,6 +345,53 @@ func _upgrade_params(upgrade_id: StringName) -> Dictionary:
 	if upgrade_system == null or not upgrade_system.has_method("get_upgrade_params"):
 		return {}
 	return upgrade_system.get_upgrade_params(upgrade_id)
+
+
+func _record_time_shard_collected() -> void:
+	if _has_upgrade(&"time_absorb_window"):
+		time_shard_absorb_window_timer = _upgrade_float(&"time_absorb_window", "window_seconds", 1.25)
+	if _has_upgrade(&"time_chain_recovery"):
+		time_shard_chain_count += 1
+		time_shard_chain_timer = _upgrade_float(&"time_chain_recovery", "chain_seconds", 2.2)
+
+
+func _coin_magnet_range_multiplier() -> float:
+	var multiplier := float(run_modifiers.get("coin_magnet_multiplier", 1.0))
+	if _has_upgrade(&"magnet_range"):
+		multiplier *= _upgrade_float(&"magnet_range", "range_multiplier", 1.65)
+	return multiplier
+
+
+func _slow_pickup_magnet_range(actor) -> float:
+	return config.time_shard_magnet_range * _slow_pickup_magnet_range_multiplier(actor)
+
+
+func _slow_pickup_magnet_range_multiplier(actor) -> float:
+	var multiplier := float(run_modifiers.get("time_shard_magnet_multiplier", 1.0))
+	if policy.is_time_shard(actor.data) and _has_upgrade(&"time_low_assist") and run_state != null:
+		var params := _upgrade_params(&"time_low_assist")
+		if run_state.time_left <= _param_float(params, "time_threshold", 18.0):
+			multiplier *= _param_float(params, "range_multiplier", 1.75)
+	return multiplier
+
+
+func _slow_pickup_magnet_speed_multiplier(actor) -> float:
+	if policy.is_time_shard(actor.data) and _has_upgrade(&"time_low_assist") and run_state != null:
+		var params := _upgrade_params(&"time_low_assist")
+		if run_state.time_left <= _param_float(params, "time_threshold", 18.0):
+			return _param_float(params, "speed_multiplier", 1.45)
+	return 1.0
+
+
+func _upgrade_float(upgrade_id: StringName, key: String, fallback: float) -> float:
+	var params := _upgrade_params(upgrade_id)
+	return _param_float(params, key, fallback)
+
+
+func _param_float(params: Dictionary, key: String, fallback: float) -> float:
+	if params.has(key):
+		return float(params[key])
+	return fallback
 
 
 func _actors() -> Array:

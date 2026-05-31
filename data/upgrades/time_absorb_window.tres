@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="UpgradeData2D" format=3 uid="uid://bcqvipvu550j6"]
+
+[ext_resource type="Script" uid="uid://cwshbfm78y8r2" path="res://scripts/data/upgrade_data_2d.gd" id="1_t5awo"]
+
+[resource]
+script = ExtResource("1_t5awo")
+id = &"time_absorb_window"
+display_name = "续吸窗口"
+description = "吸收碎片后，短时间普通速度也能吸收。"
+tree_id = &"time_recovery"
+tree_display_name = "时间回收"
+effect_key = &"time_absorb_window"
+params = {
+"window_seconds": 1.25
+}

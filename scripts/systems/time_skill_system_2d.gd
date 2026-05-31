@@ -45,6 +45,8 @@ func trigger_burst(force := false) -> bool:
 		if reward.energy < reward.max_energy:
 			return false
 	reward.energy = 0.0
+	if config.time_burst_restore_full_health and player != null and player.has_method("restore_full_health"):
+		player.restore_full_health()
 	if time_mode != null:
 		time_mode.mark_burst_used(force)
 	if feedback != null:

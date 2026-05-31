@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PermanentUpgradeData2D" format=3 uid="uid://c3twdxy8syvcn"]
+
+[ext_resource type="Script" uid="uid://cf702acgc1o4p" path="res://scripts/data/permanent_upgrade_data_2d.gd" id="1_cr0r2"]
+
+[resource]
+script = ExtResource("1_cr0r2")
+id = &"impact_buffer"
+display_name = "受击缓冲"
+description = "受击无敌时间增加。"
+base_cost = 240
+cost_growth = 1.68
+effect_key = &"invulnerable_bonus"
+value_per_level = 0.06
+value_suffix = "秒"

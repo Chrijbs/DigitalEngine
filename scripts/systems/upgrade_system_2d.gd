@@ -14,19 +14,29 @@ var current_choices: Array[Resource] = []
 var waiting_for_choice := false
 var previous_threshold := 0.0
 var next_threshold := 1000.0
+var allowed_tree_ids: Array[StringName] = []
 var _pending_level := 0
 var _rng := RandomNumberGenerator.new()
 var _score_connected := false
 
 
-func configure(p_config: Resource, p_catalog: Resource, p_reward: Node) -> void:
+func configure(p_config: Resource, p_catalog: Resource, p_reward: Node, p_allowed_tree_ids: Array = []) -> void:
 	config = p_config
 	catalog = p_catalog
 	reward = p_reward
+	set_allowed_tree_ids(p_allowed_tree_ids)
 	_rng.randomize()
 	if reward != null and not _score_connected:
 		reward.score_changed.connect(_on_score_changed)
 		_score_connected = true
+
+
+func set_allowed_tree_ids(ids: Array) -> void:
+	allowed_tree_ids.clear()
+	for id in ids:
+		var tree_id: StringName = id if id is StringName else StringName(str(id))
+		if tree_id != &"" and not allowed_tree_ids.has(tree_id):
+			allowed_tree_ids.append(tree_id)
 
 
 func reset() -> void:
@@ -122,6 +132,8 @@ func _available_upgrades() -> Array[Resource]:
 		var id := _upgrade_id(upgrade)
 		if id == &"" or acquired_ids.has(id):
 			continue
+		if not _tree_allowed(_upgrade_tree(upgrade)):
+			continue
 		if _upgrade_available(upgrade):
 			result.append(upgrade)
 	return result
@@ -136,6 +148,8 @@ func _upgrade_available(upgrade: Resource) -> bool:
 	if tier <= 1:
 		return true
 	var tree_id := _upgrade_tree(upgrade)
+	if tier == 2 and _has_acquired_tier(tree_id, 2):
+		return false
 	for acquired_id in acquired_ids:
 		var acquired := _upgrade_by_id(acquired_id)
 		if acquired != null and _upgrade_tree(acquired) == tree_id:
@@ -186,6 +200,20 @@ func _upgrade_tree(upgrade: Resource) -> StringName:
 	if value is String:
 		return StringName(value)
 	return &""
+
+
+func _tree_allowed(tree_id: StringName) -> bool:
+	return allowed_tree_ids.is_empty() or allowed_tree_ids.has(tree_id)
+
+
+func _has_acquired_tier(tree_id: StringName, tier: int) -> bool:
+	for acquired_id in acquired_ids:
+		var acquired := _upgrade_by_id(acquired_id)
+		if acquired != null and _upgrade_tree(acquired) == tree_id:
+			var acquired_tier := int(acquired.get(&"tier")) if acquired.get(&"tier") != null else 1
+			if acquired_tier == tier:
+				return true
+	return false
 
 
 func _choice_count() -> int:

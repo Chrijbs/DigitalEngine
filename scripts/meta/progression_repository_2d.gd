@@ -1,0 +1,309 @@
+class_name ProgressionRepository2D
+extends Node
+
+signal changed()
+
+const SAVE_PATH := "user://progression.cfg"
+const DEFAULT_SKILL_TREE_SLOTS := 2
+const MAX_SKILL_TREE_SLOTS := 4
+const SLOT_COSTS := {
+	3: 1200,
+	4: 3200,
+}
+
+var catalog: Resource
+var currency := 0
+var best_score := 0
+var tutorial_completed := false
+var unlocked_module_ids: PackedStringArray = []
+var owned_player_variant_ids: PackedStringArray = ["standard"]
+var selected_player_variant_id := "standard"
+var unlocked_skill_tree_ids: PackedStringArray = []
+var equipped_skill_tree_ids: PackedStringArray = []
+var unlocked_skill_tree_slot_count := DEFAULT_SKILL_TREE_SLOTS
+var permanent_upgrade_levels := {}
+
+
+func configure(p_catalog: Resource) -> void:
+	catalog = p_catalog
+	load_state()
+	_apply_catalog_defaults()
+
+
+func load_state() -> void:
+	var config_file := ConfigFile.new()
+	if config_file.load(SAVE_PATH) != OK:
+		return
+	currency = int(config_file.get_value("progression", "currency", currency))
+	best_score = int(config_file.get_value("progression", "best_score", best_score))
+	tutorial_completed = bool(config_file.get_value("progression", "tutorial_completed", tutorial_completed))
+	unlocked_module_ids = _to_packed(config_file.get_value("progression", "unlocked_module_ids", unlocked_module_ids))
+	owned_player_variant_ids = _to_packed(config_file.get_value("progression", "owned_player_variant_ids", owned_player_variant_ids))
+	selected_player_variant_id = String(config_file.get_value("progression", "selected_player_variant_id", selected_player_variant_id))
+	unlocked_skill_tree_ids = _to_packed(config_file.get_value("progression", "unlocked_skill_tree_ids", unlocked_skill_tree_ids))
+	equipped_skill_tree_ids = _to_packed(config_file.get_value("progression", "equipped_skill_tree_ids", equipped_skill_tree_ids))
+	unlocked_skill_tree_slot_count = int(config_file.get_value("progression", "unlocked_skill_tree_slot_count", unlocked_skill_tree_slot_count))
+	permanent_upgrade_levels = config_file.get_value("progression", "permanent_upgrade_levels", permanent_upgrade_levels)
+	if not (permanent_upgrade_levels is Dictionary):
+		permanent_upgrade_levels = {}
+
+
+func save_state() -> void:
+	var config_file := ConfigFile.new()
+	config_file.set_value("progression", "currency", currency)
+	config_file.set_value("progression", "best_score", best_score)
+	config_file.set_value("progression", "tutorial_completed", tutorial_completed)
+	config_file.set_value("progression", "unlocked_module_ids", unlocked_module_ids)
+	config_file.set_value("progression", "owned_player_variant_ids", owned_player_variant_ids)
+	config_file.set_value("progression", "selected_player_variant_id", selected_player_variant_id)
+	config_file.set_value("progression", "unlocked_skill_tree_ids", unlocked_skill_tree_ids)
+	config_file.set_value("progression", "equipped_skill_tree_ids", equipped_skill_tree_ids)
+	config_file.set_value("progression", "unlocked_skill_tree_slot_count", unlocked_skill_tree_slot_count)
+	config_file.set_value("progression", "permanent_upgrade_levels", permanent_upgrade_levels)
+	config_file.save(SAVE_PATH)
+	changed.emit()
+
+
+func record_run(score: int, coins: int) -> void:
+	var adjusted_coins := int(round(float(maxi(0, coins)) * get_settlement_coin_multiplier()))
+	currency += adjusted_coins
+	best_score = maxi(best_score, score)
+	save_state()
+
+
+func select_player_variant(id: StringName) -> bool:
+	if not is_player_variant_owned(id):
+		return false
+	selected_player_variant_id = String(id)
+	save_state()
+	return true
+
+
+func set_equipped_skill_trees(ids: PackedStringArray) -> void:
+	var result := PackedStringArray()
+	var limit := get_skill_tree_slot_count()
+	for id in ids:
+		if result.size() >= limit:
+			break
+		if is_skill_tree_unlocked(StringName(id)) and not result.has(id):
+			result.append(id)
+	equipped_skill_tree_ids = result
+	save_state()
+
+
+func purchase_player_variant(id: StringName) -> bool:
+	if is_player_variant_owned(id):
+		return false
+	var variant: Resource = catalog.find_player_variant(id) if catalog != null and catalog.has_method("find_player_variant") else null
+	if variant == null:
+		return false
+	if not _spend(_discounted_cost(int(variant.get(&"price") if variant.get(&"price") != null else 0))):
+		return false
+	owned_player_variant_ids.append(String(id))
+	save_state()
+	return true
+
+
+func purchase_skill_tree(id: StringName) -> bool:
+	if is_skill_tree_unlocked(id):
+		return false
+	var tree: Resource = catalog.find_skill_tree(id) if catalog != null and catalog.has_method("find_skill_tree") else null
+	if tree == null:
+		return false
+	if not _spend(_discounted_cost(int(tree.get(&"price") if tree.get(&"price") != null else 0))):
+		return false
+	unlocked_skill_tree_ids.append(String(id))
+	save_state()
+	return true
+
+
+func purchase_skill_tree_slot() -> bool:
+	var next_slot := get_skill_tree_slot_count() + 1
+	if next_slot > MAX_SKILL_TREE_SLOTS:
+		return false
+	var cost := int(SLOT_COSTS.get(next_slot, 0))
+	if not _spend(_discounted_cost(cost)):
+		return false
+	unlocked_skill_tree_slot_count = next_slot
+	save_state()
+	return true
+
+
+func purchase_permanent_upgrade(id: StringName) -> bool:
+	var upgrade: Resource = catalog.find_permanent_upgrade(id) if catalog != null and catalog.has_method("find_permanent_upgrade") else null
+	if upgrade == null:
+		return false
+	var current := get_permanent_upgrade_level(id)
+	var max_level := int(upgrade.get(&"max_level") if upgrade.get(&"max_level") != null else 5)
+	if current >= max_level:
+		return false
+	var cost := 0
+	if upgrade.has_method("cost_for_next_level"):
+		cost = upgrade.cost_for_next_level(current)
+	else:
+		var base := int(upgrade.get(&"base_cost") if upgrade.get(&"base_cost") != null else 100)
+		var growth := float(upgrade.get(&"cost_growth") if upgrade.get(&"cost_growth") != null else 1.65)
+		cost = int(round(float(base) * pow(growth, float(current))))
+	if not _spend(_discounted_cost(cost)):
+		return false
+	permanent_upgrade_levels[String(id)] = current + 1
+	save_state()
+	return true
+
+
+func is_player_variant_owned(id: StringName) -> bool:
+	return owned_player_variant_ids.has(String(id))
+
+
+func is_skill_tree_unlocked(id: StringName) -> bool:
+	return unlocked_skill_tree_ids.has(String(id))
+
+
+func get_skill_tree_slot_count() -> int:
+	return clampi(unlocked_skill_tree_slot_count, DEFAULT_SKILL_TREE_SLOTS, MAX_SKILL_TREE_SLOTS)
+
+
+func get_max_skill_tree_slots() -> int:
+	return MAX_SKILL_TREE_SLOTS
+
+
+func get_next_skill_tree_slot_cost() -> int:
+	var next_slot := get_skill_tree_slot_count() + 1
+	return int(SLOT_COSTS.get(next_slot, 0)) if next_slot <= MAX_SKILL_TREE_SLOTS else 0
+
+
+func get_permanent_upgrade_level(id: StringName) -> int:
+	return int(permanent_upgrade_levels.get(String(id), 0))
+
+
+func get_permanent_effect_value(effect_key: StringName) -> float:
+	var total := 0.0
+	if catalog == null:
+		return total
+	for upgrade in catalog.permanent_upgrades:
+		if upgrade == null or StringName(upgrade.get(&"effect_key")) != effect_key:
+			continue
+		var level := get_permanent_upgrade_level(StringName(upgrade.get(&"id")))
+		if upgrade.has_method("value_at_level"):
+			total += upgrade.value_at_level(level)
+		else:
+			total += float(upgrade.get(&"value_per_level") if upgrade.get(&"value_per_level") != null else 0.0) * float(level)
+	return total
+
+
+func get_settlement_coin_multiplier() -> float:
+	return maxf(0.0, 1.0 + get_permanent_effect_value(&"settlement_coin_multiplier"))
+
+
+func get_selected_player_variant() -> Resource:
+	if catalog == null or not catalog.has_method("find_player_variant"):
+		return null
+	var variant: Resource = catalog.find_player_variant(StringName(selected_player_variant_id))
+	if variant != null:
+		return variant
+	return catalog.find_player_variant(catalog.default_player_variant_id()) if catalog.has_method("default_player_variant_id") else null
+
+
+func get_equipped_skill_tree_ids() -> PackedStringArray:
+	if equipped_skill_tree_ids.is_empty():
+		return _default_equipped_skill_trees()
+	var result := PackedStringArray()
+	for id in equipped_skill_tree_ids:
+		if is_skill_tree_unlocked(StringName(id)):
+			result.append(id)
+	return result
+
+
+func build_run_modifiers() -> Dictionary:
+	var variant := get_selected_player_variant()
+	return {
+		"move_speed_multiplier": 1.0 + get_permanent_effect_value(&"move_speed_multiplier"),
+		"lives_bonus": int(round(get_permanent_effect_value(&"lives_bonus"))),
+		"coin_magnet_multiplier": _variant_float(variant, &"coin_magnet_multiplier", 1.0) + get_permanent_effect_value(&"coin_magnet_multiplier"),
+		"time_shard_magnet_multiplier": _variant_float(variant, &"time_shard_magnet_multiplier", 1.0),
+		"start_time_bonus": _variant_float(variant, &"start_time_bonus", 0.0) + get_permanent_effect_value(&"start_time_bonus"),
+		"max_time_bonus": get_permanent_effect_value(&"max_time_bonus"),
+		"time_shard_bonus_add": get_permanent_effect_value(&"time_shard_bonus_add"),
+		"invulnerable_bonus": get_permanent_effect_value(&"invulnerable_bonus"),
+	}
+
+
+func _to_packed(value: Variant) -> PackedStringArray:
+	if value is PackedStringArray:
+		return value
+	var result := PackedStringArray()
+	if value is Array:
+		for item in value:
+			result.append(String(item))
+	return result
+
+
+func _apply_catalog_defaults() -> void:
+	if catalog == null:
+		return
+	var changed := false
+	for variant in catalog.player_variants:
+		if variant != null and bool(variant.get(&"default_unlocked")):
+			var id := String(_resource_id(variant))
+			if not owned_player_variant_ids.has(id):
+				owned_player_variant_ids.append(id)
+				changed = true
+	if owned_player_variant_ids.is_empty():
+		owned_player_variant_ids.append("standard")
+		changed = true
+	if selected_player_variant_id == "" or not owned_player_variant_ids.has(selected_player_variant_id):
+		selected_player_variant_id = owned_player_variant_ids[0]
+		changed = true
+	for tree in catalog.skill_trees:
+		if tree != null and bool(tree.get(&"default_unlocked")):
+			var tree_id := String(_resource_id(tree))
+			if not unlocked_skill_tree_ids.has(tree_id):
+				unlocked_skill_tree_ids.append(tree_id)
+				changed = true
+	if equipped_skill_tree_ids.is_empty():
+		equipped_skill_tree_ids = _default_equipped_skill_trees()
+		changed = true
+	unlocked_skill_tree_slot_count = clampi(unlocked_skill_tree_slot_count, DEFAULT_SKILL_TREE_SLOTS, MAX_SKILL_TREE_SLOTS)
+	if changed:
+		save_state()
+
+
+func _default_equipped_skill_trees() -> PackedStringArray:
+	var defaults: PackedStringArray = catalog.default_skill_tree_ids() if catalog != null and catalog.has_method("default_skill_tree_ids") else PackedStringArray()
+	var result := PackedStringArray()
+	for id in defaults:
+		if result.size() >= get_skill_tree_slot_count():
+			break
+		result.append(id)
+	return result
+
+
+func _spend(cost: int) -> bool:
+	cost = maxi(0, cost)
+	if currency < cost:
+		return false
+	currency -= cost
+	return true
+
+
+func _discounted_cost(cost: int) -> int:
+	var discount := clampf(get_permanent_effect_value(&"shop_discount"), 0.0, 0.6)
+	return int(ceil(float(maxi(0, cost)) * (1.0 - discount)))
+
+
+func _resource_id(resource: Resource) -> StringName:
+	if resource == null:
+		return &""
+	var value = resource.get(&"id")
+	if value is StringName:
+		return value
+	if value is String:
+		return StringName(value)
+	return &""
+
+
+func _variant_float(variant: Resource, property: StringName, fallback: float) -> float:
+	if variant == null:
+		return fallback
+	var value = variant.get(property)
+	return float(value) if value != null else fallback

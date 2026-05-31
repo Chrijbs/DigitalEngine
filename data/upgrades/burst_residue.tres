@@ -1,12 +1,12 @@
-[gd_resource type="Resource" script_class="UpgradeData2D" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="UpgradeData2D" format=3 uid="uid://cs60movrqj41i"]
 
-[ext_resource type="Script" path="res://scripts/data/upgrade_data_2d.gd" id="1_upgrade"]
+[ext_resource type="Script" uid="uid://cwshbfm78y8r2" path="res://scripts/data/upgrade_data_2d.gd" id="1_upgrade"]
 
 [resource]
 script = ExtResource("1_upgrade")
 id = &"burst_residue"
 display_name = "残渣转化"
-description = "Burst 清掉敌人后留下可进一步转化的时间残渣。"
+description = "Burst 清敌后留下残渣。"
 tree_id = &"burst"
-tier = 1
+tree_display_name = "爆发转换"
 effect_key = &"burst_residue"

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PlayerVariantData2D" format=3 uid="uid://m0mpasb5kxfm"]
+
+[ext_resource type="Resource" uid="uid://djwkdjavtt0tr" path="res://data/player/player_entity.tres" id="1_c08q2"]
+[ext_resource type="Script" uid="uid://bhlrpkd83fi2b" path="res://scripts/data/player_variant_data_2d.gd" id="2_n2hrn"]
+[ext_resource type="Resource" uid="uid://dgbupeeql3umu" path="res://data/player/visuals/comet_visual.tres" id="3_e16p2"]
+
+[resource]
+script = ExtResource("2_n2hrn")
+id = &"comet"
+display_name = "彗星机"
+description = "速度更快，生命更少。"
+price = 650
+entity_data = ExtResource("1_c08q2")
+visual_config = ExtResource("3_e16p2")
+move_speed_multiplier = 1.14
+acceleration_multiplier = 1.08
+collision_scale = 1.08
+lives_bonus = -1

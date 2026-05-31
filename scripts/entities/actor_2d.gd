@@ -16,7 +16,7 @@ var health := 1.0
 var passed_player := false
 var was_burst_spawned := false
 var magnetized := false
-var time_shard_absorb_committed := false
+var slow_collect_absorb_committed := false
 var magnet_delay := 0.0
 var magnet_speed := 980.0
 var magnet_acceleration := 1400.0
@@ -69,7 +69,7 @@ func _setup_from_data() -> void:
 		"hazard", "boss_bullet":
 			collision_layer = 1 << 1
 			collision_mask = 1 << 0
-		"coin", "time_shard", "boost_gate":
+		"coin", "time_shard", "heart", "boost_gate":
 			collision_layer = 1 << 2
 			collision_mask = 1 << 0
 		"boss":
@@ -116,7 +116,7 @@ func update_actor(delta: float, scroll_speed: float, normal_scroll_speed: float,
 	if magnetized and magnet_delay <= 0.0 and data.kind != "hazard":
 		var to_player := player_pos - position
 		if to_player.length_squared() > 0.001:
-			if data.kind == "time_shard":
+			if data.use_direct_magnet:
 				position += to_player.normalized() * magnet_speed * delta
 			else:
 				magnet_velocity = move_toward(magnet_velocity, magnet_speed, magnet_acceleration * delta)
@@ -156,7 +156,7 @@ func get_timeline_state() -> Dictionary:
 		"passed_player": passed_player,
 		"was_burst_spawned": was_burst_spawned,
 		"magnetized": magnetized,
-		"time_shard_absorb_committed": time_shard_absorb_committed,
+		"slow_collect_absorb_committed": slow_collect_absorb_committed,
 		"magnet_delay": magnet_delay,
 		"magnet_speed": magnet_speed,
 		"magnet_velocity": magnet_velocity,
@@ -183,7 +183,7 @@ func apply_timeline_state(state: Dictionary) -> void:
 	passed_player = bool(state.get("passed_player", passed_player))
 	was_burst_spawned = bool(state.get("was_burst_spawned", was_burst_spawned))
 	magnetized = bool(state.get("magnetized", magnetized))
-	time_shard_absorb_committed = bool(state.get("time_shard_absorb_committed", time_shard_absorb_committed))
+	slow_collect_absorb_committed = bool(state.get("slow_collect_absorb_committed", state.get("time_shard_absorb_committed", slow_collect_absorb_committed)))
 	magnet_delay = float(state.get("magnet_delay", magnet_delay))
 	magnet_speed = float(state.get("magnet_speed", magnet_speed))
 	magnet_velocity = float(state.get("magnet_velocity", magnet_velocity))
@@ -211,6 +211,16 @@ func _draw() -> void:
 		var shard_color := _visual_color("time_shard_color", Color(0.25, 0.95, 1.0, 1.0))
 		draw_colored_polygon(PackedVector2Array([Vector2(0, -17), Vector2(17, 0), Vector2(0, 17), Vector2(-17, 0)]), shard_color)
 		draw_circle(Vector2.ZERO, 6.0, Color(0.9, 1.0, 1.0))
+	elif data.kind == "heart" and data.texture == null:
+		var outer := _visual_color("heart_outer_color", Color(1.0, 0.16, 0.24, 1.0))
+		var inner := _visual_color("heart_inner_color", Color(1.0, 0.66, 0.72, 1.0))
+		var points := PackedVector2Array([
+			Vector2(0, 15), Vector2(-16, 1), Vector2(-13, -12), Vector2(-4, -15),
+			Vector2(0, -8), Vector2(4, -15), Vector2(13, -12), Vector2(16, 1),
+		])
+		draw_colored_polygon(points, outer)
+		draw_circle(Vector2(-6, -5), 6.5, inner)
+		draw_circle(Vector2(6, -5), 6.5, inner)
 	elif data.kind == "boost_gate":
 		var half := Vector2(54.0, 74.0) * 0.5
 		var color := _visual_color("boost_gate_color", Color(1.0, 0.72, 0.18, 0.9))

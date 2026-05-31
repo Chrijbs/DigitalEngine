@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PlayerVariantData2D" format=3 uid="uid://dlp5yweawwkxt"]
+
+[ext_resource type="Resource" uid="uid://djwkdjavtt0tr" path="res://data/player/player_entity.tres" id="1_2wswf"]
+[ext_resource type="Script" uid="uid://bhlrpkd83fi2b" path="res://scripts/data/player_variant_data_2d.gd" id="2_408ti"]
+[ext_resource type="Resource" uid="uid://y1itfjenv2kq" path="res://data/player/visuals/standard_visual.tres" id="3_yf1ff"]
+
+[resource]
+script = ExtResource("2_408ti")
+id = &"standard"
+display_name = "标准机"
+description = "均衡。"
+default_unlocked = true
+entity_data = ExtResource("1_2wswf")
+visual_config = ExtResource("3_yf1ff")

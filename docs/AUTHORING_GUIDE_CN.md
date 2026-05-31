@@ -33,7 +33,7 @@
 
 - 标题：`res://scenes/ui/title_screen_2d.tscn`
 - HUD：`res://scenes/ui/hud_2d.tscn`
-- 暂停界面：`res://scenes/ui/pause_screen_2d.tscn`
+- 暂停界面：内置在 `res://scenes/ui/hud_2d.tscn`
 - 结算：`res://scenes/ui/run_summary_2d.tscn`
 - 构筑展示：`res://scenes/ui/module_tree_2d.tscn`
 - Cheat Panel：`res://scenes/ui/cheat_panel_2d.tscn`

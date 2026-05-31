@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="UpgradeData2D" format=3 uid="uid://b4x5oe1hp4v5s"]
+
+[ext_resource type="Script" uid="uid://cwshbfm78y8r2" path="res://scripts/data/upgrade_data_2d.gd" id="1_x588b"]
+
+[resource]
+script = ExtResource("1_x588b")
+id = &"magnet_graze_coin"
+display_name = "擦边掉币"
+description = "擦边敌人时掉落金币。"
+tree_id = &"magnet_economy"
+tree_display_name = "金币回收"
+tier = 2
+effect_key = &"magnet_graze_coin"
+params = {
+"coin_count": 1.0
+}

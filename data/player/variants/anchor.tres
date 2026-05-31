@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="PlayerVariantData2D" format=3 uid="uid://deo51q8atkhxx"]
+
+[ext_resource type="Resource" uid="uid://djwkdjavtt0tr" path="res://data/player/player_entity.tres" id="1_ocbwi"]
+[ext_resource type="Script" uid="uid://bhlrpkd83fi2b" path="res://scripts/data/player_variant_data_2d.gd" id="2_s1sfc"]
+[ext_resource type="Resource" uid="uid://cxo5fra3vejlw" path="res://data/player/visuals/anchor_visual.tres" id="3_0x1e3"]
+
+[resource]
+script = ExtResource("2_s1sfc")
+id = &"anchor"
+display_name = "锚定机"
+description = "生命更多，速度较低。"
+price = 850
+entity_data = ExtResource("1_ocbwi")
+visual_config = ExtResource("3_0x1e3")
+move_speed_multiplier = 0.88
+acceleration_multiplier = 0.94
+collision_scale = 1.08
+lives_bonus = 1
+invulnerable_bonus = 0.18

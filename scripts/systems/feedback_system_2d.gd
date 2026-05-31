@@ -25,7 +25,7 @@ func configure(p_config: Resource, refs := {}) -> void:
 	visual_config = config.feedback_visual_config if config != null else null
 	screen_effects = refs.get("screen_effects")
 	if screen_effects != null and screen_effects.has_method("configure"):
-		screen_effects.configure(visual_config)
+		screen_effects.configure(visual_config, config)
 	if effect_root != null:
 		return
 	effect_root = Node2D.new()
@@ -40,7 +40,9 @@ func configure(p_config: Resource, refs := {}) -> void:
 
 func _process(delta: float) -> void:
 	if flash_rect != null:
-		flash_rect.size = get_viewport_rect().size
+		var flash_bounds := _play_rect()
+		flash_rect.position = flash_bounds.position
+		flash_rect.size = flash_bounds.size
 	if flash_rect != null and flash_time > 0.0:
 		flash_time = maxf(0.0, flash_time - delta)
 		var alpha: float = flash_time / maxf(0.01, flash_duration)
@@ -69,6 +71,17 @@ func rewind() -> void:
 		screen_effects.trigger_snap()
 	_request_screen_shake(_visual_float(&"rewind_shake_duration", 0.18), _visual_float(&"rewind_shake_amplitude", 8.0))
 	_add_screen_sweep(Color(0.42, 0.82, 1.0, 0.48), 0.36, 180.0)
+
+
+func post_rewind_slow_motion() -> void:
+	if config == null or config.rewind_config == null or screen_effects == null or not screen_effects.has_method("request_slow_motion_bonus"):
+		return
+	var rewind_config: Resource = config.rewind_config
+	screen_effects.request_slow_motion_bonus(
+		_rewind_float(rewind_config, &"post_rewind_slow_motion_seconds", 0.35),
+		_rewind_float(rewind_config, &"post_rewind_slow_motion_time_scale", 0.35),
+		_rewind_float(rewind_config, &"post_rewind_slow_motion_max_seconds", 0.35)
+	)
 
 
 func burst() -> void:
@@ -264,12 +277,19 @@ func _add_directional_streak(center: Vector2, color: Color, direction: Vector2, 
 
 
 func _add_screen_sweep(color: Color, duration: float, angle_degrees: float) -> void:
-	var size := get_viewport_rect().size
+	var play := _play_rect()
 	var dir := Vector2.RIGHT.rotated(deg_to_rad(angle_degrees))
 	for i in range(8):
-		var y := size.y * (float(i) + 0.5) / 8.0
-		var start := Vector2(size.x * randf_range(0.05, 0.35), y)
-		_add_directional_streak(start, color, dir, size.x * randf_range(0.28, 0.52), duration)
+		var y := lerpf(play.position.y, play.end.y, (float(i) + 0.5) / 8.0)
+		var start := Vector2(lerpf(play.position.x, play.end.x, randf_range(0.05, 0.35)), y)
+		_add_directional_streak(start, color, dir, play.size.x * randf_range(0.28, 0.52), duration)
+
+
+func _play_rect() -> Rect2:
+	var size := get_viewport_rect().size
+	if config != null and config.has_method("get_play_rect"):
+		return config.get_play_rect(size)
+	return Rect2(Vector2.ZERO, size)
 
 
 func _update_rings(delta: float) -> void:
@@ -298,6 +318,14 @@ func _visual_color(property: StringName, fallback: Color) -> Color:
 func _visual_float(property: StringName, fallback: float) -> float:
 	if visual_config != null:
 		var value = visual_config.get(property)
+		if value != null:
+			return float(value)
+	return fallback
+
+
+func _rewind_float(rewind_config: Resource, property: StringName, fallback: float) -> float:
+	if rewind_config != null:
+		var value = rewind_config.get(property)
 		if value != null:
 			return float(value)
 	return fallback

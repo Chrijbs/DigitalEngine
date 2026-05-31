@@ -7,10 +7,9 @@ extends Resource
 @export var waves: Array[Resource] = []
 @export var tutorial_waves: Array[Resource] = []
 @export var bosses: Array[Resource] = []
-@export var build_profiles: Array[Resource] = []
-@export var run_buffs: Array[Resource] = []
-@export var modules: Array[Resource] = []
 @export var player_variants: Array[Resource] = []
+@export var skill_trees: Array[Resource] = []
+@export var permanent_upgrades: Array[Resource] = []
 @export var upgrades: Array[Resource] = []
 
 
@@ -36,6 +35,42 @@ func find_boss_for_score(score: float) -> Resource:
 			var result_threshold := float(result.get(&"score_threshold")) if result != null and result.get(&"score_threshold") != null else -INF
 			if result == null or threshold > result_threshold:
 				result = boss
+	return result
+
+
+func find_player_variant(id: StringName) -> Resource:
+	for variant in player_variants:
+		if _resource_id(variant) == id:
+			return variant
+	return null
+
+
+func find_skill_tree(id: StringName) -> Resource:
+	for tree in skill_trees:
+		if _resource_id(tree) == id:
+			return tree
+	return null
+
+
+func find_permanent_upgrade(id: StringName) -> Resource:
+	for upgrade in permanent_upgrades:
+		if _resource_id(upgrade) == id:
+			return upgrade
+	return null
+
+
+func default_player_variant_id() -> StringName:
+	for variant in player_variants:
+		if variant != null and bool(variant.get(&"default_unlocked")):
+			return _resource_id(variant)
+	return &"standard"
+
+
+func default_skill_tree_ids() -> PackedStringArray:
+	var result := PackedStringArray()
+	for tree in skill_trees:
+		if tree != null and bool(tree.get(&"default_unlocked")):
+			result.append(String(_resource_id(tree)))
 	return result
 
 

@@ -1,6 +1,11 @@
 class_name Hud2D
 extends CanvasLayer
 
+signal pause_resume_requested()
+signal pause_restart_requested()
+signal pause_title_requested()
+signal pause_quit_requested()
+
 @export var needle_min_rotation: float = -1.15
 @export var needle_max_rotation: float = 1.15
 
@@ -13,7 +18,7 @@ extends CanvasLayer
 @onready var heart_2_full: TextureRect = get_node_or_null("GameplayRoot/BottomPanel/SurvivalSection/HeartRow/Heart2/Full") as TextureRect
 @onready var heart_3_empty: TextureRect = get_node_or_null("GameplayRoot/BottomPanel/SurvivalSection/HeartRow/Heart3/Empty") as TextureRect
 @onready var heart_3_full: TextureRect = get_node_or_null("GameplayRoot/BottomPanel/SurvivalSection/HeartRow/Heart3/Full") as TextureRect
-@onready var brake_mark: Label = get_node_or_null("GameplayRoot/BottomPanel/SurvivalSection/BrakeMark") as Label
+@onready var time_reserve_mark: Label = get_node_or_null("GameplayRoot/BottomPanel/SurvivalSection/TimeReserveMark") as Label
 @onready var brake_progress: ProgressBar = get_node_or_null("GameplayRoot/BottomPanel/SurvivalSection/BrakeProgress") as ProgressBar
 @onready var time_value: Label = get_node_or_null("GameplayRoot/BottomPanel/SurvivalSection/TimeValue") as Label
 @onready var fast_value: Label = get_node_or_null("GameplayRoot/BottomPanel/CoreSection/Dial1/SpeedValue") as Label
@@ -37,7 +42,17 @@ extends CanvasLayer
 @onready var near_death_overlay: ColorRect = get_node_or_null("NearDeathOverlay") as ColorRect
 @onready var backlash_overlay: ColorRect = get_node_or_null("BacklashOverlay") as ColorRect
 @onready var pause_screen: Control = get_node_or_null("PauseScreen") as Control
+@onready var pause_score_value: Label = get_node_or_null("PauseScreen/PauseCenter/PausePanel/Margin/VBox/StatsGrid/ScoreValue") as Label
+@onready var pause_time_value: Label = get_node_or_null("PauseScreen/PauseCenter/PausePanel/Margin/VBox/StatsGrid/TimeValue") as Label
+@onready var pause_coin_value: Label = get_node_or_null("PauseScreen/PauseCenter/PausePanel/Margin/VBox/StatsGrid/CoinValue") as Label
+@onready var pause_level_value: Label = get_node_or_null("PauseScreen/PauseCenter/PausePanel/Margin/VBox/StatsGrid/LevelValue") as Label
+@onready var pause_resume_button: Button = get_node_or_null("PauseScreen/PauseCenter/PausePanel/Margin/VBox/ButtonRowTop/ResumeButton") as Button
+@onready var pause_restart_button: Button = get_node_or_null("PauseScreen/PauseCenter/PausePanel/Margin/VBox/ButtonRowTop/RestartButton") as Button
+@onready var pause_title_button: Button = get_node_or_null("PauseScreen/PauseCenter/PausePanel/Margin/VBox/ButtonRowBottom/TitleButton") as Button
+@onready var pause_quit_button: Button = get_node_or_null("PauseScreen/PauseCenter/PausePanel/Margin/VBox/ButtonRowBottom/QuitButton") as Button
 @onready var game_over_screen: Control = get_node_or_null("GameOverScreen") as Control
+
+var _pause_visible_last_frame := false
 
 
 func _ready() -> void:
@@ -49,6 +64,14 @@ func _ready() -> void:
 		pause_screen.hide()
 	if game_over_screen != null:
 		game_over_screen.hide()
+	if pause_resume_button != null:
+		pause_resume_button.pressed.connect(_on_pause_resume_pressed)
+	if pause_restart_button != null:
+		pause_restart_button.pressed.connect(_on_pause_restart_pressed)
+	if pause_title_button != null:
+		pause_title_button.pressed.connect(_on_pause_title_pressed)
+	if pause_quit_button != null:
+		pause_quit_button.pressed.connect(_on_pause_quit_pressed)
 
 
 func update_state(state: Dictionary) -> void:
@@ -60,21 +83,19 @@ func update_state(state: Dictionary) -> void:
 	var lives := int(state.get("lives", 0))
 	var max_lives := maxi(1, int(state.get("max_lives", 1)))
 	var throttle := float(state.get("time_throttle", 0.0))
+	var start_time := maxf(1.0, float(state.get("start_time", 1.0)))
 	var snap_ready := _cooldown_ready_ratio(state, "snap")
 	var burst_ready := _cooldown_ready_ratio(state, "burst")
 	var upgrade := _dictionary(state.get("upgrade", {}))
-	var brake := _dictionary(state.get("brake_pressure", {}))
-	var brake_current := float(brake.get("current", 0.0))
-	var brake_max := float(brake.get("max", 1.0))
-	var brake_ratio := _ratio(brake_current, brake_max)
 	var fast_ratio := clampf(throttle, 0.0, 1.0)
 	var slow_ratio := clampf(-throttle, 0.0, 1.0)
+	var time_reserve_percent := int(round(time_left / start_time * 100.0))
 	var overdrive := float(state.get("overdrive_pressure", 0.0))
 	var fever_remaining := _fever_remaining(state)
 	var fever_ratio := _fever_ratio(state)
 
 	_set_label(score_value, "%06d" % int(round(score)))
-	_set_label(lives_value, "%d/%d" % [lives, max_lives])
+	_set_label(lives_value, "%d /%d" % [lives, max_lives])
 	_set_label(time_value, "%02d" % int(ceil(maxf(time_left, 0.0))))
 	_set_label(fast_value, "%02d" % int(round(fast_ratio * 99.0)))
 	_set_label(slow_value, "%02d" % int(round(slow_ratio * 99.0)))
@@ -85,10 +106,15 @@ func update_state(state: Dictionary) -> void:
 	_set_label(snap_status_value, "%02d" % int(round(snap_ready * 99.0)))
 	_set_label(coin_value, "%05d" % coins)
 	_set_label(upgrade_value, "%02d" % int(upgrade.get("level", 0)))
-	_set_label(brake_mark, "%02d%%" % int(round(brake_ratio * 99.0)))
+	_set_label(time_reserve_mark, "%03d%%" % time_reserve_percent)
+	_set_label(pause_score_value, "%06d" % int(round(score)))
+	_set_label(pause_time_value, "%02d" % int(ceil(maxf(time_left, 0.0))))
+	_set_label(pause_coin_value, "%05d" % coins)
+	_set_label(pause_level_value, "%02d" % int(upgrade.get("level", 0)))
 
 	_set_hearts(lives, max_lives)
-	_set_progress(brake_progress, brake_ratio * 100.0)
+	if brake_progress != null:
+		brake_progress.visible = false
 	_set_progress(energy_progress, _ratio(float(state.get("energy", 0.0)), float(state.get("max_energy", 1.0))) * 100.0)
 	_set_progress(combo_progress, _ratio(float(combo), float(maxi(1, max_combo))) * 100.0)
 	_set_progress(burst_progress, burst_ready * 100.0)
@@ -120,6 +146,9 @@ func show_message(text: String) -> void:
 	var is_game_over := text == "GAME OVER"
 	if pause_screen != null:
 		pause_screen.visible = is_paused
+		if is_paused and not _pause_visible_last_frame and pause_resume_button != null:
+			pause_resume_button.grab_focus()
+	_pause_visible_last_frame = is_paused
 	if game_over_screen != null:
 		game_over_screen.visible = is_game_over
 	if gameplay_root != null:
@@ -180,3 +209,19 @@ func _fever_ratio(state: Dictionary) -> float:
 
 func _dictionary(value) -> Dictionary:
 	return value if value is Dictionary else {}
+
+
+func _on_pause_resume_pressed() -> void:
+	pause_resume_requested.emit()
+
+
+func _on_pause_restart_pressed() -> void:
+	pause_restart_requested.emit()
+
+
+func _on_pause_title_pressed() -> void:
+	pause_title_requested.emit()
+
+
+func _on_pause_quit_pressed() -> void:
+	pause_quit_requested.emit()

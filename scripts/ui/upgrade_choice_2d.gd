@@ -56,6 +56,10 @@ func _format_option(upgrade: Resource) -> String:
 		return ""
 	var title := str(upgrade.get(&"display_name"))
 	var desc := str(upgrade.get(&"description"))
+	var tree := str(upgrade.get(&"tree_display_name"))
+	if tree.is_empty():
+		tree = str(upgrade.get(&"tree_id"))
+	var tier := int(upgrade.get(&"tier")) if upgrade.get(&"tier") != null else 1
 	if desc.is_empty():
-		return title
-	return "%s\n%s" % [title, desc]
+		return "%s\n%s / %d级" % [title, tree, tier]
+	return "%s\n%s / %d级\n\n%s" % [title, tree, tier, desc]

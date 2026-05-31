@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PermanentUpgradeData2D" format=3 uid="uid://drcpnn1s7csxb"]
+
+[ext_resource type="Script" uid="uid://cf702acgc1o4p" path="res://scripts/data/permanent_upgrade_data_2d.gd" id="1_3w7ro"]
+
+[resource]
+script = ExtResource("1_3w7ro")
+id = &"collector_field"
+display_name = "金币磁场"
+description = "金币磁吸范围提高。"
+base_cost = 240
+effect_key = &"coin_magnet_multiplier"
+value_per_level = 0.12
+value_suffix = "范围"

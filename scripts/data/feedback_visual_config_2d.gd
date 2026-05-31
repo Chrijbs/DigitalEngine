@@ -65,6 +65,17 @@ extends Resource
 @export var slow_indicator_dot_radius := 2.5
 @export var slow_indicator_dot_color := Color(1.0, 1.0, 1.0, 1.0)
 
+@export_group("Player Status Slots")
+@export var status_slot_radius := 52.0
+@export var status_slot_arc_degrees := 90.0
+@export var status_slot_arc_points := 18
+@export var status_slot_background_width := 3.0
+@export var status_slot_fill_width := 5.0
+@export var status_slot_background_color := Color(0.09, 0.15, 0.2, 0.48)
+@export var status_slot_pressure_color := Color(0.0, 0.9, 0.62, 0.95)
+@export var status_slot_ready_color := Color(1.0, 0.9, 0.28, 1.0)
+@export var status_slot_shell_color := Color(0.42, 0.86, 1.0, 1.0)
+
 @export_group("Time Overlays")
 @export var fast_overlay_color := Color(1.0, 0.42, 0.08, 1.0)
 @export var fast_line_color := Color(1.0, 0.66, 0.2, 1.0)
@@ -92,6 +103,8 @@ extends Resource
 @export var coin_outer_color := Color(1.0, 0.81, 0.24)
 @export var coin_inner_color := Color(1.0, 0.95, 0.66)
 @export var time_shard_color := Color(0.25, 0.95, 1.0, 1.0)
+@export var heart_outer_color := Color(1.0, 0.16, 0.24, 1.0)
+@export var heart_inner_color := Color(1.0, 0.66, 0.72, 1.0)
 @export var boost_gate_color := Color(1.0, 0.72, 0.18, 0.9)
 @export var gravity_outer_color := Color(0.388, 0.188, 1.0, 0.227)
 @export var gravity_core_color := Color(0.086, 0.035, 0.122, 1.0)

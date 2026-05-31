@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="SkillTreeData2D" format=3 uid="uid://c2tnmyxjubcot"]
+
+[ext_resource type="Script" uid="uid://dhl5tuphcvqv8" path="res://scripts/data/skill_tree_data_2d.gd" id="1_hrx7r"]
+
+[resource]
+script = ExtResource("1_hrx7r")
+id = &"boost_gate"
+display_name = "加速门"
+description = "加速门更安全可控。"
+price = 650
+unlock_order = 4

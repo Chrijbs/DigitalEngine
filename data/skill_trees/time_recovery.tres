@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="SkillTreeData2D" format=3 uid="uid://uhvp2lej4xrj"]
+
+[ext_resource type="Script" uid="uid://dhl5tuphcvqv8" path="res://scripts/data/skill_tree_data_2d.gd" id="1_lu2gh"]
+
+[resource]
+script = ExtResource("1_lu2gh")
+id = &"time_recovery"
+display_name = "时间回收"
+description = "更好吸收时间碎片。"
+price = 600
+unlock_order = 2

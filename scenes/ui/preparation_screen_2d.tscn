@@ -1,0 +1,343 @@
+[gd_scene format=3 uid="uid://b8w865xbcitmu"]
+
+[ext_resource type="Script" uid="uid://cfqq05ha0cqai" path="res://scripts/ui/preparation_screen_2d.gd" id="1_284r3"]
+[ext_resource type="Script" path="res://scripts/meta/progression_repository_2d.gd" id="2_27125"]
+[ext_resource type="StyleBox" path="res://scenes/ui/styles/vi_screen_panel.tres" id="3_cxokm"]
+[ext_resource type="FontFile" uid="uid://hgcln18v8acu" path="res://assets/ui/fonts/de_line.ttf" id="4_eyim3"]
+[ext_resource type="StyleBox" path="res://scenes/ui/styles/vi_screen_button.tres" id="5_g1ood"]
+[ext_resource type="StyleBox" path="res://scenes/ui/styles/vi_screen_card.tres" id="6_fxnd6"]
+[ext_resource type="StyleBox" path="res://scenes/ui/styles/vi_screen_button_primary.tres" id="7_k0yji"]
+
+[node name="PreparationScreen" type="Control" unique_id=159891098]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_284r3")
+
+[node name="ProgressionRepository" type="Node" parent="." unique_id=155041804]
+script = ExtResource("2_27125")
+
+[node name="Background" type="ColorRect" parent="." unique_id=156211512]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.015686275, 0.019607844, 0.03137255, 1)
+
+[node name="SafeArea" type="Control" parent="." unique_id=1382535669]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = 24.0
+offset_right = -24.0
+offset_bottom = -24.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="SafeArea" unique_id=1647912613]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = ExtResource("3_cxokm")
+
+[node name="Root" type="MarginContainer" parent="SafeArea/Panel" unique_id=492462386]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 22
+
+[node name="VBox" type="VBoxContainer" parent="SafeArea/Panel/Root" unique_id=1760475036]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Header" type="HBoxContainer" parent="SafeArea/Panel/Root/VBox" unique_id=82440147]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="SafeArea/Panel/Root/VBox/Header" unique_id=251448963]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.92941177, 0.58431375, 1)
+theme_override_fonts/font = ExtResource("4_eyim3")
+theme_override_font_sizes/font_size = 34
+text = "出发准备"
+
+[node name="Spacer" type="Control" parent="SafeArea/Panel/Root/VBox/Header" unique_id=1698764859]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="CoinLabel" type="Label" parent="SafeArea/Panel/Root/VBox/Header" unique_id=354557826]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.9098039, 0.36078432, 1)
+theme_override_fonts/font = ExtResource("4_eyim3")
+theme_override_font_sizes/font_size = 24
+text = "金币 00000"
+
+[node name="BackButton" type="Button" parent="SafeArea/Panel/Root/VBox/Header" unique_id=614975489]
+custom_minimum_size = Vector2(120, 42)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_eyim3")
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = ExtResource("5_g1ood")
+theme_override_styles/pressed = ExtResource("5_g1ood")
+theme_override_styles/hover = ExtResource("5_g1ood")
+text = "返回"
+
+[node name="Body" type="HBoxContainer" parent="SafeArea/Panel/Root/VBox" unique_id=1134837100]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 18
+
+[node name="ShipPanel" type="PanelContainer" parent="SafeArea/Panel/Root/VBox/Body" unique_id=1320136938]
+custom_minimum_size = Vector2(330, 0)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = ExtResource("6_fxnd6")
+
+[node name="Margin" type="MarginContainer" parent="SafeArea/Panel/Root/VBox/Body/ShipPanel" unique_id=867545371]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 16
+
+[node name="VBox" type="VBoxContainer" parent="SafeArea/Panel/Root/VBox/Body/ShipPanel/Margin" unique_id=891793810]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="SafeArea/Panel/Root/VBox/Body/ShipPanel/Margin/VBox" unique_id=1799355607]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.20392157, 0.4862745, 0.99607843, 1)
+theme_override_fonts/font = ExtResource("4_eyim3")
+theme_override_font_sizes/font_size = 24
+text = "飞船"
+
+[node name="ShipScroll" type="ScrollContainer" parent="SafeArea/Panel/Root/VBox/Body/ShipPanel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="ShipList" type="VBoxContainer" parent="SafeArea/Panel/Root/VBox/Body/ShipPanel/Margin/VBox/ShipScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="TreePanel" type="PanelContainer" parent="SafeArea/Panel/Root/VBox/Body" unique_id=330960874]
+custom_minimum_size = Vector2(460, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/panel = ExtResource("6_fxnd6")
+
+[node name="Margin" type="MarginContainer" parent="SafeArea/Panel/Root/VBox/Body/TreePanel" unique_id=2019695639]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 16
+
+[node name="VBox" type="VBoxContainer" parent="SafeArea/Panel/Root/VBox/Body/TreePanel/Margin" unique_id=987058890]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="SafeArea/Panel/Root/VBox/Body/TreePanel/Margin/VBox" unique_id=667528120]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.92941177, 0.58431375, 1)
+theme_override_fonts/font = ExtResource("4_eyim3")
+theme_override_font_sizes/font_size = 24
+text = "携带技能树"
+
+[node name="TreeScroll" type="ScrollContainer" parent="SafeArea/Panel/Root/VBox/Body/TreePanel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="TreeList" type="VBoxContainer" parent="SafeArea/Panel/Root/VBox/Body/TreePanel/Margin/VBox/TreeScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="ActionPanel" type="PanelContainer" parent="SafeArea/Panel/Root/VBox/Body" unique_id=536089611]
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = ExtResource("6_fxnd6")
+
+[node name="Margin" type="MarginContainer" parent="SafeArea/Panel/Root/VBox/Body/ActionPanel" unique_id=515556866]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 18
+
+[node name="VBox" type="VBoxContainer" parent="SafeArea/Panel/Root/VBox/Body/ActionPanel/Margin" unique_id=1194247889]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="SafeArea/Panel/Root/VBox/Body/ActionPanel/Margin/VBox" unique_id=1368385292]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.9098039, 0.36078432, 1)
+theme_override_fonts/font = ExtResource("4_eyim3")
+theme_override_font_sizes/font_size = 24
+text = "本局配置"
+
+[node name="SelectedShipLabel" type="Label" parent="SafeArea/Panel/Root/VBox/Body/ActionPanel/Margin/VBox" unique_id=147150246]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.99607843, 1, 1, 1)
+theme_override_fonts/font = ExtResource("4_eyim3")
+theme_override_font_sizes/font_size = 18
+text = "飞船："
+
+[node name="SelectedTreesLabel" type="Label" parent="SafeArea/Panel/Root/VBox/Body/ActionPanel/Margin/VBox" unique_id=328841181]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.99607843, 1, 1, 1)
+theme_override_fonts/font = ExtResource("4_eyim3")
+theme_override_font_sizes/font_size = 18
+text = "技能树：0/2"
+
+[node name="Spacer" type="Control" parent="SafeArea/Panel/Root/VBox/Body/ActionPanel/Margin/VBox" unique_id=1248355612]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ShopButton" type="Button" parent="SafeArea/Panel/Root/VBox/Body/ActionPanel/Margin/VBox" unique_id=85097721]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_eyim3")
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = ExtResource("5_g1ood")
+theme_override_styles/pressed = ExtResource("5_g1ood")
+theme_override_styles/hover = ExtResource("7_k0yji")
+text = "商店"
+
+[node name="StartButton" type="Button" parent="SafeArea/Panel/Root/VBox/Body/ActionPanel/Margin/VBox" unique_id=1477294923]
+custom_minimum_size = Vector2(0, 58)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_eyim3")
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = ExtResource("7_k0yji")
+theme_override_styles/pressed = ExtResource("7_k0yji")
+theme_override_styles/hover = ExtResource("7_k0yji")
+text = "开始游戏"
+
+[node name="ShopOverlay" type="Control" parent="." unique_id=1535197599]
+visible = false
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="ShopOverlay" unique_id=486790384]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.015686275, 0.023529412, 0.039215688, 0.86)
+
+[node name="Center" type="CenterContainer" parent="ShopOverlay" unique_id=1486764748]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="ShopOverlay/Center" unique_id=709512362]
+custom_minimum_size = Vector2(760, 720)
+layout_mode = 2
+theme_override_styles/panel = ExtResource("3_cxokm")
+
+[node name="Margin" type="MarginContainer" parent="ShopOverlay/Center/Panel" unique_id=136793924]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 22
+
+[node name="VBox" type="VBoxContainer" parent="ShopOverlay/Center/Panel/Margin" unique_id=2117804037]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="ShopOverlay/Center/Panel/Margin/VBox" unique_id=924221906]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.92941177, 0.58431375, 1)
+theme_override_fonts/font = ExtResource("4_eyim3")
+theme_override_font_sizes/font_size = 30
+text = "商店"
+
+[node name="TabRow" type="HBoxContainer" parent="ShopOverlay/Center/Panel/Margin/VBox" unique_id=1497870484]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="ShipTab" type="Button" parent="ShopOverlay/Center/Panel/Margin/VBox/TabRow" unique_id=602996725]
+custom_minimum_size = Vector2(150, 42)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_eyim3")
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = ExtResource("5_g1ood")
+theme_override_styles/pressed = ExtResource("7_k0yji")
+theme_override_styles/hover = ExtResource("7_k0yji")
+text = "飞船"
+
+[node name="TreeTab" type="Button" parent="ShopOverlay/Center/Panel/Margin/VBox/TabRow" unique_id=1142560557]
+custom_minimum_size = Vector2(150, 42)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_eyim3")
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = ExtResource("5_g1ood")
+theme_override_styles/pressed = ExtResource("7_k0yji")
+theme_override_styles/hover = ExtResource("7_k0yji")
+text = "技能树"
+
+[node name="PermanentTab" type="Button" parent="ShopOverlay/Center/Panel/Margin/VBox/TabRow" unique_id=683306125]
+custom_minimum_size = Vector2(150, 42)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_eyim3")
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = ExtResource("5_g1ood")
+theme_override_styles/pressed = ExtResource("7_k0yji")
+theme_override_styles/hover = ExtResource("7_k0yji")
+text = "永久加成"
+
+[node name="SlotButton" type="Button" parent="ShopOverlay/Center/Panel/Margin/VBox" unique_id=2077753935]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_eyim3")
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = ExtResource("5_g1ood")
+theme_override_styles/pressed = ExtResource("5_g1ood")
+theme_override_styles/hover = ExtResource("7_k0yji")
+text = "解锁技能槽"
+
+[node name="ShopScroll" type="ScrollContainer" parent="ShopOverlay/Center/Panel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="ShopList" type="VBoxContainer" parent="ShopOverlay/Center/Panel/Margin/VBox/ShopScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="ButtonRow" type="HBoxContainer" parent="ShopOverlay/Center/Panel/Margin/VBox" unique_id=1688040427]
+layout_mode = 2
+alignment = 2
+
+[node name="CloseButton" type="Button" parent="ShopOverlay/Center/Panel/Margin/VBox/ButtonRow" unique_id=301918887]
+custom_minimum_size = Vector2(160, 44)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_eyim3")
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = ExtResource("5_g1ood")
+theme_override_styles/pressed = ExtResource("5_g1ood")
+theme_override_styles/hover = ExtResource("7_k0yji")
+text = "关闭"

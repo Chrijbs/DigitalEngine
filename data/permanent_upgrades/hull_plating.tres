@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PermanentUpgradeData2D" format=3 uid="uid://duc1ojgmsw1cn"]
+
+[ext_resource type="Script" uid="uid://cf702acgc1o4p" path="res://scripts/data/permanent_upgrade_data_2d.gd" id="1_2uhjk"]
+
+[resource]
+script = ExtResource("1_2uhjk")
+id = &"hull_plating"
+display_name = "装甲加固"
+description = "生命上限提高。"
+base_cost = 500
+cost_growth = 1.85
+effect_key = &"lives_bonus"
+value_per_level = 1.0
+value_suffix = "生命"

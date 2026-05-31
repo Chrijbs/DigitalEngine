@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="UpgradeData2D" format=3 uid="uid://idk2ue5dio4j"]
+
+[ext_resource type="Script" uid="uid://cwshbfm78y8r2" path="res://scripts/data/upgrade_data_2d.gd" id="1_14iar"]
+
+[resource]
+script = ExtResource("1_14iar")
+id = &"boost_gate_stable"
+display_name = "稳定推进"
+description = "加速门弹射更可控。"
+tree_id = &"boost_gate"
+tree_display_name = "加速门"
+tier = 2
+effect_key = &"boost_gate_stable"
+params = {
+"decay_multiplier": 1.35,
+"duration_multiplier": 0.78,
+"velocity_multiplier": 0.78
+}

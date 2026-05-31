@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PlayerVisualConfig2D" format=3 uid="uid://4caxhtnuep6y"]
+
+[ext_resource type="Texture2D" uid="uid://be68bqwceq8ut" path="res://assets/spritesheets/player/base/player_base_down_return.tres" id="1_d14lv"]
+[ext_resource type="Texture2D" uid="uid://danr1keth7qfp" path="res://assets/spritesheets/player/base/player_base_down.tres" id="2_6q0sw"]
+[ext_resource type="Texture2D" uid="uid://d1sagpdu8jbpf" path="res://assets/spritesheets/player/base/player_base_idle.tres" id="3_4qbe6"]
+[ext_resource type="Script" uid="uid://4g4dnncpqg4f" path="res://scripts/data/player_visual_config_2d.gd" id="4_pqiw2"]
+[ext_resource type="Texture2D" uid="uid://bdcby3ckcd88c" path="res://assets/spritesheets/player/base/player_base_up_return.tres" id="5_xma78"]
+[ext_resource type="Texture2D" uid="uid://dqqgl6qaulog0" path="res://assets/spritesheets/player/base/player_base_up.tres" id="6_tehlw"]
+
+[resource]
+script = ExtResource("4_pqiw2")
+idle_texture = ExtResource("3_4qbe6")
+up_texture = ExtResource("6_tehlw")
+up_return_texture = ExtResource("5_xma78")
+down_texture = ExtResource("2_6q0sw")
+down_return_texture = ExtResource("1_d14lv")
+visual_size = Vector2(58, 58)
+sprite_scale = Vector2(0.95, 0.95)

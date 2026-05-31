@@ -35,6 +35,7 @@ var brake_forward_drift_decay := 600.0
 var boost_catapult_time := 0.0
 var boost_catapult_velocity := 0.0
 var boost_catapult_decay := 950.0
+var boost_catapult_decay_multiplier := 1.0
 var fever_active := false
 var fast_input_pressed := false
 var sprite_idle_texture: Texture2D
@@ -43,6 +44,7 @@ var sprite_up_return_texture: Texture2D
 var sprite_down_texture: Texture2D
 var sprite_down_return_texture: Texture2D
 var sprite_return_seconds := 0.12
+var sprite_base_scale := Vector2.ONE
 var upgrade_system: Node
 var brake_pressure := 0.0
 var pressure_shell_active := false
@@ -67,7 +69,7 @@ func _ready() -> void:
 	_update_shapes()
 
 
-func configure(config: Resource, entity_data: Resource) -> void:
+func configure(config: Resource, entity_data: Resource, player_variant: Resource = null, modifiers := {}) -> void:
 	move_speed = config.player_move_speed
 	acceleration = config.player_acceleration
 	drag = config.player_drag
@@ -86,9 +88,17 @@ func configure(config: Resource, entity_data: Resource) -> void:
 	boost_catapult_decay = config.boost_collect_catapult_decay
 	max_lives = config.player_lives
 	visual_config = config.feedback_visual_config
-	_apply_player_visual_config(config.player_visual_config if "player_visual_config" in config else null)
-	texture = entity_data.texture if entity_data != null else null
-	visual_size = entity_data.visual_size if entity_data != null else visual_size
+	var variant_entity: Resource = player_variant.get(&"entity_data") if player_variant != null else null
+	var active_entity: Resource = variant_entity if variant_entity != null else entity_data
+	var variant_visual: Resource = player_variant.get(&"visual_config") if player_variant != null else null
+	var active_visual: Resource = variant_visual if variant_visual != null else (config.player_visual_config if "player_visual_config" in config else null)
+	_apply_player_visual_config(active_visual)
+	texture = active_entity.texture if active_entity != null else null
+	visual_size = active_entity.visual_size if active_entity != null else visual_size
+	if active_visual != null and "visual_size" in active_visual and active_visual.visual_size != Vector2.ZERO:
+		visual_size = active_visual.visual_size
+	_apply_player_variant(player_variant)
+	_apply_run_modifiers(modifiers if modifiers is Dictionary else {})
 	reset(Vector2.ZERO)
 	_apply_visual()
 	_update_shapes()
@@ -107,6 +117,7 @@ func reset(start_pos: Vector2) -> void:
 	brake_drift_velocity = 0.0
 	boost_catapult_time = 0.0
 	boost_catapult_velocity = 0.0
+	boost_catapult_decay_multiplier = 1.0
 	brake_pressure = 0.0
 	pressure_shell_active = false
 	_sprite_input_axis = 0
@@ -129,7 +140,9 @@ func update_player(delta: float, vertical_axis: float, throttle: float, play_rec
 	var is_catapulting := boost_catapult_time > 0.0
 	if is_catapulting:
 		boost_catapult_time = maxf(boost_catapult_time - delta, 0.0)
-		boost_catapult_velocity = move_toward(boost_catapult_velocity, 0.0, boost_catapult_decay * delta)
+		boost_catapult_velocity = move_toward(boost_catapult_velocity, 0.0, boost_catapult_decay * boost_catapult_decay_multiplier * delta)
+	else:
+		boost_catapult_decay_multiplier = 1.0
 	var target_home_x := play_rect.position.x + home_x
 	var x_velocity := 0.0 if is_catapulting else (target_home_x - position.x) * homing_strength
 	var target := Vector2(x_velocity, vertical_axis * move_speed * mode_scale)
@@ -170,13 +183,24 @@ func restore_full_health() -> void:
 	health_changed.emit(lives, max_lives)
 
 
+func heal(amount: int) -> void:
+	if amount <= 0:
+		return
+	var healed := mini(max_lives, lives + amount)
+	if healed == lives:
+		return
+	lives = healed
+	health_changed.emit(lives, max_lives)
+
+
 func grant_invulnerability(duration: float) -> void:
 	invulnerable_time = maxf(invulnerable_time, duration)
 
 
-func apply_boost_catapult(duration: float, start_velocity: float) -> void:
+func apply_boost_catapult(duration: float, start_velocity: float, decay_multiplier := 1.0) -> void:
 	boost_catapult_time = maxf(0.0, duration)
 	boost_catapult_velocity = maxf(boost_catapult_velocity, start_velocity)
+	boost_catapult_decay_multiplier = maxf(0.1, decay_multiplier)
 
 
 func get_timeline_state() -> Dictionary:
@@ -192,6 +216,7 @@ func get_timeline_state() -> Dictionary:
 		"pressure_shell_active": pressure_shell_active,
 		"boost_catapult_time": boost_catapult_time,
 		"boost_catapult_velocity": boost_catapult_velocity,
+		"boost_catapult_decay_multiplier": boost_catapult_decay_multiplier,
 	}
 
 
@@ -209,6 +234,7 @@ func apply_timeline_state(state: Dictionary) -> void:
 	pressure_shell_active = bool(state.get("pressure_shell_active", pressure_shell_active))
 	boost_catapult_time = float(state.get("boost_catapult_time", boost_catapult_time))
 	boost_catapult_velocity = float(state.get("boost_catapult_velocity", boost_catapult_velocity))
+	boost_catapult_decay_multiplier = float(state.get("boost_catapult_decay_multiplier", boost_catapult_decay_multiplier))
 	_update_shapes()
 	health_changed.emit(lives, max_lives)
 	queue_redraw()
@@ -222,6 +248,7 @@ func clear_time_motion_after_rewind() -> void:
 	pressure_shell_active = false
 	boost_catapult_time = 0.0
 	boost_catapult_velocity = 0.0
+	boost_catapult_decay_multiplier = 1.0
 	_sprite_input_axis = 0
 	_sprite_press_timer = 0.0
 	_sprite_return_timer = 0.0
@@ -237,6 +264,7 @@ func _apply_player_visual_config(player_visual: Resource) -> void:
 	sprite_down_texture = null
 	sprite_down_return_texture = null
 	sprite_return_seconds = 0.12
+	sprite_base_scale = Vector2.ONE
 	if player_visual == null:
 		return
 	sprite_idle_texture = player_visual.idle_texture
@@ -245,6 +273,26 @@ func _apply_player_visual_config(player_visual: Resource) -> void:
 	sprite_down_texture = player_visual.down_texture
 	sprite_down_return_texture = player_visual.down_return_texture
 	sprite_return_seconds = player_visual.return_seconds
+	if "sprite_scale" in player_visual:
+		sprite_base_scale = player_visual.sprite_scale
+
+
+func _apply_player_variant(player_variant: Resource) -> void:
+	if player_variant == null:
+		return
+	move_speed *= _variant_float(player_variant, &"move_speed_multiplier", 1.0)
+	acceleration *= _variant_float(player_variant, &"acceleration_multiplier", 1.0)
+	var collision_scale := _variant_float(player_variant, &"collision_scale", 1.0)
+	collision_size *= collision_scale
+	slow_collision_size *= collision_scale
+	max_lives = maxi(1, max_lives + int(player_variant.get(&"lives_bonus") if player_variant.get(&"lives_bonus") != null else 0))
+	invulnerable_duration += _variant_float(player_variant, &"invulnerable_bonus", 0.0)
+
+
+func _apply_run_modifiers(modifiers: Dictionary) -> void:
+	move_speed *= float(modifiers.get("move_speed_multiplier", 1.0))
+	max_lives = maxi(1, max_lives + int(modifiers.get("lives_bonus", 0)))
+	invulnerable_duration += float(modifiers.get("invulnerable_bonus", 0.0))
 
 
 func get_active_collision_size() -> Vector2:
@@ -260,6 +308,7 @@ func get_brake_pressure_state() -> Dictionary:
 		"enabled": _has_upgrade(&"slow_micro_frame"),
 		"current": brake_pressure,
 		"max": _brake_pressure_max(),
+		"shell_active": pressure_shell_active,
 	}
 
 
@@ -355,7 +404,7 @@ func _set_sprite_texture(frame_texture: Texture2D) -> void:
 	if frame_size.x <= 0.0 or frame_size.y <= 0.0:
 		sprite.scale = Vector2.ONE
 		return
-	sprite.scale = Vector2(visual_size.x / frame_size.x, visual_size.y / frame_size.y)
+	sprite.scale = Vector2(visual_size.x / frame_size.x, visual_size.y / frame_size.y) * sprite_base_scale
 	_apply_sprite_scale()
 
 
@@ -462,7 +511,7 @@ func _apply_sprite_scale() -> void:
 	if frame_size.x <= 0.0 or frame_size.y <= 0.0:
 		return
 	var scale_multiplier := _slow_sprite_scale() if _slow_upgrade_active() else 1.0
-	sprite.scale = Vector2(visual_size.x / frame_size.x, visual_size.y / frame_size.y) * scale_multiplier
+	sprite.scale = Vector2(visual_size.x / frame_size.x, visual_size.y / frame_size.y) * sprite_base_scale * scale_multiplier
 
 
 func _brake_pressure_max() -> float:
@@ -486,16 +535,104 @@ func _param_float(params: Dictionary, key: String, fallback: float) -> float:
 	return fallback
 
 
+func _variant_float(variant: Resource, property: StringName, fallback: float) -> float:
+	if variant == null:
+		return fallback
+	var value = variant.get(property)
+	return float(value) if value != null else fallback
+
+
 func _on_graze_area_entered(area: Area2D) -> void:
 	if area != null and area.has_method("update_actor"):
 		grazed.emit(area)
 
 
 func _draw() -> void:
+	_draw_status_slots()
 	if time_throttle > 0.02:
 		_draw_boost_flame()
 	elif time_throttle < -0.02:
 		_draw_slow_indicator()
+
+
+func _draw_status_slots() -> void:
+	for slot in _status_slots():
+		_draw_status_slot(slot)
+
+
+func _status_slots() -> Array[Dictionary]:
+	var slots: Array[Dictionary] = []
+	if _has_upgrade(&"slow_micro_frame"):
+		slots.append({
+			"position": &"top",
+			"ratio": clampf(brake_pressure / _brake_pressure_max(), 0.0, 1.0),
+			"ready": _slow_pressure_ready(),
+			"shell": pressure_shell_active,
+		})
+	return slots
+
+
+func _draw_status_slot(slot: Dictionary) -> void:
+	var slot_position := StringName(slot.get("position", &"top"))
+	var angles := _status_slot_angles(slot_position)
+	var start_angle := angles.x
+	var end_angle := angles.y
+	var ratio := clampf(float(slot.get("ratio", 0.0)), 0.0, 1.0)
+	var radius := _visual_float(&"status_slot_radius", 52.0)
+	var point_count := maxi(4, int(_visual_float(&"status_slot_arc_points", 18.0)))
+	var background_width := _visual_float(&"status_slot_background_width", 3.0)
+	var fill_width := _visual_float(&"status_slot_fill_width", 5.0)
+	var fill_color := _visual_color(&"status_slot_pressure_color", Color(0.0, 0.9, 0.62, 0.95))
+	if bool(slot.get("shell", false)):
+		fill_color = _visual_color(&"status_slot_shell_color", Color(0.42, 0.86, 1.0, 1.0))
+	elif bool(slot.get("ready", false)):
+		fill_color = _visual_color(&"status_slot_ready_color", Color(1.0, 0.9, 0.28, 1.0))
+	draw_arc(
+		Vector2.ZERO,
+		radius,
+		start_angle,
+		end_angle,
+		point_count,
+		_visual_color(&"status_slot_background_color", Color(0.09, 0.15, 0.2, 0.48)),
+		background_width
+	)
+	if ratio <= 0.0:
+		return
+	draw_arc(
+		Vector2.ZERO,
+		radius,
+		start_angle,
+		lerpf(start_angle, end_angle, ratio),
+		point_count,
+		fill_color,
+		fill_width
+	)
+
+
+func _status_slot_angles(slot_position: StringName) -> Vector2:
+	var arc_degrees := clampf(_visual_float(&"status_slot_arc_degrees", 90.0), 15.0, 160.0)
+	var half_arc := deg_to_rad(arc_degrees * 0.5)
+	var center_angle := -PI * 0.5
+	match slot_position:
+		&"right":
+			center_angle = 0.0
+		&"bottom":
+			center_angle = PI * 0.5
+		&"left":
+			center_angle = PI
+	return Vector2(center_angle - half_arc, center_angle + half_arc)
+
+
+func _slow_pressure_ready() -> bool:
+	if pressure_shell_active:
+		return true
+	if _has_upgrade(&"slow_pressure_pulse"):
+		var pulse_params := _upgrade_params(&"slow_pressure_pulse")
+		return brake_pressure >= _param_float(pulse_params, "min_pressure", 25.0)
+	if _has_upgrade(&"slow_pressure_shell"):
+		var shell_params := _upgrade_params(&"slow_pressure_shell")
+		return brake_pressure >= _param_float(shell_params, "shield_threshold", _brake_pressure_max())
+	return false
 
 
 func _draw_boost_flame() -> void:

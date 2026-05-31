@@ -1,9 +1,9 @@
 [gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/screen_effects_2d.gd" id="1_screen_effects"]
-[ext_resource type="Shader" path="res://scenes/ui/orthographic_pixelize.gdshader" id="2_pixelize"]
-[ext_resource type="Shader" path="res://scenes/ui/time_snap_freeze.gdshader" id="3_snap"]
-[ext_resource type="Shader" path="res://scenes/ui/backlash_vignette.gdshader" id="4_backlash"]
+[ext_resource type="Shader" path="res://scenes/ui/shaders/orthographic_pixelize.gdshader" id="2_pixelize"]
+[ext_resource type="Shader" path="res://scenes/ui/shaders/time_snap_freeze.gdshader" id="3_snap"]
+[ext_resource type="Shader" path="res://scenes/ui/shaders/backlash_vignette.gdshader" id="4_backlash"]
 
 [sub_resource type="ShaderMaterial" id="PixelizeMaterial"]
 shader = ExtResource("2_pixelize")

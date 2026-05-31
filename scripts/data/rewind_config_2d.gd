@@ -15,3 +15,8 @@ extends Resource
 @export_group("Penalty")
 @export var score_penalty := 600.0
 @export var post_rewind_invulnerable_seconds := 0.65
+
+@export_group("Post Rewind Slow Motion")
+@export var post_rewind_slow_motion_seconds := 0.35
+@export_range(0.01, 1.0, 0.01) var post_rewind_slow_motion_time_scale := 0.35
+@export var post_rewind_slow_motion_max_seconds := 0.35

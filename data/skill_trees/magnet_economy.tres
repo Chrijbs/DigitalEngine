@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="SkillTreeData2D" format=3 uid="uid://dfv8s6l0p2skh"]
+
+[ext_resource type="Script" uid="uid://dhl5tuphcvqv8" path="res://scripts/data/skill_tree_data_2d.gd" id="1_tgm0d"]
+
+[resource]
+script = ExtResource("1_tgm0d")
+id = &"magnet_economy"
+display_name = "金币回收"
+description = "更多金币，更容易吃。"
+price = 700
+unlock_order = 3

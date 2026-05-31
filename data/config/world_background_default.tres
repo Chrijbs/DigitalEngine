@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="WorldBackgroundConfig2D" load_steps=6 format=3 uid="uid://dsx0hdvc2hvrs"]
+[gd_resource type="Resource" script_class="WorldBackgroundConfig2D" format=3 uid="uid://dsx0hdvc2hvrs"]
 
-[ext_resource type="Script" path="res://scripts/data/world_background_config_2d.gd" id="1_config"]
+[ext_resource type="Script" uid="uid://dham7hd1lgkvq" path="res://scripts/data/world_background_config_2d.gd" id="1_config"]
 [ext_resource type="Script" uid="uid://by64vdmi32ulj" path="res://scripts/data/world_background_layer_config_2d.gd" id="2_layer"]
 [ext_resource type="Texture2D" uid="uid://moxq5vot5cbk" path="res://assets/background/sky2/parallax/moon/moon_sky.png" id="3_back_texture"]
 [ext_resource type="Texture2D" uid="uid://c7sywikmjqxxo" path="res://assets/background/sky2/parallax/moon/moon_mid.png" id="4_mid_texture"]

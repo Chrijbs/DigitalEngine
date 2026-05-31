@@ -1,50 +1,25 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3 uid="uid://vho4gcw208um"]
 
-[ext_resource type="Script" path="res://scripts/ui/upgrade_choice_2d.gd" id="1_choice"]
+[ext_resource type="Script" uid="uid://cgdx16hnjkky1" path="res://scripts/ui/upgrade_choice_2d.gd" id="1_choice"]
+[ext_resource type="StyleBox" path="res://scenes/ui/styles/vi_screen_panel.tres" id="2_0qw05"]
+[ext_resource type="FontFile" uid="uid://hgcln18v8acu" path="res://assets/ui/fonts/de_line.ttf" id="3_1symu"]
+[ext_resource type="StyleBox" path="res://scenes/ui/styles/vi_screen_card.tres" id="4_obe3b"]
+[ext_resource type="StyleBox" path="res://scenes/ui/styles/vi_screen_button_primary.tres" id="5_hpcfm"]
 
-[sub_resource type="StyleBoxFlat" id="OverlayPanel"]
-bg_color = Color(0.022, 0.03, 0.044, 0.92)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.42, 0.86, 1, 0.36)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="ChoiceButton"]
-bg_color = Color(0.06, 0.075, 0.1, 0.96)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.35, 0.78, 1, 0.28)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
-content_margin_left = 18.0
-content_margin_top = 16.0
-content_margin_right = 18.0
-content_margin_bottom = 16.0
-
-[node name="UpgradeChoice" type="CanvasLayer"]
-visible = false
+[node name="UpgradeChoice" type="CanvasLayer" unique_id=2101839126]
 layer = 120
+visible = false
 script = ExtResource("1_choice")
 
-[node name="Overlay" type="Control" parent="."]
+[node name="Overlay" type="Control" parent="." unique_id=1262384393]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 0
 
-[node name="Dim" type="ColorRect" parent="Overlay"]
+[node name="Dim" type="ColorRect" parent="Overlay" unique_id=1721483337]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -52,78 +27,79 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.004, 0.006, 0.01, 0.76)
+color = Color(0.015686275, 0.023529412, 0.039215688, 0.78431374)
 
-[node name="Panel" type="PanelContainer" parent="Overlay"]
+[node name="Panel" type="PanelContainer" parent="Overlay" unique_id=503965579]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -520.0
-offset_top = -180.0
-offset_right = 520.0
-offset_bottom = 180.0
+offset_left = -620.0
+offset_top = -220.0
+offset_right = 620.0
+offset_bottom = 220.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/panel = SubResource("OverlayPanel")
+theme_override_styles/panel = ExtResource("2_0qw05")
 
-[node name="Margin" type="MarginContainer" parent="Overlay/Panel"]
+[node name="Margin" type="MarginContainer" parent="Overlay/Panel" unique_id=1880857034]
 layout_mode = 2
 theme_override_constants/margin_left = 28
 theme_override_constants/margin_top = 24
 theme_override_constants/margin_right = 28
 theme_override_constants/margin_bottom = 28
 
-[node name="VBox" type="VBoxContainer" parent="Overlay/Panel/Margin"]
+[node name="VBox" type="VBoxContainer" parent="Overlay/Panel/Margin" unique_id=2106338444]
 layout_mode = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 22
 
-[node name="Title" type="Label" parent="Overlay/Panel/Margin/VBox"]
+[node name="Title" type="Label" parent="Overlay/Panel/Margin/VBox" unique_id=1485064522]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.82, 0.95, 1, 1)
-theme_override_font_sizes/font_size = 30
-text = "选择升级"
+theme_override_colors/font_color = Color(0, 0.92941177, 0.58431375, 1)
+theme_override_fonts/font = ExtResource("3_1symu")
+theme_override_font_sizes/font_size = 34
+text = "SELECT MODULE"
 horizontal_alignment = 1
 
-[node name="ChoiceRow" type="HBoxContainer" parent="Overlay/Panel/Margin/VBox"]
+[node name="ChoiceRow" type="HBoxContainer" parent="Overlay/Panel/Margin/VBox" unique_id=455102533]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 18
 alignment = 1
 
-[node name="ChoiceA" type="Button" parent="Overlay/Panel/Margin/VBox/ChoiceRow"]
-custom_minimum_size = Vector2(300, 190)
+[node name="ChoiceA" type="Button" parent="Overlay/Panel/Margin/VBox/ChoiceRow" unique_id=1478736487]
+custom_minimum_size = Vector2(360, 240)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.92, 0.98, 1, 1)
+theme_override_colors/font_color = Color(0.99607843, 1, 1, 1)
+theme_override_fonts/font = ExtResource("3_1symu")
 theme_override_font_sizes/font_size = 18
-theme_override_styles/normal = SubResource("ChoiceButton")
-theme_override_styles/hover = SubResource("ChoiceButton")
-theme_override_styles/pressed = SubResource("ChoiceButton")
+theme_override_styles/normal = ExtResource("4_obe3b")
+theme_override_styles/pressed = ExtResource("5_hpcfm")
+theme_override_styles/hover = ExtResource("5_hpcfm")
 text = "Upgrade A"
 autowrap_mode = 3
-alignment = 1
 
-[node name="ChoiceB" type="Button" parent="Overlay/Panel/Margin/VBox/ChoiceRow"]
-custom_minimum_size = Vector2(300, 190)
+[node name="ChoiceB" type="Button" parent="Overlay/Panel/Margin/VBox/ChoiceRow" unique_id=1812760087]
+custom_minimum_size = Vector2(360, 240)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.92, 0.98, 1, 1)
+theme_override_colors/font_color = Color(0.99607843, 1, 1, 1)
+theme_override_fonts/font = ExtResource("3_1symu")
 theme_override_font_sizes/font_size = 18
-theme_override_styles/normal = SubResource("ChoiceButton")
-theme_override_styles/hover = SubResource("ChoiceButton")
-theme_override_styles/pressed = SubResource("ChoiceButton")
+theme_override_styles/normal = ExtResource("4_obe3b")
+theme_override_styles/pressed = ExtResource("5_hpcfm")
+theme_override_styles/hover = ExtResource("5_hpcfm")
 text = "Upgrade B"
 autowrap_mode = 3
-alignment = 1
 
-[node name="ChoiceC" type="Button" parent="Overlay/Panel/Margin/VBox/ChoiceRow"]
-custom_minimum_size = Vector2(300, 190)
+[node name="ChoiceC" type="Button" parent="Overlay/Panel/Margin/VBox/ChoiceRow" unique_id=924706930]
+custom_minimum_size = Vector2(360, 240)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.92, 0.98, 1, 1)
+theme_override_colors/font_color = Color(0.99607843, 1, 1, 1)
+theme_override_fonts/font = ExtResource("3_1symu")
 theme_override_font_sizes/font_size = 18
-theme_override_styles/normal = SubResource("ChoiceButton")
-theme_override_styles/hover = SubResource("ChoiceButton")
-theme_override_styles/pressed = SubResource("ChoiceButton")
+theme_override_styles/normal = ExtResource("4_obe3b")
+theme_override_styles/pressed = ExtResource("5_hpcfm")
+theme_override_styles/hover = ExtResource("5_hpcfm")
 text = "Upgrade C"
 autowrap_mode = 3
-alignment = 1

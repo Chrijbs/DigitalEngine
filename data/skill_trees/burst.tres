@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="SkillTreeData2D" format=3 uid="uid://7khndse087uu"]
+
+[ext_resource type="Script" uid="uid://dhl5tuphcvqv8" path="res://scripts/data/skill_tree_data_2d.gd" id="1_dm2h0"]
+
+[resource]
+script = ExtResource("1_dm2h0")
+id = &"burst"
+display_name = "爆发转换"
+description = "清场转成资源。"
+default_unlocked = true
+unlock_order = 1

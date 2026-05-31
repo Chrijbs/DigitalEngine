@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PermanentUpgradeData2D" format=3 uid="uid://cc7lt8w02l16n"]
+
+[ext_resource type="Script" uid="uid://cf702acgc1o4p" path="res://scripts/data/permanent_upgrade_data_2d.gd" id="1_vt0iv"]
+
+[resource]
+script = ExtResource("1_vt0iv")
+id = &"time_capacitor"
+display_name = "时间电容"
+description = "开局时间增加。"
+base_cost = 260
+cost_growth = 1.7
+effect_key = &"start_time_bonus"
+value_per_level = 3.0
+value_suffix = "秒"

@@ -1,21 +1,22 @@
-[gd_resource type="Resource" script_class="UpgradeData2D" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="UpgradeData2D" format=3 uid="uid://cg8briyuhaba"]
 
-[ext_resource type="Script" path="res://scripts/data/upgrade_data_2d.gd" id="1_upgrade"]
+[ext_resource type="Script" uid="uid://cwshbfm78y8r2" path="res://scripts/data/upgrade_data_2d.gd" id="1_upgrade"]
 
 [resource]
 script = ExtResource("1_upgrade")
 id = &"burst_greed_window"
 display_name = "清场贪婪"
-description = "Burst 清场后延迟下一波，并在空白窗口大量生成金币。"
+description = "Burst 后生成金币窗口。"
 tree_id = &"burst"
+tree_display_name = "爆发转换"
 tier = 2
 effect_key = &"burst_greed_window"
 params = {
 "base_delay": 1.15,
+"coins_per_enemy": 2,
 "delay_per_enemy": 0.16,
+"max_coins": 36,
 "max_delay": 4.0,
 "min_coins": 8,
-"coins_per_enemy": 2,
-"max_coins": 36,
 "spawn_interval": 0.055
 }

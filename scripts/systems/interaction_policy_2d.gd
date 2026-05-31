@@ -7,7 +7,7 @@ func is_hazard(data: Resource) -> bool:
 
 
 func is_collectible(data: Resource) -> bool:
-	return data != null and (data.kind == "coin" or data.kind == "time_shard" or data.kind == "boost_gate")
+	return data != null and (data.kind == "coin" or data.kind == "time_shard" or data.kind == "heart" or data.kind == "boost_gate")
 
 
 func is_coin(data: Resource) -> bool:
@@ -23,11 +23,19 @@ func is_gravity_field(data: Resource) -> bool:
 
 
 func is_magnetic_pickup(data: Resource) -> bool:
-	return data != null and (data.kind == "coin" or data.kind == "time_shard")
+	return data != null and (data.kind == "coin" or data.collect_requires_slow)
 
 
 func is_time_shard(data: Resource) -> bool:
 	return data != null and data.kind == "time_shard"
+
+
+func is_health_pickup(data: Resource) -> bool:
+	return data != null and data.kind == "heart"
+
+
+func is_slow_collect_pickup(data: Resource) -> bool:
+	return data != null and data.collect_requires_slow
 
 
 func _resource_id(data: Resource) -> StringName:

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="UpgradeData2D" format=3 uid="uid://qfcsejfnqayd"]
+
+[ext_resource type="Script" uid="uid://cwshbfm78y8r2" path="res://scripts/data/upgrade_data_2d.gd" id="1_32uth"]
+
+[resource]
+script = ExtResource("1_32uth")
+id = &"boost_gate_long_shield"
+display_name = "强化护盾"
+description = "穿过加速门获得 1 秒无敌。"
+tree_id = &"boost_gate"
+tree_display_name = "加速门"
+tier = 3
+effect_key = &"boost_gate_long_shield"
+params = {
+"duration": 1.0
+}

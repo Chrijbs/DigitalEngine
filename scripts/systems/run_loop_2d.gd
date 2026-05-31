@@ -1,7 +1,7 @@
 class_name RunLoop2D
 extends Node
 
-signal run_summary_requested(score: float, coins: int)
+signal run_summary_requested(summary: Dictionary)
 
 @export var config: Resource
 @export var catalog: Resource
@@ -22,8 +22,12 @@ var upgrade_choice: Node
 var feedback: Node
 var audio: Node
 var screen_effects: Node
+var progression: Node
 var god_mode := false
 var _upgrade_choice_open := false
+var _run_modifiers := {}
+var _selected_player_variant: Resource
+var _allowed_skill_tree_ids: Array[StringName] = []
 
 
 func bind(refs: Dictionary) -> void:
@@ -43,12 +47,20 @@ func bind(refs: Dictionary) -> void:
 	feedback = refs.get("feedback")
 	audio = refs.get("audio")
 	screen_effects = refs.get("screen_effects")
+	progression = refs.get("progression")
+	_prepare_loadout()
 
 	time_mode.configure(config)
-	reward.configure(config)
+	reward.configure(config, _run_modifiers)
+	if reward.has_method("bind_upgrade_system"):
+		reward.bind_upgrade_system(upgrade_system)
 	spawn.configure(config, catalog)
+	if spawn.has_method("bind_upgrade_system"):
+		spawn.bind_upgrade_system(upgrade_system)
+	if spawn.has_method("apply_run_modifiers"):
+		spawn.apply_run_modifiers(_run_modifiers)
 	if upgrade_system != null:
-		upgrade_system.configure(config, catalog, reward)
+		upgrade_system.configure(config, catalog, reward, _allowed_skill_tree_ids)
 	interaction.configure(config, {
 		"player": player,
 		"reward": reward,
@@ -60,6 +72,8 @@ func bind(refs: Dictionary) -> void:
 		"audio": audio,
 		"entity_container": entity_container,
 	})
+	if interaction.has_method("apply_run_modifiers"):
+		interaction.apply_run_modifiers(_run_modifiers)
 	if time_skill != null:
 		time_skill.configure(config, {
 			"reward": reward,
@@ -88,7 +102,7 @@ func bind(refs: Dictionary) -> void:
 	if audio != null:
 		audio.configure(catalog.audio if catalog != null else null)
 	if player != null:
-		player.configure(config, _player_data())
+		player.configure(config, _player_data(), _selected_player_variant, _run_modifiers)
 		if player.has_method("bind_upgrade_system"):
 			player.bind_upgrade_system(upgrade_system)
 		player.died.connect(_on_player_died)
@@ -102,6 +116,8 @@ func bind(refs: Dictionary) -> void:
 		spawn.actor_spawned.connect(_on_actor_spawned)
 	if interaction != null:
 		interaction.fever_rewind_requested.connect(_on_fever_rewind_requested)
+		if interaction.has_signal("pickup_collected"):
+			interaction.pickup_collected.connect(_on_pickup_collected)
 	if time_mode != null:
 		time_mode.burst_requested.connect(trigger_time_burst)
 	if reward != null:
@@ -118,7 +134,7 @@ func bind(refs: Dictionary) -> void:
 func start_run(show_tutorial := false) -> void:
 	for child in entity_container.get_children():
 		child.queue_free()
-	run_state.reset(config, show_tutorial)
+	run_state.reset(config, show_tutorial, _run_modifiers)
 	time_mode.reset()
 	reward.reset()
 	if upgrade_system != null:
@@ -233,9 +249,20 @@ func _on_player_died() -> void:
 	run_state.finish(&"player_dead")
 
 
-func _on_run_finished(_reason: StringName) -> void:
+func _on_run_finished(reason: StringName) -> void:
 	input.gameplay_input_enabled = false
-	run_summary_requested.emit(reward.score, reward.coins)
+	var summary := _build_run_summary(reason)
+	if progression != null and progression.has_method("record_run"):
+		var score := int(round(float(summary.get("score", 0.0))))
+		var previous_best := int(progression.best_score) if "best_score" in progression else 0
+		summary["previous_best_score"] = previous_best
+		summary["new_best_score"] = score > previous_best
+		progression.record_run(score, int(summary.get("coins", 0)))
+		if "best_score" in progression:
+			summary["best_score"] = progression.best_score
+		if "currency" in progression:
+			summary["wallet"] = progression.currency
+	run_summary_requested.emit(summary)
 
 
 func _on_upgrade_choices_ready(options: Array) -> void:
@@ -266,6 +293,11 @@ func _on_upgrade_applied(_upgrade: Resource) -> void:
 func _on_actor_despawn_requested(actor) -> void:
 	if is_instance_valid(actor):
 		actor.queue_free()
+
+
+func _on_pickup_collected(actor) -> void:
+	if timeline_rewind != null and timeline_rewind.has_method("mark_collected_actor"):
+		timeline_rewind.mark_collected_actor(actor)
 
 
 func _on_fever_changed(active: bool) -> void:
@@ -300,6 +332,8 @@ func _on_fever_rewind_finished() -> void:
 	if player != null and player.has_method("clear_time_motion_after_rewind"):
 		player.clear_time_motion_after_rewind()
 	interaction.reset()
+	if feedback != null and feedback.has_method("post_rewind_slow_motion"):
+		feedback.post_rewind_slow_motion()
 
 
 func _on_death_wall_damage(amount: float) -> void:
@@ -322,6 +356,8 @@ func _on_death_wall_particle(pos: Vector2, vel: Vector2, color: Color, life: flo
 
 func _play_rect() -> Rect2:
 	var size := get_viewport().get_visible_rect().size
+	if config != null and config.has_method("get_play_rect"):
+		return config.get_play_rect(size)
 	return Rect2(
 		Vector2(config.play_margin_left, config.play_margin_top),
 		Vector2(size.x - config.play_margin_left - config.play_margin_right, size.y - config.play_margin_top - config.play_margin_bottom)
@@ -361,7 +397,56 @@ func _difficulty_scale(level: float, max_value: float) -> float:
 	return 1.0 + (max_value - 1.0) * (level / (level + 3.0))
 
 
+func _prepare_loadout() -> void:
+	_run_modifiers = {}
+	_selected_player_variant = null
+	_allowed_skill_tree_ids.clear()
+	if progression == null:
+		_allowed_skill_tree_ids.append(&"slow")
+		_allowed_skill_tree_ids.append(&"burst")
+		return
+	if progression.has_method("configure"):
+		progression.configure(catalog)
+	if progression.has_method("build_run_modifiers"):
+		_run_modifiers = progression.build_run_modifiers()
+	if progression.has_method("get_selected_player_variant"):
+		_selected_player_variant = progression.get_selected_player_variant()
+	if progression.has_method("get_equipped_skill_tree_ids"):
+		for id in progression.get_equipped_skill_tree_ids():
+			_allowed_skill_tree_ids.append(StringName(id))
+	if _allowed_skill_tree_ids.is_empty():
+		_allowed_skill_tree_ids.append(&"slow")
+		_allowed_skill_tree_ids.append(&"burst")
+
+
 func _overdrive_pressure() -> float:
 	if time_mode == null or config == null:
 		return 0.0
 	return clampf((time_mode.fast_overdrive_time - config.fast_overdrive_grace) / 2.0, 0.0, 1.0)
+
+
+func _build_run_summary(reason: StringName) -> Dictionary:
+	return {
+		"reason": String(reason),
+		"score": reward.score if reward != null else 0.0,
+		"best_score": progression.best_score if progression != null and "best_score" in progression else 0,
+		"previous_best_score": progression.best_score if progression != null and "best_score" in progression else 0,
+		"new_best_score": false,
+		"coins": reward.coins if reward != null else 0,
+		"settlement_coins": _settlement_coins(),
+		"wallet": progression.currency if progression != null and "currency" in progression else 0,
+		"survival_time": run_state.survival_time if run_state != null else 0.0,
+		"time_left": run_state.time_left if run_state != null else 0.0,
+		"upgrade_level": upgrade_system.level if upgrade_system != null and "level" in upgrade_system else 0,
+		"upgrade_count": upgrade_system.acquired_ids.size() if upgrade_system != null and "acquired_ids" in upgrade_system else 0,
+		"best_combo": reward.best_combo_stacks if reward != null and "best_combo_stacks" in reward else reward.combo_stacks if reward != null else 0,
+	}
+
+
+func _settlement_coins() -> int:
+	if reward == null:
+		return 0
+	var multiplier := 1.0
+	if progression != null and progression.has_method("get_settlement_coin_multiplier"):
+		multiplier = progression.get_settlement_coin_multiplier()
+	return int(round(float(reward.coins) * multiplier))

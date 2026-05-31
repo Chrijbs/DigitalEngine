@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="UpgradeData2D" format=3 uid="uid://2fdchwv8sw2i"]
+
+[ext_resource type="Script" uid="uid://cwshbfm78y8r2" path="res://scripts/data/upgrade_data_2d.gd" id="1_i332g"]
+
+[resource]
+script = ExtResource("1_i332g")
+id = &"magnet_more_coins"
+display_name = "更多金币"
+description = "金币生成数量增加。"
+tree_id = &"magnet_economy"
+tree_display_name = "金币回收"
+tier = 2
+effect_key = &"magnet_more_coins"
+params = {
+"spawn_multiplier": 1.45
+}

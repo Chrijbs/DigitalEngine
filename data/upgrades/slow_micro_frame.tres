@@ -1,14 +1,14 @@
-[gd_resource type="Resource" script_class="UpgradeData2D" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="UpgradeData2D" format=3 uid="uid://k274oh21osqa"]
 
-[ext_resource type="Script" path="res://scripts/data/upgrade_data_2d.gd" id="1_upgrade"]
+[ext_resource type="Script" uid="uid://cwshbfm78y8r2" path="res://scripts/data/upgrade_data_2d.gd" id="1_upgrade"]
 
 [resource]
 script = ExtResource("1_upgrade")
 id = &"slow_micro_frame"
 display_name = "微缩机动"
-description = "右键减速时缩小机体和碰撞体，并开始积累刹车压力。"
+description = "减速时缩小机体，并积累压力。"
 tree_id = &"slow"
-tier = 1
+tree_display_name = "慢速压力"
 effect_key = &"slow_micro_frame"
 params = {
 "pressure_charge_rate": 24.0,

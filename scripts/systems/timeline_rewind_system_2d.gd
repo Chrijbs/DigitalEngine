@@ -20,6 +20,7 @@ var _history: Array[Dictionary] = []
 var _start_time := 0.0
 var _target_time := 0.0
 var _absent_actor_ids := {}
+var _collected_actor_ids := {}
 var _last_ticks_msec := 0.0
 
 
@@ -38,6 +39,7 @@ func reset() -> void:
 	_phase_timer = 0.0
 	_history.clear()
 	_absent_actor_ids.clear()
+	_collected_actor_ids.clear()
 
 
 func is_rewinding() -> bool:
@@ -67,6 +69,13 @@ func request_rewind() -> bool:
 		reward.register_fever_rewind()
 	rewind_started.emit()
 	return true
+
+
+func mark_collected_actor(actor) -> void:
+	var actor_id := _actor_timeline_id(actor)
+	if actor_id == 0:
+		return
+	_collected_actor_ids[actor_id] = true
 
 
 func update_rewind(_delta: float) -> void:
@@ -162,6 +171,8 @@ func _revive_missing_actors(previous_actors: Dictionary, next_actors: Dictionary
 	var actor_map := _actor_map()
 	for actor_id in _timeline_actor_ids(previous_actors, next_actors):
 		if actor_map.has(actor_id):
+			continue
+		if _collected_actor_ids.has(actor_id):
 			continue
 		var state: Dictionary = previous_actors.get(actor_id, next_actors.get(actor_id, {}))
 		var entity_id := StringName(state.get("entity_id", &""))
