@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="PickupSpawnConfig2D" format=3 uid="uid://3r6fq368or5n"]
 
-[ext_resource type="Script" path="res://scripts/data/pickup_spawn_config_2d.gd" id="1_pickup_spawn"]
+[ext_resource type="Script" uid="uid://b4ahivdx1p31o" path="res://scripts/data/pickup_spawn_config_2d.gd" id="1_pickup_spawn"]
 
 [resource]
 script = ExtResource("1_pickup_spawn")

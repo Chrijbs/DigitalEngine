@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="RunTelemetryConfig2D" format=3]
+[gd_resource type="Resource" script_class="RunTelemetryConfig2D" format=3 uid="uid://d23urmwpt7et"]
 
-[ext_resource type="Script" path="res://scripts/data/run_telemetry_config_2d.gd" id="1_telemetry"]
+[ext_resource type="Script" uid="uid://gyqo453gt3ob" path="res://scripts/data/run_telemetry_config_2d.gd" id="1_telemetry"]
 
 [resource]
 script = ExtResource("1_telemetry")

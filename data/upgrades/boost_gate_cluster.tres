@@ -13,8 +13,8 @@ tier = 2
 effect_key = &"boost_gate_cluster"
 params = {
 "center_lane_chance": 0.22,
-"delay_step": 0.12,
 "delay_jitter": 0.055,
+"delay_step": 0.12,
 "extra_count": 2.0,
 "lane_spread": 2.0,
 "x_jitter": 30.0,

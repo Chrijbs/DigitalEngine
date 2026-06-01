@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="RunBalanceConfig2D" format=3]
+[gd_resource type="Resource" script_class="RunBalanceConfig2D" format=3 uid="uid://dmqr255xe3ilp"]
 
-[ext_resource type="Script" path="res://scripts/data/run_balance_config_2d.gd" id="1_run_balance"]
+[ext_resource type="Script" uid="uid://beo03nxdlgbji" path="res://scripts/data/run_balance_config_2d.gd" id="1_run_balance"]
 
 [resource]
 script = ExtResource("1_run_balance")
