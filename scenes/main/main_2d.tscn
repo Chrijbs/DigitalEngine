@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://c5gad1yn2mho" path="res://scripts/main/game_root_2d.gd" id="1_root"]
 [ext_resource type="Resource" uid="uid://bxsqd6okdin3g" path="res://data/config/game_config_2d.tres" id="2_config"]
-[ext_resource type="Resource" uid="uid://ryraydno0da1" path="res://data/content/content_catalog_2d.tres" id="3_catalog"]
+[ext_resource type="Resource" uid="uid://cbvjdabl8twb5" path="res://data/content/content_catalog_2d.tres" id="3_catalog"]
 [ext_resource type="PackedScene" path="res://scenes/entities/player_actor_2d.tscn" id="4_player"]
 [ext_resource type="Script" uid="uid://dq84lp8kvymoi" path="res://scripts/systems/run_loop_2d.gd" id="5_run_loop"]
 [ext_resource type="Script" uid="uid://ctqoewwv4mod8" path="res://scripts/systems/run_state_2d.gd" id="6_run_state"]
@@ -32,7 +32,8 @@
 [ext_resource type="Script" uid="uid://devoc07wdwvd0" path="res://scripts/systems/upgrade_system_2d.gd" id="26_upgrade_system"]
 [ext_resource type="PackedScene" uid="uid://vho4gcw208um" path="res://scenes/ui/upgrade_choice_2d.tscn" id="27_upgrade_choice"]
 [ext_resource type="PackedScene" uid="uid://o1w20y0fg66h" path="res://scenes/ui/tutorial_overlay_2d.tscn" id="32_1wv50"]
-[ext_resource type="Script" path="res://scripts/systems/mission_system_2d.gd" id="33_mission_system"]
+[ext_resource type="Script" uid="uid://b6xlna0ysv718" path="res://scripts/systems/mission_system_2d.gd" id="33_mission_system"]
+[ext_resource type="Script" path="res://scripts/systems/spawn_telegraph_system_2d.gd" id="34_1wv50"]
 
 [sub_resource type="ShaderMaterial" id="PixelizeMaterial"]
 shader = ExtResource("22_n6k3q")
@@ -137,7 +138,7 @@ script = ExtResource("21_2m4q6")
 [node name="TutorialSystem" type="Node" parent="Systems" unique_id=260695132]
 script = ExtResource("22_fmecs")
 
-[node name="MissionSystem" type="Node" parent="Systems"]
+[node name="MissionSystem" type="Node" parent="Systems" unique_id=44530780]
 script = ExtResource("33_mission_system")
 
 [node name="FeedbackSystem" type="Node2D" parent="." unique_id=2092273013]
@@ -157,3 +158,6 @@ backlash_material = SubResource("BacklashMaterial")
 [node name="RunSummary" parent="." unique_id=563628313 instance=ExtResource("19_summary")]
 
 [node name="TutorialOverlay" parent="." unique_id=1827471764 instance=ExtResource("32_1wv50")]
+
+[node name="SpawnTelegraphSystem" type="Node2D" parent="." unique_id=671130241]
+script = ExtResource("34_1wv50")

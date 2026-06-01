@@ -7,6 +7,7 @@ extends Resource
 @export var time_mode_config: Resource
 @export var reward_config: Resource
 @export var spawn_tuning_config: Resource
+@export var spawn_telegraph_config: Resource
 @export var feedback_visual_config: Resource
 @export var world_background_config: Resource
 @export var pickup_spawn_config: Resource

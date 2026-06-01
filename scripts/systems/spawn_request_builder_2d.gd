@@ -22,12 +22,15 @@ func build_requests(wave: Resource, play_rect: Rect2, survival_time := 0.0) -> A
 		var lane := _element_lane(element)
 		var entity_id := _element_entity_id(element)
 		var entity_data: Resource = catalog.find_entity(entity_id) if catalog != null and catalog.has_method("find_entity") else null
+		var spawn_mode := "default"
 		var y: float = _lane_y(lane, play_rect) + _element_y_offset(element)
 		var x: float = play_rect.end.x + _element_x_offset(element)
 		if entity_data != null:
+			var mode_value = entity_data.get("spawn_mode")
+			spawn_mode = String(mode_value) if mode_value != null else spawn_mode
 			var data_x_offset := float(entity_data.get("spawn_x_offset")) if entity_data.get("spawn_x_offset") != null else 32.0
 			var data_y_offset := float(entity_data.get("spawn_y_offset")) if entity_data.get("spawn_y_offset") != null else 0.0
-			match String(entity_data.get("spawn_mode")):
+			match spawn_mode:
 				"meteor":
 					x = play_rect.end.x + data_x_offset
 					y = play_rect.position.y + data_y_offset
@@ -39,6 +42,7 @@ func build_requests(wave: Resource, play_rect: Rect2, survival_time := 0.0) -> A
 			"delay": _element_delay(element),
 			"lane": lane,
 			"preview_y": _lane_y(lane, play_rect),
+			"spawn_mode": StringName(spawn_mode),
 		})
 	return result
 

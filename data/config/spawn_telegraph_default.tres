@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SpawnTelegraphConfig2D" format=3 uid="uid://cyvb38hxvhv7f"]
+
+[ext_resource type="PackedScene" uid="uid://h3es7lt4g3w5" path="res://scenes/effects/left_spawn_telegraph_2d.tscn" id="1_n34v1"]
+[ext_resource type="Script" uid="uid://0kjwgvcdhm23" path="res://scripts/data/spawn_telegraph_config_2d.gd" id="2_esdee"]
+
+[resource]
+script = ExtResource("2_esdee")
+marker_scene = ExtResource("1_n34v1")
+marker_x_offset = 56.0
+vertical_padding = 52.0
+marker_scale = Vector2(0.82, 0.82)
+blink_interval = 0.14
+blink_low_alpha = 0.14
+pulse_amount = 0.1
+pulse_frequency = 5.5

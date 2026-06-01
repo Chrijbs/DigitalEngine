@@ -17,6 +17,7 @@ const PREPARATION_SCREEN_PATH := "res://scenes/ui/preparation_screen_2d.tscn"
 @onready var time_mode: Node = $Systems/TimeModeController
 @onready var reward: Node = $Systems/RewardSystem
 @onready var spawn: Node = $Systems/SpawnSystem
+@onready var spawn_telegraph: Node = $SpawnTelegraphSystem
 @onready var interaction: Node = $Systems/InteractionSystem
 @onready var time_skill: Node = $Systems/TimeSkillSystem
 @onready var timeline_rewind: Node = $Systems/TimelineRewindSystem
@@ -48,6 +49,7 @@ func _ready() -> void:
 		"time_mode": time_mode,
 		"reward": reward,
 		"spawn": spawn,
+		"spawn_telegraph": spawn_telegraph,
 		"interaction": interaction,
 		"time_skill": time_skill,
 		"timeline_rewind": timeline_rewind,

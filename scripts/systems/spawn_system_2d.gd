@@ -3,6 +3,8 @@ extends Node
 
 signal actor_spawned(actor)
 signal wave_announced(name: String)
+signal spawn_telegraph_requested(position: Vector2, context: Dictionary)
+signal spawn_telegraphs_cleared
 
 var config: Resource
 var catalog: Resource
@@ -18,6 +20,7 @@ var coin_timer := 5.5
 var pickup_spawn_config: Resource
 var run_config: Resource
 var spawn_config: Resource
+var spawn_telegraph_config: Resource
 var burst_greed_timer := 0.0
 var burst_greed_spawn_timer := 0.0
 var burst_greed_remaining := 0
@@ -32,6 +35,7 @@ func configure(p_config: Resource, p_catalog: Resource) -> void:
 	pickup_spawn_config = _resource_property(config, &"pickup_spawn_config", null) as Resource
 	run_config = _resource_property(config, &"run_balance_config", config) as Resource
 	spawn_config = _resource_property(config, &"spawn_tuning_config", config) as Resource
+	spawn_telegraph_config = _resource_property(config, &"spawn_telegraph_config", null) as Resource
 	factory.configure(catalog, config)
 	request_builder.configure(config, catalog)
 	rng.randomize()
@@ -47,6 +51,7 @@ func apply_run_modifiers(modifiers: Dictionary) -> void:
 
 func reset() -> void:
 	pending.clear()
+	spawn_telegraphs_cleared.emit()
 	wave_cooldown = _spawn_float(&"initial_wave_cooldown", 0.8)
 	shard_timer = _time_shard_initial_timer()
 	heart_timer = _pickup_float(&"heart_initial_timer", 14.0)
@@ -62,10 +67,16 @@ func update(delta: float, survival_time: float, play_rect: Rect2, fever_active: 
 		_update_burst_greed_window(delta, play_rect)
 		return
 	for i in range(pending.size() - 1, -1, -1):
-		pending[i]["delay"] = float(pending[i]["delay"]) - delta
-		if float(pending[i]["delay"]) <= 0.0:
-			_spawn_pending(pending[i], play_rect)
+		var entry: Dictionary = pending[i]
+		entry["delay"] = float(entry["delay"]) - delta
+		if _try_start_spawn_telegraph(entry, play_rect):
+			pending[i] = entry
+			continue
+		if float(entry["delay"]) <= 0.0:
+			_spawn_pending(entry, play_rect)
 			pending.remove_at(i)
+		else:
+			pending[i] = entry
 	if pending.is_empty():
 		wave_cooldown -= delta * spawn_rate_multiplier
 		if wave_cooldown <= 0.0:
@@ -84,7 +95,9 @@ func spawn_entity(entity_id: StringName, position: Vector2):
 func start_burst_greed_window(cleared_count: int, params := {}) -> void:
 	if cleared_count <= 0:
 		return
-	pending.clear()
+	if not pending.is_empty():
+		pending.clear()
+		spawn_telegraphs_cleared.emit()
 	var base_delay := _param_float(params, "base_delay", 1.15)
 	var delay_per_enemy := _param_float(params, "delay_per_enemy", 0.16)
 	var max_delay := _param_float(params, "max_delay", 4.0)
@@ -126,6 +139,43 @@ func _spawn_pending(entry: Dictionary, play_rect: Rect2) -> void:
 		return
 	var position := entry.get("position", Vector2(play_rect.end.x + 32.0, play_rect.get_center().y)) as Vector2
 	spawn_entity(entity_id, position)
+
+
+func _try_start_spawn_telegraph(entry: Dictionary, play_rect: Rect2) -> bool:
+	if bool(entry.get("telegraph_started", false)):
+		return false
+	if not _should_telegraph_entry(entry):
+		return false
+	var lead_time := _telegraph_float(&"lead_time_seconds", 0.0)
+	if lead_time <= 0.0:
+		return false
+	if float(entry.get("delay", 0.0)) > lead_time:
+		return false
+	entry["telegraph_started"] = true
+	entry["delay"] = lead_time
+	spawn_telegraph_requested.emit(_telegraph_position(entry, play_rect), entry.duplicate(true))
+	return true
+
+
+func _should_telegraph_entry(entry: Dictionary) -> bool:
+	if spawn_telegraph_config == null or not bool(_resource_property(spawn_telegraph_config, &"enabled", true)):
+		return false
+	if _resource_property(spawn_telegraph_config, &"marker_scene", null) == null:
+		return false
+	var spawn_mode := StringName(entry.get("spawn_mode", &""))
+	if spawn_telegraph_config.has_method("should_warn_for_spawn_mode"):
+		return spawn_telegraph_config.should_warn_for_spawn_mode(spawn_mode)
+	var spawn_modes = _resource_property(spawn_telegraph_config, &"spawn_modes", [])
+	return spawn_modes is Array and spawn_modes.has(spawn_mode)
+
+
+func _telegraph_position(entry: Dictionary, play_rect: Rect2) -> Vector2:
+	var spawn_position := entry.get("position", play_rect.get_center()) as Vector2
+	var y := float(entry.get("preview_y", spawn_position.y)) + _telegraph_float(&"marker_y_offset", 0.0)
+	var padding := _telegraph_float(&"vertical_padding", 0.0)
+	if padding > 0.0:
+		y = clampf(y, play_rect.position.y + padding, play_rect.end.y - padding)
+	return Vector2(play_rect.position.x + _telegraph_float(&"marker_x_offset", 0.0), y)
 
 
 func _update_pickup_timers(delta: float, survival_time: float, play_rect: Rect2) -> void:
@@ -404,6 +454,10 @@ func _pickup_vector2(property: StringName, fallback: Vector2) -> Vector2:
 
 func _spawn_float(property: StringName, fallback: float) -> float:
 	return float(_resource_property(spawn_config, property, fallback))
+
+
+func _telegraph_float(property: StringName, fallback: float) -> float:
+	return float(_resource_property(spawn_telegraph_config, property, fallback))
 
 
 func _run_int(property: StringName, fallback: int) -> int:

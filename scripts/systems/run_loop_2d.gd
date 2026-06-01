@@ -15,6 +15,7 @@ var input: Node
 var time_mode: Node
 var reward: Node
 var spawn: Node
+var spawn_telegraph: Node
 var interaction: Node
 var time_skill: Node
 var timeline_rewind: Node
@@ -55,6 +56,7 @@ func bind(refs: Dictionary) -> void:
 	time_mode = refs.get("time_mode")
 	reward = refs.get("reward")
 	spawn = refs.get("spawn")
+	spawn_telegraph = refs.get("spawn_telegraph")
 	interaction = refs.get("interaction")
 	time_skill = refs.get("time_skill")
 	timeline_rewind = refs.get("timeline_rewind")
@@ -76,6 +78,8 @@ func bind(refs: Dictionary) -> void:
 	if reward.has_method("bind_upgrade_system"):
 		reward.bind_upgrade_system(upgrade_system)
 	spawn.configure(config, catalog)
+	if spawn_telegraph != null and spawn_telegraph.has_method("configure"):
+		spawn_telegraph.configure(config)
 	if spawn.has_method("bind_upgrade_system"):
 		spawn.bind_upgrade_system(upgrade_system)
 	if spawn.has_method("apply_run_modifiers"):
@@ -135,6 +139,14 @@ func bind(refs: Dictionary) -> void:
 		input.pause_pressed.connect(toggle_pause)
 	if spawn != null:
 		spawn.actor_spawned.connect(_on_actor_spawned)
+		if spawn_telegraph != null and spawn.has_signal("spawn_telegraph_requested") and spawn_telegraph.has_method("show_warning"):
+			var warning_callback := Callable(spawn_telegraph, "show_warning")
+			if not spawn.is_connected("spawn_telegraph_requested", warning_callback):
+				spawn.connect("spawn_telegraph_requested", warning_callback)
+		if spawn_telegraph != null and spawn.has_signal("spawn_telegraphs_cleared") and spawn_telegraph.has_method("reset"):
+			var reset_callback := Callable(spawn_telegraph, "reset")
+			if not spawn.is_connected("spawn_telegraphs_cleared", reset_callback):
+				spawn.connect("spawn_telegraphs_cleared", reset_callback)
 	if interaction != null:
 		interaction.fever_rewind_requested.connect(_on_fever_rewind_requested)
 		if interaction.has_signal("pickup_collected"):
@@ -184,6 +196,8 @@ func start_run(show_tutorial := false) -> void:
 	reward.reset()
 	if upgrade_system != null:
 		upgrade_system.reset()
+	if spawn_telegraph != null and spawn_telegraph.has_method("reset"):
+		spawn_telegraph.reset()
 	spawn.reset()
 	interaction.reset()
 	if timeline_rewind != null:
@@ -222,6 +236,8 @@ func finish_tutorial_into_play() -> void:
 		upgrade_system.reset()
 	if spawn != null:
 		spawn.reset()
+	if spawn_telegraph != null and spawn_telegraph.has_method("reset"):
+		spawn_telegraph.reset()
 	if interaction != null:
 		interaction.reset()
 	if timeline_rewind != null:

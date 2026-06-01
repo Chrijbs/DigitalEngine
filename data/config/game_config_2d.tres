@@ -14,7 +14,8 @@
 [ext_resource type="Resource" uid="uid://dsx0hdvc2hvrs" path="res://data/config/world_background_default.tres" id="3_world_background"]
 [ext_resource type="Resource" uid="uid://dxkbnyxuoyjyq" path="res://data/config/death_wall_default.tres" id="4_death_wall"]
 [ext_resource type="Resource" path="res://data/config/mission_default.tres" id="5_mission"]
-[ext_resource type="Resource" path="res://data/config/run_telemetry_debug_default.tres" id="6_run_telemetry"]
+[ext_resource type="Resource" uid="uid://d23urmwpt7et" path="res://data/config/run_telemetry_debug_default.tres" id="6_run_telemetry"]
+[ext_resource type="Resource" uid="uid://cyvb38hxvhv7f" path="res://data/config/spawn_telegraph_default.tres" id="12_cpces"]
 
 [resource]
 script = ExtResource("1_config")
@@ -23,6 +24,7 @@ player_tuning_config = ExtResource("2_player_tuning")
 time_mode_config = ExtResource("2_time_mode")
 reward_config = ExtResource("2_reward")
 spawn_tuning_config = ExtResource("2_spawn_tuning")
+spawn_telegraph_config = ExtResource("12_cpces")
 feedback_visual_config = ExtResource("2_visual")
 world_background_config = ExtResource("3_world_background")
 pickup_spawn_config = ExtResource("3_pickup_spawn")

@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://h3es7lt4g3w5"]
+
+[ext_resource type="Script" uid="uid://d237w3scubel1" path="res://scripts/effects/spawn_telegraph_marker_2d.gd" id="1_xw7fd"]
+[ext_resource type="Texture2D" path="res://assets/effects/telegraphs/left_spawn_warning_exclamation.svg" id="2_e6mt3"]
+
+[node name="LeftSpawnTelegraph2D" type="Node2D" unique_id=146708937]
+script = ExtResource("1_xw7fd")
+
+[node name="WarningIcon" type="Sprite2D" parent="." unique_id=2144818700]
+texture = ExtResource("2_e6mt3")
