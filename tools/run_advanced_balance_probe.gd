@@ -6,16 +6,21 @@ extends SceneTree
 # rm -rf "$tmp_home"
 
 const MAIN_SCENE_PATH := "res://scenes/main/main_2d.tscn"
-const SIM_STEP := 1.0 / 30.0
+const DEFAULT_SIM_STEP := 1.0 / 30.0
 const DEFAULT_RUN_SECONDS := 360.0
 const DEFAULT_RUNS_PER_PROFILE := 3
-const FLUSH_EVERY_STEPS := 30
+const DEFAULT_FLUSH_EVERY_STEPS := 30
 const BASE_SEED := 4202601
 const PICKUP_KINDS := ["coin", "time_shard", "heart", "boost_gate"]
 
 var _run_seconds := DEFAULT_RUN_SECONDS
 var _runs_per_profile := DEFAULT_RUNS_PER_PROFILE
-var _profile_filter := ""
+var _profile_filters: Array[String] = []
+var _base_seed := BASE_SEED
+var _sim_step := DEFAULT_SIM_STEP
+var _flush_every_steps := DEFAULT_FLUSH_EVERY_STEPS
+var _jsonl_output_path := ""
+var _jsonl_append := false
 var _active_metrics: Dictionary
 
 
@@ -34,17 +39,19 @@ func _run() -> void:
 	print("=== DigitalEngine 高级平衡探针 ===")
 	print("模型: 真实主场景 / 模拟玩家输入 / 非无敌 / 自动选择第一个升级。")
 	print("说明: 玩家能力参数只定义反应、风险偏好和目标倾向；拾取、碰撞、Fever、Burst 等结果来自真实运行统计。")
-	print("参数: profiles=%s runs_per_profile=%d seconds=%.0f step=%.3f" % [_profile_names(), _runs_per_profile, _run_seconds, SIM_STEP])
+	print("参数: profiles=%s runs_per_profile=%d seconds=%.0f step=%.3f flush_every=%d" % [_profile_names(), _runs_per_profile, _run_seconds, _sim_step, _flush_every_steps])
 	_print_model_basis()
+	_prepare_jsonl_output()
 
 	var summaries: Array = []
 	for profile in _profiles():
-		if _profile_filter != "" and String(profile.get("id", "")) != _profile_filter:
+		if not _profile_allowed(profile):
 			continue
 		var profile_runs: Array = []
 		for run_index in range(_runs_per_profile):
-			var seed := BASE_SEED + int(profile.get("seed_offset", 0)) + run_index * 101
+			var seed := _base_seed + int(profile.get("seed_offset", 0)) + run_index * 101
 			var summary := await _simulate_run(packed_scene, profile, seed)
+			_write_jsonl_record(profile, run_index + 1, summary)
 			profile_runs.append(summary)
 			_print_run_line(profile, run_index + 1, summary)
 		var aggregate := _aggregate_profile(profile, profile_runs)
@@ -63,7 +70,47 @@ func _parse_args() -> void:
 		elif arg.begins_with("--seconds="):
 			_run_seconds = maxf(30.0, float(arg.get_slice("=", 1)))
 		elif arg.begins_with("--profile="):
-			_profile_filter = arg.get_slice("=", 1)
+			_profile_filters = [arg.get_slice("=", 1)]
+		elif arg.begins_with("--profiles="):
+			_profile_filters = _split_csv(arg.get_slice("=", 1))
+		elif arg.begins_with("--seed="):
+			_base_seed = int(arg.get_slice("=", 1))
+		elif arg.begins_with("--base-seed="):
+			_base_seed = int(arg.get_slice("=", 1))
+		elif arg.begins_with("--sim-step="):
+			_sim_step = clampf(float(arg.get_slice("=", 1)), 1.0 / 60.0, 1.0 / 10.0)
+		elif arg.begins_with("--step="):
+			_sim_step = clampf(float(arg.get_slice("=", 1)), 1.0 / 60.0, 1.0 / 10.0)
+		elif arg.begins_with("--flush-every-steps="):
+			_flush_every_steps = maxi(1, int(arg.get_slice("=", 1)))
+		elif arg.begins_with("--jsonl="):
+			_jsonl_output_path = arg.get_slice("=", 1)
+		elif arg == "--jsonl-append":
+			_jsonl_append = true
+
+
+func _split_csv(value: String) -> Array[String]:
+	var result: Array[String] = []
+	for raw_item in value.split(",", false):
+		var item := raw_item.strip_edges()
+		if item != "":
+			result.append(item)
+	return result
+
+
+func _profile_allowed(profile: Dictionary) -> bool:
+	return _profile_filters.is_empty() or _profile_filters.has(String(profile.get("id", "")))
+
+
+func _prepare_jsonl_output() -> void:
+	if _jsonl_output_path == "" or _jsonl_append:
+		return
+	var file := FileAccess.open(_jsonl_output_path, FileAccess.WRITE)
+	if file == null:
+		push_error("Cannot open JSONL output %s. Error: %s" % [_jsonl_output_path, str(FileAccess.get_open_error())])
+		quit(1)
+		return
+	file.close()
 
 
 func _profiles() -> Array:
@@ -143,7 +190,7 @@ func _profiles() -> Array:
 func _profile_names() -> String:
 	var names: Array[String] = []
 	for profile in _profiles():
-		if _profile_filter == "" or String(profile.get("id", "")) == _profile_filter:
+		if _profile_allowed(profile):
 			names.append(String(profile.get("name", profile.get("id", ""))))
 	return ", ".join(names)
 
@@ -197,13 +244,13 @@ func _simulate_run(packed_scene: PackedScene, profile: Dictionary, seed: int) ->
 	var step_count := 0
 
 	while refs.run_state.phase != RunState2D.Phase.GAME_OVER and refs.run_state.survival_time < _run_seconds:
-		_drive_pilot(profile, refs, pilot_memory, rng, SIM_STEP)
-		refs.run_loop._process(SIM_STEP)
+		_drive_pilot(profile, refs, pilot_memory, rng, _sim_step)
+		refs.run_loop._process(_sim_step)
 		_manual_interactions(refs, pilot_memory)
 		_flush_queued_entities(refs)
 		_update_velocity_memory(refs, pilot_memory)
 		step_count += 1
-		if step_count % FLUSH_EVERY_STEPS == 0:
+		if step_count % _flush_every_steps == 0:
 			await process_frame
 
 	var summary := _build_summary(profile, seed, refs)
@@ -615,7 +662,7 @@ func _update_velocity_memory(refs: Dictionary, memory: Dictionary) -> void:
 		var id: int = actor.get_instance_id()
 		var pos: Vector2 = actor.position
 		if previous.has(id):
-			velocities[id] = (pos - previous[id]) / SIM_STEP
+			velocities[id] = (pos - previous[id]) / _sim_step
 		next_previous[id] = pos
 	memory["previous_positions"] = next_previous
 	memory["velocities"] = velocities
@@ -637,13 +684,72 @@ func _build_summary(profile: Dictionary, seed: int, refs: Dictionary) -> Diction
 		"finished": refs.run_state.phase == RunState2D.Phase.GAME_OVER,
 		"reason": String(_active_metrics.get("run_finished_reason", "未结束")),
 		"score": refs.reward.score,
+		"coins": refs.reward.coins,
 		"time_left": refs.run_state.time_left,
+		"upgrade_count": refs.upgrade_system.level,
 		"spawned": spawned.duplicate(true),
 		"pickups_spawned": pickups_spawned,
 		"pickups_collected": pickups_collected,
 		"hazards_spawned": int(spawned.get("hazard", 0)),
 		"stats": stats,
 		"fever_entries": int(_active_metrics.get("fever_entries", 0)),
+	}
+
+
+func _write_jsonl_record(profile: Dictionary, run_index: int, summary: Dictionary) -> void:
+	if _jsonl_output_path == "":
+		return
+	if not FileAccess.file_exists(_jsonl_output_path):
+		var created := FileAccess.open(_jsonl_output_path, FileAccess.WRITE)
+		if created != null:
+			created.close()
+	var file := FileAccess.open(_jsonl_output_path, FileAccess.READ_WRITE)
+	if file == null:
+		push_error("Cannot append JSONL output %s. Error: %s" % [_jsonl_output_path, str(FileAccess.get_open_error())])
+		return
+	file.seek_end()
+	file.store_line(JSON.stringify(_jsonl_record(profile, run_index, summary)))
+	file.close()
+
+
+func _jsonl_record(profile: Dictionary, run_index: int, summary: Dictionary) -> Dictionary:
+	var profile_id := String(profile.get("id", ""))
+	var seed := int(summary.get("seed", 0))
+	return {
+		"record_schema": "advanced_balance_probe.v1",
+		"run_id": "advanced_%s_%d_%d" % [profile_id, seed, run_index],
+		"segment_id": profile_id,
+		"segment_name": String(profile.get("name", profile_id)),
+		"seed": seed,
+		"run_index": run_index,
+		"finish_reason": String(summary.get("reason", "未结束")),
+		"summary": {
+			"survival_time": float(summary.get("survival_time", 0.0)),
+			"finished": bool(summary.get("finished", false)),
+			"reason": String(summary.get("reason", "未结束")),
+			"score": float(summary.get("score", 0.0)),
+			"coins": int(summary.get("coins", 0)),
+			"time_left": float(summary.get("time_left", 0.0)),
+			"upgrade_count": int(summary.get("upgrade_count", 0)),
+			"run_stats": summary.get("stats", {}),
+			"spawned": summary.get("spawned", {}),
+			"pickups_spawned": int(summary.get("pickups_spawned", 0)),
+			"pickups_collected": float(summary.get("pickups_collected", 0.0)),
+			"hazards_spawned": int(summary.get("hazards_spawned", 0)),
+			"fever_entries": int(summary.get("fever_entries", 0)),
+		},
+		"derived": {
+			"first_time_control_at": -1.0,
+			"first_pickup_at": -1.0,
+			"first_hit_at": -1.0,
+		},
+		"bot_stats": {
+			"profile_parameters": profile.duplicate(true),
+			"sim_step": _sim_step,
+			"flush_every_steps": _flush_every_steps,
+			"source_script": "tools/run_advanced_balance_probe.gd",
+		},
+		"samples": [],
 	}
 
 
