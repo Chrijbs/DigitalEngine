@@ -5,7 +5,7 @@
 [ext_resource type="StyleBox" uid="uid://bp24ehvgwkhyh" path="res://scenes/ui/styles/vi_screen_panel.tres" id="3_y3a6f"]
 [ext_resource type="StyleBox" uid="uid://bn418vc6bwbpl" path="res://scenes/ui/styles/vi_screen_button_primary.tres" id="4_yst6a"]
 [ext_resource type="StyleBox" uid="uid://bro4v3blpjstl" path="res://scenes/ui/styles/vi_screen_button.tres" id="5_c6dv3"]
-[ext_resource type="Script" path="res://scripts/meta/settings_repository_2d.gd" id="6_y3a6f"]
+[ext_resource type="Script" uid="uid://by0aiwdax0bw6" path="res://scripts/meta/settings_repository_2d.gd" id="6_y3a6f"]
 
 [node name="TitleScreen2D" type="Control" unique_id=70924150]
 layout_mode = 3

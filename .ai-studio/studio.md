@@ -2,6 +2,17 @@
 
 This protocol turns Codex, Cursor, and Antigravity into the same lightweight game-development studio for this Godot project. The goal is to reach a complete first version, not to run a formal QA, launch, or live-ops pipeline.
 
+## Current Project Baseline
+
+- Engine: Godot 4.6.
+- Active runtime path: the 2D scenes/scripts only.
+- App entry: `res://scenes/ui/title_screen_2d.tscn`.
+- Gameplay scene: `res://scenes/main/main_2d.tscn`.
+- Root coordinator: `res://scripts/main/game_root_2d.gd`.
+- Main config: `res://data/config/game_config_2d.tres`.
+- Content catalog: `res://data/content/content_catalog_2d.tres`.
+- Legacy non-`_2d` files are not the gameplay baseline unless a task explicitly asks for comparison.
+
 ## Scope
 
 In scope:
@@ -42,7 +53,7 @@ Use the smallest useful role set:
 - `producer`: milestone scope, first-version plan, dependency ordering, cuts.
 - `gameplay-programmer`: player, enemies, collision, time mechanics, rewards, spawning, run loop.
 - `ui-programmer`: HUD, screens, transitions, menu flow, input/focus behavior.
-- `content-designer`: waves, buffs, modules, enemies, data resources, tuning.
+- `content-designer`: waves, missions, skill trees, upgrades, enemies, pickups, player variants, data resources, tuning.
 
 ## First-Version Milestone Flow
 
@@ -61,4 +72,5 @@ For implementation tasks, completion means:
 - Changed files are scoped to the task.
 - Godot scene/resource references remain valid.
 - Relevant headless run or targeted validation has been attempted.
+- On macOS, validation uses a temporary `HOME` unless intentionally testing real local save data.
 - The response lists what changed, what was verified, and what remains unverified.

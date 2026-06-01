@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="MissionData2D" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/mission_data_2d.gd" id="1_mission"]
+
+[resource]
+script = ExtResource("1_mission")
+id = &"collect_time_shards_ii"
+difficulty = 2
+difficulty_label = "II"
+title = "回收时间碎片"
+description = "累计收集 8 个时间碎片。"
+progress_stat = &"time_shards_collected"
+target_value = 8.0
+reward_coins = 75
+

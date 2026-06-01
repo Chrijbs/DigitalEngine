@@ -13,6 +13,14 @@ extends Resource
 @export var time_shard_pattern_amount := 4
 @export var time_shard_pattern_spacing := Vector2(48.0, 38.0)
 @export var time_shard_arc_radius := 64.0
+
+@export_group("Early Time Shards")
+@export var time_shard_early_duration_seconds := 0.0
+@export var time_shard_early_initial_timer := 0.0
+@export var time_shard_early_interval := Vector2.ZERO
+@export var time_shard_early_pattern_amount := 0
+
+@export_group("Time Shard Collection")
 @export var time_shard_magnet_base_speed := 450.0
 @export var time_shard_magnet_range := 220.0
 @export var ultimate_magnet_range_offset := 400.0

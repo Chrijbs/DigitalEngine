@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="WaveData2D" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/wave_spawn_element_2d.gd" id="1_68vqf"]
+[ext_resource type="Script" path="res://scripts/data/wave_data_2d.gd" id="2_ly8jx"]
+
+[sub_resource type="Resource" id="Resource_lsepx"]
+script = ExtResource("1_68vqf")
+entity_id = &"blocker"
+lane = 1
+x_offset = 100.0
+
+[sub_resource type="Resource" id="Resource_2410g"]
+script = ExtResource("1_68vqf")
+entity_id = &"mirror_grunt"
+lane = 4
+delay = 0.24
+x_offset = 230.0
+
+[sub_resource type="Resource" id="Resource_t5mh6"]
+script = ExtResource("1_68vqf")
+entity_id = &"rusher"
+lane = 2
+delay = 0.52
+x_offset = 350.0
+
+[sub_resource type="Resource" id="Resource_vr04r"]
+script = ExtResource("1_68vqf")
+entity_id = &"time_shard"
+lane = 3
+delay = 0.08
+x_offset = 125.0
+
+[sub_resource type="Resource" id="Resource_opuoa"]
+script = ExtResource("1_68vqf")
+entity_id = &"time_shard"
+lane = 4
+delay = 0.28
+x_offset = 220.0
+
+[sub_resource type="Resource" id="Resource_kfmx8"]
+script = ExtResource("1_68vqf")
+entity_id = &"time_shard"
+lane = 4
+delay = 0.48
+x_offset = 315.0
+
+[resource]
+script = ExtResource("2_ly8jx")
+id = &"deathwall_resupply"
+display_name = "死亡墙补给"
+min_time = 330.0
+weight = 1.35
+pattern_family = &"resupply"
+intent_tags = Array[StringName]([&"shard_route", &"slow_precision"])
+review_notes = "中后期稳定给时间碎片路线，避免只靠倒计时压死玩家。"
+elements = Array[Resource]([SubResource("Resource_lsepx"), SubResource("Resource_2410g"), SubResource("Resource_t5mh6")])
+time_shard_formation_elements = Array[Resource]([SubResource("Resource_vr04r"), SubResource("Resource_opuoa"), SubResource("Resource_kfmx8")])

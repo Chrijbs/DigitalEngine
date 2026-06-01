@@ -19,6 +19,8 @@ var unlocked_skill_tree_ids: PackedStringArray = []
 var equipped_skill_tree_ids: PackedStringArray = []
 var unlocked_skill_tree_slot_count := 0
 var permanent_upgrade_levels := {}
+var active_mission_ids: PackedStringArray = []
+var mission_progress := {}
 
 
 func configure(p_catalog: Resource, p_progression_config: Resource = null) -> void:
@@ -51,6 +53,10 @@ func load_state() -> void:
 	permanent_upgrade_levels = config_file.get_value("progression", "permanent_upgrade_levels", permanent_upgrade_levels)
 	if not (permanent_upgrade_levels is Dictionary):
 		permanent_upgrade_levels = {}
+	active_mission_ids = _to_packed(config_file.get_value("progression", "active_mission_ids", active_mission_ids))
+	mission_progress = config_file.get_value("progression", "mission_progress", mission_progress)
+	if not (mission_progress is Dictionary):
+		mission_progress = {}
 
 
 func save_state() -> void:
@@ -65,6 +71,8 @@ func save_state() -> void:
 	config_file.set_value("progression", "equipped_skill_tree_ids", equipped_skill_tree_ids)
 	config_file.set_value("progression", "unlocked_skill_tree_slot_count", unlocked_skill_tree_slot_count)
 	config_file.set_value("progression", "permanent_upgrade_levels", permanent_upgrade_levels)
+	config_file.set_value("progression", "active_mission_ids", active_mission_ids)
+	config_file.set_value("progression", "mission_progress", mission_progress)
 	config_file.set_value("meta", "updated_at_unix", Time.get_unix_time_from_system())
 	config_file.save(_save_path())
 	changed.emit()
@@ -81,6 +89,8 @@ func reset_to_new_save() -> void:
 	equipped_skill_tree_ids = PackedStringArray()
 	unlocked_skill_tree_slot_count = _default_skill_tree_slots()
 	permanent_upgrade_levels = {}
+	active_mission_ids = PackedStringArray()
+	mission_progress = {}
 	_apply_catalog_defaults()
 	save_state()
 
@@ -240,6 +250,23 @@ func get_equipped_skill_tree_ids() -> PackedStringArray:
 		if is_skill_tree_unlocked(StringName(id)):
 			result.append(id)
 	return result
+
+
+func get_active_mission_ids() -> PackedStringArray:
+	return active_mission_ids.duplicate()
+
+
+func get_mission_progress() -> Dictionary:
+	return mission_progress.duplicate(true)
+
+
+func set_mission_state(ids: PackedStringArray, progress: Dictionary, save := true) -> void:
+	active_mission_ids = ids.duplicate()
+	mission_progress = progress.duplicate(true)
+	if save:
+		save_state()
+	else:
+		changed.emit()
 
 
 func build_run_modifiers() -> Dictionary:

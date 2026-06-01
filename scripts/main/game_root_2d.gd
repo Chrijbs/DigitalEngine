@@ -24,6 +24,7 @@ const PREPARATION_SCREEN_PATH := "res://scenes/ui/preparation_screen_2d.tscn"
 @onready var upgrade_system: Node = $Systems/UpgradeSystem
 @onready var progression: Node = get_node_or_null("Systems/ProgressionRepository")
 @onready var tutorial_system: Node = $Systems/TutorialSystem
+@onready var mission_system: Node = $Systems/MissionSystem
 @onready var feedback: Node = $FeedbackSystem
 @onready var screen_effects: Node = $ScreenEffects
 @onready var audio: Node = $Systems/AudioSystem
@@ -54,6 +55,7 @@ func _ready() -> void:
 		"upgrade_system": upgrade_system,
 		"tutorial_system": tutorial_system,
 		"tutorial_overlay": tutorial_overlay,
+		"mission_system": mission_system,
 		"progression": progression,
 		"upgrade_choice": upgrade_choice,
 		"feedback": feedback,
@@ -75,11 +77,13 @@ func _ready() -> void:
 	})
 	hud_presenter.bind({
 		"hud": hud,
+		"run_loop": run_loop,
 		"run_state": run_state,
 		"reward": reward,
 		"time_mode": time_mode,
 		"player": player,
 		"upgrade_system": upgrade_system,
+		"mission_system": mission_system,
 	})
 	cheat_api.bind(run_loop)
 	input_controller.cheat_panel_pressed.connect(cheat_panel.toggle)

@@ -1,0 +1,80 @@
+[gd_resource type="Resource" script_class="WaveData2D" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/wave_spawn_element_2d.gd" id="1_qu3op"]
+[ext_resource type="Script" path="res://scripts/data/wave_data_2d.gd" id="2_cs40s"]
+
+[sub_resource type="Resource" id="Resource_kesua"]
+script = ExtResource("1_qu3op")
+entity_id = &"boost_gate"
+lane = 2
+delay = 0.12
+x_offset = 180.0
+
+[sub_resource type="Resource" id="Resource_krmy4"]
+script = ExtResource("1_qu3op")
+entity_id = &"coin"
+lane = 1
+delay = 0.18
+x_offset = 210.0
+
+[sub_resource type="Resource" id="Resource_53utf"]
+script = ExtResource("1_qu3op")
+entity_id = &"coin"
+lane = 5
+delay = 0.38
+x_offset = 330.0
+
+[sub_resource type="Resource" id="Resource_eskae"]
+script = ExtResource("1_qu3op")
+entity_id = &"gravity_hole"
+lane = 3
+x_offset = 150.0
+
+[sub_resource type="Resource" id="Resource_7gb2e"]
+script = ExtResource("1_qu3op")
+entity_id = &"meteor"
+lane = 1
+delay = 0.24
+x_offset = 260.0
+
+[sub_resource type="Resource" id="Resource_4uloy"]
+script = ExtResource("1_qu3op")
+entity_id = &"back_tracker"
+lane = 4
+delay = 0.46
+x_offset = 360.0
+
+[sub_resource type="Resource" id="Resource_y1dcu"]
+script = ExtResource("1_qu3op")
+entity_id = &"unstable"
+lane = 2
+delay = 0.68
+x_offset = 460.0
+
+[sub_resource type="Resource" id="Resource_x6ual"]
+script = ExtResource("1_qu3op")
+entity_id = &"time_shard"
+lane = 2
+delay = 0.28
+x_offset = 260.0
+
+[sub_resource type="Resource" id="Resource_148df"]
+script = ExtResource("1_qu3op")
+entity_id = &"time_shard"
+lane = 3
+delay = 0.52
+x_offset = 390.0
+
+[resource]
+script = ExtResource("2_cs40s")
+id = &"final_mix"
+display_name = "高压混合"
+min_time = 560.0
+weight = 1.05
+pattern_family = &"finale"
+intent_tags = Array[StringName]([&"accelerate_reward", &"shard_route", &"pressure_spike"])
+review_notes = "10 分钟附近的展示波：加速门、碎片、金币和特殊敌人同时出现。"
+elements = Array[Resource]([SubResource("Resource_eskae"), SubResource("Resource_7gb2e"), SubResource("Resource_4uloy"), SubResource("Resource_y1dcu")])
+coin_formation_elements = Array[Resource]([SubResource("Resource_krmy4"), SubResource("Resource_53utf")])
+time_shard_formation_elements = Array[Resource]([SubResource("Resource_x6ual"), SubResource("Resource_148df")])
+boost_gate_formation_elements = Array[Resource]([SubResource("Resource_kesua")])

@@ -40,7 +40,9 @@ var fever_active := false:
 		if fever_active == value:
 			return
 		fever_active = value
-		fever_elapsed = 0.0 if fever_active else fever_elapsed
+		if fever_active:
+			_add_stat(&"fever_entries", 1.0)
+			fever_elapsed = 0.0
 		fever_changed.emit(fever_active)
 var fever_elapsed := 0.0
 
@@ -236,6 +238,16 @@ func register_snap(energy_cost: float) -> void:
 	_add_stat(&"snap_energy_spent", maxf(0.0, energy_cost))
 
 
+func grant_mission_reward(mission_id: StringName, amount: int) -> void:
+	var coins_to_grant := maxi(0, amount)
+	if coins_to_grant <= 0:
+		return
+	coins += coins_to_grant
+	_add_stat(&"missions_completed", 1.0)
+	_add_stat(&"mission_reward_coins", float(coins_to_grant))
+	_add_stat(StringName("mission_completed_%s" % String(mission_id)), 1.0)
+
+
 func get_run_stats() -> Dictionary:
 	return run_stats.duplicate(true)
 
@@ -323,11 +335,14 @@ func _reset_stats() -> void:
 		"burst_hazards_cleared": 0.0,
 		"burst_forced": 0.0,
 		"hits_taken": 0.0,
+		"fever_entries": 0.0,
 		"fever_rewinds": 0.0,
 		"near_misses": 0.0,
 		"snap_uses": 0.0,
 		"snap_energy_spent": 0.0,
 		"overflow_energy_gained": 0.0,
+		"missions_completed": 0.0,
+		"mission_reward_coins": 0.0,
 	}
 
 

@@ -1,0 +1,71 @@
+[gd_resource type="Resource" script_class="WaveData2D" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/wave_spawn_element_2d.gd" id="1_kedo3"]
+[ext_resource type="Script" path="res://scripts/data/wave_data_2d.gd" id="2_4bdl7"]
+
+[sub_resource type="Resource" id="Resource_hkfle"]
+script = ExtResource("1_kedo3")
+entity_id = &"boost_gate"
+lane = 2
+x_offset = 90.0
+
+[sub_resource type="Resource" id="Resource_nkuu8"]
+script = ExtResource("1_kedo3")
+entity_id = &"boost_gate"
+lane = 3
+delay = 0.24
+x_offset = 210.0
+
+[sub_resource type="Resource" id="Resource_kub5p"]
+script = ExtResource("1_kedo3")
+entity_id = &"boost_gate"
+lane = 2
+delay = 0.48
+x_offset = 330.0
+
+[sub_resource type="Resource" id="Resource_yiwfs"]
+script = ExtResource("1_kedo3")
+entity_id = &"coin"
+lane = 2
+delay = 0.44
+x_offset = 305.0
+
+[sub_resource type="Resource" id="Resource_jfxwu"]
+script = ExtResource("1_kedo3")
+entity_id = &"coin"
+lane = 3
+delay = 0.56
+x_offset = 360.0
+
+[sub_resource type="Resource" id="Resource_5lwys"]
+script = ExtResource("1_kedo3")
+entity_id = &"rusher"
+delay = 0.08
+x_offset = 125.0
+
+[sub_resource type="Resource" id="Resource_t1rd0"]
+script = ExtResource("1_kedo3")
+entity_id = &"blocker"
+lane = 5
+delay = 0.28
+x_offset = 230.0
+
+[sub_resource type="Resource" id="Resource_4jhrg"]
+script = ExtResource("1_kedo3")
+entity_id = &"unstable"
+lane = 2
+delay = 0.58
+x_offset = 390.0
+
+[resource]
+script = ExtResource("2_4bdl7")
+id = &"boost_gate_chain"
+display_name = "加速门连段"
+min_time = 420.0
+weight = 1.25
+pattern_family = &"boost_chain"
+intent_tags = Array[StringName]([&"accelerate_reward", &"risk_reward"])
+review_notes = "多段加速门形成高速路线，展示高光穿越。"
+elements = Array[Resource]([SubResource("Resource_5lwys"), SubResource("Resource_t1rd0"), SubResource("Resource_4jhrg")])
+coin_formation_elements = Array[Resource]([SubResource("Resource_yiwfs"), SubResource("Resource_jfxwu")])
+boost_gate_formation_elements = Array[Resource]([SubResource("Resource_hkfle"), SubResource("Resource_nkuu8"), SubResource("Resource_kub5p")])

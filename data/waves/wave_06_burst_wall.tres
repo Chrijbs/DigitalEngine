@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="WaveData2D" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/wave_spawn_element_2d.gd" id="1_m4gww"]
+[ext_resource type="Script" path="res://scripts/data/wave_data_2d.gd" id="2_xhd6j"]
+
+[sub_resource type="Resource" id="Resource_nxc2e"]
+script = ExtResource("1_m4gww")
+x_offset = 90.0
+
+[sub_resource type="Resource" id="Resource_fob0q"]
+script = ExtResource("1_m4gww")
+lane = 1
+delay = 0.04
+x_offset = 118.0
+
+[sub_resource type="Resource" id="Resource_mlrbg"]
+script = ExtResource("1_m4gww")
+entity_id = &"blocker"
+lane = 3
+delay = 0.08
+x_offset = 146.0
+
+[sub_resource type="Resource" id="Resource_ekuj3"]
+script = ExtResource("1_m4gww")
+lane = 4
+delay = 0.12
+x_offset = 174.0
+
+[sub_resource type="Resource" id="Resource_4m0h6"]
+script = ExtResource("1_m4gww")
+lane = 5
+delay = 0.16
+x_offset = 202.0
+
+[sub_resource type="Resource" id="Resource_e7lie"]
+script = ExtResource("1_m4gww")
+entity_id = &"time_shard"
+lane = 2
+delay = 0.42
+x_offset = 285.0
+
+[sub_resource type="Resource" id="Resource_wtvdq"]
+script = ExtResource("1_m4gww")
+entity_id = &"time_shard"
+lane = 2
+delay = 0.56
+x_offset = 340.0
+
+[resource]
+script = ExtResource("2_xhd6j")
+id = &"burst_wall"
+display_name = "Burst 清墙"
+min_time = 210.0
+weight = 1.45
+pattern_family = &"burst"
+intent_tags = Array[StringName]([&"burst_setup", &"pressure_spike"])
+review_notes = "多目标墙体给 Burst 明确价值；保留可穿通道，避免硬杀。"
+elements = Array[Resource]([SubResource("Resource_nxc2e"), SubResource("Resource_fob0q"), SubResource("Resource_mlrbg"), SubResource("Resource_ekuj3"), SubResource("Resource_4m0h6")])
+time_shard_formation_elements = Array[Resource]([SubResource("Resource_e7lie"), SubResource("Resource_wtvdq")])

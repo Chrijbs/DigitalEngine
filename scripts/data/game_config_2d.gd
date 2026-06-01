@@ -14,6 +14,8 @@ extends Resource
 @export var death_wall_config: Resource
 @export var meta_progression_config: Resource
 @export var tutorial_config: Resource
+@export var mission_config: Resource
+@export var run_telemetry_config: Resource
 
 
 func get_play_rect(viewport_size: Vector2) -> Rect2:

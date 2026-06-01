@@ -11,6 +11,7 @@ extends Resource
 @export var min_seconds := 0.8
 @export var grant_energy_ratio := 0.0
 @export var grant_score_to_next_upgrade := false
+@export var grant_score_delay := 0.0
 @export var start_time_left := -1.0
-@export var clear_entities_on_start := true
+@export var clear_entities_on_start := false
 @export var spawns_enabled := true

@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="WaveData2D" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/wave_spawn_element_2d.gd" id="1_ar4ph"]
+[ext_resource type="Script" path="res://scripts/data/wave_data_2d.gd" id="2_qp1bu"]
+
+[sub_resource type="Resource" id="Resource_8lpo6"]
+script = ExtResource("1_ar4ph")
+entity_id = &"coin"
+x_offset = 80.0
+
+[sub_resource type="Resource" id="Resource_vw04y"]
+script = ExtResource("1_ar4ph")
+entity_id = &"coin"
+lane = 1
+delay = 0.08
+x_offset = 124.0
+
+[sub_resource type="Resource" id="Resource_ytqfj"]
+script = ExtResource("1_ar4ph")
+entity_id = &"coin"
+lane = 2
+delay = 0.16
+x_offset = 168.0
+
+[sub_resource type="Resource" id="Resource_joqbd"]
+script = ExtResource("1_ar4ph")
+entity_id = &"coin"
+lane = 3
+delay = 0.24
+x_offset = 212.0
+
+[sub_resource type="Resource" id="Resource_ruugp"]
+script = ExtResource("1_ar4ph")
+entity_id = &"coin"
+lane = 4
+delay = 0.32
+x_offset = 256.0
+
+[sub_resource type="Resource" id="Resource_gotwk"]
+script = ExtResource("1_ar4ph")
+entity_id = &"coin"
+lane = 5
+delay = 0.4
+x_offset = 300.0
+
+[sub_resource type="Resource" id="Resource_enudt"]
+script = ExtResource("1_ar4ph")
+entity_id = &"coin"
+lane = 4
+delay = 0.48
+x_offset = 344.0
+
+[sub_resource type="Resource" id="Resource_xdcl1"]
+script = ExtResource("1_ar4ph")
+entity_id = &"rusher"
+lane = 1
+delay = 0.1
+x_offset = 120.0
+
+[sub_resource type="Resource" id="Resource_5q4ly"]
+script = ExtResource("1_ar4ph")
+entity_id = &"rusher"
+lane = 4
+delay = 0.28
+x_offset = 215.0
+
+[sub_resource type="Resource" id="Resource_2a5wl"]
+script = ExtResource("1_ar4ph")
+entity_id = &"back_tracker"
+lane = 3
+delay = 0.5
+x_offset = 330.0
+
+[resource]
+script = ExtResource("2_qp1bu")
+id = &"coin_rain_greed"
+display_name = "贪婪金币雨"
+min_time = 500.0
+weight = 1.15
+pattern_family = &"coin_risk"
+intent_tags = Array[StringName]([&"coin_route", &"pressure_spike"])
+review_notes = "大量金币和突进敌人交错，奖励胆大的路线选择。"
+elements = Array[Resource]([SubResource("Resource_xdcl1"), SubResource("Resource_5q4ly"), SubResource("Resource_2a5wl")])
+coin_formation_elements = Array[Resource]([SubResource("Resource_8lpo6"), SubResource("Resource_vw04y"), SubResource("Resource_ytqfj"), SubResource("Resource_joqbd"), SubResource("Resource_ruugp"), SubResource("Resource_gotwk"), SubResource("Resource_enudt")])

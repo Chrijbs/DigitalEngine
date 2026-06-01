@@ -48,7 +48,7 @@ func apply_run_modifiers(modifiers: Dictionary) -> void:
 func reset() -> void:
 	pending.clear()
 	wave_cooldown = _spawn_float(&"initial_wave_cooldown", 0.8)
-	shard_timer = _pickup_float(&"time_shard_initial_timer", 3.4)
+	shard_timer = _time_shard_initial_timer()
 	heart_timer = _pickup_float(&"heart_initial_timer", 14.0)
 	coin_timer = _rand_range(_pickup_vector2(&"coin_interval", Vector2(4.6, 7.2)))
 	burst_greed_timer = 0.0
@@ -110,7 +110,7 @@ func _start_wave(survival_time: float, _play_rect: Rect2, fever_active: bool, tu
 	var wave: Resource = scheduler.select_wave(wave_source, survival_time, tutorial_stage, fever_active)
 	if wave == null:
 		return
-	var requests := request_builder.build_requests(wave, _play_rect)
+	var requests := request_builder.build_requests(wave, _play_rect, survival_time)
 	_apply_boost_gate_concentration(requests, _play_rect)
 	pending.append_array(requests)
 	wave_cooldown = maxf(
@@ -131,8 +131,8 @@ func _spawn_pending(entry: Dictionary, play_rect: Rect2) -> void:
 func _update_pickup_timers(delta: float, survival_time: float, play_rect: Rect2) -> void:
 	shard_timer -= delta
 	if shard_timer <= 0.0:
-		_spawn_time_shard_pattern(play_rect)
-		shard_timer = _rand_range(_pickup_vector2(&"time_shard_interval", Vector2(3.2, 4.8)))
+		_spawn_time_shard_pattern(play_rect, survival_time)
+		shard_timer = _rand_range(_time_shard_interval(survival_time))
 	heart_timer -= delta
 	if heart_timer <= 0.0:
 		_spawn_heart(play_rect)
@@ -147,9 +147,8 @@ func _update_pickup_timers(delta: float, survival_time: float, play_rect: Rect2)
 		coin_timer = _rand_range(_pickup_vector2(&"coin_interval", Vector2(4.6, 7.2)))
 
 
-func _spawn_time_shard_pattern(play_rect: Rect2) -> void:
-	var amount: int = pickup_spawn_config.time_shard_pattern_amount if pickup_spawn_config != null else 4
-	amount = maxi(2, amount)
+func _spawn_time_shard_pattern(play_rect: Rect2, survival_time: float) -> void:
+	var amount := maxi(1, _time_shard_pattern_amount(survival_time))
 	match rng.randi_range(0, 2):
 		0:
 			_spawn_time_shard_ribbon(play_rect, amount)
@@ -302,9 +301,13 @@ func _apply_boost_gate_concentration(requests: Array, play_rect: Rect2) -> void:
 		return
 	var params := _upgrade_params(&"boost_gate_cluster")
 	var extra_count := int(params.get("extra_count", 2))
-	var lane_step := int(params.get("lane_step", 1))
 	var x_step := float(params.get("x_step", 72.0))
 	var delay_step := float(params.get("delay_step", 0.12))
+	var lane_spread := maxi(1, int(params.get("lane_spread", params.get("lane_step", 1))))
+	var center_lane_chance := clampf(float(params.get("center_lane_chance", 0.0)), 0.0, 1.0)
+	var x_jitter := maxf(0.0, float(params.get("x_jitter", 0.0)))
+	var y_jitter := maxf(0.0, float(params.get("y_jitter", 0.0)))
+	var delay_jitter := maxf(0.0, float(params.get("delay_jitter", 0.0)))
 	var lane_count := _run_int(&"lane_count", 6)
 	var additions: Array[Dictionary] = []
 	for request in requests:
@@ -312,15 +315,21 @@ func _apply_boost_gate_concentration(requests: Array, play_rect: Rect2) -> void:
 			continue
 		var lane := int(request.get("lane", 0))
 		for i in range(extra_count):
-			var direction := -1 if i % 2 == 0 else 1
-			var lane_offset_steps := 1 + int(floor(float(i) / 2.0))
-			var new_lane := clampi(lane + direction * lane_step * lane_offset_steps, 0, maxi(0, lane_count - 1))
+			var lane_offset := 0
+			if rng.randf() >= center_lane_chance:
+				lane_offset = rng.randi_range(-lane_spread, lane_spread)
+				if lane_offset == 0 and lane_count > 1:
+					lane_offset = -1 if rng.randf() < 0.5 else 1
+			var new_lane := clampi(lane + lane_offset, 0, maxi(0, lane_count - 1))
 			var extra_request: Dictionary = request.duplicate()
 			extra_request["lane"] = new_lane
-			extra_request["delay"] = float(request.get("delay", 0.0)) + delay_step * float(i + 1)
+			extra_request["delay"] = maxf(0.0, float(request.get("delay", 0.0)) + delay_step * float(i + 1) + rng.randf_range(-delay_jitter, delay_jitter))
 			var position: Vector2 = request.get("position", Vector2.ZERO)
 			var lane_height: float = play_rect.size.y / float(maxi(1, lane_count))
-			extra_request["position"] = position + Vector2(x_step * float(i + 1), float(new_lane - lane) * lane_height)
+			extra_request["position"] = position + Vector2(
+				x_step * float(i + 1) + rng.randf_range(-x_jitter, x_jitter),
+				float(new_lane - lane) * lane_height + rng.randf_range(-y_jitter, y_jitter)
+			)
 			additions.append(extra_request)
 	requests.append_array(additions)
 
@@ -330,6 +339,36 @@ func _coin_spawn_multiplier() -> float:
 	if _has_upgrade(&"magnet_more_coins"):
 		multiplier *= _upgrade_float(&"magnet_more_coins", "spawn_multiplier", 1.45)
 	return multiplier
+
+
+func _time_shard_initial_timer() -> float:
+	if _is_time_shard_early(0.0):
+		var early_initial := _pickup_float(&"time_shard_early_initial_timer", 0.0)
+		if early_initial > 0.0:
+			return early_initial
+	return _pickup_float(&"time_shard_initial_timer", 3.4)
+
+
+func _time_shard_interval(survival_time: float) -> Vector2:
+	if _is_time_shard_early(survival_time):
+		var early_interval := _pickup_vector2(&"time_shard_early_interval", Vector2.ZERO)
+		if early_interval.x > 0.0 and early_interval.y > 0.0:
+			return Vector2(minf(early_interval.x, early_interval.y), maxf(early_interval.x, early_interval.y))
+	var interval := _pickup_vector2(&"time_shard_interval", Vector2(3.2, 4.8))
+	return Vector2(minf(interval.x, interval.y), maxf(interval.x, interval.y))
+
+
+func _time_shard_pattern_amount(survival_time: float) -> int:
+	if _is_time_shard_early(survival_time):
+		var early_amount := int(_resource_property(pickup_spawn_config, &"time_shard_early_pattern_amount", 0))
+		if early_amount > 0:
+			return early_amount
+	return int(_resource_property(pickup_spawn_config, &"time_shard_pattern_amount", 4))
+
+
+func _is_time_shard_early(survival_time: float) -> bool:
+	var duration := _pickup_float(&"time_shard_early_duration_seconds", 0.0)
+	return duration > 0.0 and survival_time < duration
 
 
 func _has_upgrade(upgrade_id: StringName) -> bool:

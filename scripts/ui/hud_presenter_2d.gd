@@ -2,11 +2,13 @@ class_name HudPresenter2D
 extends Node
 
 var hud: Node
+var run_loop: Node
 var run_state: Node
 var reward: Node
 var time_mode: Node
 var player: Node
 var upgrade_system: Node
+var mission_system: Node
 var snap_cd := 0.0
 var burst_cd := 0.0
 var snap_total := 1.0
@@ -15,11 +17,13 @@ var burst_total := 1.0
 
 func bind(refs: Dictionary) -> void:
 	hud = refs.get("hud")
+	run_loop = refs.get("run_loop")
 	run_state = refs.get("run_state")
 	reward = refs.get("reward")
 	time_mode = refs.get("time_mode")
 	player = refs.get("player")
 	upgrade_system = refs.get("upgrade_system")
+	mission_system = refs.get("mission_system")
 	if time_mode != null:
 		time_mode.cooldowns_changed.connect(_on_cooldowns_changed)
 
@@ -40,7 +44,7 @@ func _process(_delta: float) -> void:
 			3:
 				message = "PAUSED"
 			5:
-				message = "GAME OVER"
+				message = "RUN ENDING" if _run_end_sequence_active() else "GAME OVER"
 			4:
 				message = "BOSS"
 	hud.update_state({
@@ -68,6 +72,7 @@ func _process(_delta: float) -> void:
 		"burst_cd": burst_cd,
 		"burst_total": burst_total,
 		"upgrade": _upgrade_progress(),
+		"missions": mission_system.get_mission_states() if mission_system != null and mission_system.has_method("get_mission_states") else [],
 		"brake_pressure": _brake_pressure(),
 		"message": message,
 	})
@@ -96,3 +101,7 @@ func _brake_pressure() -> Dictionary:
 	if player == null or not player.has_method("get_brake_pressure_state"):
 		return {}
 	return player.get_brake_pressure_state()
+
+
+func _run_end_sequence_active() -> bool:
+	return run_loop != null and run_loop.has_method("is_run_end_sequence_active") and run_loop.is_run_end_sequence_active()

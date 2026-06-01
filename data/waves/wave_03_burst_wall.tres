@@ -1,36 +1,56 @@
-[gd_resource type="Resource" script_class="WaveData2D" format=3 uid="uid://qyvi0yenuvh0"]
+[gd_resource type="Resource" script_class="WaveData2D" format=3]
 
-[ext_resource type="Script" uid="uid://b3e65jv3rpsod" path="res://scripts/data/wave_data_2d.gd" id="1_wave"]
-[ext_resource type="Script" uid="uid://b8ghwkwb2g8kh" path="res://scripts/data/wave_spawn_element_2d.gd" id="2_el"]
+[ext_resource type="Script" path="res://scripts/data/wave_spawn_element_2d.gd" id="1_dtye8"]
+[ext_resource type="Script" path="res://scripts/data/wave_data_2d.gd" id="2_44yee"]
 
-[sub_resource type="Resource" id="e0"]
-script = ExtResource("2_el")
-
-[sub_resource type="Resource" id="e1"]
-script = ExtResource("2_el")
-lane = 1
-
-[sub_resource type="Resource" id="e2"]
-script = ExtResource("2_el")
-lane = 3
-
-[sub_resource type="Resource" id="e3"]
-script = ExtResource("2_el")
+[sub_resource type="Resource" id="Resource_cu171"]
+script = ExtResource("1_dtye8")
+entity_id = &"coin"
 lane = 4
-
-[sub_resource type="Resource" id="e4"]
-script = ExtResource("2_el")
-entity_id = &"missile"
-lane = 5
 delay = 0.34
-x_offset = 190.0
+x_offset = 205.0
+
+[sub_resource type="Resource" id="Resource_0x6mo"]
+script = ExtResource("1_dtye8")
+entity_id = &"coin"
+lane = 4
+delay = 0.46
+x_offset = 255.0
+
+[sub_resource type="Resource" id="Resource_g4mjw"]
+script = ExtResource("1_dtye8")
+entity_id = &"sine"
+lane = 1
+x_offset = 80.0
+
+[sub_resource type="Resource" id="Resource_ustew"]
+script = ExtResource("1_dtye8")
+entity_id = &"sine"
+lane = 3
+delay = 0.22
+x_offset = 155.0
+
+[sub_resource type="Resource" id="Resource_kpgqp"]
+script = ExtResource("1_dtye8")
+entity_id = &"sine"
+lane = 5
+delay = 0.44
+x_offset = 230.0
+
+[sub_resource type="Resource" id="Resource_hymcd"]
+script = ExtResource("1_dtye8")
+lane = 2
+delay = 0.66
+x_offset = 320.0
 
 [resource]
-script = ExtResource("1_wave")
-id = &"burst_wall"
-display_name = "爆发清墙"
-min_time = 20.0
-pattern_family = &"burst"
-intent_tags = Array[StringName]([&"burst_setup", &"pressure_spike"])
-review_notes = "大墙加导弹，验证能量清场价值。"
-elements = Array[Resource]([SubResource("e0"), SubResource("e1"), SubResource("e2"), SubResource("e3"), SubResource("e4")])
+script = ExtResource("2_44yee")
+id = &"graze_ladder"
+display_name = "擦边阶梯"
+min_time = 75.0
+weight = 1.9
+pattern_family = &"graze"
+intent_tags = Array[StringName]([&"graze_gate", &"energy"])
+review_notes = "错位敌人形成贴边台阶，提供稳定擦边练习。"
+elements = Array[Resource]([SubResource("Resource_g4mjw"), SubResource("Resource_ustew"), SubResource("Resource_kpgqp"), SubResource("Resource_hymcd")])
+coin_formation_elements = Array[Resource]([SubResource("Resource_cu171"), SubResource("Resource_0x6mo")])

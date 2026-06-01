@@ -23,6 +23,11 @@ var magnet_acceleration := 1400.0
 var magnet_velocity := 0.0
 var offscreen_padding := Vector2(220.0, 260.0)
 var stall_time := 0.0
+var pressure_push_direction := Vector2.ZERO
+var pressure_push_distance := 0.0
+var pressure_push_duration := 0.0
+var pressure_push_elapsed := 0.0
+var pressure_push_applied := 0.0
 
 @onready var visual_root: Node2D = $VisualRoot
 @onready var sprite: Sprite2D = $VisualRoot/Sprite2D
@@ -120,6 +125,8 @@ func update_actor(delta: float, scroll_speed: float, normal_scroll_speed: float,
 				magnet_velocity = move_toward(magnet_velocity, magnet_speed, magnet_acceleration * delta)
 				position += to_player.normalized() * magnet_velocity * delta
 
+	_update_pressure_push(delta)
+
 	if _life_timer > 0.0:
 		_life_timer -= delta
 		if _life_timer <= 0.0:
@@ -141,6 +148,16 @@ func apply_stall(duration: float) -> void:
 	stall_time = maxf(stall_time, duration)
 
 
+func apply_pressure_push(direction: Vector2, distance: float, duration: float) -> void:
+	if direction.length_squared() <= 0.001 or distance <= 0.0 or duration <= 0.0:
+		return
+	pressure_push_direction = direction.normalized()
+	pressure_push_distance = maxf(pressure_push_distance - pressure_push_applied, 0.0) + distance
+	pressure_push_duration = maxf(0.01, duration)
+	pressure_push_elapsed = 0.0
+	pressure_push_applied = 0.0
+
+
 func get_timeline_state() -> Dictionary:
 	ensure_timeline_id()
 	return {
@@ -159,6 +176,11 @@ func get_timeline_state() -> Dictionary:
 		"magnet_speed": magnet_speed,
 		"magnet_velocity": magnet_velocity,
 		"stall_time": stall_time,
+		"pressure_push_direction": pressure_push_direction,
+		"pressure_push_distance": pressure_push_distance,
+		"pressure_push_duration": pressure_push_duration,
+		"pressure_push_elapsed": pressure_push_elapsed,
+		"pressure_push_applied": pressure_push_applied,
 		"rush_timer": _rush_timer,
 		"track_timer": _track_timer,
 		"lock_timer": _lock_timer,
@@ -186,6 +208,11 @@ func apply_timeline_state(state: Dictionary) -> void:
 	magnet_speed = float(state.get("magnet_speed", magnet_speed))
 	magnet_velocity = float(state.get("magnet_velocity", magnet_velocity))
 	stall_time = float(state.get("stall_time", stall_time))
+	pressure_push_direction = state.get("pressure_push_direction", pressure_push_direction)
+	pressure_push_distance = float(state.get("pressure_push_distance", pressure_push_distance))
+	pressure_push_duration = float(state.get("pressure_push_duration", pressure_push_duration))
+	pressure_push_elapsed = float(state.get("pressure_push_elapsed", pressure_push_elapsed))
+	pressure_push_applied = float(state.get("pressure_push_applied", pressure_push_applied))
 	_rush_timer = float(state.get("rush_timer", _rush_timer))
 	_track_timer = float(state.get("track_timer", _track_timer))
 	_lock_timer = float(state.get("lock_timer", _lock_timer))
@@ -193,6 +220,29 @@ func apply_timeline_state(state: Dictionary) -> void:
 	_life_timer = float(state.get("life_timer", _life_timer))
 	_sweep_dir = float(state.get("sweep_dir", _sweep_dir))
 	queue_redraw()
+
+
+func _update_pressure_push(delta: float) -> void:
+	if pressure_push_duration <= 0.0 or pressure_push_distance <= 0.0:
+		return
+	pressure_push_elapsed = minf(pressure_push_duration, pressure_push_elapsed + delta)
+	var progress := clampf(pressure_push_elapsed / maxf(0.01, pressure_push_duration), 0.0, 1.0)
+	var eased := 2.0 * progress * progress if progress < 0.5 else 1.0 - pow(-2.0 * progress + 2.0, 2.0) * 0.5
+	var target_applied := pressure_push_distance * eased
+	var push_delta := pressure_push_direction * (target_applied - pressure_push_applied)
+	pressure_push_applied = target_applied
+	position += push_delta
+	if data != null and data.movement != null:
+		if data.movement.kind == 1:
+			base_position.y += push_delta.y
+		elif data.movement.kind == 3:
+			_locked_y += push_delta.y
+	if pressure_push_elapsed >= pressure_push_duration:
+		pressure_push_direction = Vector2.ZERO
+		pressure_push_distance = 0.0
+		pressure_push_duration = 0.0
+		pressure_push_elapsed = 0.0
+		pressure_push_applied = 0.0
 
 
 func _draw() -> void:

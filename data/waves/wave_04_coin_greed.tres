@@ -1,47 +1,68 @@
-[gd_resource type="Resource" script_class="WaveData2D" format=3 uid="uid://n5ys8ufn5jej"]
+[gd_resource type="Resource" script_class="WaveData2D" format=3]
 
-[ext_resource type="Script" uid="uid://b3e65jv3rpsod" path="res://scripts/data/wave_data_2d.gd" id="1_wave"]
-[ext_resource type="Script" uid="uid://b8ghwkwb2g8kh" path="res://scripts/data/wave_spawn_element_2d.gd" id="2_el"]
+[ext_resource type="Script" path="res://scripts/data/wave_spawn_element_2d.gd" id="1_bvf10"]
+[ext_resource type="Script" path="res://scripts/data/wave_data_2d.gd" id="2_kfwb6"]
 
-[sub_resource type="Resource" id="e0"]
-script = ExtResource("2_el")
+[sub_resource type="Resource" id="Resource_s63o2"]
+script = ExtResource("1_bvf10")
 entity_id = &"coin"
+x_offset = 80.0
 
-[sub_resource type="Resource" id="e1"]
-script = ExtResource("2_el")
+[sub_resource type="Resource" id="Resource_lr7i7"]
+script = ExtResource("1_bvf10")
+entity_id = &"coin"
+delay = 0.12
+x_offset = 132.0
+
+[sub_resource type="Resource" id="Resource_bt1g0"]
+script = ExtResource("1_bvf10")
 entity_id = &"coin"
 lane = 1
-delay = 0.1
-x_offset = 96.0
+delay = 0.24
+x_offset = 184.0
 
-[sub_resource type="Resource" id="e2"]
-script = ExtResource("2_el")
-entity_id = &"rusher"
-lane = 2
-delay = 0.25
-x_offset = 150.0
-
-[sub_resource type="Resource" id="e3"]
-script = ExtResource("2_el")
+[sub_resource type="Resource" id="Resource_tcaic"]
+script = ExtResource("1_bvf10")
 entity_id = &"coin"
-lane = 4
-delay = 0.3
-x_offset = 210.0
-
-[sub_resource type="Resource" id="e4"]
-script = ExtResource("2_el")
-entity_id = &"rusher"
 lane = 5
-delay = 0.45
-x_offset = 260.0
+delay = 0.36
+x_offset = 236.0
+
+[sub_resource type="Resource" id="Resource_cpa1s"]
+script = ExtResource("1_bvf10")
+entity_id = &"coin"
+lane = 5
+delay = 0.48
+x_offset = 288.0
+
+[sub_resource type="Resource" id="Resource_i8r4x"]
+script = ExtResource("1_bvf10")
+entity_id = &"rusher"
+lane = 1
+delay = 0.12
+x_offset = 130.0
+
+[sub_resource type="Resource" id="Resource_jx0h3"]
+script = ExtResource("1_bvf10")
+entity_id = &"rusher"
+lane = 4
+delay = 0.32
+x_offset = 245.0
+
+[sub_resource type="Resource" id="Resource_pf1kg"]
+script = ExtResource("1_bvf10")
+lane = 3
+delay = 0.52
+x_offset = 340.0
 
 [resource]
-script = ExtResource("1_wave")
-id = &"coin_greed"
-display_name = "金币贪路线"
-min_time = 28.0
-weight = 1.25
-pattern_family = &"coin"
-intent_tags = Array[StringName]([&"coin_route", &"accelerate_reward"])
-review_notes = "金币路线离开中线，同时加入冲刺压力。"
-elements = Array[Resource]([SubResource("e0"), SubResource("e1"), SubResource("e2"), SubResource("e3"), SubResource("e4")])
+script = ExtResource("2_kfwb6")
+id = &"coin_bait"
+display_name = "金币诱饵"
+min_time = 120.0
+weight = 1.75
+pattern_family = &"coin_risk"
+intent_tags = Array[StringName]([&"coin_route", &"risk_reward"])
+review_notes = "金币在危险侧，安全中线收益较低。"
+elements = Array[Resource]([SubResource("Resource_i8r4x"), SubResource("Resource_jx0h3"), SubResource("Resource_pf1kg")])
+coin_formation_elements = Array[Resource]([SubResource("Resource_s63o2"), SubResource("Resource_lr7i7"), SubResource("Resource_bt1g0"), SubResource("Resource_tcaic"), SubResource("Resource_cpa1s")])

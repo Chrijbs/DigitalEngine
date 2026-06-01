@@ -14,11 +14,11 @@ func configure(p_config: Resource, p_catalog: Resource = null) -> void:
 	rng.randomize()
 
 
-func build_requests(wave: Resource, play_rect: Rect2) -> Array[Dictionary]:
+func build_requests(wave: Resource, play_rect: Rect2, survival_time := 0.0) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	if wave == null or config == null:
 		return result
-	for element in _wave_elements(wave):
+	for element in _wave_elements(wave, survival_time):
 		var lane := _element_lane(element)
 		var entity_id := _element_entity_id(element)
 		var entity_data: Resource = catalog.find_entity(entity_id) if catalog != null and catalog.has_method("find_entity") else null
@@ -56,9 +56,18 @@ func _lane_y(lane: int, play_rect: Rect2) -> float:
 	return lerpf(play_rect.position.y, play_rect.end.y, t)
 
 
-func _wave_elements(wave: Resource) -> Array:
-	var elements = wave.get("elements")
-	return elements if elements != null else []
+func _wave_elements(wave: Resource, survival_time: float) -> Array:
+	var result := []
+	result.append_array(_resource_array(wave, &"elements"))
+	var phase_switch_time := float(_resource_property(wave, &"phase_switch_time", 180.0))
+	if survival_time < phase_switch_time:
+		result.append_array(_resource_array(wave, &"early_elements"))
+	else:
+		result.append_array(_resource_array(wave, &"late_elements"))
+	result.append_array(_resource_array(wave, &"coin_formation_elements"))
+	result.append_array(_resource_array(wave, &"time_shard_formation_elements"))
+	result.append_array(_resource_array(wave, &"boost_gate_formation_elements"))
+	return result
 
 
 func _element_entity_id(element: Resource) -> StringName:
@@ -93,3 +102,8 @@ func _resource_property(resource: Resource, property: StringName, fallback: Vari
 		return fallback
 	var value = resource.get(property)
 	return fallback if value == null else value
+
+
+func _resource_array(resource: Resource, property: StringName) -> Array:
+	var value = _resource_property(resource, property, [])
+	return value if value is Array else []

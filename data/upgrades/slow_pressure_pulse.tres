@@ -13,10 +13,10 @@ tier = 3
 effect_key = &"slow_pressure_pulse"
 params = {
 "max_push": 260.0,
+"max_push_duration": 0.48,
 "max_radius": 430.0,
-"max_stall": 0.65,
 "min_pressure": 25.0,
 "min_push": 90.0,
+"min_push_duration": 0.18,
 "min_radius": 180.0,
-"min_stall": 0.18
 }

@@ -13,6 +13,8 @@
 [ext_resource type="Resource" path="res://data/config/tutorial_default.tres" id="3_tutorial"]
 [ext_resource type="Resource" uid="uid://dsx0hdvc2hvrs" path="res://data/config/world_background_default.tres" id="3_world_background"]
 [ext_resource type="Resource" uid="uid://dxkbnyxuoyjyq" path="res://data/config/death_wall_default.tres" id="4_death_wall"]
+[ext_resource type="Resource" path="res://data/config/mission_default.tres" id="5_mission"]
+[ext_resource type="Resource" path="res://data/config/run_telemetry_debug_default.tres" id="6_run_telemetry"]
 
 [resource]
 script = ExtResource("1_config")
@@ -28,3 +30,5 @@ rewind_config = ExtResource("3_p60rv")
 death_wall_config = ExtResource("4_death_wall")
 meta_progression_config = ExtResource("2_meta_progression")
 tutorial_config = ExtResource("3_tutorial")
+mission_config = ExtResource("5_mission")
+run_telemetry_config = ExtResource("6_run_telemetry")

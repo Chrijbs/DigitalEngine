@@ -3,6 +3,8 @@ extends Node
 
 signal run_summary_requested(summary: Dictionary)
 
+const RunTelemetryDebugRepository2D := preload("res://scripts/meta/run_telemetry_debug_repository_2d.gd")
+
 @export var config: Resource
 @export var catalog: Resource
 
@@ -20,12 +22,18 @@ var death_wall: Node
 var upgrade_system: Node
 var upgrade_choice: Node
 var tutorial_system: Node
+var mission_system: Node
 var feedback: Node
 var audio: Node
 var screen_effects: Node
 var progression: Node
 var god_mode := false
 var _upgrade_choice_open := false
+var _run_end_sequence_active := false
+var _run_end_pending_summary := {}
+var _run_end_world_scale := 1.0
+var _run_end_fallback_timer := 0.0
+var _run_end_fallback_last_ticks_msec := 0.0
 var _run_modifiers := {}
 var _selected_player_variant: Resource
 var _allowed_skill_tree_ids: Array[StringName] = []
@@ -34,7 +42,9 @@ var player_config: Resource
 var time_config: Resource
 var reward_config: Resource
 var spawn_config: Resource
+var run_telemetry_config: Resource
 var loadout_resolver := preload("res://scripts/meta/loadout_resolver_2d.gd").new()
+var run_telemetry_debug := RunTelemetryDebugRepository2D.new()
 
 
 func bind(refs: Dictionary) -> void:
@@ -52,11 +62,13 @@ func bind(refs: Dictionary) -> void:
 	upgrade_system = refs.get("upgrade_system")
 	upgrade_choice = refs.get("upgrade_choice")
 	tutorial_system = refs.get("tutorial_system")
+	mission_system = refs.get("mission_system")
 	feedback = refs.get("feedback")
 	audio = refs.get("audio")
 	screen_effects = refs.get("screen_effects")
 	progression = refs.get("progression")
 	_configure_subconfigs()
+	run_telemetry_debug.configure(run_telemetry_config, progression, catalog)
 	_prepare_loadout()
 
 	time_mode.configure(config)
@@ -148,9 +160,23 @@ func bind(refs: Dictionary) -> void:
 			"upgrade_system": upgrade_system,
 			"entity_container": entity_container,
 		})
+	if mission_system != null and mission_system.has_method("configure"):
+		mission_system.configure(config, {
+			"reward": reward,
+			"progression": progression,
+		})
 
 
 func start_run(show_tutorial := false) -> void:
+	_run_end_sequence_active = false
+	_run_end_pending_summary.clear()
+	_run_end_fallback_timer = 0.0
+	if run_telemetry_debug != null:
+		run_telemetry_debug.reset_run()
+	if screen_effects != null and screen_effects.has_method("reset_run_end_sequence"):
+		screen_effects.reset_run_end_sequence()
+	if mission_system != null and mission_system.has_method("flush_progress"):
+		mission_system.flush_progress()
 	for child in entity_container.get_children():
 		child.queue_free()
 	run_state.reset(config, show_tutorial, _run_modifiers)
@@ -164,6 +190,11 @@ func start_run(show_tutorial := false) -> void:
 		timeline_rewind.reset()
 	if death_wall != null:
 		death_wall.reset(_play_rect())
+	if mission_system != null:
+		if show_tutorial and mission_system.has_method("stop"):
+			mission_system.stop()
+		elif mission_system.has_method("start_run"):
+			mission_system.start_run()
 	input.gameplay_input_enabled = true
 	player.reset(Vector2(_play_rect().position.x + _player_float(&"player_home_x", 180.0), _play_rect().get_center().y))
 	if tutorial_system != null:
@@ -185,6 +216,8 @@ func finish_tutorial_into_play() -> void:
 		time_mode.reset()
 	if reward != null:
 		reward.reset()
+	if run_telemetry_debug != null:
+		run_telemetry_debug.reset_run()
 	if upgrade_system != null:
 		upgrade_system.reset()
 	if spawn != null:
@@ -195,6 +228,8 @@ func finish_tutorial_into_play() -> void:
 		timeline_rewind.reset()
 	if death_wall != null:
 		death_wall.reset(_play_rect())
+	if mission_system != null and mission_system.has_method("start_run"):
+		mission_system.start_run()
 	if input != null:
 		input.gameplay_input_enabled = true
 	if player != null and "input_enabled" in player:
@@ -202,6 +237,9 @@ func finish_tutorial_into_play() -> void:
 
 
 func _process(delta: float) -> void:
+	if _run_end_sequence_active:
+		_update_run_end_sequence(delta)
+		return
 	if config == null or run_state == null or run_state.phase == RunState2D.Phase.GAME_OVER:
 		return
 	if _upgrade_choice_open:
@@ -221,9 +259,13 @@ func _process(delta: float) -> void:
 	if tutorial_active and _tutorial_pauses_timer():
 		timer_rate = 0.0
 	run_state.update(delta, timer_rate)
+	if _run_end_sequence_active:
+		return
 	if timer_rate > 0.0 and reward != null and reward.has_method("register_timer_drain"):
 		reward.register_timer_drain(delta * timer_rate, time_mode.speed_mode)
 	reward.update(delta, time_mode.time_throttle, time_mode.speed_mode, world_scale)
+	if not tutorial_active and mission_system != null and mission_system.has_method("update"):
+		mission_system.update(delta)
 	if time_mode.speed_mode == TimeModeController2D.SpeedMode.FAST and reward.combo_stacks > 0:
 		var flow_refund := minf(_reward_float(&"combo_time_refund_cap", 0.55), float(reward.combo_stacks) * _reward_float(&"fast_combo_time_refund_per_stack", 0.045))
 		run_state.add_time(delta * flow_refund)
@@ -280,6 +322,8 @@ func toggle_god_mode() -> void:
 
 
 func toggle_pause() -> void:
+	if _run_end_sequence_active:
+		return
 	if _upgrade_choice_open:
 		return
 	if run_state.phase == RunState2D.Phase.PAUSED:
@@ -303,6 +347,8 @@ func _on_actor_spawned(actor) -> void:
 		return
 	entity_container.add_child(actor)
 	actor.despawn_requested.connect(_on_actor_despawn_requested)
+	if run_telemetry_debug != null:
+		run_telemetry_debug.register_actor_spawned(actor)
 
 
 func _on_player_died() -> void:
@@ -318,6 +364,15 @@ func _on_player_died() -> void:
 
 func _on_run_finished(reason: StringName) -> void:
 	input.gameplay_input_enabled = false
+	if player != null and "input_enabled" in player:
+		player.input_enabled = false
+	if interaction != null and interaction.has_method("set_interactions_enabled"):
+		interaction.set_interactions_enabled(false)
+	if upgrade_choice != null and upgrade_choice.has_method("close"):
+		upgrade_choice.close()
+	_upgrade_choice_open = false
+	if mission_system != null and mission_system.has_method("flush_progress"):
+		mission_system.flush_progress()
 	var summary := _build_run_summary(reason)
 	if progression != null and progression.has_method("record_run"):
 		var score := int(round(float(summary.get("score", 0.0))))
@@ -329,6 +384,72 @@ func _on_run_finished(reason: StringName) -> void:
 			summary["best_score"] = progression.best_score
 		if "currency" in progression:
 			summary["wallet"] = progression.currency
+	if run_telemetry_debug != null:
+		run_telemetry_debug.record_run(summary, _run_telemetry_context())
+	_begin_run_end_sequence(summary)
+
+
+func is_run_end_sequence_active() -> bool:
+	return _run_end_sequence_active
+
+
+func _begin_run_end_sequence(summary: Dictionary) -> void:
+	if _run_end_sequence_active:
+		return
+	_run_end_pending_summary = summary.duplicate(true)
+	_run_end_sequence_active = true
+	_run_end_world_scale = time_mode.get_world_scale() if time_mode != null and time_mode.has_method("get_world_scale") else 1.0
+	_run_end_fallback_timer = _visual_float(&"run_end_sequence_duration", 2.0)
+	_run_end_fallback_last_ticks_msec = float(Time.get_ticks_msec())
+	if screen_effects != null and screen_effects.has_method("request_run_end_sequence"):
+		var callback := Callable(self, "_finish_run_end_sequence")
+		if screen_effects.has_signal("run_end_sequence_finished") and not screen_effects.is_connected("run_end_sequence_finished", callback):
+			screen_effects.connect("run_end_sequence_finished", callback, CONNECT_ONE_SHOT)
+		screen_effects.request_run_end_sequence(
+			_visual_float(&"run_end_sequence_duration", 2.0),
+			_visual_float(&"run_end_time_scale", 0.22),
+			_visual_float(&"run_end_target_saturation", 0.0)
+		)
+	else:
+		_update_run_end_fallback_timer()
+
+
+func _update_run_end_sequence(delta: float) -> void:
+	var play_rect := _play_rect()
+	var normal_speed: float = _spawn_float(&"base_scroll_speed", 360.0)
+	var scroll_speed: float = normal_speed * _run_end_world_scale
+	var player_pos := play_rect.get_center()
+	var throttle := 0.0
+	if player != null:
+		if "position" in player:
+			player_pos = player.position
+		if time_mode != null and "time_throttle" in time_mode:
+			throttle = time_mode.time_throttle
+		if player.has_method("update_player"):
+			player.update_player(delta, 0.0, throttle, play_rect)
+	if entity_container != null:
+		for actor in entity_container.get_children():
+			if actor != null and actor.has_method("update_actor"):
+				actor.update_actor(delta, scroll_speed, normal_speed, player_pos, play_rect)
+	if screen_effects == null or not screen_effects.has_method("request_run_end_sequence"):
+		_update_run_end_fallback_timer()
+
+
+func _update_run_end_fallback_timer() -> void:
+	var now := float(Time.get_ticks_msec())
+	var real_delta := minf(maxf((now - _run_end_fallback_last_ticks_msec) / 1000.0, 0.0), 0.15)
+	_run_end_fallback_last_ticks_msec = now
+	_run_end_fallback_timer = maxf(0.0, _run_end_fallback_timer - real_delta)
+	if _run_end_fallback_timer <= 0.0:
+		_finish_run_end_sequence()
+
+
+func _finish_run_end_sequence() -> void:
+	if not _run_end_sequence_active:
+		return
+	_run_end_sequence_active = false
+	var summary := _run_end_pending_summary.duplicate(true)
+	_run_end_pending_summary.clear()
 	run_summary_requested.emit(summary)
 
 
@@ -498,6 +619,7 @@ func _build_run_summary(reason: StringName) -> Dictionary:
 		"best_combo": reward.best_combo_stacks if reward != null and "best_combo_stacks" in reward else reward.combo_stacks if reward != null else 0,
 		"run_stats": reward.get_run_stats() if reward != null and reward.has_method("get_run_stats") else {},
 		"upgrades": _acquired_upgrade_labels(),
+		"missions_completed": mission_system.get_completed_count() if mission_system != null and mission_system.has_method("get_completed_count") else 0,
 	}
 
 
@@ -546,6 +668,28 @@ func _configure_subconfigs() -> void:
 	time_config = _resource_property(config, &"time_mode_config", config) as Resource
 	reward_config = _resource_property(config, &"reward_config", config) as Resource
 	spawn_config = _resource_property(config, &"spawn_tuning_config", config) as Resource
+	run_telemetry_config = _resource_property(config, &"run_telemetry_config", null) as Resource
+
+
+func _run_telemetry_context() -> Dictionary:
+	var selected_id := ""
+	if progression != null and "selected_player_variant_id" in progression:
+		selected_id = String(progression.selected_player_variant_id)
+	elif _selected_player_variant != null:
+		selected_id = String(_resource_property(_selected_player_variant, &"id", ""))
+	return {
+		"scene_path": get_tree().current_scene.scene_file_path if get_tree().current_scene != null else "",
+		"god_mode": god_mode,
+		"selected_player_variant_id": selected_id,
+		"allowed_skill_tree_ids": _string_name_array_to_strings(_allowed_skill_tree_ids),
+	}
+
+
+func _string_name_array_to_strings(values: Array[StringName]) -> Array[String]:
+	var result: Array[String] = []
+	for value in values:
+		result.append(String(value))
+	return result
 
 
 func _resource_property(resource: Resource, property: StringName, fallback: Variant = null) -> Variant:
@@ -573,6 +717,11 @@ func _reward_float(property: StringName, fallback: float) -> float:
 
 func _spawn_float(property: StringName, fallback: float) -> float:
 	return float(_resource_property(spawn_config, property, fallback))
+
+
+func _visual_float(property: StringName, fallback: float) -> float:
+	var visual_config := _resource_property(config, &"feedback_visual_config", null) as Resource
+	return float(_resource_property(visual_config, property, fallback))
 
 
 func _tutorial_pauses_timer() -> bool:

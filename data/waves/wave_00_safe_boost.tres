@@ -1,29 +1,53 @@
-[gd_resource type="Resource" script_class="WaveData2D" format=3 uid="uid://by5gf6wr50h7a"]
+[gd_resource type="Resource" script_class="WaveData2D" format=3]
 
-[ext_resource type="Script" uid="uid://b3e65jv3rpsod" path="res://scripts/data/wave_data_2d.gd" id="1_wave"]
-[ext_resource type="Script" uid="uid://b8ghwkwb2g8kh" path="res://scripts/data/wave_spawn_element_2d.gd" id="2_el"]
+[ext_resource type="Script" path="res://scripts/data/wave_spawn_element_2d.gd" id="1_1ycf0"]
+[ext_resource type="Script" path="res://scripts/data/wave_data_2d.gd" id="2_hqaky"]
 
-[sub_resource type="Resource" id="e0"]
-script = ExtResource("2_el")
-lane = 1
-
-[sub_resource type="Resource" id="e1"]
-script = ExtResource("2_el")
-lane = 4
-
-[sub_resource type="Resource" id="e2"]
-script = ExtResource("2_el")
-entity_id = &"boost_gate"
+[sub_resource type="Resource" id="Resource_m3lnr"]
+script = ExtResource("1_1ycf0")
+entity_id = &"coin"
 lane = 2
-delay = 0.25
-x_offset = 92.0
+delay = 0.05
+x_offset = 80.0
+
+[sub_resource type="Resource" id="Resource_ive7t"]
+script = ExtResource("1_1ycf0")
+entity_id = &"coin"
+lane = 2
+delay = 0.16
+x_offset = 132.0
+
+[sub_resource type="Resource" id="Resource_335vs"]
+script = ExtResource("1_1ycf0")
+entity_id = &"coin"
+lane = 3
+delay = 0.27
+x_offset = 184.0
+
+[sub_resource type="Resource" id="Resource_s11sm"]
+script = ExtResource("1_1ycf0")
+entity_id = &"coin"
+lane = 3
+delay = 0.38
+x_offset = 236.0
+
+[sub_resource type="Resource" id="Resource_gslfd"]
+script = ExtResource("1_1ycf0")
+x_offset = 70.0
+
+[sub_resource type="Resource" id="Resource_tkf0u"]
+script = ExtResource("1_1ycf0")
+lane = 5
+delay = 0.24
+x_offset = 170.0
 
 [resource]
-script = ExtResource("1_wave")
-id = &"safe_boost"
-display_name = "安全加速"
-weight = 2.0
-pattern_family = &"intro"
-intent_tags = Array[StringName]([&"accelerate_reward", &"safe_release"])
-review_notes = "开局给中线安全路径与加速门。"
-elements = Array[Resource]([SubResource("e0"), SubResource("e1"), SubResource("e2")])
+script = ExtResource("2_hqaky")
+id = &"safe_coin_line"
+display_name = "安全金币线"
+weight = 2.6
+pattern_family = &"intro_coin"
+intent_tags = Array[StringName]([&"coin_route", &"safe_release"])
+review_notes = "开局安全金币路线，边缘少量敌人用于建立横向阅读。"
+elements = Array[Resource]([SubResource("Resource_gslfd"), SubResource("Resource_tkf0u")])
+coin_formation_elements = Array[Resource]([SubResource("Resource_m3lnr"), SubResource("Resource_ive7t"), SubResource("Resource_335vs"), SubResource("Resource_s11sm")])

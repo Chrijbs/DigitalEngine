@@ -1,33 +1,56 @@
-[gd_resource type="Resource" script_class="WaveData2D" format=3 uid="uid://dwc1ncftrvjl4"]
+[gd_resource type="Resource" script_class="WaveData2D" format=3]
 
-[ext_resource type="Script" uid="uid://b3e65jv3rpsod" path="res://scripts/data/wave_data_2d.gd" id="1_wave"]
-[ext_resource type="Script" uid="uid://b8ghwkwb2g8kh" path="res://scripts/data/wave_spawn_element_2d.gd" id="2_el"]
+[ext_resource type="Script" path="res://scripts/data/wave_spawn_element_2d.gd" id="1_ypao5"]
+[ext_resource type="Script" path="res://scripts/data/wave_data_2d.gd" id="2_wy00e"]
 
-[sub_resource type="Resource" id="e0"]
-script = ExtResource("2_el")
-
-[sub_resource type="Resource" id="e1"]
-script = ExtResource("2_el")
-lane = 2
-
-[sub_resource type="Resource" id="e2"]
-script = ExtResource("2_el")
-lane = 5
-
-[sub_resource type="Resource" id="e3"]
-script = ExtResource("2_el")
-entity_id = &"time_shard"
+[sub_resource type="Resource" id="Resource_w2gm2"]
+script = ExtResource("1_ypao5")
+entity_id = &"boost_gate"
 lane = 3
-delay = 0.18
-x_offset = 112.0
+delay = 0.08
+x_offset = 105.0
+
+[sub_resource type="Resource" id="Resource_kigv3"]
+script = ExtResource("1_ypao5")
+entity_id = &"coin"
+lane = 3
+delay = 0.28
+x_offset = 170.0
+
+[sub_resource type="Resource" id="Resource_plshp"]
+script = ExtResource("1_ypao5")
+entity_id = &"coin"
+lane = 3
+delay = 0.38
+x_offset = 225.0
+
+[sub_resource type="Resource" id="Resource_nfhoc"]
+script = ExtResource("1_ypao5")
+entity_id = &"coin"
+lane = 3
+delay = 0.48
+x_offset = 280.0
+
+[sub_resource type="Resource" id="Resource_2t4tk"]
+script = ExtResource("1_ypao5")
+lane = 1
+x_offset = 80.0
+
+[sub_resource type="Resource" id="Resource_rre4n"]
+script = ExtResource("1_ypao5")
+lane = 4
+delay = 0.22
+x_offset = 185.0
 
 [resource]
-script = ExtResource("1_wave")
-id = &"slow_shard"
-display_name = "减速碎片门"
-min_time = 6.0
-weight = 1.6
-pattern_family = &"slow_precision"
-intent_tags = Array[StringName]([&"slow_precision", &"shard_route"])
-review_notes = "碎片在压力通道内，鼓励右键慢速精确收集。"
-elements = Array[Resource]([SubResource("e0"), SubResource("e1"), SubResource("e2"), SubResource("e3")])
+script = ExtResource("2_wy00e")
+id = &"boost_gate_straight"
+display_name = "加速门直线"
+min_time = 18.0
+weight = 2.35
+pattern_family = &"boost_route"
+intent_tags = Array[StringName]([&"accelerate_reward", &"safe_release"])
+review_notes = "加速门后接金币线，让穿门收益明确。"
+elements = Array[Resource]([SubResource("Resource_2t4tk"), SubResource("Resource_rre4n")])
+coin_formation_elements = Array[Resource]([SubResource("Resource_kigv3"), SubResource("Resource_plshp"), SubResource("Resource_nfhoc")])
+boost_gate_formation_elements = Array[Resource]([SubResource("Resource_w2gm2")])

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="MissionData2D" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/mission_data_2d.gd" id="1_mission"]
+
+[resource]
+script = ExtResource("1_mission")
+id = &"time_gain_iii"
+difficulty = 3
+difficulty_label = "III"
+title = "补充时间"
+description = "累计恢复 45 秒时间。"
+progress_stat = &"time_gained_total"
+target_value = 45.0
+reward_coins = 160
+

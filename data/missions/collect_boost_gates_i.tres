@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="MissionData2D" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/mission_data_2d.gd" id="1_mission"]
+
+[resource]
+script = ExtResource("1_mission")
+id = &"collect_boost_gates_i"
+difficulty = 1
+difficulty_label = "I"
+title = "穿过加速门"
+description = "累计穿过 3 个加速门。"
+progress_stat = &"boost_gates_collected"
+target_value = 3.0
+reward_coins = 30
+

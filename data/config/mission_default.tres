@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="MissionConfig2D" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/mission_config_2d.gd" id="1_config"]
+[ext_resource type="Resource" path="res://data/missions/collect_coins_i.tres" id="2_collect_coins"]
+[ext_resource type="Resource" path="res://data/missions/collect_boost_gates_i.tres" id="3_boost_gates"]
+[ext_resource type="Resource" path="res://data/missions/fast_seconds_i.tres" id="4_fast_seconds"]
+[ext_resource type="Resource" path="res://data/missions/graze_total_ii.tres" id="5_graze"]
+[ext_resource type="Resource" path="res://data/missions/collect_time_shards_ii.tres" id="6_shards"]
+[ext_resource type="Resource" path="res://data/missions/destroy_hazards_ii.tres" id="7_destroy"]
+[ext_resource type="Resource" path="res://data/missions/burst_clear_iii.tres" id="8_burst"]
+[ext_resource type="Resource" path="res://data/missions/snap_uses_iii.tres" id="9_snap"]
+[ext_resource type="Resource" path="res://data/missions/time_gain_iii.tres" id="10_time_gain"]
+
+[resource]
+script = ExtResource("1_config")
+active_count = 3
+missions = Array[Resource]([ExtResource("2_collect_coins"), ExtResource("3_boost_gates"), ExtResource("4_fast_seconds"), ExtResource("5_graze"), ExtResource("6_shards"), ExtResource("7_destroy"), ExtResource("8_burst"), ExtResource("9_snap"), ExtResource("10_time_gain")])

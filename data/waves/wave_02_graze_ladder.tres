@@ -1,34 +1,55 @@
-[gd_resource type="Resource" script_class="WaveData2D" format=3 uid="uid://5t5actwbjpqy"]
+[gd_resource type="Resource" script_class="WaveData2D" format=3]
 
-[ext_resource type="Script" uid="uid://b3e65jv3rpsod" path="res://scripts/data/wave_data_2d.gd" id="1_wave"]
-[ext_resource type="Script" uid="uid://b8ghwkwb2g8kh" path="res://scripts/data/wave_spawn_element_2d.gd" id="2_el"]
+[ext_resource type="Script" path="res://scripts/data/wave_spawn_element_2d.gd" id="1_ne7ab"]
+[ext_resource type="Script" path="res://scripts/data/wave_data_2d.gd" id="2_yh6jf"]
 
-[sub_resource type="Resource" id="e0"]
-script = ExtResource("2_el")
-entity_id = &"sine"
-lane = 1
+[sub_resource type="Resource" id="Resource_nquis"]
+script = ExtResource("1_ne7ab")
+entity_id = &"blocker"
+x_offset = 85.0
 
-[sub_resource type="Resource" id="e1"]
-script = ExtResource("2_el")
-entity_id = &"sine"
-lane = 3
-delay = 0.25
-x_offset = 110.0
+[sub_resource type="Resource" id="Resource_fcs1j"]
+script = ExtResource("1_ne7ab")
+lane = 2
+delay = 0.18
+x_offset = 155.0
 
-[sub_resource type="Resource" id="e2"]
-script = ExtResource("2_el")
-entity_id = &"sine"
+[sub_resource type="Resource" id="Resource_w4tu1"]
+script = ExtResource("1_ne7ab")
+entity_id = &"blocker"
 lane = 5
-delay = 0.5
-x_offset = 190.0
+delay = 0.34
+x_offset = 235.0
+
+[sub_resource type="Resource" id="Resource_372dt"]
+script = ExtResource("1_ne7ab")
+entity_id = &"time_shard"
+lane = 3
+delay = 0.12
+x_offset = 120.0
+
+[sub_resource type="Resource" id="Resource_aopbr"]
+script = ExtResource("1_ne7ab")
+entity_id = &"time_shard"
+lane = 3
+delay = 0.28
+x_offset = 195.0
+
+[sub_resource type="Resource" id="Resource_o1bjt"]
+script = ExtResource("1_ne7ab")
+entity_id = &"time_shard"
+lane = 2
+delay = 0.44
+x_offset = 270.0
 
 [resource]
-script = ExtResource("1_wave")
-id = &"graze_ladder"
-display_name = "擦边阶梯"
-min_time = 12.0
-weight = 1.4
-pattern_family = &"graze"
-intent_tags = Array[StringName]([&"graze_gate", &"energy"])
-review_notes = "连续擦边台阶，给能量来源。"
-elements = Array[Resource]([SubResource("e0"), SubResource("e1"), SubResource("e2")])
+script = ExtResource("2_yh6jf")
+id = &"slow_shard_gate"
+display_name = "减速碎片门"
+min_time = 125.0
+weight = 2.05
+pattern_family = &"slow_shard"
+intent_tags = Array[StringName]([&"slow_precision", &"shard_route"])
+review_notes = "2 分钟后开始出现的碎片窄门，要求减速吸收。"
+elements = Array[Resource]([SubResource("Resource_nquis"), SubResource("Resource_fcs1j"), SubResource("Resource_w4tu1")])
+time_shard_formation_elements = Array[Resource]([SubResource("Resource_372dt"), SubResource("Resource_aopbr"), SubResource("Resource_o1bjt")])

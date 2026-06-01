@@ -1,6 +1,16 @@
 [gd_resource type="Resource" script_class="PickupSpawnConfig2D" format=3 uid="uid://3r6fq368or5n"]
 
-[ext_resource type="Script" uid="uid://b4ahivdx1p31o" path="res://scripts/data/pickup_spawn_config_2d.gd" id="1_pickup_spawn"]
+[ext_resource type="Script" path="res://scripts/data/pickup_spawn_config_2d.gd" id="1_pickup_spawn"]
 
 [resource]
 script = ExtResource("1_pickup_spawn")
+time_shard_initial_timer = 3.0
+time_shard_interval = Vector2(7.2, 9.6)
+time_shard_pattern_amount = 3
+time_shard_pattern_spacing = Vector2(54, 40)
+time_shard_early_duration_seconds = 120.0
+time_shard_early_initial_timer = 8.0
+time_shard_early_interval = Vector2(9, 12)
+time_shard_early_pattern_amount = 3
+coin_interval = Vector2(4.4, 6.6)
+coin_pattern_amount = 10

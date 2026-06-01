@@ -93,6 +93,7 @@ body = "分数达到阈值后会升级。局内升级来自你携带的技能树
 goal_text = "目标：选择一次升级"
 completion_key = &"upgrade"
 grant_score_to_next_upgrade = true
+grant_score_delay = 5.0
 
 [resource]
 script = ExtResource("1_config")

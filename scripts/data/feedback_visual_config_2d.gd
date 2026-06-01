@@ -174,6 +174,12 @@ extends Resource
 @export var burst_hit_stop_duration := 0.08
 @export var burst_hit_stop_time_scale := 0.12
 
+@export_group("Run End")
+@export var run_end_sequence_duration := 2.0
+@export_range(0.01, 1.0, 0.01) var run_end_time_scale := 0.22
+@export_range(0.0, 1.0, 0.01) var run_end_post_process_amount := 1.0
+@export_range(0.0, 1.6, 0.01) var run_end_target_saturation := 0.0
+
 @export_group("Screen Shader Feedback")
 @export var snap_freeze_decay_rate := 4.0
 @export var backlash_decay_rate := 4.0

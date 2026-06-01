@@ -49,7 +49,7 @@ Check these areas:
 
 7. Import And File Organization
 - Assets should live in predictable folders such as `assets/art`, `assets/ui`, `assets/audio`, and `assets/vfx`, or the closest existing project equivalent.
-- Scene files should live under `scenes/entities`, `scenes/ui`, `scenes/fx`, or the closest existing project equivalent.
+- Scene files should live under `scenes/entities`, `scenes/ui`, `scenes/effects`, or the closest existing project equivalent.
 - Data resources should live under `data/` by content type.
 - Flag asset files placed in confusing locations or direct references that would make replacement brittle.
 
@@ -86,4 +86,3 @@ Answer Yes/No/Partial:
 
 ## Suggested Next Steps
 Give 3-5 concrete, ordered fixes. Do not modify files unless explicitly asked.
-

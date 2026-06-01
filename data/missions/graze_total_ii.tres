@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="MissionData2D" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/mission_data_2d.gd" id="1_mission"]
+
+[resource]
+script = ExtResource("1_mission")
+id = &"graze_total_ii"
+difficulty = 2
+difficulty_label = "II"
+title = "完成擦边"
+description = "累计完成 12 次擦边。"
+progress_stat = &"grazes_total"
+target_value = 12.0
+reward_coins = 70
+

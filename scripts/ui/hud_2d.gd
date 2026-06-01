@@ -41,15 +41,34 @@ signal pause_quit_requested()
 @onready var coin_value: Label = get_node_or_null("GameplayRoot/CoinCluster/CoinValue") as Label
 @onready var near_death_overlay: ColorRect = get_node_or_null("NearDeathOverlay") as ColorRect
 @onready var backlash_overlay: ColorRect = get_node_or_null("BacklashOverlay") as ColorRect
+@onready var settings: SettingsRepository2D = get_node_or_null("SettingsRepository") as SettingsRepository2D
 @onready var pause_screen: Control = get_node_or_null("PauseScreen") as Control
+@onready var pause_subtitle: Control = get_node_or_null("PauseScreen/PauseCenter/PausePanel/Margin/VBox/Subtitle") as Control
+@onready var pause_stats_grid: Control = get_node_or_null("PauseScreen/PauseCenter/PausePanel/Margin/VBox/StatsGrid") as Control
 @onready var pause_score_value: Label = get_node_or_null("PauseScreen/PauseCenter/PausePanel/Margin/VBox/StatsGrid/ScoreValue") as Label
 @onready var pause_time_value: Label = get_node_or_null("PauseScreen/PauseCenter/PausePanel/Margin/VBox/StatsGrid/TimeValue") as Label
 @onready var pause_coin_value: Label = get_node_or_null("PauseScreen/PauseCenter/PausePanel/Margin/VBox/StatsGrid/CoinValue") as Label
 @onready var pause_level_value: Label = get_node_or_null("PauseScreen/PauseCenter/PausePanel/Margin/VBox/StatsGrid/LevelValue") as Label
+@onready var pause_mission_panel: Control = get_node_or_null("PauseScreen/PauseCenter/PausePanel/Margin/VBox/MissionPanel") as Control
+@onready var pause_mission_list: VBoxContainer = get_node_or_null("PauseScreen/PauseCenter/PausePanel/Margin/VBox/MissionPanel/MissionMargin/MissionVBox/MissionList") as VBoxContainer
+@onready var pause_button_row_top: Control = get_node_or_null("PauseScreen/PauseCenter/PausePanel/Margin/VBox/ButtonRowTop") as Control
+@onready var pause_button_row_bottom: Control = get_node_or_null("PauseScreen/PauseCenter/PausePanel/Margin/VBox/ButtonRowBottom") as Control
 @onready var pause_resume_button: Button = get_node_or_null("PauseScreen/PauseCenter/PausePanel/Margin/VBox/ButtonRowTop/ResumeButton") as Button
 @onready var pause_restart_button: Button = get_node_or_null("PauseScreen/PauseCenter/PausePanel/Margin/VBox/ButtonRowTop/RestartButton") as Button
 @onready var pause_title_button: Button = get_node_or_null("PauseScreen/PauseCenter/PausePanel/Margin/VBox/ButtonRowBottom/TitleButton") as Button
+@onready var pause_settings_button: Button = get_node_or_null("PauseScreen/PauseCenter/PausePanel/Margin/VBox/ButtonRowBottom/SettingsButton") as Button
 @onready var pause_quit_button: Button = get_node_or_null("PauseScreen/PauseCenter/PausePanel/Margin/VBox/ButtonRowBottom/QuitButton") as Button
+@onready var pause_settings_panel: Control = get_node_or_null("PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel") as Control
+@onready var pause_master_slider: HSlider = get_node_or_null("PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel/MasterRow/MasterSlider") as HSlider
+@onready var pause_master_value: Label = get_node_or_null("PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel/MasterRow/MasterValue") as Label
+@onready var pause_music_slider: HSlider = get_node_or_null("PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel/MusicRow/MusicSlider") as HSlider
+@onready var pause_music_value: Label = get_node_or_null("PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel/MusicRow/MusicValue") as Label
+@onready var pause_sfx_slider: HSlider = get_node_or_null("PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel/SfxRow/SfxSlider") as HSlider
+@onready var pause_sfx_value: Label = get_node_or_null("PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel/SfxRow/SfxValue") as Label
+@onready var pause_fullscreen_toggle: CheckButton = get_node_or_null("PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel/FullscreenToggle") as CheckButton
+@onready var pause_vsync_toggle: CheckButton = get_node_or_null("PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel/VsyncToggle") as CheckButton
+@onready var pause_reset_settings_button: Button = get_node_or_null("PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel/SettingsButtonRow/ResetButton") as Button
+@onready var pause_back_settings_button: Button = get_node_or_null("PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel/SettingsButtonRow/BackButton") as Button
 @onready var game_over_screen: Control = get_node_or_null("GameOverScreen") as Control
 
 var _pause_visible_last_frame := false
@@ -62,16 +81,25 @@ func _ready() -> void:
 		backlash_overlay.hide()
 	if pause_screen != null:
 		pause_screen.hide()
+	if pause_settings_panel != null:
+		pause_settings_panel.hide()
 	if game_over_screen != null:
 		game_over_screen.hide()
+	if settings != null:
+		settings.load_state()
+		settings.apply()
+		_sync_settings_controls()
 	if pause_resume_button != null:
 		pause_resume_button.pressed.connect(_on_pause_resume_pressed)
 	if pause_restart_button != null:
 		pause_restart_button.pressed.connect(_on_pause_restart_pressed)
 	if pause_title_button != null:
 		pause_title_button.pressed.connect(_on_pause_title_pressed)
+	if pause_settings_button != null:
+		pause_settings_button.pressed.connect(_open_pause_settings)
 	if pause_quit_button != null:
 		pause_quit_button.pressed.connect(_on_pause_quit_pressed)
+	_connect_pause_settings_controls()
 
 
 func update_state(state: Dictionary) -> void:
@@ -111,6 +139,7 @@ func update_state(state: Dictionary) -> void:
 	_set_label(pause_time_value, "%02d" % int(ceil(maxf(time_left, 0.0))))
 	_set_label(pause_coin_value, "%05d" % coins)
 	_set_label(pause_level_value, "%02d" % int(upgrade.get("level", 0)))
+	_update_pause_missions(state.get("missions", []))
 
 	_set_hearts(lives, max_lives)
 	if brake_progress != null:
@@ -144,20 +173,158 @@ func update_backlash(intensity: float) -> void:
 func show_message(text: String) -> void:
 	var is_paused := text == "PAUSED"
 	var is_game_over := text == "GAME OVER"
+	var is_run_ending := text == "RUN ENDING"
 	if pause_screen != null:
 		pause_screen.visible = is_paused
-		if is_paused and not _pause_visible_last_frame and pause_resume_button != null:
-			pause_resume_button.grab_focus()
+		if is_paused and not _pause_visible_last_frame:
+			_show_pause_main(false)
+			if pause_resume_button != null:
+				pause_resume_button.grab_focus()
 	_pause_visible_last_frame = is_paused
 	if game_over_screen != null:
 		game_over_screen.visible = is_game_over
 	if gameplay_root != null:
-		gameplay_root.visible = not is_paused and not is_game_over
+		gameplay_root.visible = not is_paused and not is_game_over and not is_run_ending
 
 
 func _set_label(label: Label, text: String) -> void:
 	if label != null:
 		label.text = text
+
+
+func _update_pause_missions(missions_value) -> void:
+	if pause_mission_list == null:
+		return
+	var missions: Array = missions_value if missions_value is Array else []
+	var labels := pause_mission_list.get_children()
+	for i in range(labels.size()):
+		var label := labels[i] as Label
+		if label == null:
+			continue
+		if i >= missions.size():
+			label.text = "--"
+			continue
+		label.text = _format_mission(missions[i])
+
+
+func _format_mission(value) -> String:
+	var mission: Dictionary = value if value is Dictionary else {}
+	var progress := float(mission.get("progress", 0.0))
+	var target := maxf(1.0, float(mission.get("target", 1.0)))
+	var reward := int(mission.get("reward_coins", 0))
+	return "[%s] %s  %d/%d  +%d" % [
+		String(mission.get("difficulty_label", "I")),
+		String(mission.get("title", "")),
+		int(floor(progress)),
+		int(ceil(target)),
+		reward,
+	]
+
+
+func _connect_pause_settings_controls() -> void:
+	if pause_master_slider != null:
+		pause_master_slider.value_changed.connect(_set_master_volume)
+	if pause_music_slider != null:
+		pause_music_slider.value_changed.connect(_set_music_volume)
+	if pause_sfx_slider != null:
+		pause_sfx_slider.value_changed.connect(_set_sfx_volume)
+	if pause_fullscreen_toggle != null:
+		pause_fullscreen_toggle.toggled.connect(_set_fullscreen)
+	if pause_vsync_toggle != null:
+		pause_vsync_toggle.toggled.connect(_set_vsync_enabled)
+	if pause_reset_settings_button != null:
+		pause_reset_settings_button.pressed.connect(_reset_pause_settings)
+	if pause_back_settings_button != null:
+		pause_back_settings_button.pressed.connect(_show_pause_main)
+
+
+func _open_pause_settings() -> void:
+	if pause_settings_panel == null:
+		return
+	_sync_settings_controls()
+	_set_pause_main_visible(false)
+	pause_settings_panel.show()
+	if pause_back_settings_button != null:
+		pause_back_settings_button.grab_focus()
+
+
+func _show_pause_main(grab := true) -> void:
+	_set_pause_main_visible(true)
+	if pause_settings_panel != null:
+		pause_settings_panel.hide()
+	if grab and pause_resume_button != null:
+		pause_resume_button.grab_focus()
+
+
+func _set_pause_main_visible(is_visible: bool) -> void:
+	for node in [pause_subtitle, pause_stats_grid, pause_mission_panel, pause_button_row_top, pause_button_row_bottom]:
+		if node != null:
+			node.visible = is_visible
+
+
+func _set_master_volume(value: float) -> void:
+	if settings == null:
+		return
+	settings.set_master_volume(value)
+	_set_percent_text(pause_master_value, settings.master_volume)
+
+
+func _set_music_volume(value: float) -> void:
+	if settings == null:
+		return
+	settings.set_music_volume(value)
+	_set_percent_text(pause_music_value, settings.music_volume)
+
+
+func _set_sfx_volume(value: float) -> void:
+	if settings == null:
+		return
+	settings.set_sfx_volume(value)
+	_set_percent_text(pause_sfx_value, settings.sfx_volume)
+
+
+func _set_fullscreen(enabled: bool) -> void:
+	if settings != null:
+		settings.set_fullscreen(enabled)
+
+
+func _set_vsync_enabled(enabled: bool) -> void:
+	if settings != null:
+		settings.set_vsync_enabled(enabled)
+
+
+func _reset_pause_settings() -> void:
+	if settings == null:
+		return
+	settings.reset_to_defaults()
+	_sync_settings_controls()
+
+
+func _sync_settings_controls() -> void:
+	if settings == null:
+		return
+	if pause_master_slider != null:
+		pause_master_slider.set_value_no_signal(settings.master_volume)
+	if pause_music_slider != null:
+		pause_music_slider.set_value_no_signal(settings.music_volume)
+	if pause_sfx_slider != null:
+		pause_sfx_slider.set_value_no_signal(settings.sfx_volume)
+	if pause_fullscreen_toggle != null:
+		pause_fullscreen_toggle.set_pressed_no_signal(settings.fullscreen)
+	if pause_vsync_toggle != null:
+		pause_vsync_toggle.set_pressed_no_signal(settings.vsync_enabled)
+	if pause_music_slider != null:
+		pause_music_slider.editable = settings.has_bus(SettingsRepository2D.MUSIC_BUS)
+	if pause_sfx_slider != null:
+		pause_sfx_slider.editable = settings.has_bus(SettingsRepository2D.SFX_BUS)
+	_set_percent_text(pause_master_value, settings.master_volume)
+	_set_percent_text(pause_music_value, settings.music_volume)
+	_set_percent_text(pause_sfx_value, settings.sfx_volume)
+
+
+func _set_percent_text(label: Label, value: float) -> void:
+	if label != null:
+		label.text = "%d%%" % int(round(clampf(value, 0.0, 1.0) * 100.0))
 
 
 func _set_progress(progress: ProgressBar, value: float) -> void:

@@ -32,6 +32,7 @@
 [ext_resource type="Script" uid="uid://devoc07wdwvd0" path="res://scripts/systems/upgrade_system_2d.gd" id="26_upgrade_system"]
 [ext_resource type="PackedScene" uid="uid://vho4gcw208um" path="res://scenes/ui/upgrade_choice_2d.tscn" id="27_upgrade_choice"]
 [ext_resource type="PackedScene" uid="uid://o1w20y0fg66h" path="res://scenes/ui/tutorial_overlay_2d.tscn" id="32_1wv50"]
+[ext_resource type="Script" path="res://scripts/systems/mission_system_2d.gd" id="33_mission_system"]
 
 [sub_resource type="ShaderMaterial" id="PixelizeMaterial"]
 shader = ExtResource("22_n6k3q")
@@ -135,6 +136,9 @@ script = ExtResource("21_2m4q6")
 
 [node name="TutorialSystem" type="Node" parent="Systems" unique_id=260695132]
 script = ExtResource("22_fmecs")
+
+[node name="MissionSystem" type="Node" parent="Systems"]
+script = ExtResource("33_mission_system")
 
 [node name="FeedbackSystem" type="Node2D" parent="." unique_id=2092273013]
 script = ExtResource("15_feedback")

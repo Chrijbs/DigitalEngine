@@ -9,4 +9,14 @@ extends Resource
 @export var tutorial_stage := -1
 @export var intent_tags: Array[StringName] = []
 @export_multiline var review_notes := ""
+
+@export_group("Composition")
 @export var elements: Array[Resource] = []
+@export var phase_switch_time := 180.0
+@export var early_elements: Array[Resource] = []
+@export var late_elements: Array[Resource] = []
+
+@export_group("Pickup Formations")
+@export var coin_formation_elements: Array[Resource] = []
+@export var time_shard_formation_elements: Array[Resource] = []
+@export var boost_gate_formation_elements: Array[Resource] = []

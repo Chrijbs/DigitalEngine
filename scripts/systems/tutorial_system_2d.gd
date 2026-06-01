@@ -19,6 +19,8 @@ var step_complete_timer := -1.0
 var hold_progress := 0.0
 var stat_baseline := {}
 var upgrade_baseline := 0
+var upgrade_score_timer := -1.0
+var upgrade_score_granted := false
 
 
 func configure(p_config: Resource, refs: Dictionary) -> void:
@@ -83,6 +85,7 @@ func _process(delta: float) -> void:
 	var progress := _completion_progress(step)
 	if overlay != null and overlay.has_method("show_step"):
 		overlay.show_step(step, progress)
+	_update_delayed_grants(delta, step)
 	if step_complete_timer >= 0.0:
 		step_complete_timer -= delta
 		if step_complete_timer <= 0.0:
@@ -100,9 +103,11 @@ func _advance_step() -> void:
 	step_elapsed = 0.0
 	step_complete_timer = -1.0
 	hold_progress = 0.0
+	upgrade_score_timer = -1.0
+	upgrade_score_granted = false
 	_capture_baseline()
 	var step := _current_step()
-	if bool(step.get(&"clear_entities_on_start") if step.get(&"clear_entities_on_start") != null else true):
+	if bool(step.get(&"clear_entities_on_start") if step.get(&"clear_entities_on_start") != null else false):
 		_clear_entities()
 	if spawn != null and spawn.has_method("reset"):
 		spawn.reset()
@@ -111,7 +116,9 @@ func _advance_step() -> void:
 		if energy_ratio > 0.0 and "energy" in reward and "max_energy" in reward:
 			reward.energy = reward.max_energy * energy_ratio
 		if bool(step.get(&"grant_score_to_next_upgrade") if step.get(&"grant_score_to_next_upgrade") != null else false):
-			_grant_upgrade_score()
+			upgrade_score_timer = maxf(0.0, _step_float(step, &"grant_score_delay", 0.0))
+			if is_zero_approx(upgrade_score_timer):
+				_grant_upgrade_score_once()
 	if run_state != null:
 		var start_time_left := _step_float(step, &"start_time_left", -1.0)
 		if start_time_left >= 0.0 and "time_left" in run_state:
@@ -191,6 +198,24 @@ func _grant_upgrade_score() -> void:
 		return
 	if "score" in reward:
 		reward.score = maxf(float(reward.score), float(upgrade_system.next_threshold) + 1.0)
+
+
+func _grant_upgrade_score_once() -> void:
+	if upgrade_score_granted:
+		return
+	upgrade_score_granted = true
+	upgrade_score_timer = -1.0
+	_grant_upgrade_score()
+
+
+func _update_delayed_grants(delta: float, step: Resource) -> void:
+	if step == null or upgrade_score_timer < 0.0 or upgrade_score_granted:
+		return
+	if not bool(step.get(&"grant_score_to_next_upgrade") if step.get(&"grant_score_to_next_upgrade") != null else false):
+		return
+	upgrade_score_timer -= delta
+	if upgrade_score_timer <= 0.0:
+		_grant_upgrade_score_once()
 
 
 func _clear_entities() -> void:

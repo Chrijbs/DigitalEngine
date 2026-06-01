@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="MissionData2D" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/mission_data_2d.gd" id="1_mission"]
+
+[resource]
+script = ExtResource("1_mission")
+id = &"burst_clear_iii"
+difficulty = 3
+difficulty_label = "III"
+title = "Burst 清场"
+description = "使用 Burst 累计清除 25 个敌人。"
+progress_stat = &"burst_hazards_cleared"
+target_value = 25.0
+reward_coins = 150
+

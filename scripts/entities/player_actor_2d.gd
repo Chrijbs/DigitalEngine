@@ -328,7 +328,7 @@ func release_brake_pressure_pulse(entity_container: Node, feedback: Node = null)
 	var ratio := clampf(brake_pressure / maxf(1.0, max_pressure), 0.0, 1.0)
 	var radius := lerpf(_param_float(params, "min_radius", 180.0), _param_float(params, "max_radius", 430.0), ratio)
 	var push := lerpf(_param_float(params, "min_push", 90.0), _param_float(params, "max_push", 260.0), ratio)
-	var stall := lerpf(_param_float(params, "min_stall", 0.18), _param_float(params, "max_stall", 0.65), ratio)
+	var push_duration := lerpf(_param_float(params, "min_push_duration", 0.18), _param_float(params, "max_push_duration", 0.48), ratio)
 	if entity_container != null:
 		for child in entity_container.get_children():
 			if child == null or not is_instance_valid(child) or not ("data" in child) or child.data == null:
@@ -341,9 +341,8 @@ func release_brake_pressure_pulse(entity_container: Node, feedback: Node = null)
 				continue
 			var direction := offset.normalized() if distance > 0.001 else Vector2.RIGHT
 			var falloff := 1.0 - clampf(distance / radius, 0.0, 1.0)
-			child.position += direction * push * (0.35 + falloff * 0.65)
-			if child.has_method("apply_stall"):
-				child.apply_stall(stall * (0.35 + falloff * 0.65))
+			if child.has_method("apply_pressure_push"):
+				child.apply_pressure_push(direction, push * (0.35 + falloff * 0.65), push_duration)
 	brake_pressure = 0.0
 	pressure_shell_active = false
 	if feedback != null and feedback.has_method("trigger_shockwave"):

@@ -4,7 +4,6 @@
 
 [resource]
 script = ExtResource("1_reward")
-graze_slow_motion_bonus_seconds = 0.3
-graze_slow_motion_max_seconds = 1.2
-combo_window_seconds = 1.0
-time_shard_bonus_seconds = 4.0
+time_shard_bonus_reduction_per_difficulty = 0.18
+time_shard_min_bonus_seconds = 2.0
+boost_gate_bonus_seconds = 1.2
