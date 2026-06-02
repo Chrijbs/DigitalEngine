@@ -5,10 +5,11 @@ signal restart_requested()
 signal preparation_requested()
 signal title_requested()
 
-@export var score_label_path: NodePath = ^"Root/Center/Panel/Margin/VBox/ScoreValue"
-@export var coins_label_path: NodePath = ^"Root/Center/Panel/Margin/VBox/CoinsValue"
-@export var settlement_label_path: NodePath = ^"Root/Center/Panel/Margin/VBox/SettlementValue"
-@export var details_label_path: NodePath = ^"Root/Center/Panel/Margin/VBox/DetailsValue"
+@export var score_label_path: NodePath = ^"Root/Center/Panel/Margin/VBox/ResultStrip/Margin/HBox/ScoreValue"
+@export var coins_label_path: NodePath = ^"Root/Center/Panel/Margin/VBox/ResultStrip/Margin/HBox/CoinsValue"
+@export var settlement_label_path: NodePath = ^"Root/Center/Panel/Margin/VBox/ResultStrip/Margin/HBox/SettlementValue"
+@export var details_scroll_path: NodePath = ^"Root/Center/Panel/Margin/VBox/DetailsScroll"
+@export var details_label_path: NodePath = ^"Root/Center/Panel/Margin/VBox/DetailsScroll/DetailsValue"
 @export var details_button_path: NodePath = ^"Root/Center/Panel/Margin/VBox/ButtonRow/DetailsButton"
 @export var restart_button_path: NodePath = ^"Root/Center/Panel/Margin/VBox/ButtonRow/RestartButton"
 @export var preparation_button_path: NodePath = ^"Root/Center/Panel/Margin/VBox/ButtonRow/PreparationButton"
@@ -18,6 +19,7 @@ signal title_requested()
 @onready var score_label: Label = get_node(score_label_path) as Label
 @onready var coins_label: Label = get_node(coins_label_path) as Label
 @onready var settlement_label: Label = get_node(settlement_label_path) as Label
+@onready var details_scroll: Control = get_node_or_null(details_scroll_path) as Control
 @onready var details_label: Label = get_node_or_null(details_label_path) as Label
 @onready var details_button: Button = get_node_or_null(details_button_path) as Button
 @onready var restart_button: Button = get_node(restart_button_path) as Button
@@ -43,8 +45,8 @@ func open(summary: Dictionary) -> void:
 	var score := float(summary.get("score", 0.0))
 	var coins := int(summary.get("coins", 0))
 	var settlement_coins := int(summary.get("settlement_coins", coins))
-	score_label.text = "分数 %06d" % int(round(score))
-	coins_label.text = "金币 +%05d" % settlement_coins
+	score_label.text = _ui(&"score_format") % int(round(score))
+	coins_label.text = _ui(&"coins_format") % settlement_coins
 	if settlement_label != null:
 		settlement_label.text = _format_settlement(summary)
 	_refresh_details()
@@ -55,7 +57,7 @@ func open(summary: Dictionary) -> void:
 func _format_settlement(summary: Dictionary) -> String:
 	var score := int(round(float(summary.get("score", 0.0))))
 	var best_score := int(summary.get("best_score", score))
-	var record_label := "新纪录" if bool(summary.get("new_best_score", false)) else "历史最高"
+	var record_label := _ui(&"new_record_label") if bool(summary.get("new_best_score", false)) else _ui(&"best_record_label")
 	var survival_time := float(summary.get("survival_time", 0.0))
 	var time_left := float(summary.get("time_left", 0.0))
 	var upgrade_level := int(summary.get("upgrade_level", 0))
@@ -64,7 +66,7 @@ func _format_settlement(summary: Dictionary) -> String:
 	var wallet := int(summary.get("wallet", 0))
 	var reason := String(summary.get("reason", "unknown"))
 	var meta_line := _format_meta_gain(summary)
-	var base := "%s %06d\n存活 %s\n剩余时间 %02d\n升级 %02d / 技能 %02d\n最高连击 %02d\n钱包 %05d\n结束原因 %s" % [
+	var base := _ui(&"settlement_format") % [
 		record_label,
 		best_score,
 		_format_time(survival_time),
@@ -75,7 +77,7 @@ func _format_settlement(summary: Dictionary) -> String:
 		wallet,
 		_reason_label(reason),
 	]
-	return "%s\n%s" % [base, meta_line] if meta_line != "" else base
+	return _ui(&"settlement_with_meta_format") % [base, meta_line] if meta_line != "" else base
 
 
 func _toggle_details() -> void:
@@ -85,65 +87,67 @@ func _toggle_details() -> void:
 
 func _refresh_details() -> void:
 	if details_label != null:
-		details_label.visible = _details_open
 		details_label.text = _format_details(_current_summary) if _details_open else ""
+		details_label.visible = _details_open
+	if details_scroll != null:
+		details_scroll.visible = _details_open
 	if details_button != null:
-		details_button.text = "收起" if _details_open else "详细信息"
+		details_button.text = _ui(&"details_button_open_text") if _details_open else _ui(&"details_button_closed_text")
 
 
 func _format_details(summary: Dictionary) -> String:
 	var stats: Dictionary = summary.get("run_stats", {}) if summary.get("run_stats", {}) is Dictionary else {}
 	var upgrades: Array = summary.get("upgrades", []) if summary.get("upgrades", []) is Array else []
 	var lines: Array[String] = []
-	lines.append("分数来源")
-	lines.append("加速状态    %06d    减速状态    %06d" % [_stat_int(stats, "score_fast_mode"), _stat_int(stats, "score_slow_mode")])
-	lines.append("普通状态    %06d    生存基础    %06d" % [_stat_int(stats, "score_normal_mode"), _stat_int(stats, "score_passive")])
-	lines.append("拾取物      %06d    擦边        %06d" % [
+	lines.append(_ui(&"details_score_sources_title"))
+	lines.append(_ui(&"details_score_fast_slow_format") % [_stat_int(stats, "score_fast_mode"), _stat_int(stats, "score_slow_mode")])
+	lines.append(_ui(&"details_score_normal_passive_format") % [_stat_int(stats, "score_normal_mode"), _stat_int(stats, "score_passive")])
+	lines.append(_ui(&"details_score_pickup_graze_format") % [
 		_stat_int(stats, "score_coin") + _stat_int(stats, "score_time_shard") + _stat_int(stats, "score_heart") + _stat_int(stats, "score_boost_gate"),
 		_stat_int(stats, "score_graze"),
 	])
-	lines.append("击毁敌人    %06d    近距穿越    %06d" % [_stat_int(stats, "score_hazard_destroy"), _stat_int(stats, "score_near_miss")])
-	lines.append("扣分       -%06d" % [_stat_int(stats, "score_hit_penalty") + _stat_int(stats, "score_rewind_penalty")])
+	lines.append(_ui(&"details_score_destroy_near_miss_format") % [_stat_int(stats, "score_hazard_destroy"), _stat_int(stats, "score_near_miss")])
+	lines.append(_ui(&"details_score_penalty_format") % [_stat_int(stats, "score_hit_penalty") + _stat_int(stats, "score_rewind_penalty")])
 	lines.append("")
-	lines.append("本局行为")
-	lines.append("时间碎片    %02d  +%04.1f秒    加速门      %02d  +%04.1f秒" % [
+	lines.append(_ui(&"details_actions_title"))
+	lines.append(_ui(&"details_pickup_time_format") % [
 		_stat_int(stats, "time_shards_collected"),
 		_stat_float(stats, "time_gained_shards"),
 		_stat_int(stats, "boost_gates_collected"),
 		_stat_float(stats, "time_gained_boost_gates"),
 	])
-	lines.append("金币        %02d  价值 %04d    心          %02d" % [
+	lines.append(_ui(&"details_pickup_coin_format") % [
 		_stat_int(stats, "coins_collected"),
 		_stat_int(stats, "coin_value_collected"),
 		_stat_int(stats, "hearts_collected"),
 	])
-	lines.append("擦边        %02d  慢%02d/快%02d/普%02d  能量 +%04.0f" % [
+	lines.append(_ui(&"details_graze_format") % [
 		_stat_int(stats, "grazes_total"),
 		_stat_int(stats, "grazes_slow"),
 		_stat_int(stats, "grazes_fast"),
 		_stat_int(stats, "grazes_normal"),
 		_stat_float(stats, "graze_energy_gained"),
 	])
-	lines.append("爆发        %02d  清敌 %02d    时间定格 %02d  能量 %04.0f" % [
+	lines.append(_ui(&"details_burst_snap_format") % [
 		_stat_int(stats, "burst_uses"),
 		_stat_int(stats, "burst_hazards_cleared"),
 		_stat_int(stats, "snap_uses"),
 		_stat_float(stats, "snap_energy_spent"),
 	])
-	lines.append("受击        %02d             回溯 %02d" % [
+	lines.append(_ui(&"details_hit_rewind_format") % [
 		_stat_int(stats, "hits_taken"),
 		_stat_int(stats, "fever_rewinds"),
 	])
 	lines.append("")
-	lines.append("时间使用")
-	lines.append("加速    %s    时间 -%04.1f秒" % [_format_time_short(_stat_float(stats, "seconds_fast")), _stat_float(stats, "time_drain_fast")])
-	lines.append("减速    %s    时间 -%04.1f秒" % [_format_time_short(_stat_float(stats, "seconds_slow")), _stat_float(stats, "time_drain_slow")])
-	lines.append("普通    %s    时间 -%04.1f秒" % [_format_time_short(_stat_float(stats, "seconds_normal")), _stat_float(stats, "time_drain_normal")])
+	lines.append(_ui(&"details_time_usage_title"))
+	lines.append(_ui(&"details_time_fast_format") % [_format_time_short(_stat_float(stats, "seconds_fast")), _stat_float(stats, "time_drain_fast")])
+	lines.append(_ui(&"details_time_slow_format") % [_format_time_short(_stat_float(stats, "seconds_slow")), _stat_float(stats, "time_drain_slow")])
+	lines.append(_ui(&"details_time_normal_format") % [_format_time_short(_stat_float(stats, "seconds_normal")), _stat_float(stats, "time_drain_normal")])
 	if not upgrades.is_empty():
 		lines.append("")
-		lines.append("获得技能")
+		lines.append(_ui(&"details_upgrades_title"))
 		for upgrade in upgrades:
-			lines.append("- %s" % String(upgrade))
+			lines.append(_ui(&"details_upgrade_item_format") % String(upgrade))
 	return "\n".join(lines)
 
 
@@ -156,7 +160,7 @@ func _format_meta_gain(summary: Dictionary) -> String:
 	var tree_mastery := int(gains.get("skill_tree_mastery", 0))
 	var pilot: Dictionary = summary.get("pilot", {}) if summary.get("pilot", {}) is Dictionary else {}
 	var pilot_level := int(pilot.get("level", gains.get("pilot_level", 1)))
-	var format := String(ui_text.get(&"meta_gain_format")) if ui_text != null else ""
+	var format := _ui(&"meta_gain_format")
 	if format == "":
 		return ""
 	return format % [
@@ -188,10 +192,17 @@ func _stat_int(stats: Dictionary, key: String) -> int:
 func _reason_label(reason: String) -> String:
 	match reason:
 		"player_dead":
-			return "机体损毁"
+			return _ui(&"reason_player_dead")
 		"time_out":
-			return "时间耗尽"
+			return _ui(&"reason_time_out")
 		"death_wall":
-			return "死亡墙接触"
+			return _ui(&"reason_death_wall")
 		_:
-			return reason
+			return _ui(&"reason_unknown_format") % reason
+
+
+func _ui(property: StringName) -> String:
+	if ui_text == null:
+		return ""
+	var value = ui_text.get(property)
+	return "" if value == null else String(value)

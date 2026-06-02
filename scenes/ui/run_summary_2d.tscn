@@ -1,138 +1,168 @@
-[gd_scene format=3 uid="uid://5tw7ytbjcau1"]
+[gd_scene format=3 uid="uid://v4e5forraxyb"]
 
-[ext_resource type="Script" uid="uid://b6xyy8ya42i3j" path="res://scripts/ui/run_summary_2d.gd" id="1_summary"]
-[ext_resource type="StyleBox" uid="uid://bp24ehvgwkhyh" path="res://scenes/ui/styles/vi_screen_panel.tres" id="2_mu2mr"]
-[ext_resource type="FontFile" uid="uid://hgcln18v8acu" path="res://assets/ui/fonts/de_line.ttf" id="3_phsuf"]
-[ext_resource type="StyleBox" uid="uid://bn418vc6bwbpl" path="res://scenes/ui/styles/vi_screen_button_primary.tres" id="4_hjtim"]
-[ext_resource type="StyleBox" uid="uid://bro4v3blpjstl" path="res://scenes/ui/styles/vi_screen_button.tres" id="5_27bkb"]
+[ext_resource type="Script" uid="uid://b6xyy8ya42i3j" path="res://scripts/ui/run_summary_2d.gd" id="1_hjtim"]
+[ext_resource type="Theme" path="res://scenes/ui/styles/operator_theme.tres" id="2_27bkb"]
+[ext_resource type="StyleBox" uid="uid://dmh10qvfy4nte" path="res://scenes/ui/styles/operator_panel.tres" id="3_642di"]
+[ext_resource type="StyleBox" uid="uid://clssw8oq7ps2v" path="res://scenes/ui/styles/operator_strip.tres" id="4_li7xd"]
+[ext_resource type="StyleBox" uid="uid://djqypnmukmm8h" path="res://scenes/ui/styles/operator_button_primary.tres" id="5_cj4ay"]
+[ext_resource type="StyleBox" uid="uid://d0jjk16wray3l" path="res://scenes/ui/styles/operator_button_disabled.tres" id="6_w6h48"]
+[ext_resource type="StyleBox" uid="uid://wllcknbqhr2b" path="res://scenes/ui/styles/operator_button.tres" id="7_mjiht"]
 
-[node name="RunSummary" type="CanvasLayer" unique_id=774935298]
-layer = 45
-script = ExtResource("1_summary")
+[node name="RunSummary" type="CanvasLayer" unique_id=673895924]
+script = ExtResource("1_hjtim")
 
-[node name="Root" type="Control" parent="." unique_id=24320205]
+[node name="Root" type="Control" parent="." unique_id=411919435]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
 
-[node name="Dim" type="ColorRect" parent="Root" unique_id=382576485]
+[node name="Dim" type="ColorRect" parent="Root" unique_id=111486596]
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(0.015686275, 0.023529412, 0.039215688, 0.84705883)
+color = Color(0, 0, 0, 0.74)
 
-[node name="Center" type="CenterContainer" parent="Root" unique_id=539000845]
+[node name="Center" type="CenterContainer" parent="Root" unique_id=1638959360]
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
 
-[node name="Panel" type="PanelContainer" parent="Root/Center" unique_id=1853388864]
-custom_minimum_size = Vector2(620, 430)
+[node name="Panel" type="PanelContainer" parent="Root/Center" unique_id=867913893]
+custom_minimum_size = Vector2(1040, 620)
 layout_mode = 2
-theme_override_styles/panel = ExtResource("2_mu2mr")
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme = ExtResource("2_27bkb")
+theme_override_styles/panel = ExtResource("3_642di")
 
-[node name="Margin" type="MarginContainer" parent="Root/Center/Panel" unique_id=2107301391]
+[node name="Margin" type="MarginContainer" parent="Root/Center/Panel" unique_id=688605311]
 layout_mode = 2
-theme_override_constants/margin_left = 28
-theme_override_constants/margin_top = 24
-theme_override_constants/margin_right = 28
-theme_override_constants/margin_bottom = 26
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 16
 
-[node name="VBox" type="VBoxContainer" parent="Root/Center/Panel/Margin" unique_id=371276977]
+[node name="VBox" type="VBoxContainer" parent="Root/Center/Panel/Margin" unique_id=517901480]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 10
 
-[node name="Title" type="Label" parent="Root/Center/Panel/Margin/VBox" unique_id=261768707]
+[node name="Title" type="Label" parent="Root/Center/Panel/Margin/VBox" unique_id=137424785]
 layout_mode = 2
-theme_override_colors/font_color = Color(0, 0.92941177, 0.58431375, 1)
-theme_override_fonts/font = ExtResource("3_phsuf")
-theme_override_font_sizes/font_size = 34
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0, 0.86, 0.62, 1)
+theme_override_font_sizes/font_size = 22
 text = "本局结算"
-horizontal_alignment = 1
 
-[node name="ScoreValue" type="Label" parent="Root/Center/Panel/Margin/VBox" unique_id=540820630]
+[node name="ResultStrip" type="PanelContainer" parent="Root/Center/Panel/Margin/VBox" unique_id=1138530981]
+custom_minimum_size = Vector2(0, 76)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.99607843, 1, 1, 1)
-theme_override_fonts/font = ExtResource("3_phsuf")
-theme_override_font_sizes/font_size = 42
-text = "分数 000000"
-horizontal_alignment = 1
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme = ExtResource("2_27bkb")
+theme_override_styles/panel = ExtResource("4_li7xd")
 
-[node name="CoinsValue" type="Label" parent="Root/Center/Panel/Margin/VBox" unique_id=595829089]
+[node name="Margin" type="MarginContainer" parent="Root/Center/Panel/Margin/VBox/ResultStrip" unique_id=1712123987]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.9098039, 0.36078432, 1)
-theme_override_fonts/font = ExtResource("3_phsuf")
-theme_override_font_sizes/font_size = 28
-text = "金币 +00000"
-horizontal_alignment = 1
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 8
 
-[node name="SettlementValue" type="Label" parent="Root/Center/Panel/Margin/VBox" unique_id=1304268151]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.4862745, 0.47843137, 0.5686275, 1)
-theme_override_fonts/font = ExtResource("3_phsuf")
-theme_override_font_sizes/font_size = 20
-text = "存活 00:00
-剩余时间 00
-升级 00 / 技能 00
-最高连击 00
-钱包 00000
-原因 --"
-horizontal_alignment = 1
-
-[node name="ButtonRow" type="HBoxContainer" parent="Root/Center/Panel/Margin/VBox" unique_id=287331965]
+[node name="HBox" type="HBoxContainer" parent="Root/Center/Panel/Margin/VBox/ResultStrip/Margin" unique_id=717518145]
 layout_mode = 2
 theme_override_constants/separation = 14
-alignment = 1
 
-[node name="RestartButton" type="Button" parent="Root/Center/Panel/Margin/VBox/ButtonRow" unique_id=1722002941]
-custom_minimum_size = Vector2(128, 42)
+[node name="ScoreValue" type="Label" parent="Root/Center/Panel/Margin/VBox/ResultStrip/Margin/HBox" unique_id=187181082]
 layout_mode = 2
-theme_override_fonts/font = ExtResource("3_phsuf")
-theme_override_styles/normal = ExtResource("4_hjtim")
-theme_override_styles/pressed = ExtResource("4_hjtim")
-theme_override_styles/hover = ExtResource("4_hjtim")
-text = "重新开始"
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
+theme_override_font_sizes/font_size = 24
+text = "分数 000000"
 
-[node name="PreparationButton" type="Button" parent="Root/Center/Panel/Margin/VBox/ButtonRow" unique_id=2086488048]
-custom_minimum_size = Vector2(128, 42)
+[node name="CoinsValue" type="Label" parent="Root/Center/Panel/Margin/VBox/ResultStrip/Margin/HBox" unique_id=1499166181]
 layout_mode = 2
-theme_override_fonts/font = ExtResource("3_phsuf")
-theme_override_styles/normal = ExtResource("5_27bkb")
-theme_override_styles/pressed = ExtResource("5_27bkb")
-theme_override_styles/hover = ExtResource("5_27bkb")
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.8, 0.22, 1)
+theme_override_font_sizes/font_size = 16
+text = "金币 +00000"
+
+[node name="SettlementValue" type="Label" parent="Root/Center/Panel/Margin/VBox/ResultStrip/Margin/HBox" unique_id=531765036]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.46, 0.55, 0.62, 1)
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 3
+
+[node name="ButtonRow" type="HBoxContainer" parent="Root/Center/Panel/Margin/VBox" unique_id=1617386109]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="RestartButton" type="Button" parent="Root/Center/Panel/Margin/VBox/ButtonRow" unique_id=1134675607]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
+theme_override_colors/font_disabled_color = Color(0.46, 0.55, 0.62, 1)
+theme_override_styles/normal = ExtResource("5_cj4ay")
+theme_override_styles/pressed = ExtResource("5_cj4ay")
+theme_override_styles/hover = ExtResource("5_cj4ay")
+theme_override_styles/disabled = ExtResource("6_w6h48")
+theme_override_styles/focus = ExtResource("5_cj4ay")
+text = "再来一局"
+
+[node name="PreparationButton" type="Button" parent="Root/Center/Panel/Margin/VBox/ButtonRow" unique_id=753542151]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
+theme_override_colors/font_disabled_color = Color(0.46, 0.55, 0.62, 1)
+theme_override_styles/normal = ExtResource("7_mjiht")
+theme_override_styles/pressed = ExtResource("5_cj4ay")
+theme_override_styles/hover = ExtResource("7_mjiht")
+theme_override_styles/disabled = ExtResource("6_w6h48")
+theme_override_styles/focus = ExtResource("5_cj4ay")
 text = "出发准备"
 
-[node name="TitleButton" type="Button" parent="Root/Center/Panel/Margin/VBox/ButtonRow" unique_id=882036333]
-custom_minimum_size = Vector2(128, 42)
+[node name="TitleButton" type="Button" parent="Root/Center/Panel/Margin/VBox/ButtonRow" unique_id=1376850742]
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
-theme_override_fonts/font = ExtResource("3_phsuf")
-theme_override_styles/normal = ExtResource("5_27bkb")
-theme_override_styles/pressed = ExtResource("5_27bkb")
-theme_override_styles/hover = ExtResource("5_27bkb")
-text = "标题页"
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
+theme_override_colors/font_disabled_color = Color(0.46, 0.55, 0.62, 1)
+theme_override_styles/normal = ExtResource("7_mjiht")
+theme_override_styles/pressed = ExtResource("5_cj4ay")
+theme_override_styles/hover = ExtResource("7_mjiht")
+theme_override_styles/disabled = ExtResource("6_w6h48")
+theme_override_styles/focus = ExtResource("5_cj4ay")
+text = "标题"
 
-[node name="DetailsButton" type="Button" parent="Root/Center/Panel/Margin/VBox/ButtonRow" unique_id=210246729]
-custom_minimum_size = Vector2(128, 42)
+[node name="DetailsButton" type="Button" parent="Root/Center/Panel/Margin/VBox/ButtonRow" unique_id=1793217302]
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
-theme_override_fonts/font = ExtResource("3_phsuf")
-theme_override_styles/normal = ExtResource("5_27bkb")
-theme_override_styles/pressed = ExtResource("5_27bkb")
-theme_override_styles/hover = ExtResource("5_27bkb")
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
+theme_override_colors/font_disabled_color = Color(0.46, 0.55, 0.62, 1)
+theme_override_styles/normal = ExtResource("7_mjiht")
+theme_override_styles/pressed = ExtResource("5_cj4ay")
+theme_override_styles/hover = ExtResource("7_mjiht")
+theme_override_styles/disabled = ExtResource("6_w6h48")
+theme_override_styles/focus = ExtResource("5_cj4ay")
 text = "详细信息"
 
-[node name="DetailsValue" type="Label" parent="Root/Center/Panel/Margin/VBox" unique_id=1311145911]
-visible = false
-custom_minimum_size = Vector2(0, 190)
+[node name="DetailsScroll" type="ScrollContainer" parent="Root/Center/Panel/Margin/VBox" unique_id=1774961508]
+custom_minimum_size = Vector2(0, 360)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.4862745, 0.47843137, 0.5686275, 1)
-theme_override_fonts/font = ExtResource("3_phsuf")
-theme_override_font_sizes/font_size = 16
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="DetailsValue" type="Label" parent="Root/Center/Panel/Margin/VBox/DetailsScroll" unique_id=1721792798]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 3

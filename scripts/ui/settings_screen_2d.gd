@@ -2,6 +2,7 @@ class_name SettingsScreen2D
 extends Control
 
 @export_file("*.tscn") var title_scene_path := "res://scenes/ui/title_screen_2d.tscn"
+@export var ui_text: Resource = preload("res://data/ui/settings_ui_text_default.tres")
 
 @onready var settings: SettingsRepository2D = $SettingsRepository
 @onready var master_slider: HSlider = $SafeArea/Center/Panel/Margin/VBox/AudioPanel/Margin/VBox/MasterRow/MasterSlider
@@ -61,7 +62,18 @@ func _sync_controls() -> void:
 	_set_percent_text(sfx_value, settings.sfx_volume)
 	music_slider.editable = settings.has_bus(SettingsRepository2D.MUSIC_BUS)
 	sfx_slider.editable = settings.has_bus(SettingsRepository2D.SFX_BUS)
+	if not music_slider.editable:
+		music_value.text = _ui(&"unavailable_bus_text")
+	if not sfx_slider.editable:
+		sfx_value.text = _ui(&"unavailable_bus_text")
 
 
 func _set_percent_text(label: Label, value: float) -> void:
-	label.text = "%d%%" % int(round(clampf(value, 0.0, 1.0) * 100.0))
+	label.text = _ui(&"percent_format") % int(round(clampf(value, 0.0, 1.0) * 100.0))
+
+
+func _ui(property: StringName) -> String:
+	if ui_text == null:
+		return ""
+	var value = ui_text.get(property)
+	return "" if value == null else String(value)

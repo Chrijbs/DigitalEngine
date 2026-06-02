@@ -1,0 +1,21 @@
+class_name SaveSlotUIText2D
+extends Resource
+
+@export var new_title := ""
+@export var continue_title := ""
+@export var new_subtitle := ""
+@export var continue_subtitle := ""
+@export_multiline var empty_slot_format := ""
+@export_multiline var existing_slot_format := ""
+@export_multiline var overwrite_confirm_format := ""
+@export var empty_new_hint := ""
+@export var empty_continue_hint := ""
+@export var click_create_text := ""
+@export var choose_other_slot_text := ""
+@export var tutorial_completed_text := ""
+@export var tutorial_incomplete_text := ""
+@export var click_overwrite_text := ""
+@export var click_continue_text := ""
+@export var unknown_updated_time_text := ""
+@export var updated_at_format := ""
+@export var default_ship_text := ""

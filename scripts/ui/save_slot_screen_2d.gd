@@ -4,13 +4,12 @@ extends Control
 const SaveSlotManager2D := preload("res://scripts/meta/save_slot_manager_2d.gd")
 
 @export var catalog: Resource = preload("res://data/content/content_catalog_2d.tres")
+@export var ui_text: Resource = preload("res://data/ui/save_slot_ui_text_default.tres")
 @export_file("*.tscn") var tutorial_scene_path := "res://scenes/main/main_2d.tscn"
-@export_file("*.tscn") var preparation_scene_path := "res://scenes/meta/base_hub_2d.tscn"
+@export_file("*.tscn") var base_hub_scene_path := "res://scenes/meta/base_hub_2d.tscn"
 @export_file("*.tscn") var title_scene_path := "res://scenes/ui/title_screen_2d.tscn"
 
 @onready var progression: ProgressionRepository2D = $ProgressionRepository
-@onready var title_label: Label = $SafeArea/Center/Panel/Margin/VBox/Title
-@onready var subtitle_label: Label = $SafeArea/Center/Panel/Margin/VBox/Subtitle
 @onready var slot_buttons: Array[Button] = [
 	$SafeArea/Center/Panel/Margin/VBox/SlotList/Slot1,
 	$SafeArea/Center/Panel/Margin/VBox/SlotList/Slot2,
@@ -40,8 +39,6 @@ func _ready() -> void:
 
 func _refresh() -> void:
 	var new_mode := _mode == SaveSlotManager2D.MODE_NEW
-	title_label.text = "开始新存档" if new_mode else "继续游戏"
-	subtitle_label.text = "选择一个槽位。已有存档需要确认覆盖。" if new_mode else "选择一个已有存档继续。"
 	for i in range(slot_buttons.size()):
 		var slot_index := i + 1
 		var summary := SaveSlotManager2D.get_slot_summary(slot_index)
@@ -76,14 +73,14 @@ func _start_new_slot(slot_index: int) -> void:
 func _continue_slot(slot_index: int, summary: Dictionary) -> void:
 	SaveSlotManager2D.set_active_slot(slot_index)
 	if bool(summary.get("tutorial_completed", false)):
-		get_tree().change_scene_to_file(preparation_scene_path)
+		get_tree().change_scene_to_file(base_hub_scene_path)
 	else:
 		get_tree().change_scene_to_file(tutorial_scene_path)
 
 
 func _open_confirm(slot_index: int, summary: Dictionary) -> void:
 	_pending_new_slot = slot_index
-	confirm_body.text = "槽位 %d 已有存档。\n最高分 %06d，金币 %05d。\n确认后会用一个新存档覆盖它。" % [
+	confirm_body.text = _ui(&"overwrite_confirm_format") % [
 		slot_index,
 		int(summary.get("best_score", 0)),
 		int(summary.get("currency", 0)),
@@ -107,14 +104,22 @@ func _confirm_new_slot() -> void:
 func _format_slot_button(summary: Dictionary, new_mode: bool) -> String:
 	var slot_index := int(summary.get("slot", 1))
 	if not bool(summary.get("exists", false)):
-		return "槽位 %d\n空存档\n%s" % [slot_index, "点击创建" if new_mode else "没有可继续的存档"]
-	var tutorial := "教程完成" if bool(summary.get("tutorial_completed", false)) else "教程未完成"
-	var action := "点击覆盖" if new_mode else "点击继续"
-	return "槽位 %d\n最高分 %06d  金币 %05d\n%s / %s" % [
+		return _ui(&"empty_slot_format") % [
+			slot_index,
+			_ui(&"empty_new_hint") if new_mode else _ui(&"empty_continue_hint"),
+			_ui(&"click_create_text") if new_mode else _ui(&"choose_other_slot_text"),
+		]
+	var tutorial := _ui(&"tutorial_completed_text") if bool(summary.get("tutorial_completed", false)) else _ui(&"tutorial_incomplete_text")
+	var action := _ui(&"click_overwrite_text") if new_mode else _ui(&"click_continue_text")
+	var updated := _format_updated_at(int(summary.get("updated_at_unix", 0)))
+	return _ui(&"existing_slot_format") % [
 		slot_index,
+		tutorial,
 		int(summary.get("best_score", 0)),
 		int(summary.get("currency", 0)),
-		tutorial,
+		_slot_ship_name(summary),
+		int(summary.get("equipped_skill_tree_count", 0)),
+		updated,
 		action,
 	]
 
@@ -125,3 +130,33 @@ func _focus_first_available() -> void:
 			button.grab_focus()
 			return
 	back_button.grab_focus()
+
+
+func _format_updated_at(unix_time: int) -> String:
+	if unix_time <= 0:
+		return _ui(&"unknown_updated_time_text")
+	var date := Time.get_datetime_dict_from_unix_time(unix_time)
+	return _ui(&"updated_at_format") % [
+		int(date.get("year", 0)),
+		int(date.get("month", 0)),
+		int(date.get("day", 0)),
+		int(date.get("hour", 0)),
+		int(date.get("minute", 0)),
+	]
+
+
+func _slot_ship_name(summary: Dictionary) -> String:
+	var id := StringName(String(summary.get("selected_player_variant_id", _ui(&"default_ship_text"))))
+	var variant: Resource = catalog.find_player_variant(id) if catalog != null and catalog.has_method("find_player_variant") else null
+	if variant != null:
+		var display = variant.get(&"display_name")
+		if display != null:
+			return String(display)
+	return String(id)
+
+
+func _ui(property: StringName) -> String:
+	if ui_text == null:
+		return ""
+	var value = ui_text.get(property)
+	return "" if value == null else String(value)

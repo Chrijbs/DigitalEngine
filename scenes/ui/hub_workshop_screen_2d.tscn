@@ -1,0 +1,251 @@
+[gd_scene format=3 uid="uid://bbf8pm3nn3vy4"]
+
+[ext_resource type="Theme" path="res://scenes/ui/styles/operator_theme.tres" id="1_pk1be"]
+[ext_resource type="Script" uid="uid://bouri2gqju2n6" path="res://scripts/ui/hub_terminal_screen_2d.gd" id="2_eapll"]
+[ext_resource type="StyleBox" uid="uid://dmh10qvfy4nte" path="res://scenes/ui/styles/operator_panel.tres" id="3_4ttc5"]
+[ext_resource type="StyleBox" uid="uid://djqypnmukmm8h" path="res://scenes/ui/styles/operator_button_primary.tres" id="4_16ack"]
+[ext_resource type="StyleBox" uid="uid://d0jjk16wray3l" path="res://scenes/ui/styles/operator_button_disabled.tres" id="5_pqicx"]
+[ext_resource type="StyleBox" uid="uid://wllcknbqhr2b" path="res://scenes/ui/styles/operator_button.tres" id="6_xvmlv"]
+[ext_resource type="StyleBox" uid="uid://cv05ht6750sqg" path="res://scenes/ui/styles/operator_card.tres" id="7_avj1q"]
+[ext_resource type="Script" uid="uid://b1t682kalw64w" path="res://scripts/meta/progression_repository_2d.gd" id="8_btjie"]
+
+[node name="HubWorkshopScreen2D" type="Control" unique_id=1599137538]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("1_pk1be")
+script = ExtResource("2_eapll")
+mode = "workshop"
+facility_id = &"workshop"
+
+[node name="Dim" type="ColorRect" parent="." unique_id=1342854116]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.015, 0.018, 0.026, 1)
+
+[node name="Panel" type="PanelContainer" parent="." unique_id=347426035]
+layout_mode = 0
+anchor_left = 0.04
+anchor_top = 0.06
+anchor_right = 0.96
+anchor_bottom = 0.94
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme = ExtResource("1_pk1be")
+theme_override_styles/panel = ExtResource("3_4ttc5")
+
+[node name="Margin" type="MarginContainer" parent="Panel" unique_id=1277020572]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 16
+
+[node name="VBox" type="VBoxContainer" parent="Panel/Margin" unique_id=1169691426]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="Panel/Margin/VBox" unique_id=1106775396]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Panel/Margin/VBox/Header" unique_id=1427464869]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0, 0.86, 0.62, 1)
+theme_override_font_sizes/font_size = 22
+text = "改装间"
+
+[node name="Spacer" type="Control" parent="Panel/Margin/VBox/Header" unique_id=622273610]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="CurrencyLabel" type="Label" parent="Panel/Margin/VBox/Header" unique_id=1625398649]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.8, 0.22, 1)
+theme_override_font_sizes/font_size = 15
+text = "金币 00000"
+
+[node name="ContextRow" type="HBoxContainer" parent="Panel/Margin/VBox" unique_id=845595914]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="PilotLabel" type="Label" parent="Panel/Margin/VBox/ContextRow" unique_id=2041249574]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.34, 0.58, 1, 1)
+theme_override_font_sizes/font_size = 13
+text = "驾驶员 Lv{level}  经验 {xp}/{next_xp}"
+
+[node name="LoadoutLabel" type="Label" parent="Panel/Margin/VBox/ContextRow" unique_id=429626952]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.46, 0.55, 0.62, 1)
+theme_override_font_sizes/font_size = 13
+text = "装配：{ship_name}  /  技能树 {tree_count}/{slot_count}"
+
+[node name="ActionRow" type="HBoxContainer" parent="Panel/Margin/VBox" unique_id=357851157]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="FacilityButton" type="Button" parent="Panel/Margin/VBox/ActionRow" unique_id=543715924]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
+theme_override_colors/font_disabled_color = Color(0.46, 0.55, 0.62, 1)
+theme_override_styles/normal = ExtResource("4_16ack")
+theme_override_styles/pressed = ExtResource("4_16ack")
+theme_override_styles/hover = ExtResource("4_16ack")
+theme_override_styles/disabled = ExtResource("5_pqicx")
+theme_override_styles/focus = ExtResource("4_16ack")
+text = "升级设施"
+
+[node name="SecondaryButton" type="Button" parent="Panel/Margin/VBox/ActionRow" unique_id=241027543]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
+theme_override_colors/font_disabled_color = Color(0.46, 0.55, 0.62, 1)
+theme_override_styles/normal = ExtResource("6_xvmlv")
+theme_override_styles/pressed = ExtResource("4_16ack")
+theme_override_styles/hover = ExtResource("6_xvmlv")
+theme_override_styles/disabled = ExtResource("5_pqicx")
+theme_override_styles/focus = ExtResource("4_16ack")
+text = "扩展槽位"
+
+[node name="Body" type="HBoxContainer" parent="Panel/Margin/VBox" unique_id=978269856]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="ListPanel" type="PanelContainer" parent="Panel/Margin/VBox/Body" unique_id=1295094773]
+custom_minimum_size = Vector2(500, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme = ExtResource("1_pk1be")
+theme_override_styles/panel = ExtResource("7_avj1q")
+
+[node name="Margin" type="MarginContainer" parent="Panel/Margin/VBox/Body/ListPanel" unique_id=956195902]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 10
+
+[node name="VBox" type="VBoxContainer" parent="Panel/Margin/VBox/Body/ListPanel/Margin" unique_id=756587008]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="Panel/Margin/VBox/Body/ListPanel/Margin/VBox" unique_id=47477350]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0, 0.86, 0.62, 1)
+theme_override_font_sizes/font_size = 16
+text = "清单"
+
+[node name="Scroll" type="ScrollContainer" parent="Panel/Margin/VBox/Body/ListPanel/Margin/VBox" unique_id=619859544]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="List" type="VBoxContainer" parent="Panel/Margin/VBox/Body/ListPanel/Margin/VBox/Scroll" unique_id=1609161441]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="EmptyLabel" type="Label" parent="Panel/Margin/VBox/Body/ListPanel/Margin/VBox/Scroll/List" unique_id=2131542335]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.46, 0.55, 0.62, 1)
+theme_override_font_sizes/font_size = 13
+text = "暂无内容"
+autowrap_mode = 3
+
+[node name="InfoPanel" type="PanelContainer" parent="Panel/Margin/VBox/Body" unique_id=14669027]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme = ExtResource("1_pk1be")
+theme_override_styles/panel = ExtResource("7_avj1q")
+
+[node name="Margin" type="MarginContainer" parent="Panel/Margin/VBox/Body/InfoPanel" unique_id=544811755]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 12
+
+[node name="VBox" type="VBoxContainer" parent="Panel/Margin/VBox/Body/InfoPanel/Margin" unique_id=937907175]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="FocusTitle" type="Label" parent="Panel/Margin/VBox/Body/InfoPanel/Margin/VBox" unique_id=394753856]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0, 0.86, 0.62, 1)
+theme_override_font_sizes/font_size = 17
+text = "改装间"
+
+[node name="FocusBody" type="Label" parent="Panel/Margin/VBox/Body/InfoPanel/Margin/VBox" unique_id=1800499264]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
+theme_override_font_sizes/font_size = 14
+text = "永久加成
+已投入 {level_total}/{max_total} 级
+改装间等级会影响永久加成购买成本"
+autowrap_mode = 3
+
+[node name="Divider" type="HSeparator" parent="Panel/Margin/VBox/Body/InfoPanel/Margin/VBox" unique_id=1322497659]
+layout_mode = 2
+
+[node name="NextGoal" type="Label" parent="Panel/Margin/VBox/Body/InfoPanel/Margin/VBox" unique_id=1579383467]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.46, 0.55, 0.62, 1)
+theme_override_font_sizes/font_size = 13
+text = "下一目标
+[{category}] {title}
+{description}
+进度 {progress}/{target}"
+autowrap_mode = 3
+
+[node name="Footer" type="HBoxContainer" parent="Panel/Margin/VBox" unique_id=1226348056]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Spacer" type="Control" parent="Panel/Margin/VBox/Footer" unique_id=341125530]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="CloseButton" type="Button" parent="Panel/Margin/VBox/Footer" unique_id=2117597595]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
+theme_override_colors/font_disabled_color = Color(0.46, 0.55, 0.62, 1)
+theme_override_styles/normal = ExtResource("6_xvmlv")
+theme_override_styles/pressed = ExtResource("4_16ack")
+theme_override_styles/hover = ExtResource("6_xvmlv")
+theme_override_styles/disabled = ExtResource("5_pqicx")
+theme_override_styles/focus = ExtResource("4_16ack")
+text = "关闭"
+
+[node name="ProgressionRepository" type="Node" parent="." unique_id=1184827394]
+script = ExtResource("8_btjie")

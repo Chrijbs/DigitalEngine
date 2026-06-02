@@ -3,6 +3,8 @@ extends CanvasLayer
 
 signal upgrade_selected(upgrade_id: StringName)
 
+@export var ui_text: Resource = preload("res://data/ui/upgrade_choice_ui_text_default.tres")
+
 @onready var overlay: Control = $Overlay
 @onready var buttons: Array[Button] = [
 	$Overlay/Panel/Margin/VBox/ChoiceRow/ChoiceA,
@@ -61,5 +63,12 @@ func _format_option(upgrade: Resource) -> String:
 		tree = str(upgrade.get(&"tree_id"))
 	var tier := int(upgrade.get(&"tier")) if upgrade.get(&"tier") != null else 1
 	if desc.is_empty():
-		return "%s\n%s / %d级" % [title, tree, tier]
-	return "%s\n%s / %d级\n\n%s" % [title, tree, tier, desc]
+		return _ui(&"option_without_description_format") % [title, tree, tier, _ui(&"instant_effect_text")]
+	return _ui(&"option_format") % [title, tree, tier, desc, _ui(&"instant_effect_text")]
+
+
+func _ui(property: StringName) -> String:
+	if ui_text == null:
+		return ""
+	var value = ui_text.get(property)
+	return "" if value == null else String(value)

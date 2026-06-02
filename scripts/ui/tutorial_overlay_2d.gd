@@ -1,6 +1,8 @@
 class_name TutorialOverlay2D
 extends CanvasLayer
 
+@export var ui_text: Resource = preload("res://data/ui/tutorial_overlay_ui_text_default.tres")
+
 @onready var panel: Control = $Root/Panel
 @onready var title_label: Label = $Root/Panel/Margin/VBox/Title
 @onready var body_label: Label = $Root/Panel/Margin/VBox/Body
@@ -44,7 +46,7 @@ func show_completion(title: String, body: String) -> void:
 		panel.show()
 	_set_label(title_label, title)
 	_set_label(body_label, body)
-	_set_label(goal_label, "即将开始正式游戏")
+	_set_label(goal_label, _ui(&"completion_goal_text"))
 	if progress_bar != null:
 		progress_bar.value = 100.0
 
@@ -58,20 +60,20 @@ func show_mission_start(missions: Array) -> void:
 			continue
 		if not body.is_empty():
 			body += "\n"
-		body += "%s  %s" % [
-			String(mission.get("difficulty_label", "I")),
+		body += _ui(&"mission_line_format") % [
+			String(mission.get("difficulty_label", _ui(&"mission_difficulty_fallback"))),
 			String(mission.get("title", "")),
 		]
-	_show_toast("本局任务", body, "暂停菜单可查看详细进度", 4.5, 0.0)
+	_show_toast(_ui(&"mission_start_title"), body, _ui(&"mission_start_goal_text"), _ui_float(&"mission_start_duration"), 0.0)
 
 
 func show_mission_completed(mission: Dictionary) -> void:
 	var reward := int(mission.get("reward_coins", 0))
 	_show_toast(
-		"任务完成",
+		_ui(&"mission_completed_title"),
 		String(mission.get("title", "")),
-		"奖励 +%d 金币，新任务将在本局结束后加入" % reward,
-		3.4,
+		_ui(&"mission_completed_goal_format") % reward,
+		_ui_float(&"mission_completed_duration"),
 		100.0
 	)
 
@@ -98,3 +100,17 @@ func _show_toast(title: String, body: String, goal: String, duration: float, pro
 	if progress_bar != null:
 		progress_bar.value = clampf(progress, 0.0, 100.0)
 	toast_timer = maxf(0.1, duration)
+
+
+func _ui(property: StringName) -> String:
+	if ui_text == null:
+		return ""
+	var value = ui_text.get(property)
+	return "" if value == null else String(value)
+
+
+func _ui_float(property: StringName) -> float:
+	if ui_text == null:
+		return 0.0
+	var value = ui_text.get(property)
+	return 0.0 if value == null else float(value)

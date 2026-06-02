@@ -9,6 +9,6 @@ id = &"workshop"
 display_name = "改装间"
 description = "购买永久加成，强化基础性能。"
 prompt = "进入改装间"
-action = "shop_permanent"
+action = "workshop"
 icon_texture = ExtResource("1_jgcuu")
 accent_color = Color(0.75, 0.45, 1, 1)

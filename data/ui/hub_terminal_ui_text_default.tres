@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="HubTerminalUIText2D" format=3 uid="uid://pytay4bj4ho4"]
+
+[ext_resource type="Script" uid="uid://dbcly6oy7hoce" path="res://scripts/data/hub_terminal_ui_text_2d.gd" id="1_hub_terminal_text"]
+
+[resource]
+script = ExtResource("1_hub_terminal_text")
+currency_format = "金币 %05d"
+close_button_text = "关闭"
+empty_text = "暂无内容"
+selected_prefix = "✓ "
+selected_ship_format = "%s%s
+%s
+已选择"
+owned_ship_format = "%s
+%s
+点击选择"
+purchasable_item_format = "%s
+%s
+价格 %d"
+locked_item_format = "%s
+%s
+解锁：%s"
+equipped_skill_format = "%s%s
+%s
+已携带"
+unlocked_skill_format = "%s
+%s
+点击携带"
+skill_slot_unlock_format = "解锁第 %d 个技能槽 / 价格 %d"
+skill_slot_full_text = "技能槽已满"
+permanent_item_format = "%s Lv%d/%d
+%s
+当前 %.2f%s / 升级价格 %d"
+permanent_max_format = "%s Lv%d/%d
+%s
+已满级"
+facility_item_format = "%s Lv%d/%d
+%s
+升级价格 %d"
+facility_locked_format = "%s Lv%d/%d
+%s
+驾驶员 Lv%d 解锁"
+facility_max_format = "%s Lv%d/%d
+%s
+已满级"
+stage_goal_label = "阶段"
+challenge_goal_label = "挑战"
+meta_goal_item_format = "[%s] %s
+%s
+进度 %.0f/%.0f"
+meta_goal_completed_format = "[%s] %s
+%s
+已完成"
+meta_goal_locked_format = "[%s] %s
+%s
+未解锁"
+unlock_pilot_level_format = "驾驶员 Lv%d"
+unlock_mastery_format = "%s熟练 %d"
+unlock_goal_format = "完成：%s"
+unlock_requirements_joiner = " / "
+no_unlock_requirement_text = "无"

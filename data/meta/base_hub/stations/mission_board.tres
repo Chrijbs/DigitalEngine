@@ -7,8 +7,8 @@
 script = ExtResource("2_3xt2s")
 id = &"mission_board"
 display_name = "任务板"
-description = "查看阶段目标、挑战目标和基地设施。"
+description = "查看阶段目标和挑战目标。"
 prompt = "查看任务板"
-action = "hub"
+action = "mission_board"
 icon_texture = ExtResource("1_q4uak")
 accent_color = Color(1, 0.82, 0.2, 1)

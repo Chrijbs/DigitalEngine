@@ -1,0 +1,31 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="StyleBox" path="res://scenes/ui/styles/operator_button_disabled.tres" id="1_weffj"]
+[ext_resource type="StyleBox" path="res://scenes/ui/styles/operator_button.tres" id="2_62i4h"]
+[ext_resource type="StyleBox" path="res://scenes/ui/styles/operator_panel.tres" id="3_gxr2b"]
+[ext_resource type="StyleBox" path="res://scenes/ui/styles/operator_progress_bg.tres" id="4_wc2b5"]
+[ext_resource type="StyleBox" path="res://scenes/ui/styles/operator_progress_fill.tres" id="5_r5ik0"]
+
+[resource]
+Button/colors/font_color = Color(0.84, 0.92, 0.92, 1)
+Button/colors/font_disabled_color = Color(0.46, 0.55, 0.62, 1)
+Button/colors/font_hover_color = Color(1, 1, 1, 1)
+Button/font_sizes/font_size = 14
+Button/styles/disabled = ExtResource("1_weffj")
+Button/styles/focus = ExtResource("2_62i4h")
+Button/styles/hover = ExtResource("2_62i4h")
+Button/styles/normal = ExtResource("2_62i4h")
+Button/styles/pressed = ExtResource("2_62i4h")
+CheckButton/colors/font_color = Color(0.84, 0.92, 0.92, 1)
+CheckButton/colors/font_disabled_color = Color(0.46, 0.55, 0.62, 1)
+CheckButton/colors/font_hover_color = Color(1, 1, 1, 1)
+CheckButton/font_sizes/font_size = 15
+Label/colors/font_color = Color(0.84, 0.92, 0.92, 1)
+Label/colors/font_disabled_color = Color(0.46, 0.55, 0.62, 1)
+Label/colors/font_hover_color = Color(1, 1, 1, 1)
+Label/font_sizes/font_size = 15
+LineEdit/colors/font_color = Color(0.84, 0.92, 0.92, 1)
+PanelContainer/styles/panel = ExtResource("3_gxr2b")
+ProgressBar/styles/background = ExtResource("4_wc2b5")
+ProgressBar/styles/fill = ExtResource("5_r5ik0")
+TextEdit/colors/font_color = Color(0.84, 0.92, 0.92, 1)

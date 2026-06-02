@@ -1,12 +1,12 @@
 extends SceneTree
 
 const TILE_SIZE := 32
-const MAP_SIZE := Vector2i(34, 20)
+const MAP_SIZE := Vector2i(48, 18)
 
 const BASE_HUB_CONFIG_SCRIPT := "res://scripts/data/base_hub_config_2d.gd"
 const BASE_HUB_STATION_SCRIPT := "res://scripts/data/base_hub_station_data_2d.gd"
-const BASE_HUB_SCRIPT := "res://scripts/meta/base_hub_2d.gd"
-const BASE_HUB_PLAYER_SCRIPT := "res://scripts/meta/base_hub_player_2d.gd"
+const BASE_HUB_SCRIPT := "res://scripts/meta/base_hub_side_2d.gd"
+const BASE_HUB_PLAYER_SCRIPT := "res://scripts/meta/base_hub_side_player_2d.gd"
 const BASE_HUB_INTERACTABLE_SCRIPT := "res://scripts/meta/base_hub_interactable_2d.gd"
 
 const TILE_PNG_PATH := "res://assets/meta/base_hub/base_hub_tiles.png"
@@ -47,14 +47,14 @@ func _prepare_dirs() -> void:
 func _write_placeholder_tiles() -> Texture2D:
 	var image := Image.create(TILE_SIZE * 8, TILE_SIZE, false, Image.FORMAT_RGBA8)
 	image.fill(Color(0, 0, 0, 0))
-	_draw_tile(image, 0, Color(0.035, 0.04, 0.06), Color(0.09, 0.11, 0.16))
-	_draw_tile(image, 1, Color(0.02, 0.025, 0.04), Color(0.24, 0.3, 0.46))
-	_draw_tile(image, 2, Color(0.025, 0.08, 0.085), Color(0.0, 0.9, 0.58))
-	_draw_tile(image, 3, Color(0.055, 0.045, 0.09), Color(0.39, 0.55, 1.0))
-	_draw_tile(image, 4, Color(0.075, 0.04, 0.065), Color(1.0, 0.28, 0.42))
-	_draw_tile(image, 5, Color(0.075, 0.06, 0.02), Color(1.0, 0.84, 0.22))
-	_draw_tile(image, 6, Color(0.04, 0.065, 0.045), Color(0.38, 1.0, 0.34))
-	_draw_tile(image, 7, Color(0.065, 0.04, 0.085), Color(0.78, 0.45, 1.0))
+	_draw_tile(image, 0, Color(0.015, 0.017, 0.024), Color(0.05, 0.07, 0.12))
+	_draw_tile(image, 1, Color(0.018, 0.025, 0.035), Color(0.0, 0.95, 0.58))
+	_draw_tile(image, 2, Color(0.025, 0.035, 0.05), Color(0.38, 0.56, 1.0))
+	_draw_tile(image, 3, Color(0.02, 0.023, 0.035), Color(0.17, 0.22, 0.34))
+	_draw_tile(image, 4, Color(0.018, 0.07, 0.07), Color(0.0, 0.95, 0.58))
+	_draw_tile(image, 5, Color(0.04, 0.045, 0.075), Color(0.38, 0.56, 1.0))
+	_draw_tile(image, 6, Color(0.07, 0.035, 0.05), Color(1.0, 0.28, 0.42))
+	_draw_tile(image, 7, Color(0.065, 0.05, 0.08), Color(0.78, 0.45, 1.0))
 	image.save_png(TILE_PNG_PATH)
 	var texture := ImageTexture.create_from_image(image)
 	ResourceSaver.save(texture, TILE_TEXTURE_PATH)
@@ -72,7 +72,7 @@ func _draw_tile(image: Image, index: int, base: Color, accent: Color) -> void:
 
 
 func _write_placeholder_icons() -> Texture2D:
-	var image := Image.create(TILE_SIZE * 6, TILE_SIZE, false, Image.FORMAT_RGBA8)
+	var image := Image.create(TILE_SIZE * 5, TILE_SIZE, false, Image.FORMAT_RGBA8)
 	image.fill(Color(0, 0, 0, 0))
 	var colors: Array[Color] = [
 		Color(0.0, 0.95, 0.58),
@@ -80,9 +80,8 @@ func _write_placeholder_icons() -> Texture2D:
 		Color(1.0, 0.28, 0.42),
 		Color(1.0, 0.82, 0.2),
 		Color(0.75, 0.45, 1.0),
-		Color(0.9, 0.95, 1.0),
 	]
-	for i in range(6):
+	for i in range(colors.size()):
 		var x := i * TILE_SIZE
 		var color: Color = colors[i]
 		image.fill_rect(Rect2i(x + 6, 6, 20, 20), Color(color.r, color.g, color.b, 0.18))
@@ -98,14 +97,30 @@ func _write_placeholder_icons() -> Texture2D:
 func _write_tileset(texture: Texture2D) -> TileSet:
 	var tile_set := TileSet.new()
 	tile_set.tile_size = Vector2i(TILE_SIZE, TILE_SIZE)
+	tile_set.add_physics_layer()
 	var source := TileSetAtlasSource.new()
 	source.texture = texture
 	source.texture_region_size = Vector2i(TILE_SIZE, TILE_SIZE)
 	for i in range(8):
 		source.create_tile(Vector2i(i, 0))
 	tile_set.add_source(source, 0)
+	for coords in [Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0)]:
+		_add_tile_collision(source, coords)
 	ResourceSaver.save(tile_set, TILESET_PATH)
 	return load(TILESET_PATH)
+
+
+func _add_tile_collision(source: TileSetAtlasSource, coords: Vector2i) -> void:
+	var data := source.get_tile_data(coords, 0)
+	if data == null:
+		return
+	data.add_collision_polygon(0)
+	data.set_collision_polygon_points(0, 0, PackedVector2Array([
+		Vector2(0, 0),
+		Vector2(TILE_SIZE, 0),
+		Vector2(TILE_SIZE, TILE_SIZE),
+		Vector2(0, TILE_SIZE),
+	]))
 
 
 func _write_config() -> Resource:
@@ -114,10 +129,26 @@ func _write_config() -> Resource:
 	config.tile_set = load(TILESET_PATH)
 	config.map_size = MAP_SIZE
 	config.tile_size = Vector2i(TILE_SIZE, TILE_SIZE)
-	config.player_start_position = Vector2(17 * TILE_SIZE, 11 * TILE_SIZE)
-	config.movement_bounds = Rect2(Vector2(TILE_SIZE * 2, TILE_SIZE * 2), Vector2(TILE_SIZE * 30, TILE_SIZE * 16))
-	config.fallback_player_texture = load("res://assets/kenney/space_shooter/player_ship.png")
-	config.player_sprite_scale = Vector2(0.75, 0.75)
+	config.background_color = Color.BLACK
+	config.player_start_position = Vector2(5 * TILE_SIZE, 12 * TILE_SIZE)
+	config.movement_bounds = Rect2(Vector2(TILE_SIZE, TILE_SIZE), Vector2(TILE_SIZE * (MAP_SIZE.x - 2), TILE_SIZE * (MAP_SIZE.y - 2)))
+	config.fallback_player_texture = load("res://assets/spritesheets/player/base/player_base_idle.tres")
+	config.player_sprite_scale = Vector2(2.0, 2.0)
+	config.player_speed = 250.0
+	config.player_acceleration = 1200.0
+	config.player_deceleration = 1700.0
+	config.player_gravity = 1450.0
+	config.player_jump_velocity = 430.0
+	config.player_max_fall_speed = 900.0
+	config.player_floor_snap_length = 8.0
+	config.camera_zoom = Vector2(2.15, 2.15)
+	config.camera_follow_offset = Vector2(0.0, -56.0)
+	config.camera_follow_speed = 4.0
+	config.camera_limits_enabled = true
+	config.prompt_prefix = "E / Enter"
+	config.status_format = "金币 %05d   最高分 %06d"
+	config.idle_prompt = "A / D 或方向键左右移动\nW / ↑ 跳跃\n靠近终端后按 E / Enter 交互"
+	config.facility_prompt_format = "%s  %s\n%s"
 	ResourceSaver.save(config, CONFIG_PATH)
 	return load(CONFIG_PATH)
 
@@ -125,11 +156,10 @@ func _write_config() -> Resource:
 func _write_stations(icon_texture: Texture2D) -> Dictionary:
 	var definitions := {
 		"launch": ["出发平台", "开始下一次正式飞行。", "开始飞行", "start_run", Rect2(0, 0, TILE_SIZE, TILE_SIZE), Color(0.0, 0.95, 0.58)],
-		"hangar": ["机库", "选择飞船，购买新的机体。", "进入机库", "shop_ships", Rect2(TILE_SIZE, 0, TILE_SIZE, TILE_SIZE), Color(0.38, 0.56, 1.0)],
-		"skill_terminal": ["技能终端", "选择携带技能树，解锁技能树和槽位。", "使用技能终端", "shop_trees", Rect2(TILE_SIZE * 2, 0, TILE_SIZE, TILE_SIZE), Color(1.0, 0.28, 0.42)],
-		"mission_board": ["任务板", "查看阶段目标、挑战目标和基地设施。", "查看任务板", "hub", Rect2(TILE_SIZE * 3, 0, TILE_SIZE, TILE_SIZE), Color(1.0, 0.82, 0.2)],
-		"workshop": ["改装间", "购买永久加成，强化基础性能。", "进入改装间", "shop_permanent", Rect2(TILE_SIZE * 4, 0, TILE_SIZE, TILE_SIZE), Color(0.75, 0.45, 1.0)],
-		"settings": ["设置终端", "调整音量和显示设置。", "打开设置", "settings", Rect2(TILE_SIZE * 5, 0, TILE_SIZE, TILE_SIZE), Color(0.9, 0.95, 1.0)],
+		"hangar": ["机库", "选择飞船，购买新的机体。", "进入机库", "hangar", Rect2(TILE_SIZE, 0, TILE_SIZE, TILE_SIZE), Color(0.38, 0.56, 1.0)],
+		"skill_terminal": ["技能终端", "选择携带技能树，解锁技能树和槽位。", "使用技能终端", "skill_terminal", Rect2(TILE_SIZE * 2, 0, TILE_SIZE, TILE_SIZE), Color(1.0, 0.28, 0.42)],
+		"mission_board": ["任务板", "查看阶段目标和挑战目标。", "查看任务板", "mission_board", Rect2(TILE_SIZE * 3, 0, TILE_SIZE, TILE_SIZE), Color(1.0, 0.82, 0.2)],
+		"workshop": ["改装间", "购买永久加成，强化基础性能。", "进入改装间", "workshop", Rect2(TILE_SIZE * 4, 0, TILE_SIZE, TILE_SIZE), Color(0.75, 0.45, 1.0)],
 	}
 	var result := {}
 	for id in definitions.keys():
@@ -155,10 +185,12 @@ func _write_stations(icon_texture: Texture2D) -> Dictionary:
 
 func _write_scene(config: Resource, stations: Dictionary) -> void:
 	var root := Node2D.new()
-	root.name = "BaseHub2D"
+	root.name = "BaseHubSide2D"
 	root.set_script(load(BASE_HUB_SCRIPT))
 	root.config = config
 	root.catalog = load("res://data/content/content_catalog_2d.tres")
+
+	_add_background(root, config)
 
 	var map := Node2D.new()
 	map.name = "Map"
@@ -173,12 +205,11 @@ func _write_scene(config: Resource, stations: Dictionary) -> void:
 	var interactables := Node2D.new()
 	interactables.name = "Interactables"
 	root.add_child(interactables)
-	_add_interactable(interactables, "LaunchPad", stations.launch, Vector2(544, 192), Vector2(112, 80))
-	_add_interactable(interactables, "Hangar", stations.hangar, Vector2(224, 224), Vector2(128, 96))
-	_add_interactable(interactables, "SkillTerminal", stations.skill_terminal, Vector2(832, 224), Vector2(128, 96))
-	_add_interactable(interactables, "MissionBoard", stations.mission_board, Vector2(224, 480), Vector2(128, 96))
-	_add_interactable(interactables, "Workshop", stations.workshop, Vector2(832, 480), Vector2(128, 96))
-	_add_interactable(interactables, "SettingsTerminal", stations.settings, Vector2(544, 512), Vector2(112, 80))
+	_add_interactable(interactables, "Hangar", stations.hangar, Vector2(256, 392), Vector2(128, 112))
+	_add_interactable(interactables, "MissionBoard", stations.mission_board, Vector2(544, 392), Vector2(128, 112))
+	_add_interactable(interactables, "LaunchPad", stations.launch, Vector2(768, 392), Vector2(128, 112))
+	_add_interactable(interactables, "SkillTerminal", stations.skill_terminal, Vector2(1056, 392), Vector2(128, 112))
+	_add_interactable(interactables, "Workshop", stations.workshop, Vector2(1312, 392), Vector2(128, 112))
 
 	var player := CharacterBody2D.new()
 	player.name = "Player"
@@ -190,14 +221,16 @@ func _write_scene(config: Resource, stations: Dictionary) -> void:
 	player.add_child(sprite)
 	var collision := CollisionShape2D.new()
 	collision.name = "Collision"
-	var circle := CircleShape2D.new()
-	circle.radius = 14.0
-	collision.shape = circle
+	var capsule := CapsuleShape2D.new()
+	capsule.radius = 8.0
+	capsule.height = 30.0
+	collision.shape = capsule
 	player.add_child(collision)
 
 	var camera := Camera2D.new()
 	camera.name = "Camera"
-	camera.position = Vector2(544, 320)
+	camera.position = config.player_start_position
+	camera.zoom = config.camera_zoom
 	camera.enabled = true
 	root.add_child(camera)
 
@@ -215,30 +248,31 @@ func _write_scene(config: Resource, stations: Dictionary) -> void:
 
 
 func _paint_map(ground: TileMapLayer) -> void:
+	for y in range(1, MAP_SIZE.y - 1):
+		for x in range(1, MAP_SIZE.x - 1):
+			if y >= 14:
+				ground.set_cell(Vector2i(x, y), 0, Vector2i(1, 0))
+			elif y == 13:
+				ground.set_cell(Vector2i(x, y), 0, Vector2i(2, 0))
+			elif y % 3 == 1 and x % 4 == 0:
+				ground.set_cell(Vector2i(x, y), 0, Vector2i(0, 0))
 	for y in range(MAP_SIZE.y):
-		for x in range(MAP_SIZE.x):
-			var atlas := Vector2i(0, 0)
-			if x == 0 or y == 0 or x == MAP_SIZE.x - 1 or y == MAP_SIZE.y - 1:
-				atlas = Vector2i(1, 0)
-			ground.set_cell(Vector2i(x, y), 0, atlas)
+		ground.set_cell(Vector2i(0, y), 0, Vector2i(3, 0))
+		ground.set_cell(Vector2i(MAP_SIZE.x - 1, y), 0, Vector2i(3, 0))
 	for rect in [
-		Rect2i(14, 4, 6, 3),
-		Rect2i(4, 6, 6, 4),
-		Rect2i(24, 6, 6, 4),
-		Rect2i(4, 14, 6, 4),
-		Rect2i(24, 14, 6, 4),
-		Rect2i(14, 15, 6, 3),
-		Rect2i(7, 10, 20, 2),
-		Rect2i(16, 6, 2, 10),
+		Rect2i(5, 9, 7, 4),
+		Rect2i(14, 9, 6, 4),
+		Rect2i(22, 8, 6, 5),
+		Rect2i(31, 9, 7, 4),
+		Rect2i(40, 9, 5, 4),
 	]:
-		_paint_rect(ground, rect, Vector2i(2, 0))
+		_paint_rect(ground, rect, Vector2i(4, 0))
 	for item in [
-		[Vector2i(16, 5), Vector2i(6, 0)],
-		[Vector2i(6, 8), Vector2i(3, 0)],
-		[Vector2i(26, 8), Vector2i(4, 0)],
-		[Vector2i(6, 16), Vector2i(5, 0)],
-		[Vector2i(26, 16), Vector2i(7, 0)],
-		[Vector2i(16, 16), Vector2i(3, 0)],
+		[Vector2i(8, 11), Vector2i(5, 0)],
+		[Vector2i(17, 11), Vector2i(6, 0)],
+		[Vector2i(25, 10), Vector2i(4, 0)],
+		[Vector2i(34, 11), Vector2i(6, 0)],
+		[Vector2i(41, 11), Vector2i(7, 0)],
 	]:
 		ground.set_cell(item[0], 0, item[1])
 		ground.set_cell(item[0] + Vector2i(1, 0), 0, item[1])
@@ -313,7 +347,7 @@ func _add_ui(root: Node) -> void:
 
 	var prompt_panel := PanelContainer.new()
 	prompt_panel.name = "PromptPanel"
-	prompt_panel.position = Vector2(32, 560)
+	prompt_panel.position = Vector2(32, 900)
 	prompt_panel.custom_minimum_size = Vector2(560, 96)
 	prompt_panel.add_theme_stylebox_override("panel", load("res://scenes/ui/styles/vi_screen_panel.tres"))
 	root_control.add_child(prompt_panel)
@@ -333,6 +367,26 @@ func _add_ui(root: Node) -> void:
 	prompt_label.add_theme_font_override("font", load("res://assets/ui/fonts/de_line.ttf"))
 	prompt_label.add_theme_color_override("font_color", Color(0.9, 0.95, 1.0))
 	vbox.add_child(prompt_label)
+
+	var terminal_host := Control.new()
+	terminal_host.name = "TerminalHost"
+	terminal_host.set_anchors_preset(Control.PRESET_FULL_RECT)
+	terminal_host.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root_control.add_child(terminal_host)
+
+
+func _add_background(root: Node, config: Resource) -> void:
+	var layer := CanvasLayer.new()
+	layer.name = "BackgroundLayer"
+	layer.layer = -100
+	root.add_child(layer)
+
+	var background := ColorRect.new()
+	background.name = "Background"
+	background.set_anchors_preset(Control.PRESET_FULL_RECT)
+	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	background.color = config.background_color
+	layer.add_child(background)
 
 
 func _set_owner_recursive(node: Node, owner: Node) -> void:

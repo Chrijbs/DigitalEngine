@@ -1,12 +1,28 @@
-[gd_resource type="Resource" script_class="BaseHubConfig2D" format=3]
+[gd_resource type="Resource" script_class="BaseHubConfig2D" format=3 uid="uid://5pqinwwettp6"]
 
-[ext_resource type="Texture2D" path="res://assets/kenney/space_shooter/player_ship.png" id="1_dn5iu"]
-[ext_resource type="Script" path="res://scripts/data/base_hub_config_2d.gd" id="2_q75gh"]
-[ext_resource type="TileSet" path="res://data/meta/base_hub/base_hub_tileset.tres" id="3_3pn71"]
+[ext_resource type="Texture2D" uid="uid://d1sagpdu8jbpf" path="res://assets/spritesheets/player/base/player_base_idle.tres" id="1_dn5iu"]
+[ext_resource type="Script" uid="uid://b2dxj27vmxlpg" path="res://scripts/data/base_hub_config_2d.gd" id="2_q75gh"]
+[ext_resource type="TileSet" uid="uid://cjtjb3g7p7fnp" path="res://data/meta/base_hub/base_hub_tileset.tres" id="3_3pn71"]
 
 [resource]
 script = ExtResource("2_q75gh")
 tile_set = ExtResource("3_3pn71")
-player_start_position = Vector2(544, 352)
+map_size = Vector2i(48, 18)
+player_start_position = Vector2(160, 384)
+movement_bounds = Rect2(32, 32, 1472, 512)
 fallback_player_texture = ExtResource("1_dn5iu")
-player_sprite_scale = Vector2(0.75, 0.75)
+player_speed = 250.0
+player_sprite_scale = Vector2(2, 2)
+player_acceleration = 1200.0
+player_deceleration = 1700.0
+camera_zoom = Vector2(2.15, 2.15)
+camera_follow_offset = Vector2(0, -56)
+camera_follow_speed = 4.0
+camera_limits_enabled = true
+prompt_prefix = "E / Enter"
+status_format = "金币 %05d   最高分 %06d"
+idle_prompt = "A / D 或方向键左右移动
+W / ↑ 跳跃
+靠近终端后按 E / Enter 交互"
+facility_prompt_format = "%s  %s
+%s"

@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="TitleScreenUIText2D" format=3 uid="uid://cuib1y4ey7n0f"]
+
+[ext_resource type="Script" uid="uid://bs4nyhu61fpdv" path="res://scripts/data/title_screen_ui_text_2d.gd" id="1_title_text"]
+
+[resource]
+script = ExtResource("1_title_text")
+start_button_text = "开始新存档"
+continue_button_text = "继续游戏"

@@ -20,6 +20,10 @@ max_level_text = "已满级"
 price_format = "价格 %d"
 selection_item_format = "%s%s
 %s"
+ship_description_with_stats_format = "%s
+%s"
+ship_stats_format = "速度 x%.2f  加速 x%.2f  碰撞 x%.2f
+生命 %+d  金币磁吸 x%.2f  时间 %+ds"
 owned_item_format = "%s
 %s"
 shop_item_format = "%s
@@ -50,6 +54,9 @@ unlock_pilot_level_format = "驾驶员 Lv%d"
 unlock_mastery_format = "%s熟练 %d"
 unlock_goal_format = "完成：%s"
 unlock_requirements_joiner = " / "
+no_unlock_requirement_text = "无"
+stage_goal_label = "阶段"
+challenge_goal_label = "挑战"
 meta_goal_item_format = "[%s] %s
 %s
 进度 %.0f/%.0f"

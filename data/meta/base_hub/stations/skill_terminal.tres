@@ -9,6 +9,6 @@ id = &"skill_terminal"
 display_name = "技能终端"
 description = "选择携带技能树，解锁技能树和槽位。"
 prompt = "使用技能终端"
-action = "shop_trees"
+action = "skill_terminal"
 icon_texture = ExtResource("1_kky8y")
 accent_color = Color(1, 0.28, 0.42, 1)

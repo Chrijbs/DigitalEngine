@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="TutorialOverlayUIText2D" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/tutorial_overlay_ui_text_2d.gd" id="1_tutorial_text"]
+
+[resource]
+script = ExtResource("1_tutorial_text")
+completion_goal_text = "即将开始正式游戏"
+mission_start_title = "本局任务"
+mission_line_format = "%s  %s"
+mission_difficulty_fallback = "I"
+mission_start_goal_text = "暂停菜单可查看详细进度"
+mission_start_duration = 4.5
+mission_completed_title = "任务完成"
+mission_completed_goal_format = "奖励 +%d 金币，新任务将在本局结束后加入"
+mission_completed_duration = 3.4

@@ -1,105 +1,110 @@
-[gd_scene format=3 uid="uid://vho4gcw208um"]
+[gd_scene format=3 uid="uid://dyup0q873i1sk"]
 
-[ext_resource type="Script" uid="uid://cgdx16hnjkky1" path="res://scripts/ui/upgrade_choice_2d.gd" id="1_choice"]
-[ext_resource type="StyleBox" uid="uid://bp24ehvgwkhyh" path="res://scenes/ui/styles/vi_screen_panel.tres" id="2_0qw05"]
-[ext_resource type="FontFile" uid="uid://hgcln18v8acu" path="res://assets/ui/fonts/de_line.ttf" id="3_1symu"]
-[ext_resource type="StyleBox" uid="uid://b381h304cit4s" path="res://scenes/ui/styles/vi_screen_card.tres" id="4_obe3b"]
-[ext_resource type="StyleBox" uid="uid://bn418vc6bwbpl" path="res://scenes/ui/styles/vi_screen_button_primary.tres" id="5_hpcfm"]
+[ext_resource type="Script" uid="uid://cgdx16hnjkky1" path="res://scripts/ui/upgrade_choice_2d.gd" id="1_1symu"]
+[ext_resource type="Theme" path="res://scenes/ui/styles/operator_theme.tres" id="2_obe3b"]
+[ext_resource type="StyleBox" uid="uid://dmh10qvfy4nte" path="res://scenes/ui/styles/operator_panel.tres" id="3_hpcfm"]
+[ext_resource type="StyleBox" uid="uid://wllcknbqhr2b" path="res://scenes/ui/styles/operator_button.tres" id="4_70viw"]
+[ext_resource type="StyleBox" uid="uid://djqypnmukmm8h" path="res://scenes/ui/styles/operator_button_primary.tres" id="5_usu4l"]
+[ext_resource type="StyleBox" uid="uid://d0jjk16wray3l" path="res://scenes/ui/styles/operator_button_disabled.tres" id="6_pecfn"]
 
-[node name="UpgradeChoice" type="CanvasLayer" unique_id=2101839126]
-layer = 120
-visible = false
-script = ExtResource("1_choice")
+[node name="UpgradeChoice2D" type="CanvasLayer" unique_id=1637533213]
+script = ExtResource("1_1symu")
 
-[node name="Overlay" type="Control" parent="." unique_id=1262384393]
+[node name="Overlay" type="Control" parent="." unique_id=914129823]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
 
-[node name="Dim" type="ColorRect" parent="Overlay" unique_id=1721483337]
-layout_mode = 1
-anchors_preset = 15
+[node name="Dim" type="ColorRect" parent="Overlay" unique_id=2002324080]
+layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
 mouse_filter = 2
-color = Color(0.015686275, 0.023529412, 0.039215688, 0.78431374)
+color = Color(0, 0, 0, 0.74)
 
-[node name="Panel" type="PanelContainer" parent="Overlay" unique_id=503965579]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -620.0
-offset_top = -220.0
-offset_right = 620.0
-offset_bottom = 220.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_styles/panel = ExtResource("2_0qw05")
+[node name="Panel" type="PanelContainer" parent="Overlay" unique_id=809763808]
+custom_minimum_size = Vector2(980, 300)
+layout_mode = 0
+anchor_left = 0.08
+anchor_top = 0.24
+anchor_right = 0.92
+anchor_bottom = 0.8
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme = ExtResource("2_obe3b")
+theme_override_styles/panel = ExtResource("3_hpcfm")
 
-[node name="Margin" type="MarginContainer" parent="Overlay/Panel" unique_id=1880857034]
+[node name="Margin" type="MarginContainer" parent="Overlay/Panel" unique_id=1595683847]
 layout_mode = 2
-theme_override_constants/margin_left = 28
-theme_override_constants/margin_top = 24
-theme_override_constants/margin_right = 28
-theme_override_constants/margin_bottom = 28
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 16
 
-[node name="VBox" type="VBoxContainer" parent="Overlay/Panel/Margin" unique_id=2106338444]
+[node name="VBox" type="VBoxContainer" parent="Overlay/Panel/Margin" unique_id=440989801]
 layout_mode = 2
-theme_override_constants/separation = 22
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 12
 
-[node name="Title" type="Label" parent="Overlay/Panel/Margin/VBox" unique_id=1485064522]
+[node name="Title" type="Label" parent="Overlay/Panel/Margin/VBox" unique_id=1449210321]
 layout_mode = 2
-theme_override_colors/font_color = Color(0, 0.92941177, 0.58431375, 1)
-theme_override_fonts/font = ExtResource("3_1symu")
-theme_override_font_sizes/font_size = 34
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0, 0.86, 0.62, 1)
+theme_override_font_sizes/font_size = 22
 text = "选择升级"
-horizontal_alignment = 1
 
-[node name="ChoiceRow" type="HBoxContainer" parent="Overlay/Panel/Margin/VBox" unique_id=455102533]
+[node name="Subtitle" type="Label" parent="Overlay/Panel/Margin/VBox" unique_id=1046121746]
 layout_mode = 2
-theme_override_constants/separation = 18
-alignment = 1
-
-[node name="ChoiceA" type="Button" parent="Overlay/Panel/Margin/VBox/ChoiceRow" unique_id=1478736487]
-custom_minimum_size = Vector2(360, 240)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.99607843, 1, 1, 1)
-theme_override_fonts/font = ExtResource("3_1symu")
-theme_override_font_sizes/font_size = 18
-theme_override_styles/normal = ExtResource("4_obe3b")
-theme_override_styles/pressed = ExtResource("5_hpcfm")
-theme_override_styles/hover = ExtResource("5_hpcfm")
-text = "升级 A"
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.46, 0.55, 0.62, 1)
+theme_override_font_sizes/font_size = 14
+text = "当前等级"
 autowrap_mode = 3
 
-[node name="ChoiceB" type="Button" parent="Overlay/Panel/Margin/VBox/ChoiceRow" unique_id=1812760087]
-custom_minimum_size = Vector2(360, 240)
+[node name="ChoiceRow" type="HBoxContainer" parent="Overlay/Panel/Margin/VBox" unique_id=1334641541]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.99607843, 1, 1, 1)
-theme_override_fonts/font = ExtResource("3_1symu")
-theme_override_font_sizes/font_size = 18
-theme_override_styles/normal = ExtResource("4_obe3b")
-theme_override_styles/pressed = ExtResource("5_hpcfm")
-theme_override_styles/hover = ExtResource("5_hpcfm")
-text = "升级 B"
-autowrap_mode = 3
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 12
 
-[node name="ChoiceC" type="Button" parent="Overlay/Panel/Margin/VBox/ChoiceRow" unique_id=924706930]
-custom_minimum_size = Vector2(360, 240)
+[node name="ChoiceA" type="Button" parent="Overlay/Panel/Margin/VBox/ChoiceRow" unique_id=779946310]
+custom_minimum_size = Vector2(300, 168)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.99607843, 1, 1, 1)
-theme_override_fonts/font = ExtResource("3_1symu")
-theme_override_font_sizes/font_size = 18
-theme_override_styles/normal = ExtResource("4_obe3b")
-theme_override_styles/pressed = ExtResource("5_hpcfm")
-theme_override_styles/hover = ExtResource("5_hpcfm")
-text = "升级 C"
-autowrap_mode = 3
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
+theme_override_colors/font_disabled_color = Color(0.46, 0.55, 0.62, 1)
+theme_override_styles/normal = ExtResource("4_70viw")
+theme_override_styles/pressed = ExtResource("5_usu4l")
+theme_override_styles/hover = ExtResource("4_70viw")
+theme_override_styles/disabled = ExtResource("6_pecfn")
+theme_override_styles/focus = ExtResource("5_usu4l")
+
+[node name="ChoiceB" type="Button" parent="Overlay/Panel/Margin/VBox/ChoiceRow" unique_id=450700187]
+custom_minimum_size = Vector2(300, 168)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
+theme_override_colors/font_disabled_color = Color(0.46, 0.55, 0.62, 1)
+theme_override_styles/normal = ExtResource("4_70viw")
+theme_override_styles/pressed = ExtResource("5_usu4l")
+theme_override_styles/hover = ExtResource("4_70viw")
+theme_override_styles/disabled = ExtResource("6_pecfn")
+theme_override_styles/focus = ExtResource("5_usu4l")
+
+[node name="ChoiceC" type="Button" parent="Overlay/Panel/Margin/VBox/ChoiceRow" unique_id=1390535204]
+custom_minimum_size = Vector2(300, 168)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
+theme_override_colors/font_disabled_color = Color(0.46, 0.55, 0.62, 1)
+theme_override_styles/normal = ExtResource("4_70viw")
+theme_override_styles/pressed = ExtResource("5_usu4l")
+theme_override_styles/hover = ExtResource("4_70viw")
+theme_override_styles/disabled = ExtResource("6_pecfn")
+theme_override_styles/focus = ExtResource("5_usu4l")

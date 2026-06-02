@@ -6,3 +6,40 @@
 script = ExtResource("1_eatl7")
 meta_gain_format = "驾驶员 Lv%d 经验 +%d
 飞船熟练 +%d  技能树熟练 +%d"
+score_format = "分数 %06d"
+coins_format = "金币 +%05d"
+new_record_label = "新纪录"
+best_record_label = "历史最高"
+settlement_format = "%s %06d
+存活 %s
+剩余时间 %02d
+升级 %02d / 技能 %02d
+最高连击 %02d
+钱包 %05d
+结束原因 %s"
+settlement_with_meta_format = "%s
+%s"
+reason_player_dead = "机体损毁"
+reason_time_out = "时间耗尽"
+reason_death_wall = "死亡墙接触"
+reason_unknown_format = "%s"
+details_score_sources_title = "分数来源"
+details_score_fast_slow_format = "加速状态    %06d    减速状态    %06d"
+details_score_normal_passive_format = "普通状态    %06d    生存基础    %06d"
+details_score_pickup_graze_format = "拾取物      %06d    擦边        %06d"
+details_score_destroy_near_miss_format = "击毁敌人    %06d    近距穿越    %06d"
+details_score_penalty_format = "扣分       -%06d"
+details_actions_title = "本局行为"
+details_pickup_time_format = "时间碎片    %02d  +%04.1f秒    加速门      %02d  +%04.1f秒"
+details_pickup_coin_format = "金币        %02d  价值 %04d    心          %02d"
+details_graze_format = "擦边        %02d  慢%02d/快%02d/普%02d  能量 +%04.0f"
+details_burst_snap_format = "爆发        %02d  清敌 %02d    时间定格 %02d  能量 %04.0f"
+details_hit_rewind_format = "受击        %02d             回溯 %02d"
+details_time_usage_title = "时间使用"
+details_time_fast_format = "加速    %s    时间 -%04.1f秒"
+details_time_slow_format = "减速    %s    时间 -%04.1f秒"
+details_time_normal_format = "普通    %s    时间 -%04.1f秒"
+details_upgrades_title = "获得技能"
+details_upgrade_item_format = "- %s"
+details_button_closed_text = "详细信息"
+details_button_open_text = "收起"

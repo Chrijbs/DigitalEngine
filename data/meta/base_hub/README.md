@@ -2,7 +2,7 @@
 
 This folder owns the playable base scene's data and replaceable art hooks.
 
-- `base_hub_default.tres`: main `BaseHubConfig2D` resource. Change map TileSet, player fallback sprite, movement bounds, scene paths, and prompt text here.
+- `base_hub_default.tres`: main `BaseHubConfig2D` resource. Change map TileSet, side-view player movement, player fallback sprite, movement bounds, camera, scene paths, and prompt text here.
 - `base_hub_tileset.tres`: TileSet used by `scenes/meta/base_hub_2d.tscn`.
 - `base_hub_tiles_texture.tres`: texture resource used by the TileSet. The source placeholder PNG is `assets/meta/base_hub/base_hub_tiles.png`.
 - `base_hub_icons_texture.tres`: atlas texture resource for facility icons. The source placeholder PNG is `assets/meta/base_hub/base_hub_icons.png`.

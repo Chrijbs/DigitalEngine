@@ -1,246 +1,242 @@
 [gd_scene format=3 uid="uid://cyp2dgn1ysyuo"]
 
-[ext_resource type="Script" path="res://scripts/ui/settings_screen_2d.gd" id="1_th013"]
-[ext_resource type="Script" path="res://scripts/meta/settings_repository_2d.gd" id="2_p5tro"]
-[ext_resource type="StyleBox" uid="uid://bp24ehvgwkhyh" path="res://scenes/ui/styles/vi_screen_panel.tres" id="3_qrphj"]
-[ext_resource type="FontFile" uid="uid://hgcln18v8acu" path="res://assets/ui/fonts/de_line.ttf" id="4_yrn12"]
-[ext_resource type="StyleBox" uid="uid://b381h304cit4s" path="res://scenes/ui/styles/vi_screen_card.tres" id="5_mrm0b"]
-[ext_resource type="StyleBox" uid="uid://bro4v3blpjstl" path="res://scenes/ui/styles/vi_screen_button.tres" id="6_v5xtk"]
-[ext_resource type="StyleBox" uid="uid://bn418vc6bwbpl" path="res://scenes/ui/styles/vi_screen_button_primary.tres" id="7_ubpjl"]
+[ext_resource type="Theme" path="res://scenes/ui/styles/operator_theme.tres" id="1_p5tro"]
+[ext_resource type="Script" uid="uid://dik67yg4ru4ex" path="res://scripts/ui/settings_screen_2d.gd" id="2_qrphj"]
+[ext_resource type="Script" uid="uid://by0aiwdax0bw6" path="res://scripts/meta/settings_repository_2d.gd" id="3_yrn12"]
+[ext_resource type="StyleBox" uid="uid://dmh10qvfy4nte" path="res://scenes/ui/styles/operator_panel.tres" id="4_mrm0b"]
+[ext_resource type="StyleBox" uid="uid://cv05ht6750sqg" path="res://scenes/ui/styles/operator_card.tres" id="5_v5xtk"]
+[ext_resource type="StyleBox" uid="uid://wllcknbqhr2b" path="res://scenes/ui/styles/operator_button.tres" id="6_ubpjl"]
+[ext_resource type="StyleBox" uid="uid://djqypnmukmm8h" path="res://scenes/ui/styles/operator_button_primary.tres" id="7_8wgis"]
+[ext_resource type="StyleBox" uid="uid://d0jjk16wray3l" path="res://scenes/ui/styles/operator_button_disabled.tres" id="8_pj2ky"]
 
-[node name="SettingsScreen" type="Control" unique_id=2142456184]
+[node name="SettingsScreen2D" type="Control" unique_id=1784729367]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-script = ExtResource("1_th013")
+theme = ExtResource("1_p5tro")
+script = ExtResource("2_qrphj")
 
-[node name="SettingsRepository" type="Node" parent="." unique_id=544722376]
-script = ExtResource("2_p5tro")
+[node name="SettingsRepository" type="Node" parent="." unique_id=1516371809]
+script = ExtResource("3_yrn12")
 
-[node name="Background" type="ColorRect" parent="." unique_id=1514766097]
+[node name="Background" type="ColorRect" parent="." unique_id=1418935104]
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(0.015686275, 0.019607844, 0.03137255, 1)
+color = Color(0.015, 0.018, 0.026, 1)
 
-[node name="SafeArea" type="MarginContainer" parent="." unique_id=691649705]
+[node name="SafeArea" type="Control" parent="." unique_id=694296011]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Center" type="CenterContainer" parent="SafeArea" unique_id=1978792953]
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/margin_left = 96
-theme_override_constants/margin_top = 72
-theme_override_constants/margin_right = 96
-theme_override_constants/margin_bottom = 72
 
-[node name="Center" type="CenterContainer" parent="SafeArea" unique_id=2063647052]
+[node name="Panel" type="PanelContainer" parent="SafeArea/Center" unique_id=913209570]
+custom_minimum_size = Vector2(1040, 600)
 layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme = ExtResource("1_p5tro")
+theme_override_styles/panel = ExtResource("4_mrm0b")
 
-[node name="Panel" type="PanelContainer" parent="SafeArea/Center" unique_id=1677467122]
-custom_minimum_size = Vector2(620, 0)
-layout_mode = 2
-theme_override_styles/panel = ExtResource("3_qrphj")
-
-[node name="Margin" type="MarginContainer" parent="SafeArea/Center/Panel" unique_id=550480852]
-layout_mode = 2
-theme_override_constants/margin_left = 28
-theme_override_constants/margin_top = 24
-theme_override_constants/margin_right = 28
-theme_override_constants/margin_bottom = 24
-
-[node name="VBox" type="VBoxContainer" parent="SafeArea/Center/Panel/Margin" unique_id=1706964264]
-layout_mode = 2
-theme_override_constants/separation = 18
-
-[node name="Title" type="Label" parent="SafeArea/Center/Panel/Margin/VBox" unique_id=1283930452]
-layout_mode = 2
-theme_override_colors/font_color = Color(0, 0.92941177, 0.58431375, 1)
-theme_override_fonts/font = ExtResource("4_yrn12")
-theme_override_font_sizes/font_size = 36
-text = "设置"
-horizontal_alignment = 1
-
-[node name="Hint" type="Label" parent="SafeArea/Center/Panel/Margin/VBox" unique_id=822947722]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.4862745, 0.47843137, 0.5686275, 1)
-theme_override_fonts/font = ExtResource("4_yrn12")
-theme_override_font_sizes/font_size = 16
-text = "音量、显示模式会立即生效并保存到本机。"
-horizontal_alignment = 1
-
-[node name="AudioPanel" type="PanelContainer" parent="SafeArea/Center/Panel/Margin/VBox" unique_id=1659661209]
-layout_mode = 2
-theme_override_styles/panel = ExtResource("5_mrm0b")
-
-[node name="Margin" type="MarginContainer" parent="SafeArea/Center/Panel/Margin/VBox/AudioPanel" unique_id=1282564186]
+[node name="Margin" type="MarginContainer" parent="SafeArea/Center/Panel" unique_id=1578056213]
 layout_mode = 2
 theme_override_constants/margin_left = 18
 theme_override_constants/margin_top = 16
 theme_override_constants/margin_right = 18
 theme_override_constants/margin_bottom = 16
 
-[node name="VBox" type="VBoxContainer" parent="SafeArea/Center/Panel/Margin/VBox/AudioPanel/Margin" unique_id=431193080]
+[node name="VBox" type="VBoxContainer" parent="SafeArea/Center/Panel/Margin" unique_id=317144071]
 layout_mode = 2
 theme_override_constants/separation = 14
 
-[node name="AudioTitle" type="Label" parent="SafeArea/Center/Panel/Margin/VBox/AudioPanel/Margin/VBox" unique_id=318520625]
+[node name="Title" type="Label" parent="SafeArea/Center/Panel/Margin/VBox" unique_id=1843394452]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.20392157, 0.4862745, 0.99607843, 1)
-theme_override_fonts/font = ExtResource("4_yrn12")
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0, 0.86, 0.62, 1)
 theme_override_font_sizes/font_size = 22
-text = "声音"
+text = "设置"
 
-[node name="MasterRow" type="HBoxContainer" parent="SafeArea/Center/Panel/Margin/VBox/AudioPanel/Margin/VBox" unique_id=849972488]
+[node name="Subtitle" type="Label" parent="SafeArea/Center/Panel/Margin/VBox" unique_id=441216332]
 layout_mode = 2
-theme_override_constants/separation = 12
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.46, 0.55, 0.62, 1)
+theme_override_font_sizes/font_size = 14
+text = "立即生效"
+autowrap_mode = 3
 
-[node name="MasterLabel" type="Label" parent="SafeArea/Center/Panel/Margin/VBox/AudioPanel/Margin/VBox/MasterRow" unique_id=515735804]
-custom_minimum_size = Vector2(92, 0)
+[node name="AudioPanel" type="PanelContainer" parent="SafeArea/Center/Panel/Margin/VBox" unique_id=1485309181]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.99607843, 1, 1, 1)
-theme_override_fonts/font = ExtResource("4_yrn12")
-theme_override_font_sizes/font_size = 18
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme = ExtResource("1_p5tro")
+theme_override_styles/panel = ExtResource("5_v5xtk")
+
+[node name="Margin" type="MarginContainer" parent="SafeArea/Center/Panel/Margin/VBox/AudioPanel" unique_id=1867794450]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 10
+
+[node name="VBox" type="VBoxContainer" parent="SafeArea/Center/Panel/Margin/VBox/AudioPanel/Margin" unique_id=344206540]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="SafeArea/Center/Panel/Margin/VBox/AudioPanel/Margin/VBox" unique_id=964754520]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0, 0.86, 0.62, 1)
+theme_override_font_sizes/font_size = 16
+text = "音量"
+
+[node name="MasterRow" type="HBoxContainer" parent="SafeArea/Center/Panel/Margin/VBox/AudioPanel/Margin/VBox" unique_id=658290896]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Label" type="Label" parent="SafeArea/Center/Panel/Margin/VBox/AudioPanel/Margin/VBox/MasterRow" unique_id=322432403]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
+theme_override_font_sizes/font_size = 14
 text = "主音量"
 
-[node name="MasterSlider" type="HSlider" parent="SafeArea/Center/Panel/Margin/VBox/AudioPanel/Margin/VBox/MasterRow" unique_id=1264062358]
+[node name="MasterSlider" type="HSlider" parent="SafeArea/Center/Panel/Margin/VBox/AudioPanel/Margin/VBox/MasterRow" unique_id=41441621]
 layout_mode = 2
 size_flags_horizontal = 3
 max_value = 1.0
 step = 0.01
-value = 1.0
 
-[node name="MasterValue" type="Label" parent="SafeArea/Center/Panel/Margin/VBox/AudioPanel/Margin/VBox/MasterRow" unique_id=443039006]
-custom_minimum_size = Vector2(54, 0)
+[node name="MasterValue" type="Label" parent="SafeArea/Center/Panel/Margin/VBox/AudioPanel/Margin/VBox/MasterRow" unique_id=2063227689]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.9098039, 0.36078432, 1)
-theme_override_fonts/font = ExtResource("4_yrn12")
-theme_override_font_sizes/font_size = 18
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.8, 0.22, 1)
+theme_override_font_sizes/font_size = 13
 text = "100%"
-horizontal_alignment = 2
 
-[node name="MusicRow" type="HBoxContainer" parent="SafeArea/Center/Panel/Margin/VBox/AudioPanel/Margin/VBox" unique_id=1046422614]
+[node name="MusicRow" type="HBoxContainer" parent="SafeArea/Center/Panel/Margin/VBox/AudioPanel/Margin/VBox" unique_id=1504343045]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 10
 
-[node name="MusicLabel" type="Label" parent="SafeArea/Center/Panel/Margin/VBox/AudioPanel/Margin/VBox/MusicRow" unique_id=415413608]
-custom_minimum_size = Vector2(92, 0)
+[node name="Label" type="Label" parent="SafeArea/Center/Panel/Margin/VBox/AudioPanel/Margin/VBox/MusicRow" unique_id=193348965]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.99607843, 1, 1, 1)
-theme_override_fonts/font = ExtResource("4_yrn12")
-theme_override_font_sizes/font_size = 18
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
+theme_override_font_sizes/font_size = 14
 text = "音乐"
 
-[node name="MusicSlider" type="HSlider" parent="SafeArea/Center/Panel/Margin/VBox/AudioPanel/Margin/VBox/MusicRow" unique_id=1168269706]
+[node name="MusicSlider" type="HSlider" parent="SafeArea/Center/Panel/Margin/VBox/AudioPanel/Margin/VBox/MusicRow" unique_id=1526365324]
 layout_mode = 2
 size_flags_horizontal = 3
 max_value = 1.0
 step = 0.01
-value = 1.0
 
-[node name="MusicValue" type="Label" parent="SafeArea/Center/Panel/Margin/VBox/AudioPanel/Margin/VBox/MusicRow" unique_id=791601287]
-custom_minimum_size = Vector2(54, 0)
+[node name="MusicValue" type="Label" parent="SafeArea/Center/Panel/Margin/VBox/AudioPanel/Margin/VBox/MusicRow" unique_id=1657566121]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.9098039, 0.36078432, 1)
-theme_override_fonts/font = ExtResource("4_yrn12")
-theme_override_font_sizes/font_size = 18
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.8, 0.22, 1)
+theme_override_font_sizes/font_size = 13
 text = "100%"
-horizontal_alignment = 2
 
-[node name="SfxRow" type="HBoxContainer" parent="SafeArea/Center/Panel/Margin/VBox/AudioPanel/Margin/VBox" unique_id=654706395]
+[node name="SfxRow" type="HBoxContainer" parent="SafeArea/Center/Panel/Margin/VBox/AudioPanel/Margin/VBox" unique_id=1760059919]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 10
 
-[node name="SfxLabel" type="Label" parent="SafeArea/Center/Panel/Margin/VBox/AudioPanel/Margin/VBox/SfxRow" unique_id=2131933729]
-custom_minimum_size = Vector2(92, 0)
+[node name="Label" type="Label" parent="SafeArea/Center/Panel/Margin/VBox/AudioPanel/Margin/VBox/SfxRow" unique_id=741818541]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.99607843, 1, 1, 1)
-theme_override_fonts/font = ExtResource("4_yrn12")
-theme_override_font_sizes/font_size = 18
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
+theme_override_font_sizes/font_size = 14
 text = "音效"
 
-[node name="SfxSlider" type="HSlider" parent="SafeArea/Center/Panel/Margin/VBox/AudioPanel/Margin/VBox/SfxRow" unique_id=1266367298]
+[node name="SfxSlider" type="HSlider" parent="SafeArea/Center/Panel/Margin/VBox/AudioPanel/Margin/VBox/SfxRow" unique_id=354719071]
 layout_mode = 2
 size_flags_horizontal = 3
 max_value = 1.0
 step = 0.01
-value = 1.0
 
-[node name="SfxValue" type="Label" parent="SafeArea/Center/Panel/Margin/VBox/AudioPanel/Margin/VBox/SfxRow" unique_id=1011748674]
-custom_minimum_size = Vector2(54, 0)
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.9098039, 0.36078432, 1)
-theme_override_fonts/font = ExtResource("4_yrn12")
-theme_override_font_sizes/font_size = 18
-text = "100%"
-horizontal_alignment = 2
-
-[node name="DisplayPanel" type="PanelContainer" parent="SafeArea/Center/Panel/Margin/VBox" unique_id=1709333230]
-layout_mode = 2
-theme_override_styles/panel = ExtResource("5_mrm0b")
-
-[node name="Margin" type="MarginContainer" parent="SafeArea/Center/Panel/Margin/VBox/DisplayPanel" unique_id=348318833]
-layout_mode = 2
-theme_override_constants/margin_left = 18
-theme_override_constants/margin_top = 16
-theme_override_constants/margin_right = 18
-theme_override_constants/margin_bottom = 16
-
-[node name="VBox" type="VBoxContainer" parent="SafeArea/Center/Panel/Margin/VBox/DisplayPanel/Margin" unique_id=101807001]
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="DisplayTitle" type="Label" parent="SafeArea/Center/Panel/Margin/VBox/DisplayPanel/Margin/VBox" unique_id=2104331452]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.20392157, 0.4862745, 0.99607843, 1)
-theme_override_fonts/font = ExtResource("4_yrn12")
-theme_override_font_sizes/font_size = 22
-text = "显示"
-
-[node name="FullscreenToggle" type="CheckButton" parent="SafeArea/Center/Panel/Margin/VBox/DisplayPanel/Margin/VBox" unique_id=1841600793]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.99607843, 1, 1, 1)
-theme_override_fonts/font = ExtResource("4_yrn12")
-theme_override_font_sizes/font_size = 18
-text = "全屏"
-
-[node name="VsyncToggle" type="CheckButton" parent="SafeArea/Center/Panel/Margin/VBox/DisplayPanel/Margin/VBox" unique_id=1172887866]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.99607843, 1, 1, 1)
-theme_override_fonts/font = ExtResource("4_yrn12")
-theme_override_font_sizes/font_size = 18
-text = "垂直同步"
-
-[node name="ButtonRow" type="HBoxContainer" parent="SafeArea/Center/Panel/Margin/VBox" unique_id=1191672753]
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="ResetButton" type="Button" parent="SafeArea/Center/Panel/Margin/VBox/ButtonRow" unique_id=1751772908]
-custom_minimum_size = Vector2(160, 42)
-layout_mode = 2
-theme_override_fonts/font = ExtResource("4_yrn12")
-theme_override_font_sizes/font_size = 18
-theme_override_styles/normal = ExtResource("6_v5xtk")
-theme_override_styles/pressed = ExtResource("6_v5xtk")
-theme_override_styles/hover = ExtResource("6_v5xtk")
-text = "恢复默认"
-
-[node name="Spacer" type="Control" parent="SafeArea/Center/Panel/Margin/VBox/ButtonRow" unique_id=1729352583]
+[node name="SfxValue" type="Label" parent="SafeArea/Center/Panel/Margin/VBox/AudioPanel/Margin/VBox/SfxRow" unique_id=2026960260]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.8, 0.22, 1)
+theme_override_font_sizes/font_size = 13
+text = "100%"
 
-[node name="BackButton" type="Button" parent="SafeArea/Center/Panel/Margin/VBox/ButtonRow" unique_id=1967613430]
-custom_minimum_size = Vector2(160, 42)
+[node name="DisplayPanel" type="PanelContainer" parent="SafeArea/Center/Panel/Margin/VBox" unique_id=1628135624]
 layout_mode = 2
-theme_override_fonts/font = ExtResource("4_yrn12")
-theme_override_font_sizes/font_size = 18
-theme_override_styles/normal = ExtResource("7_ubpjl")
-theme_override_styles/pressed = ExtResource("7_ubpjl")
-theme_override_styles/hover = ExtResource("7_ubpjl")
-text = "返回标题"
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme = ExtResource("1_p5tro")
+theme_override_styles/panel = ExtResource("5_v5xtk")
+
+[node name="Margin" type="MarginContainer" parent="SafeArea/Center/Panel/Margin/VBox/DisplayPanel" unique_id=1286677059]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 10
+
+[node name="VBox" type="VBoxContainer" parent="SafeArea/Center/Panel/Margin/VBox/DisplayPanel/Margin" unique_id=1866178044]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="SafeArea/Center/Panel/Margin/VBox/DisplayPanel/Margin/VBox" unique_id=1271863246]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0, 0.86, 0.62, 1)
+theme_override_font_sizes/font_size = 16
+text = "显示"
+
+[node name="FullscreenToggle" type="CheckButton" parent="SafeArea/Center/Panel/Margin/VBox/DisplayPanel/Margin/VBox" unique_id=1513220760]
+layout_mode = 2
+text = "全屏"
+
+[node name="VsyncToggle" type="CheckButton" parent="SafeArea/Center/Panel/Margin/VBox/DisplayPanel/Margin/VBox" unique_id=1745678017]
+layout_mode = 2
+text = "垂直同步"
+
+[node name="ButtonRow" type="HBoxContainer" parent="SafeArea/Center/Panel/Margin/VBox" unique_id=313386446]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="ResetButton" type="Button" parent="SafeArea/Center/Panel/Margin/VBox/ButtonRow" unique_id=899036053]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
+theme_override_colors/font_disabled_color = Color(0.46, 0.55, 0.62, 1)
+theme_override_styles/normal = ExtResource("6_ubpjl")
+theme_override_styles/pressed = ExtResource("7_8wgis")
+theme_override_styles/hover = ExtResource("6_ubpjl")
+theme_override_styles/disabled = ExtResource("8_pj2ky")
+theme_override_styles/focus = ExtResource("7_8wgis")
+text = "恢复默认"
+
+[node name="Spacer" type="Control" parent="SafeArea/Center/Panel/Margin/VBox/ButtonRow" unique_id=1358461307]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="BackButton" type="Button" parent="SafeArea/Center/Panel/Margin/VBox/ButtonRow" unique_id=1013828043]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
+theme_override_colors/font_disabled_color = Color(0.46, 0.55, 0.62, 1)
+theme_override_styles/normal = ExtResource("6_ubpjl")
+theme_override_styles/pressed = ExtResource("7_8wgis")
+theme_override_styles/hover = ExtResource("6_ubpjl")
+theme_override_styles/disabled = ExtResource("8_pj2ky")
+theme_override_styles/focus = ExtResource("7_8wgis")
+text = "返回"

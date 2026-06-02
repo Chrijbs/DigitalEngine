@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="SaveSlotUIText2D" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/save_slot_ui_text_2d.gd" id="1_slot_text"]
+
+[resource]
+script = ExtResource("1_slot_text")
+new_title = "开始新存档"
+continue_title = "继续游戏"
+new_subtitle = "选择一个槽位。已有存档需要确认覆盖。"
+continue_subtitle = "选择一个已有存档继续。"
+empty_slot_format = "槽位 %d   空存档
+%s
+%s"
+existing_slot_format = "槽位 %d   %s
+最高分 %06d   金币 %05d
+飞船 %s   技能树 %d   %s
+%s"
+overwrite_confirm_format = "槽位 %d 已有存档。
+最高分 %06d，金币 %05d。
+确认后会用一个新存档覆盖它。"
+empty_new_hint = "创建后从教程开始"
+empty_continue_hint = "没有可继续的存档"
+click_create_text = "点击创建"
+choose_other_slot_text = "请选择其他槽位"
+tutorial_completed_text = "教程完成"
+tutorial_incomplete_text = "教程未完成"
+click_overwrite_text = "点击覆盖"
+click_continue_text = "点击继续"
+unknown_updated_time_text = "未记录时间"
+updated_at_format = "%04d-%02d-%02d %02d:%02d"
+default_ship_text = "standard"

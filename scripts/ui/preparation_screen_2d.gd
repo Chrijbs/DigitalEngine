@@ -1,8 +1,6 @@
 class_name PreparationScreen2D
 extends Control
 
-const PreparationEntryRouter := preload("res://scripts/meta/preparation_entry_router_2d.gd")
-
 @export var catalog: Resource = preload("res://data/content/content_catalog_2d.tres")
 @export var ui_text: Resource = preload("res://data/ui/preparation_ui_text_default.tres")
 @export var ship_button_scene: PackedScene = preload("res://scenes/ui/widgets/preparation_ship_button_2d.tscn")
@@ -10,13 +8,12 @@ const PreparationEntryRouter := preload("res://scripts/meta/preparation_entry_ro
 @export var shop_row_button_scene: PackedScene = preload("res://scenes/ui/widgets/preparation_shop_row_button_2d.tscn")
 @export_file("*.tscn") var main_scene_path := "res://scenes/main/main_2d.tscn"
 @export_file("*.tscn") var title_scene_path := "res://scenes/ui/title_screen_2d.tscn"
-@export_file("*.tscn") var base_hub_scene_path := "res://scenes/meta/base_hub_2d.tscn"
 
 @onready var progression: Node = $ProgressionRepository
 @onready var coin_label: Label = $SafeArea/Panel/Root/VBox/Header/CoinLabel
 @onready var selected_ship_label: Label = $SafeArea/Panel/Root/VBox/Body/ActionPanel/Margin/VBox/SelectedShipLabel
 @onready var selected_trees_label: Label = $SafeArea/Panel/Root/VBox/Body/ActionPanel/Margin/VBox/SelectedTreesLabel
-@onready var meta_hub_label: Label = $SafeArea/Panel/Root/VBox/Body/ActionPanel/Margin/VBox/MetaHubLabel
+@onready var meta_hub_label: Label = $SafeArea/Panel/Root/VBox/Body/ActionPanel/Margin/VBox/StateCard/Margin/VBox/MetaHubLabel
 @onready var hub_button: Button = $SafeArea/Panel/Root/VBox/Body/ActionPanel/Margin/VBox/HubButton
 @onready var shop_button: Button = $SafeArea/Panel/Root/VBox/Body/ActionPanel/Margin/VBox/ShopButton
 @onready var start_button: Button = $SafeArea/Panel/Root/VBox/Body/ActionPanel/Margin/VBox/StartButton
@@ -46,7 +43,6 @@ var _tree_buttons: Array[Button] = []
 var _shop_rows: Array[Button] = []
 var _facility_rows: Array[Button] = []
 var _goal_rows: Array[Button] = []
-var _return_to_base_hub := false
 
 
 func _ready() -> void:
@@ -67,7 +63,6 @@ func _ready() -> void:
 	shop_overlay.hide()
 	hub_overlay.hide()
 	_refresh()
-	_apply_entry_route()
 	start_button.grab_focus()
 
 
@@ -96,7 +91,7 @@ func _refresh_ships() -> void:
 		button.text = _ui(&"selection_item_format") % [
 			_ui(&"selected_prefix") if selected else "",
 			String(variant.display_name),
-			String(variant.description),
+			_format_ship_body(variant),
 		]
 
 
@@ -143,38 +138,15 @@ func _set_shop_tab(tab: String) -> void:
 	_refresh_shop()
 
 
-func _apply_entry_route() -> void:
-	var entry := PreparationEntryRouter.consume_next_entry()
-	_return_to_base_hub = entry != PreparationEntryRouter.ENTRY_DEFAULT
-	match entry:
-		PreparationEntryRouter.ENTRY_SHOP_SHIPS:
-			_open_shop()
-			_set_shop_tab("ships")
-		PreparationEntryRouter.ENTRY_SHOP_TREES:
-			_open_shop()
-			_set_shop_tab("trees")
-		PreparationEntryRouter.ENTRY_SHOP_PERMANENT:
-			_open_shop()
-			_set_shop_tab("permanent")
-		PreparationEntryRouter.ENTRY_HUB:
-			_open_hub()
-
-
 func _go_back() -> void:
-	get_tree().change_scene_to_file(base_hub_scene_path if _return_to_base_hub else title_scene_path)
+	get_tree().change_scene_to_file(title_scene_path)
 
 
 func _close_shop() -> void:
-	if _return_to_base_hub:
-		get_tree().change_scene_to_file(base_hub_scene_path)
-		return
 	shop_overlay.hide()
 
 
 func _close_hub() -> void:
-	if _return_to_base_hub:
-		get_tree().change_scene_to_file(base_hub_scene_path)
-		return
 	hub_overlay.hide()
 
 
@@ -285,7 +257,7 @@ func _format_shop_unlock_requirements(item: Resource) -> String:
 				if goal_format != "":
 					parts.append(goal_format % String(requirement.get("display_name", "")))
 	var joiner := _ui(&"unlock_requirements_joiner")
-	return (joiner if joiner != "" else ", ").join(parts)
+	return joiner.join(parts) if not parts.is_empty() else _ui(&"no_unlock_requirement_text")
 
 
 func _refresh_hub() -> void:
@@ -336,7 +308,7 @@ func _facility_disabled(state: Dictionary) -> bool:
 
 func _meta_goal_text(state: Dictionary) -> String:
 	var category := String(state.get("category", "stage"))
-	var category_label := "挑战" if category == "challenge" else "阶段"
+	var category_label := _ui(&"challenge_goal_label") if category == "challenge" else _ui(&"stage_goal_label")
 	var title := String(state.get("display_name", ""))
 	var description := String(state.get("description", ""))
 	if not bool(state.get("unlocked", true)):
@@ -527,6 +499,24 @@ func _format_meta_hub_summary() -> String:
 		if line != "":
 			lines.append(line)
 	return "\n".join(lines)
+
+
+func _format_ship_body(variant: Resource) -> String:
+	if variant == null:
+		return ""
+	var stats_format := _ui(&"ship_stats_format")
+	if stats_format == "":
+		return String(variant.description)
+	var stats := stats_format % [
+		float(variant.get(&"move_speed_multiplier")),
+		float(variant.get(&"acceleration_multiplier")),
+		float(variant.get(&"collision_scale")),
+		int(variant.get(&"lives_bonus")),
+		float(variant.get(&"coin_magnet_multiplier")),
+		int(round(float(variant.get(&"start_time_bonus")))),
+	]
+	var body_format := _ui(&"ship_description_with_stats_format")
+	return body_format % [String(variant.description), stats] if body_format != "" else stats
 
 
 func _id(resource: Resource) -> StringName:

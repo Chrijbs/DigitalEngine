@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="UpgradeChoiceUIText2D" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/upgrade_choice_ui_text_2d.gd" id="1_upgrade_text"]
+
+[resource]
+script = ExtResource("1_upgrade_text")
+option_format = "%s
+%s / 第 %d 层
+
+%s
+
+%s"
+option_without_description_format = "%s
+%s / 第 %d 层
+
+%s"
+instant_effect_text = "立即生效"
