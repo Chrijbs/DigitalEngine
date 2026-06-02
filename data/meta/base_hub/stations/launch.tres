@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BaseHubStationData2D" format=3]
+
+[ext_resource type="Texture2D" path="res://data/meta/base_hub/icons/launch_icon.tres" id="1_jbr8j"]
+[ext_resource type="Script" path="res://scripts/data/base_hub_station_data_2d.gd" id="2_yy4qo"]
+
+[resource]
+script = ExtResource("2_yy4qo")
+id = &"launch"
+display_name = "出发平台"
+description = "开始下一次正式飞行。"
+prompt = "开始飞行"
+action = "start_run"
+icon_texture = ExtResource("1_jbr8j")
+accent_color = Color(0, 0.95, 0.58, 1)

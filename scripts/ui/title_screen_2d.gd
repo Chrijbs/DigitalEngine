@@ -3,7 +3,7 @@ extends Control
 
 const SaveSlotManager2D := preload("res://scripts/meta/save_slot_manager_2d.gd")
 
-@export_file("*.tscn") var main_scene_path := "res://scenes/main/main_2d.tscn"
+@export_file("*.tscn") var main_scene_path := "res://scenes/meta/base_hub_2d.tscn"
 @export_file("*.tscn") var save_slot_scene_path := "res://scenes/ui/save_slot_screen_2d.tscn"
 @export_file("*.tscn") var settings_scene_path := "res://scenes/ui/settings_screen_2d.tscn"
 

@@ -1,12 +1,16 @@
 [gd_resource type="Resource" script_class="PermanentUpgradeData2D" format=3 uid="uid://vt4sacn5o4eb"]
 
 [ext_resource type="Script" uid="uid://cf702acgc1o4p" path="res://scripts/data/permanent_upgrade_data_2d.gd" id="1_0rdwd"]
+[ext_resource type="Resource" path="res://data/meta/unlock_conditions/pilot_level_3.tres" id="2_pilot3"]
+[ext_resource type="Resource" path="res://data/meta/unlock_conditions/magnet_economy_mastery_50.tres" id="3_magnet50"]
+[ext_resource type="Resource" path="res://data/meta/unlock_conditions/goal_challenge_score_300k.tres" id="4_goal_score300"]
 
 [resource]
 script = ExtResource("1_0rdwd")
 id = &"shop_license"
 display_name = "金币许可"
 description = "结算金币增加。"
+unlock_conditions = Array[Resource]([ExtResource("2_pilot3"), ExtResource("3_magnet50"), ExtResource("4_goal_score300")])
 base_cost = 300
 cost_growth = 1.75
 effect_key = &"settlement_coin_multiplier"

@@ -5,7 +5,7 @@ const SaveSlotManager2D := preload("res://scripts/meta/save_slot_manager_2d.gd")
 
 @export var catalog: Resource = preload("res://data/content/content_catalog_2d.tres")
 @export_file("*.tscn") var tutorial_scene_path := "res://scenes/main/main_2d.tscn"
-@export_file("*.tscn") var preparation_scene_path := "res://scenes/ui/preparation_screen_2d.tscn"
+@export_file("*.tscn") var preparation_scene_path := "res://scenes/meta/base_hub_2d.tscn"
 @export_file("*.tscn") var title_scene_path := "res://scenes/ui/title_screen_2d.tscn"
 
 @onready var progression: ProgressionRepository2D = $ProgressionRepository

@@ -25,6 +25,8 @@ var pilot_xp := 0
 var facility_levels := {}
 var player_variant_mastery := {}
 var skill_tree_mastery := {}
+var meta_goal_progress := {}
+var completed_meta_goal_ids: PackedStringArray = []
 var last_meta_gains := {}
 
 
@@ -72,6 +74,10 @@ func load_state() -> void:
 	skill_tree_mastery = config_file.get_value("meta_hub", "skill_tree_mastery", skill_tree_mastery)
 	if not (skill_tree_mastery is Dictionary):
 		skill_tree_mastery = {}
+	meta_goal_progress = config_file.get_value("meta_hub", "meta_goal_progress", meta_goal_progress)
+	if not (meta_goal_progress is Dictionary):
+		meta_goal_progress = {}
+	completed_meta_goal_ids = _to_packed(config_file.get_value("meta_hub", "completed_meta_goal_ids", completed_meta_goal_ids))
 	last_meta_gains = config_file.get_value("meta_hub", "last_meta_gains", last_meta_gains)
 	if not (last_meta_gains is Dictionary):
 		last_meta_gains = {}
@@ -95,6 +101,8 @@ func save_state() -> void:
 	config_file.set_value("meta_hub", "facility_levels", facility_levels)
 	config_file.set_value("meta_hub", "player_variant_mastery", player_variant_mastery)
 	config_file.set_value("meta_hub", "skill_tree_mastery", skill_tree_mastery)
+	config_file.set_value("meta_hub", "meta_goal_progress", meta_goal_progress)
+	config_file.set_value("meta_hub", "completed_meta_goal_ids", completed_meta_goal_ids)
 	config_file.set_value("meta_hub", "last_meta_gains", last_meta_gains)
 	config_file.set_value("meta", "updated_at_unix", Time.get_unix_time_from_system())
 	config_file.save(_save_path())
@@ -118,6 +126,8 @@ func reset_to_new_save() -> void:
 	facility_levels = {}
 	player_variant_mastery = {}
 	skill_tree_mastery = {}
+	meta_goal_progress = {}
+	completed_meta_goal_ids = PackedStringArray()
 	last_meta_gains = {}
 	_apply_catalog_defaults()
 	save_state()
@@ -134,8 +144,14 @@ func record_run(score: int, coins: int, summary := {}) -> Dictionary:
 	var adjusted_coins := int(round(float(maxi(0, coins)) * get_settlement_coin_multiplier()))
 	currency += adjusted_coins
 	best_score = maxi(best_score, score)
-	var summary_data: Dictionary = summary if summary is Dictionary else {}
+	var summary_data: Dictionary = summary.duplicate(true) if summary is Dictionary else {}
+	summary_data["score"] = score
+	summary_data["coins"] = coins
+	summary_data["settlement_coins"] = adjusted_coins
 	var meta_gains := _apply_meta_run_gains(score, adjusted_coins, summary_data)
+	var goal_gains := _apply_meta_goal_progress(summary_data)
+	if not goal_gains.is_empty():
+		meta_gains["meta_goals_completed"] = goal_gains
 	last_meta_gains = meta_gains.duplicate(true)
 	save_state()
 	return meta_gains
@@ -167,7 +183,9 @@ func purchase_player_variant(id: StringName) -> bool:
 	var variant: Resource = catalog.find_player_variant(id) if catalog != null and catalog.has_method("find_player_variant") else null
 	if variant == null:
 		return false
-	if not _spend(_discounted_cost(int(variant.get(&"price") if variant.get(&"price") != null else 0))):
+	if not is_shop_item_unlocked(variant):
+		return false
+	if not _spend(get_player_variant_purchase_cost(id)):
 		return false
 	owned_player_variant_ids.append(String(id))
 	save_state()
@@ -180,7 +198,9 @@ func purchase_skill_tree(id: StringName) -> bool:
 	var tree: Resource = catalog.find_skill_tree(id) if catalog != null and catalog.has_method("find_skill_tree") else null
 	if tree == null:
 		return false
-	if not _spend(_discounted_cost(int(tree.get(&"price") if tree.get(&"price") != null else 0))):
+	if not is_shop_item_unlocked(tree):
+		return false
+	if not _spend(get_skill_tree_purchase_cost(id)):
 		return false
 	unlocked_skill_tree_ids.append(String(id))
 	save_state()
@@ -192,7 +212,7 @@ func purchase_skill_tree_slot() -> bool:
 	if next_slot > _max_skill_tree_slots():
 		return false
 	var cost := _slot_cost(next_slot)
-	if not _spend(_discounted_cost(cost)):
+	if not _spend(_discounted_cost(cost, _facility_effect_float(&"skill_slot_price_discount", 0.0))):
 		return false
 	unlocked_skill_tree_slot_count = next_slot
 	save_state()
@@ -203,18 +223,13 @@ func purchase_permanent_upgrade(id: StringName) -> bool:
 	var upgrade: Resource = catalog.find_permanent_upgrade(id) if catalog != null and catalog.has_method("find_permanent_upgrade") else null
 	if upgrade == null:
 		return false
+	if not is_shop_item_unlocked(upgrade):
+		return false
 	var current := get_permanent_upgrade_level(id)
-	var max_level := int(upgrade.get(&"max_level") if upgrade.get(&"max_level") != null else 5)
+	var max_level := _resource_int(upgrade, &"max_level", 5)
 	if current >= max_level:
 		return false
-	var cost := 0
-	if upgrade.has_method("cost_for_next_level"):
-		cost = upgrade.cost_for_next_level(current)
-	else:
-		var base := int(upgrade.get(&"base_cost") if upgrade.get(&"base_cost") != null else 100)
-		var growth := float(upgrade.get(&"cost_growth") if upgrade.get(&"cost_growth") != null else 1.65)
-		cost = int(round(float(base) * pow(growth, float(current))))
-	if not _spend(_discounted_cost(cost)):
+	if not _spend(get_permanent_upgrade_purchase_cost(id)):
 		return false
 	permanent_upgrade_levels[String(id)] = current + 1
 	save_state()
@@ -239,7 +254,39 @@ func get_max_skill_tree_slots() -> int:
 
 func get_next_skill_tree_slot_cost() -> int:
 	var next_slot := get_skill_tree_slot_count() + 1
-	return _slot_cost(next_slot) if next_slot <= _max_skill_tree_slots() else 0
+	return _discounted_cost(_slot_cost(next_slot), _facility_effect_float(&"skill_slot_price_discount", 0.0)) if next_slot <= _max_skill_tree_slots() else 0
+
+
+func get_player_variant_purchase_cost(id: StringName) -> int:
+	var variant: Resource = catalog.find_player_variant(id) if catalog != null and catalog.has_method("find_player_variant") else null
+	if variant == null:
+		return 0
+	return _discounted_cost(_resource_int(variant, &"price", 0), _facility_effect_float(&"ship_price_discount", 0.0))
+
+
+func get_skill_tree_purchase_cost(id: StringName) -> int:
+	var tree: Resource = catalog.find_skill_tree(id) if catalog != null and catalog.has_method("find_skill_tree") else null
+	if tree == null:
+		return 0
+	return _discounted_cost(_resource_int(tree, &"price", 0), _facility_effect_float(&"skill_tree_price_discount", 0.0))
+
+
+func get_permanent_upgrade_purchase_cost(id: StringName) -> int:
+	var upgrade: Resource = catalog.find_permanent_upgrade(id) if catalog != null and catalog.has_method("find_permanent_upgrade") else null
+	if upgrade == null:
+		return 0
+	var current := get_permanent_upgrade_level(id)
+	var max_level := _resource_int(upgrade, &"max_level", 5)
+	if current >= max_level:
+		return 0
+	var cost := 0
+	if upgrade.has_method("cost_for_next_level"):
+		cost = upgrade.cost_for_next_level(current)
+	else:
+		var base := _resource_int(upgrade, &"base_cost", 100)
+		var growth := _resource_float(upgrade, &"cost_growth", 1.65)
+		cost = int(round(float(base) * pow(growth, float(current))))
+	return _discounted_cost(cost, _facility_effect_float(&"permanent_upgrade_price_discount", 0.0))
 
 
 func get_permanent_upgrade_level(id: StringName) -> int:
@@ -263,6 +310,10 @@ func get_permanent_effect_value(effect_key: StringName) -> float:
 
 func get_settlement_coin_multiplier() -> float:
 	return maxf(0.0, 1.0 + get_permanent_effect_value(&"settlement_coin_multiplier"))
+
+
+func get_mission_reward_multiplier() -> float:
+	return maxf(0.0, _facility_effect_float(&"mission_reward_multiplier", 1.0))
 
 
 func get_selected_player_variant() -> Resource:
@@ -316,6 +367,20 @@ func get_facility_level(id: StringName) -> int:
 	return int(facility_levels.get(String(id), 0))
 
 
+func get_facility_effect_value(effect_key: StringName, fallback: Variant = 0.0) -> Variant:
+	for facility in _facility_pool():
+		if facility == null:
+			continue
+		var effects = _resource_property(facility, &"effects", {})
+		if not (effects is Dictionary):
+			continue
+		var value = _dictionary_value(effects, effect_key, null)
+		if value == null:
+			continue
+		return _level_effect_value(value, get_facility_level(_resource_id(facility)), fallback)
+	return fallback
+
+
 func get_facility_states() -> Array:
 	var result: Array = []
 	for facility in _facility_pool():
@@ -332,12 +397,50 @@ func get_facility_states() -> Array:
 			"max_level": max_level,
 			"next_cost": int(facility.cost_for_next_level(level)) if facility.has_method("cost_for_next_level") else 0,
 			"unlocked": get_pilot_level() >= int(_resource_property(facility, &"unlock_pilot_level", 1)),
+			"unlock_pilot_level": int(_resource_property(facility, &"unlock_pilot_level", 1)),
+			"effects": _resource_property(facility, &"effects", {}),
 			"sort_order": int(_resource_property(facility, &"sort_order", 0)),
 		})
 	result.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return int(a.get("sort_order", 0)) < int(b.get("sort_order", 0))
 	)
 	return result
+
+
+func get_meta_goal_states() -> Array:
+	var result: Array = []
+	for goal in _meta_goal_pool():
+		if goal == null:
+			continue
+		var id := _resource_id(goal)
+		var target := maxf(1.0, _resource_float(goal, &"target_value", 1.0))
+		var progress := clampf(get_meta_goal_progress(id), 0.0, target)
+		result.append({
+			"id": id,
+			"display_name": String(_resource_property(goal, &"display_name", "")),
+			"description": String(_resource_property(goal, &"description", "")),
+			"category": String(_resource_property(goal, &"category", "stage")),
+			"progress": progress,
+			"target": target,
+			"completed": is_meta_goal_completed(id),
+			"unlocked": _meta_goal_prerequisites_met(goal),
+			"sort_order": _resource_int(goal, &"sort_order", 0),
+		})
+	result.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return int(a.get("sort_order", 0)) < int(b.get("sort_order", 0))
+	)
+	return result
+
+
+func get_meta_goal_progress(id: StringName) -> float:
+	if is_meta_goal_completed(id):
+		var goal := _meta_goal_by_id(id)
+		return _resource_float(goal, &"target_value", 1.0) if goal != null else 1.0
+	return float(meta_goal_progress.get(String(id), 0.0))
+
+
+func is_meta_goal_completed(id: StringName) -> bool:
+	return completed_meta_goal_ids.has(String(id))
 
 
 func purchase_facility_level(id: StringName) -> bool:
@@ -373,9 +476,34 @@ func get_meta_hub_state() -> Dictionary:
 	return {
 		"pilot": get_pilot_level_state(),
 		"facilities": get_facility_states(),
+		"meta_goals": get_meta_goal_states(),
 		"selected_ship_mastery": get_player_variant_mastery(StringName(selected_player_variant_id)),
 		"equipped_skill_tree_mastery": equipped_mastery,
 		"last_meta_gains": last_meta_gains.duplicate(true),
+	}
+
+
+func is_shop_item_unlocked(item: Resource) -> bool:
+	return bool(get_shop_unlock_state(item).get("unlocked", true))
+
+
+func get_shop_unlock_state(item: Resource) -> Dictionary:
+	var requirements: Array[Dictionary] = []
+	for condition in _unlock_conditions(item):
+		if condition == null:
+			continue
+		_append_pilot_requirement(requirements, condition)
+		_append_player_mastery_requirement(requirements, condition)
+		_append_skill_tree_mastery_requirement(requirements, condition)
+		_append_meta_goal_requirement(requirements, condition)
+	var unlocked := true
+	for requirement in requirements:
+		if not bool(requirement.get("satisfied", true)):
+			unlocked = false
+			break
+	return {
+		"unlocked": unlocked,
+		"requirements": requirements,
 	}
 
 
@@ -399,6 +527,7 @@ func build_run_modifiers() -> Dictionary:
 		"max_time_bonus": get_permanent_effect_value(&"max_time_bonus"),
 		"time_shard_bonus_add": get_permanent_effect_value(&"time_shard_bonus_add"),
 		"invulnerable_bonus": get_permanent_effect_value(&"invulnerable_bonus"),
+		"upgrade_choice_bonus": _facility_effect_int(&"upgrade_choice_bonus", 0),
 	}
 
 
@@ -443,13 +572,13 @@ func _run_xp_gain(hub: Resource, score: int, settlement_coins: int, survival_tim
 func _ship_mastery_gain(hub: Resource, score: int, survival_time: float) -> float:
 	var gain := float(score) / maxf(1.0, float(_resource_property(hub, &"ship_mastery_score_divisor", 18000.0)))
 	gain += survival_time * float(_resource_property(hub, &"ship_mastery_survival_multiplier", 0.0))
-	return maxf(0.0, gain)
+	return maxf(0.0, gain * _facility_effect_float(&"ship_mastery_multiplier", 1.0))
 
 
 func _skill_tree_mastery_gain(hub: Resource, score: int, upgrade_count: int) -> float:
 	var gain := float(score) / maxf(1.0, float(_resource_property(hub, &"skill_tree_mastery_score_divisor", 22000.0)))
 	gain += float(upgrade_count) * float(_resource_property(hub, &"skill_tree_mastery_upgrade_multiplier", 0.0))
-	return maxf(0.0, gain)
+	return maxf(0.0, gain * _facility_effect_float(&"skill_tree_mastery_multiplier", 1.0))
 
 
 func _summary_tree_ids(summary: Dictionary) -> PackedStringArray:
@@ -461,6 +590,46 @@ func _summary_tree_ids(summary: Dictionary) -> PackedStringArray:
 		for item in value:
 			result.append(String(item))
 	return result
+
+
+func _apply_meta_goal_progress(summary: Dictionary) -> Array:
+	var completed: Array[Dictionary] = []
+	for goal in _meta_goal_pool():
+		if goal == null:
+			continue
+		var id := _resource_id(goal)
+		if id == &"" or is_meta_goal_completed(id):
+			continue
+		if not _meta_goal_prerequisites_met(goal):
+			continue
+		var value := _meta_goal_run_value(goal, summary)
+		if value <= 0.0:
+			continue
+		var mode := String(_resource_property(goal, &"progress_mode", "best"))
+		var current := float(meta_goal_progress.get(String(id), 0.0))
+		var next := maxf(current, value) if mode == "best" else current + value
+		var target := maxf(1.0, _resource_float(goal, &"target_value", 1.0))
+		if next >= target:
+			next = target
+			completed_meta_goal_ids.append(String(id))
+			completed.append({
+				"id": id,
+				"display_name": String(_resource_property(goal, &"display_name", String(id))),
+			})
+		meta_goal_progress[String(id)] = next
+	return completed
+
+
+func _meta_goal_run_value(goal: Resource, summary: Dictionary) -> float:
+	var stat := String(_resource_property(goal, &"progress_stat", &""))
+	if stat == "":
+		return 0.0
+	if stat == "run_count":
+		return 1.0
+	if summary.has(stat):
+		return float(summary.get(stat, 0.0))
+	var stats: Dictionary = summary.get("run_stats", {}) if summary.get("run_stats", {}) is Dictionary else {}
+	return float(stats.get(stat, 0.0))
 
 
 func _add_progress(target: Dictionary, id: StringName, amount: float) -> void:
@@ -479,11 +648,106 @@ func _facility_pool() -> Array:
 	return value if value is Array else []
 
 
+func _meta_goal_pool() -> Array:
+	var hub := _meta_hub_config()
+	if hub == null:
+		return []
+	var value = hub.get(&"meta_goals")
+	return value if value is Array else []
+
+
+func _meta_goal_by_id(id: StringName) -> Resource:
+	for goal in _meta_goal_pool():
+		if goal != null and _resource_id(goal) == id:
+			return goal
+	return null
+
+
+func _meta_goal_prerequisites_met(goal: Resource) -> bool:
+	var required = _resource_property(goal, &"required_goal_ids", [])
+	if not (required is Array):
+		return true
+	for id in required:
+		if not is_meta_goal_completed(StringName(id)):
+			return false
+	return true
+
+
 func _facility_by_id(id: StringName) -> Resource:
 	for facility in _facility_pool():
 		if facility != null and _resource_id(facility) == id:
 			return facility
 	return null
+
+
+func _unlock_conditions(item: Resource) -> Array:
+	if item == null:
+		return []
+	var value = item.get(&"unlock_conditions")
+	return value if value is Array else []
+
+
+func _append_pilot_requirement(requirements: Array[Dictionary], condition: Resource) -> void:
+	var required := int(_resource_property(condition, &"required_pilot_level", 0))
+	if required <= 0:
+		return
+	var current := get_pilot_level()
+	requirements.append({
+		"kind": "pilot_level",
+		"display_name": "",
+		"current": current,
+		"required": required,
+		"satisfied": current >= required,
+	})
+
+
+func _append_player_mastery_requirement(requirements: Array[Dictionary], condition: Resource) -> void:
+	var id := StringName(_resource_property(condition, &"required_player_variant_id", &""))
+	var required := int(_resource_property(condition, &"required_player_variant_mastery", 0))
+	if id == &"" or required <= 0:
+		return
+	var current := get_player_variant_mastery(id)
+	var variant: Resource = catalog.find_player_variant(id) if catalog != null and catalog.has_method("find_player_variant") else null
+	requirements.append({
+		"kind": "player_variant_mastery",
+		"id": id,
+		"display_name": String(_resource_property(variant, &"display_name", String(id))),
+		"current": current,
+		"required": required,
+		"satisfied": current >= required,
+	})
+
+
+func _append_skill_tree_mastery_requirement(requirements: Array[Dictionary], condition: Resource) -> void:
+	var id := StringName(_resource_property(condition, &"required_skill_tree_id", &""))
+	var required := int(_resource_property(condition, &"required_skill_tree_mastery", 0))
+	if id == &"" or required <= 0:
+		return
+	var current := get_skill_tree_mastery(id)
+	var tree: Resource = catalog.find_skill_tree(id) if catalog != null and catalog.has_method("find_skill_tree") else null
+	requirements.append({
+		"kind": "skill_tree_mastery",
+		"id": id,
+		"display_name": String(_resource_property(tree, &"display_name", String(id))),
+		"current": current,
+		"required": required,
+		"satisfied": current >= required,
+	})
+
+
+func _append_meta_goal_requirement(requirements: Array[Dictionary], condition: Resource) -> void:
+	var id := StringName(_resource_property(condition, &"required_meta_goal_id", &""))
+	if id == &"":
+		return
+	var goal := _meta_goal_by_id(id)
+	requirements.append({
+		"kind": "meta_goal",
+		"id": id,
+		"display_name": String(_resource_property(goal, &"display_name", String(id))),
+		"current": 1 if is_meta_goal_completed(id) else 0,
+		"required": 1,
+		"satisfied": is_meta_goal_completed(id),
+	})
 
 
 func _to_packed(value: Variant) -> PackedStringArray:
@@ -544,8 +808,8 @@ func _spend(cost: int) -> bool:
 	return true
 
 
-func _discounted_cost(cost: int) -> int:
-	var discount := clampf(get_permanent_effect_value(&"shop_discount"), 0.0, _max_shop_discount())
+func _discounted_cost(cost: int, extra_discount := 0.0) -> int:
+	var discount := clampf(get_permanent_effect_value(&"shop_discount") + maxf(0.0, extra_discount), 0.0, _max_shop_discount())
 	return int(ceil(float(maxi(0, cost)) * (1.0 - discount)))
 
 
@@ -565,6 +829,40 @@ func _resource_property(resource: Resource, property: StringName, fallback: Vari
 		return fallback
 	var value = resource.get(property)
 	return fallback if value == null else value
+
+
+func _resource_int(resource: Resource, property: StringName, fallback: int) -> int:
+	return int(_resource_property(resource, property, fallback))
+
+
+func _resource_float(resource: Resource, property: StringName, fallback: float) -> float:
+	return float(_resource_property(resource, property, fallback))
+
+
+func _facility_effect_float(effect_key: StringName, fallback: float) -> float:
+	return float(get_facility_effect_value(effect_key, fallback))
+
+
+func _facility_effect_int(effect_key: StringName, fallback: int) -> int:
+	return int(round(float(get_facility_effect_value(effect_key, fallback))))
+
+
+func _dictionary_value(dictionary: Dictionary, key: StringName, fallback: Variant = null) -> Variant:
+	if dictionary.has(key):
+		return dictionary[key]
+	var string_key := String(key)
+	if dictionary.has(string_key):
+		return dictionary[string_key]
+	return fallback
+
+
+func _level_effect_value(value: Variant, level: int, fallback: Variant) -> Variant:
+	if value is Array:
+		if value.is_empty():
+			return fallback
+		var index := clampi(level, 0, value.size() - 1)
+		return value[index]
+	return value
 
 
 func _variant_float(variant: Resource, property: StringName, fallback: float) -> float:

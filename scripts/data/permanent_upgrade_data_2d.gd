@@ -4,6 +4,7 @@ extends Resource
 @export var id: StringName = &""
 @export var display_name := ""
 @export_multiline var description := ""
+@export var unlock_conditions: Array[Resource] = []
 @export var max_level := 5
 @export var base_cost := 100
 @export var cost_growth := 1.65

@@ -9,6 +9,7 @@ extends Resource
 @export var base_cost := 500
 @export var cost_growth := 1.75
 @export var unlock_pilot_level := 1
+@export var effects := {}
 
 
 func cost_for_next_level(current_level: int) -> int:

@@ -3,6 +3,8 @@
 [ext_resource type="Resource" uid="uid://djwkdjavtt0tr" path="res://data/player/player_entity.tres" id="1_c08q2"]
 [ext_resource type="Script" uid="uid://bhlrpkd83fi2b" path="res://scripts/data/player_variant_data_2d.gd" id="2_n2hrn"]
 [ext_resource type="Resource" uid="uid://dgbupeeql3umu" path="res://data/player/visuals/comet_visual.tres" id="3_e16p2"]
+[ext_resource type="Resource" path="res://data/meta/unlock_conditions/pilot_level_2.tres" id="4_pilot2"]
+[ext_resource type="Resource" path="res://data/meta/unlock_conditions/goal_stage_first_flight.tres" id="5_goal_flight"]
 
 [resource]
 script = ExtResource("2_n2hrn")
@@ -10,6 +12,7 @@ id = &"comet"
 display_name = "彗星机"
 description = "速度更快，生命更少。"
 price = 650
+unlock_conditions = Array[Resource]([ExtResource("4_pilot2"), ExtResource("5_goal_flight")])
 entity_data = ExtResource("1_c08q2")
 visual_config = ExtResource("3_e16p2")
 move_speed_multiplier = 1.14

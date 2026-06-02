@@ -1,12 +1,15 @@
 [gd_resource type="Resource" script_class="PermanentUpgradeData2D" format=3 uid="uid://duc1ojgmsw1cn"]
 
 [ext_resource type="Script" uid="uid://cf702acgc1o4p" path="res://scripts/data/permanent_upgrade_data_2d.gd" id="1_2uhjk"]
+[ext_resource type="Resource" path="res://data/meta/unlock_conditions/pilot_level_2.tres" id="2_pilot2"]
+[ext_resource type="Resource" path="res://data/meta/unlock_conditions/goal_stage_first_flight.tres" id="3_goal_flight"]
 
 [resource]
 script = ExtResource("1_2uhjk")
 id = &"hull_plating"
 display_name = "装甲加固"
 description = "生命上限提高。"
+unlock_conditions = Array[Resource]([ExtResource("2_pilot2"), ExtResource("3_goal_flight")])
 base_cost = 500
 cost_growth = 1.85
 effect_key = &"lives_bonus"

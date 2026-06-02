@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BaseHubStationData2D" format=3]
+
+[ext_resource type="Texture2D" path="res://data/meta/base_hub/icons/skill_terminal_icon.tres" id="1_kky8y"]
+[ext_resource type="Script" path="res://scripts/data/base_hub_station_data_2d.gd" id="2_6efsa"]
+
+[resource]
+script = ExtResource("2_6efsa")
+id = &"skill_terminal"
+display_name = "技能终端"
+description = "选择携带技能树，解锁技能树和槽位。"
+prompt = "使用技能终端"
+action = "shop_trees"
+icon_texture = ExtResource("1_kky8y")
+accent_color = Color(1, 0.28, 0.42, 1)

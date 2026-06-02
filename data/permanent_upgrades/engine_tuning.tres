@@ -1,12 +1,14 @@
 [gd_resource type="Resource" script_class="PermanentUpgradeData2D" format=3 uid="uid://dt58ypyqqwn6y"]
 
 [ext_resource type="Script" uid="uid://cf702acgc1o4p" path="res://scripts/data/permanent_upgrade_data_2d.gd" id="1_8m7jj"]
+[ext_resource type="Resource" path="res://data/meta/unlock_conditions/goal_stage_first_flight.tres" id="2_goal_flight"]
 
 [resource]
 script = ExtResource("1_8m7jj")
 id = &"engine_tuning"
 display_name = "引擎调校"
 description = "移动速度提高。"
+unlock_conditions = Array[Resource]([ExtResource("2_goal_flight")])
 base_cost = 220
 effect_key = &"move_speed_multiplier"
 value_per_level = 0.04

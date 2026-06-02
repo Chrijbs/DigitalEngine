@@ -6,9 +6,12 @@
 script = ExtResource("1_n05yt")
 id = &"workshop"
 display_name = "改装间"
-description = "管理永久加成与后续专精节点。"
+description = "降低永久加成价格。"
 sort_order = 40
 max_level = 3
 base_cost = 900
 cost_growth = 1.9
 unlock_pilot_level = 2
+effects = {
+"permanent_upgrade_price_discount": [0.0, 0.05, 0.1, 0.15]
+}

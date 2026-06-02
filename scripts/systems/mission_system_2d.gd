@@ -72,7 +72,7 @@ func _mission_state(mission: Resource, progress: float, target: float) -> Dictio
 		"difficulty_label": String(_resource_property(mission, &"difficulty_label", "I")),
 		"progress": progress,
 		"target": target,
-		"reward_coins": int(_resource_property(mission, &"reward_coins", 0)),
+		"reward_coins": _mission_reward(mission),
 	}
 
 
@@ -98,7 +98,7 @@ func _complete_mission(index: int) -> void:
 	var mission: Resource = state.get("mission", null)
 	if mission == null:
 		return
-	var reward_coins := maxi(0, int(_resource_property(mission, &"reward_coins", 0)))
+	var reward_coins := _mission_reward(mission)
 	var completed_state := _mission_state(mission, _mission_target(mission), _mission_target(mission))
 	if reward != null and reward.has_method("grant_mission_reward"):
 		reward.grant_mission_reward(_mission_id(mission), reward_coins)
@@ -281,6 +281,17 @@ func _run_stats() -> Dictionary:
 
 func _mission_target(mission: Resource) -> float:
 	return maxf(1.0, float(_resource_property(mission, &"target_value", 1.0)))
+
+
+func _mission_reward(mission: Resource) -> int:
+	var base := maxi(0, int(_resource_property(mission, &"reward_coins", 0)))
+	return int(round(float(base) * _mission_reward_multiplier()))
+
+
+func _mission_reward_multiplier() -> float:
+	if progression != null and progression.has_method("get_mission_reward_multiplier"):
+		return maxf(0.0, float(progression.get_mission_reward_multiplier()))
+	return 1.0
 
 
 func _mission_id(mission: Resource) -> StringName:

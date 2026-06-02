@@ -3,6 +3,7 @@
 [ext_resource type="Resource" uid="uid://djwkdjavtt0tr" path="res://data/player/player_entity.tres" id="1_gn4r4"]
 [ext_resource type="Script" uid="uid://bhlrpkd83fi2b" path="res://scripts/data/player_variant_data_2d.gd" id="2_g3ix7"]
 [ext_resource type="Resource" uid="uid://4caxhtnuep6y" path="res://data/player/visuals/needle_visual.tres" id="3_vbdto"]
+[ext_resource type="Resource" path="res://data/meta/unlock_conditions/goal_stage_first_flight.tres" id="4_goal_flight"]
 
 [resource]
 script = ExtResource("2_g3ix7")
@@ -10,6 +11,7 @@ id = &"needle"
 display_name = "精密机"
 description = "碰撞更小，速度略低。"
 price = 450
+unlock_conditions = Array[Resource]([ExtResource("4_goal_flight")])
 entity_data = ExtResource("1_gn4r4")
 visual_config = ExtResource("3_vbdto")
 move_speed_multiplier = 0.92

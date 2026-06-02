@@ -17,6 +17,9 @@ extends Resource
 @export_group("Facilities")
 @export var facilities: Array[Resource] = []
 
+@export_group("Goals")
+@export var meta_goals: Array[Resource] = []
+
 
 func pilot_level_for_xp(xp: int) -> int:
 	var level := 1

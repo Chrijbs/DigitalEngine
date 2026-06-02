@@ -15,6 +15,7 @@ var waiting_for_choice := false
 var previous_threshold := 0.0
 var next_threshold := 1000.0
 var allowed_tree_ids: Array[StringName] = []
+var run_modifiers := {}
 var _pending_level := 0
 var _rng := RandomNumberGenerator.new()
 var _score_connected := false
@@ -37,6 +38,10 @@ func set_allowed_tree_ids(ids: Array) -> void:
 		var tree_id: StringName = id if id is StringName else StringName(str(id))
 		if tree_id != &"" and not allowed_tree_ids.has(tree_id):
 			allowed_tree_ids.append(tree_id)
+
+
+func apply_run_modifiers(modifiers: Dictionary) -> void:
+	run_modifiers = modifiers if modifiers is Dictionary else {}
 
 
 func reset() -> void:
@@ -217,9 +222,10 @@ func _has_acquired_tier(tree_id: StringName, tier: int) -> bool:
 
 
 func _choice_count() -> int:
+	var bonus := int(run_modifiers.get("upgrade_choice_bonus", 0))
 	if config != null and "upgrade_choice_count" in config:
-		return maxi(1, int(config.upgrade_choice_count))
-	return 3
+		return maxi(1, int(config.upgrade_choice_count) + bonus)
+	return maxi(1, 3 + bonus)
 
 
 func _threshold_for_level(target_level: int) -> float:

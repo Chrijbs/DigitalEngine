@@ -1,12 +1,16 @@
 [gd_resource type="Resource" script_class="PermanentUpgradeData2D" format=3 uid="uid://b45glsxu5i6nj"]
 
 [ext_resource type="Script" uid="uid://cf702acgc1o4p" path="res://scripts/data/permanent_upgrade_data_2d.gd" id="1_0cn4c"]
+[ext_resource type="Resource" path="res://data/meta/unlock_conditions/pilot_level_3.tres" id="2_pilot3"]
+[ext_resource type="Resource" path="res://data/meta/unlock_conditions/time_recovery_mastery_50.tres" id="3_time50"]
+[ext_resource type="Resource" path="res://data/meta/unlock_conditions/goal_challenge_survive_5min.tres" id="4_goal_survive"]
 
 [resource]
 script = ExtResource("1_0cn4c")
 id = &"recovery_circuit"
 display_name = "回收回路"
 description = "时间碎片收益提高。"
+unlock_conditions = Array[Resource]([ExtResource("2_pilot3"), ExtResource("3_time50"), ExtResource("4_goal_survive")])
 base_cost = 280
 cost_growth = 1.72
 effect_key = &"time_shard_bonus_add"

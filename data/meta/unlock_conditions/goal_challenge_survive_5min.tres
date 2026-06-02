@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="MetaUnlockCondition2D" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/meta_unlock_condition_2d.gd" id="1_condition"]
+
+[resource]
+script = ExtResource("1_condition")
+id = &"goal_challenge_survive_5min"
+required_meta_goal_id = &"challenge_survive_5min"

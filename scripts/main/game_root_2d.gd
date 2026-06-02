@@ -2,7 +2,7 @@ class_name GameRoot2D
 extends Node2D
 
 const TITLE_SCREEN_PATH := "res://scenes/ui/title_screen_2d.tscn"
-const PREPARATION_SCREEN_PATH := "res://scenes/ui/preparation_screen_2d.tscn"
+const PREPARATION_SCREEN_PATH := "res://scenes/meta/base_hub_2d.tscn"
 
 @export var config: Resource
 @export var catalog: Resource

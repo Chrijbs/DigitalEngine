@@ -34,3 +34,28 @@ pilot_level_format = "驾驶员 Lv%d 经验 %d/%d"
 mastery_summary_format = "飞船熟练 %d  技能树熟练 %d"
 facility_state_format = "%s Lv%d/%d"
 facility_summary_format = "设施：%s"
+facility_item_format = "%s Lv%d/%d
+%s
+升级价格 %d"
+facility_locked_format = "%s Lv%d/%d
+%s
+驾驶员 Lv%d 解锁"
+facility_max_format = "%s Lv%d/%d
+%s
+已满级"
+locked_shop_item_format = "%s
+%s
+解锁：%s"
+unlock_pilot_level_format = "驾驶员 Lv%d"
+unlock_mastery_format = "%s熟练 %d"
+unlock_goal_format = "完成：%s"
+unlock_requirements_joiner = " / "
+meta_goal_item_format = "[%s] %s
+%s
+进度 %.0f/%.0f"
+meta_goal_completed_format = "[%s] %s
+%s
+已完成"
+meta_goal_locked_format = "[%s] %s
+%s
+未解锁"

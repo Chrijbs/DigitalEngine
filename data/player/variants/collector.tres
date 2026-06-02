@@ -3,6 +3,9 @@
 [ext_resource type="Resource" uid="uid://djwkdjavtt0tr" path="res://data/player/player_entity.tres" id="1_h1auu"]
 [ext_resource type="Script" uid="uid://bhlrpkd83fi2b" path="res://scripts/data/player_variant_data_2d.gd" id="2_hjq56"]
 [ext_resource type="Resource" uid="uid://b774xm4v2a3dm" path="res://data/player/visuals/collector_visual.tres" id="3_c01g7"]
+[ext_resource type="Resource" path="res://data/meta/unlock_conditions/pilot_level_2.tres" id="4_pilot2"]
+[ext_resource type="Resource" path="res://data/meta/unlock_conditions/standard_mastery_35.tres" id="5_standard35"]
+[ext_resource type="Resource" path="res://data/meta/unlock_conditions/goal_stage_first_missions.tres" id="6_goal_missions"]
 
 [resource]
 script = ExtResource("2_hjq56")
@@ -10,6 +13,7 @@ id = &"collector"
 display_name = "回收机"
 description = "磁吸更强，机动略弱。"
 price = 700
+unlock_conditions = Array[Resource]([ExtResource("4_pilot2"), ExtResource("5_standard35"), ExtResource("6_goal_missions")])
 entity_data = ExtResource("1_h1auu")
 visual_config = ExtResource("3_c01g7")
 move_speed_multiplier = 0.95

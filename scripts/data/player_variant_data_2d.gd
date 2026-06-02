@@ -6,6 +6,7 @@ extends Resource
 @export_multiline var description := ""
 @export var price := 0
 @export var default_unlocked := false
+@export var unlock_conditions: Array[Resource] = []
 @export var entity_data: Resource
 @export var visual_config: Resource
 @export_range(0.1, 3.0, 0.01) var move_speed_multiplier := 1.0

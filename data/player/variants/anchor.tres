@@ -3,6 +3,9 @@
 [ext_resource type="Resource" uid="uid://djwkdjavtt0tr" path="res://data/player/player_entity.tres" id="1_ocbwi"]
 [ext_resource type="Script" uid="uid://bhlrpkd83fi2b" path="res://scripts/data/player_variant_data_2d.gd" id="2_s1sfc"]
 [ext_resource type="Resource" uid="uid://cxo5fra3vejlw" path="res://data/player/visuals/anchor_visual.tres" id="3_0x1e3"]
+[ext_resource type="Resource" path="res://data/meta/unlock_conditions/pilot_level_3.tres" id="4_pilot3"]
+[ext_resource type="Resource" path="res://data/meta/unlock_conditions/needle_mastery_45.tres" id="5_needle45"]
+[ext_resource type="Resource" path="res://data/meta/unlock_conditions/goal_challenge_survive_5min.tres" id="6_goal_survive"]
 
 [resource]
 script = ExtResource("2_s1sfc")
@@ -10,6 +13,7 @@ id = &"anchor"
 display_name = "锚定机"
 description = "生命更多，速度较低。"
 price = 850
+unlock_conditions = Array[Resource]([ExtResource("4_pilot3"), ExtResource("5_needle45"), ExtResource("6_goal_survive")])
 entity_data = ExtResource("1_ocbwi")
 visual_config = ExtResource("3_0x1e3")
 move_speed_multiplier = 0.88

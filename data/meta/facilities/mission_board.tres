@@ -6,9 +6,12 @@
 script = ExtResource("1_lv7mt")
 id = &"mission_board"
 display_name = "任务板"
-description = "管理长期目标与阶段任务。"
+description = "提高任务金币奖励。"
 sort_order = 30
 max_level = 3
 base_cost = 650
 cost_growth = 1.75
 unlock_pilot_level = 2
+effects = {
+"mission_reward_multiplier": [1.0, 1.12, 1.25, 1.4]
+}

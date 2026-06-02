@@ -86,6 +86,8 @@ func bind(refs: Dictionary) -> void:
 		spawn.apply_run_modifiers(_run_modifiers)
 	if upgrade_system != null:
 		upgrade_system.configure(config, catalog, reward, _allowed_skill_tree_ids)
+		if upgrade_system.has_method("apply_run_modifiers"):
+			upgrade_system.apply_run_modifiers(_run_modifiers)
 	interaction.configure(config, {
 		"player": player,
 		"reward": reward,

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="MetaGoalData2D" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/meta_goal_data_2d.gd" id="1_goal"]
+
+[resource]
+script = ExtResource("1_goal")
+id = &"challenge_score_300k"
+display_name = "突破三十万"
+description = "单局达到 300000 分。"
+category = "challenge"
+sort_order = 120
+progress_stat = &"score"
+progress_mode = "best"
+target_value = 300000.0
+required_goal_ids = Array[StringName]([&"stage_score_120k"])

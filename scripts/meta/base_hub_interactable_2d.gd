@@ -1,0 +1,69 @@
+class_name BaseHubInteractable2D
+extends Area2D
+
+signal focus_entered(interactable: BaseHubInteractable2D)
+signal focus_exited(interactable: BaseHubInteractable2D)
+
+@export var station: Resource
+@export var icon_path: NodePath = ^"Icon"
+@export var label_path: NodePath = ^"Label"
+
+@onready var icon: Sprite2D = get_node_or_null(icon_path) as Sprite2D
+@onready var label: Label = get_node_or_null(label_path) as Label
+
+
+func _ready() -> void:
+	add_to_group("base_hub_interactable")
+	body_entered.connect(_on_body_entered)
+	body_exited.connect(_on_body_exited)
+	_refresh_visuals()
+
+
+func display_name() -> String:
+	return String(_resource_property(station, &"display_name", name))
+
+
+func description() -> String:
+	return String(_resource_property(station, &"description", ""))
+
+
+func prompt() -> String:
+	var value := String(_resource_property(station, &"prompt", ""))
+	return value if value != "" else display_name()
+
+
+func action() -> String:
+	return String(_resource_property(station, &"action", "preparation"))
+
+
+func target_scene_path() -> String:
+	return String(_resource_property(station, &"target_scene_path", ""))
+
+
+func _refresh_visuals() -> void:
+	var accent: Color = _resource_property(station, &"accent_color", Color(1, 1, 1))
+	if label != null:
+		label.text = display_name()
+		label.add_theme_color_override("font_color", accent)
+	if icon != null:
+		var texture := _resource_property(station, &"icon_texture", null) as Texture2D
+		if texture != null:
+			icon.texture = texture
+		icon.modulate = accent
+
+
+func _on_body_entered(body: Node) -> void:
+	if body.is_in_group("base_hub_player"):
+		focus_entered.emit(self)
+
+
+func _on_body_exited(body: Node) -> void:
+	if body.is_in_group("base_hub_player"):
+		focus_exited.emit(self)
+
+
+func _resource_property(resource: Resource, property: StringName, fallback: Variant = null) -> Variant:
+	if resource == null:
+		return fallback
+	var value = resource.get(property)
+	return fallback if value == null else value

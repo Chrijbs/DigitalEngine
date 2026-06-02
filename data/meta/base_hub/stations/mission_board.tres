@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BaseHubStationData2D" format=3]
+
+[ext_resource type="Texture2D" path="res://data/meta/base_hub/icons/mission_board_icon.tres" id="1_q4uak"]
+[ext_resource type="Script" path="res://scripts/data/base_hub_station_data_2d.gd" id="2_3xt2s"]
+
+[resource]
+script = ExtResource("2_3xt2s")
+id = &"mission_board"
+display_name = "任务板"
+description = "查看阶段目标、挑战目标和基地设施。"
+prompt = "查看任务板"
+action = "hub"
+icon_texture = ExtResource("1_q4uak")
+accent_color = Color(1, 0.82, 0.2, 1)

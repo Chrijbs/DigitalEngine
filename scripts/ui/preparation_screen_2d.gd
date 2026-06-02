@@ -1,6 +1,8 @@
 class_name PreparationScreen2D
 extends Control
 
+const PreparationEntryRouter := preload("res://scripts/meta/preparation_entry_router_2d.gd")
+
 @export var catalog: Resource = preload("res://data/content/content_catalog_2d.tres")
 @export var ui_text: Resource = preload("res://data/ui/preparation_ui_text_default.tres")
 @export var ship_button_scene: PackedScene = preload("res://scenes/ui/widgets/preparation_ship_button_2d.tscn")
@@ -8,12 +10,14 @@ extends Control
 @export var shop_row_button_scene: PackedScene = preload("res://scenes/ui/widgets/preparation_shop_row_button_2d.tscn")
 @export_file("*.tscn") var main_scene_path := "res://scenes/main/main_2d.tscn"
 @export_file("*.tscn") var title_scene_path := "res://scenes/ui/title_screen_2d.tscn"
+@export_file("*.tscn") var base_hub_scene_path := "res://scenes/meta/base_hub_2d.tscn"
 
 @onready var progression: Node = $ProgressionRepository
 @onready var coin_label: Label = $SafeArea/Panel/Root/VBox/Header/CoinLabel
 @onready var selected_ship_label: Label = $SafeArea/Panel/Root/VBox/Body/ActionPanel/Margin/VBox/SelectedShipLabel
 @onready var selected_trees_label: Label = $SafeArea/Panel/Root/VBox/Body/ActionPanel/Margin/VBox/SelectedTreesLabel
 @onready var meta_hub_label: Label = $SafeArea/Panel/Root/VBox/Body/ActionPanel/Margin/VBox/MetaHubLabel
+@onready var hub_button: Button = $SafeArea/Panel/Root/VBox/Body/ActionPanel/Margin/VBox/HubButton
 @onready var shop_button: Button = $SafeArea/Panel/Root/VBox/Body/ActionPanel/Margin/VBox/ShopButton
 @onready var start_button: Button = $SafeArea/Panel/Root/VBox/Body/ActionPanel/Margin/VBox/StartButton
 @onready var back_button: Button = $SafeArea/Panel/Root/VBox/Header/BackButton
@@ -27,22 +31,33 @@ extends Control
 @onready var shop_close_button: Button = $ShopOverlay/Center/Panel/Margin/VBox/ButtonRow/CloseButton
 @onready var shop_slot_button: Button = $ShopOverlay/Center/Panel/Margin/VBox/SlotButton
 @onready var shop_list: VBoxContainer = $ShopOverlay/Center/Panel/Margin/VBox/ShopScroll/ShopList
+@onready var hub_overlay: Control = $HubOverlay
+@onready var hub_close_button: Button = $HubOverlay/Center/Panel/Margin/VBox/ButtonRow/CloseButton
+@onready var facility_list: VBoxContainer = $HubOverlay/Center/Panel/Margin/VBox/FacilityScroll/FacilityList
+@onready var goal_list: VBoxContainer = $HubOverlay/Center/Panel/Margin/VBox/GoalScroll/GoalList
 
 var _equipped_tree_ids := PackedStringArray()
 var _shop_tab := "ships"
 var _shop_items: Array[Resource] = []
+var _facility_states: Array = []
+var _goal_states: Array = []
 var _ship_buttons: Array[Button] = []
 var _tree_buttons: Array[Button] = []
 var _shop_rows: Array[Button] = []
+var _facility_rows: Array[Button] = []
+var _goal_rows: Array[Button] = []
+var _return_to_base_hub := false
 
 
 func _ready() -> void:
 	progression.configure(catalog)
 	_equipped_tree_ids = progression.get_equipped_skill_tree_ids()
-	back_button.pressed.connect(func(): get_tree().change_scene_to_file(title_scene_path))
+	back_button.pressed.connect(_go_back)
 	start_button.pressed.connect(_start_run)
+	hub_button.pressed.connect(_open_hub)
 	shop_button.pressed.connect(_open_shop)
-	shop_close_button.pressed.connect(func(): shop_overlay.hide())
+	shop_close_button.pressed.connect(_close_shop)
+	hub_close_button.pressed.connect(_close_hub)
 	shop_ship_tab.pressed.connect(func(): _set_shop_tab("ships"))
 	shop_tree_tab.pressed.connect(func(): _set_shop_tab("trees"))
 	shop_permanent_tab.pressed.connect(func(): _set_shop_tab("permanent"))
@@ -50,7 +65,9 @@ func _ready() -> void:
 	_build_ship_buttons()
 	_build_tree_buttons()
 	shop_overlay.hide()
+	hub_overlay.hide()
 	_refresh()
+	_apply_entry_route()
 	start_button.grab_focus()
 
 
@@ -61,6 +78,8 @@ func _refresh() -> void:
 	_refresh_summary()
 	if shop_overlay.visible:
 		_refresh_shop()
+	if hub_overlay.visible:
+		_refresh_hub()
 
 
 func _refresh_ships() -> void:
@@ -108,13 +127,55 @@ func _refresh_summary() -> void:
 
 
 func _open_shop() -> void:
+	hub_overlay.hide()
 	shop_overlay.show()
 	_set_shop_tab(_shop_tab)
+
+
+func _open_hub() -> void:
+	shop_overlay.hide()
+	hub_overlay.show()
+	_refresh_hub()
 
 
 func _set_shop_tab(tab: String) -> void:
 	_shop_tab = tab
 	_refresh_shop()
+
+
+func _apply_entry_route() -> void:
+	var entry := PreparationEntryRouter.consume_next_entry()
+	_return_to_base_hub = entry != PreparationEntryRouter.ENTRY_DEFAULT
+	match entry:
+		PreparationEntryRouter.ENTRY_SHOP_SHIPS:
+			_open_shop()
+			_set_shop_tab("ships")
+		PreparationEntryRouter.ENTRY_SHOP_TREES:
+			_open_shop()
+			_set_shop_tab("trees")
+		PreparationEntryRouter.ENTRY_SHOP_PERMANENT:
+			_open_shop()
+			_set_shop_tab("permanent")
+		PreparationEntryRouter.ENTRY_HUB:
+			_open_hub()
+
+
+func _go_back() -> void:
+	get_tree().change_scene_to_file(base_hub_scene_path if _return_to_base_hub else title_scene_path)
+
+
+func _close_shop() -> void:
+	if _return_to_base_hub:
+		get_tree().change_scene_to_file(base_hub_scene_path)
+		return
+	shop_overlay.hide()
+
+
+func _close_hub() -> void:
+	if _return_to_base_hub:
+		get_tree().change_scene_to_file(base_hub_scene_path)
+		return
+	hub_overlay.hide()
 
 
 func _refresh_shop() -> void:
@@ -152,29 +213,158 @@ func _shop_text(item: Resource) -> String:
 		"ships":
 			if progression.is_player_variant_owned(id):
 				return _ui(&"owned_item_format") % [String(item.display_name), _ui(&"owned_text")]
-			return _ui(&"shop_item_format") % [String(item.display_name), String(item.description), _ui(&"price_format") % _price(item)]
+			if not _shop_item_unlocked(item):
+				return _locked_shop_text(item)
+			return _ui(&"shop_item_format") % [String(item.display_name), String(item.description), _ui(&"price_format") % _shop_item_cost(item)]
 		"trees":
 			if progression.is_skill_tree_unlocked(id):
 				return _ui(&"owned_item_format") % [String(item.display_name), _ui(&"unlocked_text")]
-			return _ui(&"shop_item_format") % [String(item.display_name), String(item.description), _ui(&"price_format") % _price(item)]
+			if not _shop_item_unlocked(item):
+				return _locked_shop_text(item)
+			return _ui(&"shop_item_format") % [String(item.display_name), String(item.description), _ui(&"price_format") % _shop_item_cost(item)]
 		_:
 			var level: int = progression.get_permanent_upgrade_level(id)
 			var max_level := int(item.max_level)
 			if level >= max_level:
 				return _ui(&"permanent_max_format") % [String(item.display_name), level, max_level, _ui(&"max_level_text")]
-			return _ui(&"permanent_item_format") % [String(item.display_name), level, max_level, String(item.description), _ui(&"price_format") % _permanent_cost(item, level)]
+			if not _shop_item_unlocked(item):
+				return _locked_shop_text(item)
+			return _ui(&"permanent_item_format") % [String(item.display_name), level, max_level, String(item.description), _ui(&"price_format") % _shop_item_cost(item)]
 
 
 func _shop_item_disabled(item: Resource) -> bool:
 	var id: StringName = _id(item)
 	match _shop_tab:
 		"ships":
-			return progression.is_player_variant_owned(id) or progression.currency < _price(item)
+			return progression.is_player_variant_owned(id) or not _shop_item_unlocked(item) or progression.currency < _shop_item_cost(item)
 		"trees":
-			return progression.is_skill_tree_unlocked(id) or progression.currency < _price(item)
+			return progression.is_skill_tree_unlocked(id) or not _shop_item_unlocked(item) or progression.currency < _shop_item_cost(item)
 		_:
 			var level: int = progression.get_permanent_upgrade_level(id)
-			return level >= int(item.max_level) or progression.currency < _permanent_cost(item, level)
+			return level >= int(item.max_level) or not _shop_item_unlocked(item) or progression.currency < _shop_item_cost(item)
+
+
+func _locked_shop_text(item: Resource) -> String:
+	var format := _ui(&"locked_shop_item_format")
+	if format == "":
+		return String(item.get(&"display_name")) if item != null else ""
+	return format % [
+		String(item.get(&"display_name")),
+		String(item.get(&"description")),
+		_format_shop_unlock_requirements(item),
+	]
+
+
+func _shop_item_unlocked(item: Resource) -> bool:
+	if progression == null or not progression.has_method("get_shop_unlock_state"):
+		return true
+	var state: Dictionary = progression.get_shop_unlock_state(item)
+	return bool(state.get("unlocked", true))
+
+
+func _format_shop_unlock_requirements(item: Resource) -> String:
+	if progression == null or not progression.has_method("get_shop_unlock_state"):
+		return ""
+	var state: Dictionary = progression.get_shop_unlock_state(item)
+	var requirements: Array = state.get("requirements", []) if state.get("requirements", []) is Array else []
+	var parts: Array[String] = []
+	for requirement in requirements:
+		if not (requirement is Dictionary) or bool(requirement.get("satisfied", false)):
+			continue
+		match String(requirement.get("kind", "")):
+			"pilot_level":
+				var pilot_format := _ui(&"unlock_pilot_level_format")
+				if pilot_format != "":
+					parts.append(pilot_format % int(requirement.get("required", 0)))
+			"player_variant_mastery", "skill_tree_mastery":
+				var mastery_format := _ui(&"unlock_mastery_format")
+				if mastery_format != "":
+					parts.append(mastery_format % [String(requirement.get("display_name", "")), int(requirement.get("required", 0))])
+			"meta_goal":
+				var goal_format := _ui(&"unlock_goal_format")
+				if goal_format != "":
+					parts.append(goal_format % String(requirement.get("display_name", "")))
+	var joiner := _ui(&"unlock_requirements_joiner")
+	return (joiner if joiner != "" else ", ").join(parts)
+
+
+func _refresh_hub() -> void:
+	_facility_states.clear()
+	if progression != null and progression.has_method("get_facility_states"):
+		_facility_states.append_array(progression.get_facility_states())
+	_build_facility_rows()
+	for i in range(_facility_rows.size()):
+		var row := _facility_rows[i]
+		var state: Dictionary = _facility_states[i]
+		row.text = _facility_text(state)
+		row.disabled = _facility_disabled(state)
+	_refresh_meta_goals()
+
+
+func _refresh_meta_goals() -> void:
+	_goal_states.clear()
+	if progression != null and progression.has_method("get_meta_goal_states"):
+		_goal_states.append_array(progression.get_meta_goal_states())
+	_build_goal_rows()
+	for i in range(_goal_rows.size()):
+		var row := _goal_rows[i]
+		var state: Dictionary = _goal_states[i]
+		row.text = _meta_goal_text(state)
+		row.disabled = true
+
+
+func _facility_text(state: Dictionary) -> String:
+	var level := int(state.get("level", 0))
+	var max_level := int(state.get("max_level", 0))
+	var title := String(state.get("display_name", ""))
+	var description := String(state.get("description", ""))
+	if not bool(state.get("unlocked", false)):
+		var locked_format := _ui(&"facility_locked_format")
+		return locked_format % [title, level, max_level, description, int(state.get("unlock_pilot_level", 1))] if locked_format != "" else title
+	if level >= max_level:
+		var max_format := _ui(&"facility_max_format")
+		return max_format % [title, level, max_level, description] if max_format != "" else title
+	var item_format := _ui(&"facility_item_format")
+	return item_format % [title, level, max_level, description, int(state.get("next_cost", 0))] if item_format != "" else title
+
+
+func _facility_disabled(state: Dictionary) -> bool:
+	var level := int(state.get("level", 0))
+	var max_level := int(state.get("max_level", 0))
+	return not bool(state.get("unlocked", false)) or level >= max_level or progression.currency < int(state.get("next_cost", 0))
+
+
+func _meta_goal_text(state: Dictionary) -> String:
+	var category := String(state.get("category", "stage"))
+	var category_label := "挑战" if category == "challenge" else "阶段"
+	var title := String(state.get("display_name", ""))
+	var description := String(state.get("description", ""))
+	if not bool(state.get("unlocked", true)):
+		var locked_format := _ui(&"meta_goal_locked_format")
+		return locked_format % [category_label, title, description] if locked_format != "" else title
+	if bool(state.get("completed", false)):
+		var completed_format := _ui(&"meta_goal_completed_format")
+		return completed_format % [category_label, title, description] if completed_format != "" else title
+	var item_format := _ui(&"meta_goal_item_format")
+	return item_format % [
+		category_label,
+		title,
+		description,
+		float(state.get("progress", 0.0)),
+		float(state.get("target", 1.0)),
+	] if item_format != "" else title
+
+
+func _buy_facility(index: int) -> void:
+	if index < 0 or index >= _facility_states.size():
+		return
+	var state: Dictionary = _facility_states[index]
+	var id := StringName(String(state.get("id", "")))
+	if id == &"":
+		return
+	if progression != null and progression.has_method("purchase_facility_level"):
+		progression.purchase_facility_level(id)
+	_request_refresh()
 
 
 func _select_ship(index: int) -> void:
@@ -255,6 +445,27 @@ func _build_shop_rows() -> void:
 		_shop_rows.append(button)
 
 
+func _build_facility_rows() -> void:
+	_clear_children(facility_list)
+	_facility_rows.clear()
+	for i in range(_facility_states.size()):
+		var button := _add_button(facility_list, shop_row_button_scene, "Facility%d" % i)
+		if button == null:
+			continue
+		button.pressed.connect(_buy_facility.bind(i))
+		_facility_rows.append(button)
+
+
+func _build_goal_rows() -> void:
+	_clear_children(goal_list)
+	_goal_rows.clear()
+	for i in range(_goal_states.size()):
+		var button := _add_button(goal_list, shop_row_button_scene, "Goal%d" % i)
+		if button == null:
+			continue
+		_goal_rows.append(button)
+
+
 func _add_button(parent: Node, scene: PackedScene, button_name: String) -> Button:
 	if scene == null:
 		push_error("PreparationScreen2D: missing list button scene '%s'." % button_name)
@@ -333,6 +544,22 @@ func _permanent_cost(resource: Resource, level: int) -> int:
 	if resource != null and resource.has_method("cost_for_next_level"):
 		return resource.cost_for_next_level(level)
 	return _price(resource)
+
+
+func _shop_item_cost(item: Resource) -> int:
+	var id := _id(item)
+	if _shop_tab == "ships":
+		if progression != null and progression.has_method("get_player_variant_purchase_cost"):
+			return progression.get_player_variant_purchase_cost(id)
+		return _price(item)
+	if _shop_tab == "trees":
+		if progression != null and progression.has_method("get_skill_tree_purchase_cost"):
+			return progression.get_skill_tree_purchase_cost(id)
+		return _price(item)
+	if progression != null and progression.has_method("get_permanent_upgrade_purchase_cost"):
+		return progression.get_permanent_upgrade_purchase_cost(id)
+	var level: int = progression.get_permanent_upgrade_level(id) if progression != null and progression.has_method("get_permanent_upgrade_level") else 0
+	return _permanent_cost(item, level)
 
 
 func _ui(property: StringName) -> String:

@@ -1,6 +1,9 @@
 [gd_resource type="Resource" script_class="SkillTreeData2D" format=3 uid="uid://c2tnmyxjubcot"]
 
 [ext_resource type="Script" uid="uid://dhl5tuphcvqv8" path="res://scripts/data/skill_tree_data_2d.gd" id="1_hrx7r"]
+[ext_resource type="Resource" path="res://data/meta/unlock_conditions/pilot_level_4.tres" id="2_pilot4"]
+[ext_resource type="Resource" path="res://data/meta/unlock_conditions/time_recovery_mastery_50.tres" id="3_time50"]
+[ext_resource type="Resource" path="res://data/meta/unlock_conditions/goal_challenge_score_300k.tres" id="4_goal_score300"]
 
 [resource]
 script = ExtResource("1_hrx7r")
@@ -8,4 +11,5 @@ id = &"boost_gate"
 display_name = "加速门"
 description = "加速门更安全可控。"
 price = 650
+unlock_conditions = Array[Resource]([ExtResource("2_pilot4"), ExtResource("3_time50"), ExtResource("4_goal_score300")])
 unlock_order = 4

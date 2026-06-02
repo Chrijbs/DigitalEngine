@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MetaGoalData2D" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/meta_goal_data_2d.gd" id="1_goal"]
+
+[resource]
+script = ExtResource("1_goal")
+id = &"stage_first_flight"
+display_name = "稳定起飞"
+description = "单局存活 60 秒。"
+category = "stage"
+sort_order = 10
+progress_stat = &"survival_time"
+progress_mode = "best"
+target_value = 60.0

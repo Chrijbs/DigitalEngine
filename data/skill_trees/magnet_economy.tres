@@ -1,6 +1,9 @@
 [gd_resource type="Resource" script_class="SkillTreeData2D" format=3 uid="uid://dfv8s6l0p2skh"]
 
 [ext_resource type="Script" uid="uid://dhl5tuphcvqv8" path="res://scripts/data/skill_tree_data_2d.gd" id="1_tgm0d"]
+[ext_resource type="Resource" path="res://data/meta/unlock_conditions/pilot_level_3.tres" id="2_pilot3"]
+[ext_resource type="Resource" path="res://data/meta/unlock_conditions/burst_mastery_40.tres" id="3_burst40"]
+[ext_resource type="Resource" path="res://data/meta/unlock_conditions/goal_stage_first_missions.tres" id="4_goal_missions"]
 
 [resource]
 script = ExtResource("1_tgm0d")
@@ -8,4 +11,5 @@ id = &"magnet_economy"
 display_name = "金币回收"
 description = "更多金币，更容易吃。"
 price = 700
+unlock_conditions = Array[Resource]([ExtResource("2_pilot3"), ExtResource("3_burst40"), ExtResource("4_goal_missions")])
 unlock_order = 3

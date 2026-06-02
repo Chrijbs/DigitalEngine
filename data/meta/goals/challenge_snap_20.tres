@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="MetaGoalData2D" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/meta_goal_data_2d.gd" id="1_goal"]
+
+[resource]
+script = ExtResource("1_goal")
+id = &"challenge_snap_20"
+display_name = "时间定格练习"
+description = "累计使用 Time Snap 20 次。"
+category = "challenge"
+sort_order = 130
+progress_stat = &"snap_uses"
+progress_mode = "cumulative"
+target_value = 20.0
+required_goal_ids = Array[StringName]([&"stage_first_skills"])

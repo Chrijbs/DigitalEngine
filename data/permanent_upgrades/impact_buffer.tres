@@ -1,12 +1,16 @@
 [gd_resource type="Resource" script_class="PermanentUpgradeData2D" format=3 uid="uid://c3twdxy8syvcn"]
 
 [ext_resource type="Script" uid="uid://cf702acgc1o4p" path="res://scripts/data/permanent_upgrade_data_2d.gd" id="1_cr0r2"]
+[ext_resource type="Resource" path="res://data/meta/unlock_conditions/pilot_level_2.tres" id="2_pilot2"]
+[ext_resource type="Resource" path="res://data/meta/unlock_conditions/standard_mastery_35.tres" id="3_standard35"]
+[ext_resource type="Resource" path="res://data/meta/unlock_conditions/goal_stage_first_missions.tres" id="4_goal_missions"]
 
 [resource]
 script = ExtResource("1_cr0r2")
 id = &"impact_buffer"
 display_name = "受击缓冲"
 description = "受击无敌时间增加。"
+unlock_conditions = Array[Resource]([ExtResource("2_pilot2"), ExtResource("3_standard35"), ExtResource("4_goal_missions")])
 base_cost = 240
 cost_growth = 1.68
 effect_key = &"invulnerable_bonus"
