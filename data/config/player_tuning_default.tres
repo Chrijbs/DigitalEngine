@@ -6,3 +6,7 @@
 [resource]
 script = ExtResource("1_player_tuning")
 player_visual_config = ExtResource("2_player_visual")
+boost_catapult_max_duration = 1.35
+boost_catapult_max_velocity = 1900.0
+boost_catapult_stack_duration_multiplier = 0.55
+boost_catapult_stack_velocity_multiplier = 0.5

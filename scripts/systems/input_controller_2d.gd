@@ -38,11 +38,11 @@ func suppress_fast_until_released() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		match event.keycode:
-			KEY_Q:
+			KEY_E:
 				if gameplay_input_enabled:
 					snap_pressed.emit()
 					get_viewport().set_input_as_handled()
-			KEY_E:
+			KEY_SPACE:
 				if gameplay_input_enabled:
 					burst_pressed.emit()
 					get_viewport().set_input_as_handled()

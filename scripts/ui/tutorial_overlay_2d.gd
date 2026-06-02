@@ -7,15 +7,26 @@ extends CanvasLayer
 @onready var goal_label: Label = $Root/Panel/Margin/VBox/Goal
 @onready var progress_bar: ProgressBar = $Root/Panel/Margin/VBox/Progress
 
+var toast_timer := 0.0
+
 
 func _ready() -> void:
 	hide_step()
+
+
+func _process(delta: float) -> void:
+	if toast_timer <= 0.0:
+		return
+	toast_timer = maxf(0.0, toast_timer - delta)
+	if toast_timer <= 0.0:
+		hide_step()
 
 
 func show_step(step: Resource, progress: float) -> void:
 	if step == null:
 		hide_step()
 		return
+	toast_timer = 0.0
 	show()
 	if panel != null:
 		panel.show()
@@ -27,6 +38,7 @@ func show_step(step: Resource, progress: float) -> void:
 
 
 func show_completion(title: String, body: String) -> void:
+	toast_timer = 0.0
 	show()
 	if panel != null:
 		panel.show()
@@ -37,7 +49,35 @@ func show_completion(title: String, body: String) -> void:
 		progress_bar.value = 100.0
 
 
+func show_mission_start(missions: Array) -> void:
+	if missions.is_empty():
+		return
+	var body := ""
+	for mission in missions:
+		if not (mission is Dictionary):
+			continue
+		if not body.is_empty():
+			body += "\n"
+		body += "%s  %s" % [
+			String(mission.get("difficulty_label", "I")),
+			String(mission.get("title", "")),
+		]
+	_show_toast("本局任务", body, "暂停菜单可查看详细进度", 4.5, 0.0)
+
+
+func show_mission_completed(mission: Dictionary) -> void:
+	var reward := int(mission.get("reward_coins", 0))
+	_show_toast(
+		"任务完成",
+		String(mission.get("title", "")),
+		"奖励 +%d 金币，新任务将在本局结束后加入" % reward,
+		3.4,
+		100.0
+	)
+
+
 func hide_step() -> void:
+	toast_timer = 0.0
 	hide()
 	if panel != null:
 		panel.hide()
@@ -46,3 +86,15 @@ func hide_step() -> void:
 func _set_label(label: Label, text: String) -> void:
 	if label != null:
 		label.text = text
+
+
+func _show_toast(title: String, body: String, goal: String, duration: float, progress: float) -> void:
+	show()
+	if panel != null:
+		panel.show()
+	_set_label(title_label, title)
+	_set_label(body_label, body)
+	_set_label(goal_label, goal)
+	if progress_bar != null:
+		progress_bar.value = clampf(progress, 0.0, 100.0)
+	toast_timer = maxf(0.1, duration)

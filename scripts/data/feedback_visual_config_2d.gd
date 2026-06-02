@@ -76,6 +76,11 @@ extends Resource
 @export var status_slot_ready_color := Color(1.0, 0.9, 0.28, 1.0)
 @export var status_slot_shell_color := Color(0.42, 0.86, 1.0, 1.0)
 
+@export_group("Player Invulnerability")
+@export var invulnerable_blink_interval := 0.09
+@export_range(0.0, 1.0, 0.01) var invulnerable_blink_low_alpha := 0.32
+@export_range(0.0, 1.0, 0.01) var invulnerable_blink_high_alpha := 0.78
+
 @export_group("Time Overlays")
 @export var fast_overlay_color := Color(1.0, 0.42, 0.08, 1.0)
 @export var fast_line_color := Color(1.0, 0.66, 0.2, 1.0)

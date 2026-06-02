@@ -108,6 +108,10 @@ func _ready() -> void:
 	summary.title_requested.connect(_return_to_title)
 	if tutorial_system != null and tutorial_system.has_signal("completed"):
 		tutorial_system.completed.connect(_on_tutorial_completed)
+	if mission_system != null and mission_system.has_signal("run_started"):
+		mission_system.run_started.connect(_on_mission_run_started)
+	if mission_system != null and mission_system.has_signal("mission_completed"):
+		mission_system.mission_completed.connect(_on_mission_completed)
 	run_loop.start_run(_should_start_tutorial())
 
 
@@ -131,6 +135,16 @@ func _on_tutorial_completed() -> void:
 		progression.mark_tutorial_completed()
 	if run_loop != null and run_loop.has_method("finish_tutorial_into_play"):
 		run_loop.finish_tutorial_into_play()
+
+
+func _on_mission_run_started(missions: Array) -> void:
+	if tutorial_overlay != null and tutorial_overlay.has_method("show_mission_start"):
+		tutorial_overlay.show_mission_start(missions)
+
+
+func _on_mission_completed(mission: Dictionary) -> void:
+	if tutorial_overlay != null and tutorial_overlay.has_method("show_mission_completed"):
+		tutorial_overlay.show_mission_completed(mission)
 
 
 func _return_to_title() -> void:

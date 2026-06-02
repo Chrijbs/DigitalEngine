@@ -2,6 +2,8 @@ class_name MissionSystem2D
 extends Node
 
 signal missions_changed(missions: Array)
+signal run_started(missions: Array)
+signal mission_completed(mission: Dictionary)
 
 var config: Resource
 var reward: Node
@@ -23,7 +25,9 @@ func start_run() -> void:
 	completed_count = 0
 	_ensure_persistent_missions()
 	_rebuild_active_missions()
-	missions_changed.emit(get_mission_states())
+	var states := get_mission_states()
+	missions_changed.emit(states)
+	run_started.emit(states)
 
 
 func stop() -> void:
@@ -55,17 +59,21 @@ func get_mission_states() -> Array:
 			continue
 		var target := _mission_target(mission)
 		var progress := clampf(_progress_value(state, stats), 0.0, target)
-		result.append({
-			"id": _mission_id(mission),
-			"title": String(_resource_property(mission, &"title", "")),
-			"description": String(_resource_property(mission, &"description", "")),
-			"difficulty": int(_resource_property(mission, &"difficulty", 1)),
-			"difficulty_label": String(_resource_property(mission, &"difficulty_label", "I")),
-			"progress": progress,
-			"target": target,
-			"reward_coins": int(_resource_property(mission, &"reward_coins", 0)),
-		})
+		result.append(_mission_state(mission, progress, target))
 	return result
+
+
+func _mission_state(mission: Resource, progress: float, target: float) -> Dictionary:
+	return {
+		"id": _mission_id(mission),
+		"title": String(_resource_property(mission, &"title", "")),
+		"description": String(_resource_property(mission, &"description", "")),
+		"difficulty": int(_resource_property(mission, &"difficulty", 1)),
+		"difficulty_label": String(_resource_property(mission, &"difficulty_label", "I")),
+		"progress": progress,
+		"target": target,
+		"reward_coins": int(_resource_property(mission, &"reward_coins", 0)),
+	}
 
 
 func get_completed_count() -> int:
@@ -76,6 +84,13 @@ func flush_progress() -> void:
 	_flush_progress(true)
 
 
+func finish_run() -> void:
+	_flush_progress(true)
+	_ensure_persistent_missions()
+	_rebuild_active_missions()
+	missions_changed.emit(get_mission_states())
+
+
 func _complete_mission(index: int) -> void:
 	if index < 0 or index >= active_missions.size():
 		return
@@ -84,12 +99,13 @@ func _complete_mission(index: int) -> void:
 	if mission == null:
 		return
 	var reward_coins := maxi(0, int(_resource_property(mission, &"reward_coins", 0)))
+	var completed_state := _mission_state(mission, _mission_target(mission), _mission_target(mission))
 	if reward != null and reward.has_method("grant_mission_reward"):
 		reward.grant_mission_reward(_mission_id(mission), reward_coins)
 	completed_count += 1
 	active_missions.remove_at(index)
 	_remove_persistent_mission(_mission_id(mission))
-	_add_random_mission(true)
+	mission_completed.emit(completed_state)
 	missions_changed.emit(get_mission_states())
 
 

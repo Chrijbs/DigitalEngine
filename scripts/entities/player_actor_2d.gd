@@ -37,6 +37,10 @@ var boost_catapult_time := 0.0
 var boost_catapult_velocity := 0.0
 var boost_catapult_decay := 950.0
 var boost_catapult_decay_multiplier := 1.0
+var boost_catapult_max_duration := 1.35
+var boost_catapult_max_velocity := 1900.0
+var boost_catapult_stack_duration_multiplier := 0.55
+var boost_catapult_stack_velocity_multiplier := 0.5
 var fever_active := false
 var fast_input_pressed := false
 var sprite_idle_texture: Texture2D
@@ -90,6 +94,10 @@ func configure(config: Resource, entity_data: Resource, player_variant: Resource
 	fast_overdrive_ramp_seconds = _resource_float(time_config, &"fast_overdrive_ramp_seconds", fast_overdrive_ramp_seconds)
 	fast_overdrive_hitbox_scale = _resource_float(player_config, &"fast_overdrive_hitbox_scale", fast_overdrive_hitbox_scale)
 	brake_forward_drift_decay = _resource_float(player_config, &"brake_forward_drift_decay", brake_forward_drift_decay)
+	boost_catapult_max_duration = _resource_float(player_config, &"boost_catapult_max_duration", boost_catapult_max_duration)
+	boost_catapult_max_velocity = _resource_float(player_config, &"boost_catapult_max_velocity", boost_catapult_max_velocity)
+	boost_catapult_stack_duration_multiplier = _resource_float(player_config, &"boost_catapult_stack_duration_multiplier", boost_catapult_stack_duration_multiplier)
+	boost_catapult_stack_velocity_multiplier = _resource_float(player_config, &"boost_catapult_stack_velocity_multiplier", boost_catapult_stack_velocity_multiplier)
 	boost_catapult_decay = _resource_float(reward_config, &"boost_collect_catapult_decay", boost_catapult_decay)
 	max_lives = _resource_int(player_config, &"player_lives", max_lives)
 	visual_config = _resource_property(config, &"feedback_visual_config", null) as Resource
@@ -130,6 +138,7 @@ func reset(start_pos: Vector2) -> void:
 	_sprite_return_from_axis = 0
 	_sprite_return_timer = 0.0
 	_set_sprite_texture(_idle_texture())
+	_update_sprite_invulnerability_feedback()
 	health_changed.emit(lives, max_lives)
 
 
@@ -167,6 +176,7 @@ func update_player(delta: float, vertical_axis: float, throttle: float, play_rec
 	position.x = clampf(position.x, bounds.position.x, bounds.end.x)
 	position.y = clampf(position.y, bounds.position.y, bounds.end.y)
 	_update_sprite_tilt(delta, vertical_axis if input_enabled else 0.0)
+	_update_sprite_invulnerability_feedback()
 	_update_shapes()
 	queue_redraw()
 
@@ -203,9 +213,14 @@ func grant_invulnerability(duration: float) -> void:
 
 
 func apply_boost_catapult(duration: float, start_velocity: float, decay_multiplier := 1.0) -> void:
-	boost_catapult_time = maxf(0.0, duration)
-	boost_catapult_velocity = maxf(boost_catapult_velocity, start_velocity)
-	boost_catapult_decay_multiplier = maxf(0.1, decay_multiplier)
+	var already_catapulting := boost_catapult_time > 0.0 or boost_catapult_velocity > 0.0
+	var duration_multiplier := boost_catapult_stack_duration_multiplier if already_catapulting else 1.0
+	var velocity_multiplier := boost_catapult_stack_velocity_multiplier if already_catapulting else 1.0
+	var added_duration := maxf(0.0, duration) * maxf(0.0, duration_multiplier)
+	var added_velocity := maxf(0.0, start_velocity) * maxf(0.0, velocity_multiplier)
+	boost_catapult_time = minf(boost_catapult_time + added_duration, maxf(0.0, boost_catapult_max_duration))
+	boost_catapult_velocity = minf(maxf(0.0, boost_catapult_velocity) + added_velocity, maxf(0.0, boost_catapult_max_velocity))
+	boost_catapult_decay_multiplier = maxf(boost_catapult_decay_multiplier, maxf(0.1, decay_multiplier))
 
 
 func get_timeline_state() -> Dictionary:
@@ -258,6 +273,7 @@ func clear_time_motion_after_rewind() -> void:
 	_sprite_press_timer = 0.0
 	_sprite_return_timer = 0.0
 	_set_sprite_texture(_idle_texture())
+	_update_sprite_invulnerability_feedback()
 	_update_shapes()
 	queue_redraw()
 
@@ -357,6 +373,7 @@ func _apply_visual() -> void:
 	sprite.rotation = PI / 2.0
 	sprite.region_enabled = false
 	_set_sprite_texture(_idle_texture())
+	_update_sprite_invulnerability_feedback()
 
 
 func _update_sprite_tilt(delta: float, vertical_axis: float) -> void:
@@ -516,6 +533,18 @@ func _apply_sprite_scale() -> void:
 		return
 	var scale_multiplier := _slow_sprite_scale() if _slow_upgrade_active() else 1.0
 	sprite.scale = Vector2(visual_size.x / frame_size.x, visual_size.y / frame_size.y) * sprite_base_scale * scale_multiplier
+
+
+func _update_sprite_invulnerability_feedback() -> void:
+	if sprite == null:
+		return
+	var alpha := 1.0
+	if invulnerable_time > 0.0:
+		var interval := maxf(0.01, _visual_float(&"invulnerable_blink_interval", 0.09))
+		var blink_on := int(floor(Time.get_ticks_msec() / 1000.0 / interval)) % 2 == 0
+		alpha = _visual_float(&"invulnerable_blink_high_alpha", 0.78) if blink_on else _visual_float(&"invulnerable_blink_low_alpha", 0.32)
+		alpha = clampf(alpha, 0.0, 1.0)
+	sprite.modulate = Color(sprite.modulate.r, sprite.modulate.g, sprite.modulate.b, alpha)
 
 
 func _brake_pressure_max() -> float:

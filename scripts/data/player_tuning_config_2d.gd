@@ -26,5 +26,11 @@ extends Resource
 @export var brake_forward_drift_speed := 400.0
 @export var brake_forward_drift_decay := 600.0
 
+@export_group("Catapult Stacking")
+@export var boost_catapult_max_duration := 1.35
+@export var boost_catapult_max_velocity := 1900.0
+@export var boost_catapult_stack_duration_multiplier := 0.55
+@export var boost_catapult_stack_velocity_multiplier := 0.5
+
 @export_group("Interaction")
 @export_range(0.0, 0.9, 0.01) var gravity_resistance := 0.5

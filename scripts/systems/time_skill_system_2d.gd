@@ -29,6 +29,15 @@ func try_snap() -> bool:
 		return false
 	var cost: float = floor(reward.energy * config.time_snap_energy_cost_ratio)
 	reward.energy -= cost
+	if player != null:
+		if player.has_method("apply_boost_catapult"):
+			player.apply_boost_catapult(
+				_config_float(&"time_snap_dash_duration", 0.7),
+				_config_float(&"time_snap_dash_velocity", 950.0),
+				_config_float(&"time_snap_dash_decay_multiplier", 1.0)
+			)
+		if player.has_method("grant_invulnerability"):
+			player.grant_invulnerability(_config_float(&"time_snap_invulnerable_seconds", 1.0))
 	if reward.has_method("register_snap"):
 		reward.register_snap(cost)
 	if feedback != null:
@@ -74,3 +83,7 @@ func _resource_property(resource: Resource, property: StringName, fallback: Vari
 		return fallback
 	var value = resource.get(property)
 	return fallback if value == null else value
+
+
+func _config_float(property: StringName, fallback: float) -> float:
+	return float(_resource_property(config, property, fallback))

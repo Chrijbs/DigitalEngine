@@ -69,8 +69,8 @@ script = ExtResource("2_step")
 id = &"snap"
 tutorial_stage = 5
 title = "Time Snap"
-body = "按 Q 触发 Time Snap。它会短暂冻结时间节奏，用来处理即将失控的局面。"
-goal_text = "目标：按 Q 触发一次 Snap"
+body = "按 E 触发 Time Snap。它会短暂冻结时间节奏、向前冲刺并获得短暂无敌，用来处理即将失控的局面。"
+goal_text = "目标：按 E 触发一次 Snap"
 completion_key = &"snap"
 grant_energy_ratio = 1.0
 
@@ -79,8 +79,8 @@ script = ExtResource("2_step")
 id = &"burst"
 tutorial_stage = 6
 title = "Burst"
-body = "按 E 触发 Burst。Burst 会清掉敌人并恢复生命，但不会自动收集掉落资源。"
-goal_text = "目标：按 E 触发一次 Burst"
+body = "按空格触发 Burst。Burst 会清掉敌人并恢复生命，但不会自动收集掉落资源。"
+goal_text = "目标：按空格触发一次 Burst"
 completion_key = &"burst"
 grant_energy_ratio = 1.0
 

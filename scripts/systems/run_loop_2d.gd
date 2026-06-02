@@ -204,6 +204,11 @@ func start_run(show_tutorial := false) -> void:
 		timeline_rewind.reset()
 	if death_wall != null:
 		death_wall.reset(_play_rect())
+	if tutorial_system != null:
+		if show_tutorial and tutorial_system.has_method("start"):
+			tutorial_system.start()
+		elif tutorial_system.has_method("stop"):
+			tutorial_system.stop()
 	if mission_system != null:
 		if show_tutorial and mission_system.has_method("stop"):
 			mission_system.stop()
@@ -211,11 +216,6 @@ func start_run(show_tutorial := false) -> void:
 			mission_system.start_run()
 	input.gameplay_input_enabled = true
 	player.reset(Vector2(_play_rect().position.x + _player_float(&"player_home_x", 180.0), _play_rect().get_center().y))
-	if tutorial_system != null:
-		if show_tutorial and tutorial_system.has_method("start"):
-			tutorial_system.start()
-		elif tutorial_system.has_method("stop"):
-			tutorial_system.stop()
 
 
 func finish_tutorial_into_play() -> void:
@@ -228,12 +228,8 @@ func finish_tutorial_into_play() -> void:
 		run_state.start_playing_from_tutorial(config, _run_modifiers)
 	if time_mode != null:
 		time_mode.reset()
-	if reward != null:
-		reward.reset()
 	if run_telemetry_debug != null:
 		run_telemetry_debug.reset_run()
-	if upgrade_system != null:
-		upgrade_system.reset()
 	if spawn != null:
 		spawn.reset()
 	if spawn_telegraph != null and spawn_telegraph.has_method("reset"):
@@ -244,8 +240,6 @@ func finish_tutorial_into_play() -> void:
 		timeline_rewind.reset()
 	if death_wall != null:
 		death_wall.reset(_play_rect())
-	if mission_system != null and mission_system.has_method("start_run"):
-		mission_system.start_run()
 	if input != null:
 		input.gameplay_input_enabled = true
 	if player != null and "input_enabled" in player:
@@ -387,8 +381,11 @@ func _on_run_finished(reason: StringName) -> void:
 	if upgrade_choice != null and upgrade_choice.has_method("close"):
 		upgrade_choice.close()
 	_upgrade_choice_open = false
-	if mission_system != null and mission_system.has_method("flush_progress"):
-		mission_system.flush_progress()
+	if mission_system != null:
+		if mission_system.has_method("finish_run"):
+			mission_system.finish_run()
+		elif mission_system.has_method("flush_progress"):
+			mission_system.flush_progress()
 	var summary := _build_run_summary(reason)
 	if progression != null and progression.has_method("record_run"):
 		var score := int(round(float(summary.get("score", 0.0))))

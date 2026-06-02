@@ -32,6 +32,10 @@ extends Resource
 @export var time_snap_cooldown := 8.0
 @export_range(0.0, 1.0, 0.01) var time_snap_energy_cost_ratio := 0.5
 @export var time_snap_engine_scale := 0.05
+@export var time_snap_invulnerable_seconds := 1.0
+@export var time_snap_dash_duration := 0.7
+@export var time_snap_dash_velocity := 950.0
+@export var time_snap_dash_decay_multiplier := 1.0
 
 @export_group("Burst")
 @export var time_burst_cooldown := 20.0
