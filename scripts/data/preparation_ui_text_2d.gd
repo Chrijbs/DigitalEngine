@@ -20,3 +20,7 @@ extends Resource
 @export var shop_item_format := ""
 @export var permanent_max_format := ""
 @export var permanent_item_format := ""
+@export var pilot_level_format := ""
+@export var mastery_summary_format := ""
+@export var facility_state_format := ""
+@export var facility_summary_format := ""

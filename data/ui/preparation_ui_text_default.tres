@@ -30,3 +30,7 @@ permanent_max_format = "%s  %d/%d
 permanent_item_format = "%s  %d/%d
 %s
 %s"
+pilot_level_format = "驾驶员 Lv%d 经验 %d/%d"
+mastery_summary_format = "飞船熟练 %d  技能树熟练 %d"
+facility_state_format = "%s Lv%d/%d"
+facility_summary_format = "设施：%s"

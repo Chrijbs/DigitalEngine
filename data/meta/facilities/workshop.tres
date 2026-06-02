@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MetaFacilityData2D" format=3 uid="uid://7oaf842pv8ch"]
+
+[ext_resource type="Script" path="res://scripts/data/meta_facility_data_2d.gd" id="1_n05yt"]
+
+[resource]
+script = ExtResource("1_n05yt")
+id = &"workshop"
+display_name = "改装间"
+description = "管理永久加成与后续专精节点。"
+sort_order = 40
+max_level = 3
+base_cost = 900
+cost_growth = 1.9
+unlock_pilot_level = 2

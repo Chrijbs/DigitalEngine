@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MetaFacilityData2D" format=3 uid="uid://cinoeuv8a2y1p"]
+
+[ext_resource type="Script" path="res://scripts/data/meta_facility_data_2d.gd" id="1_b1hft"]
+
+[resource]
+script = ExtResource("1_b1hft")
+id = &"hangar"
+display_name = "机库"
+description = "管理飞船与飞船熟练度。"
+sort_order = 10
+max_level = 3
+base_cost = 700
+cost_growth = 1.8
+unlock_pilot_level = 1

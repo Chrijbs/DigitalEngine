@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MetaFacilityData2D" format=3 uid="uid://d1jqyffyxhwi2"]
+
+[ext_resource type="Script" path="res://scripts/data/meta_facility_data_2d.gd" id="1_n5d46"]
+
+[resource]
+script = ExtResource("1_n5d46")
+id = &"skill_terminal"
+display_name = "技能终端"
+description = "管理技能树熟练度与后续技能解锁。"
+sort_order = 20
+max_level = 3
+base_cost = 800
+cost_growth = 1.85
+unlock_pilot_level = 1

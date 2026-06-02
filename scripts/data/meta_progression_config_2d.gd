@@ -14,3 +14,6 @@ extends Resource
 
 @export_group("Shop")
 @export_range(0.0, 0.95, 0.01) var max_shop_discount := 0.6
+
+@export_group("Meta Hub")
+@export var meta_hub_config: Resource

@@ -392,11 +392,15 @@ func _on_run_finished(reason: StringName) -> void:
 		var previous_best := int(progression.best_score) if "best_score" in progression else 0
 		summary["previous_best_score"] = previous_best
 		summary["new_best_score"] = score > previous_best
-		progression.record_run(score, int(summary.get("coins", 0)))
+		var meta_gains = progression.record_run(score, int(summary.get("coins", 0)), summary)
+		if meta_gains is Dictionary:
+			summary["meta_gains"] = meta_gains
 		if "best_score" in progression:
 			summary["best_score"] = progression.best_score
 		if "currency" in progression:
 			summary["wallet"] = progression.currency
+		if progression.has_method("get_pilot_level_state"):
+			summary["pilot"] = progression.get_pilot_level_state()
 	if run_telemetry_debug != null:
 		run_telemetry_debug.record_run(summary, _run_telemetry_context())
 	_begin_run_end_sequence(summary)
@@ -633,6 +637,8 @@ func _build_run_summary(reason: StringName) -> Dictionary:
 		"run_stats": reward.get_run_stats() if reward != null and reward.has_method("get_run_stats") else {},
 		"upgrades": _acquired_upgrade_labels(),
 		"missions_completed": mission_system.get_completed_count() if mission_system != null and mission_system.has_method("get_completed_count") else 0,
+		"selected_player_variant_id": String(_resource_property(_selected_player_variant, &"id", "")),
+		"skill_tree_ids": _string_name_array_to_strings(_allowed_skill_tree_ids),
 	}
 
 

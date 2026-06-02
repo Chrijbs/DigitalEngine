@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="RunSummaryUIText2D" format=3 uid="uid://cfth3nr7vghxl"]
+
+[ext_resource type="Script" path="res://scripts/data/run_summary_ui_text_2d.gd" id="1_eatl7"]
+
+[resource]
+script = ExtResource("1_eatl7")
+meta_gain_format = "驾驶员 Lv%d 经验 +%d
+飞船熟练 +%d  技能树熟练 +%d"

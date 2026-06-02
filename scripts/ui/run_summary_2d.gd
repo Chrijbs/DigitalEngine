@@ -13,6 +13,7 @@ signal title_requested()
 @export var restart_button_path: NodePath = ^"Root/Center/Panel/Margin/VBox/ButtonRow/RestartButton"
 @export var preparation_button_path: NodePath = ^"Root/Center/Panel/Margin/VBox/ButtonRow/PreparationButton"
 @export var title_button_path: NodePath = ^"Root/Center/Panel/Margin/VBox/ButtonRow/TitleButton"
+@export var ui_text: Resource = preload("res://data/ui/run_summary_ui_text_default.tres")
 
 @onready var score_label: Label = get_node(score_label_path) as Label
 @onready var coins_label: Label = get_node(coins_label_path) as Label
@@ -62,7 +63,8 @@ func _format_settlement(summary: Dictionary) -> String:
 	var best_combo := int(summary.get("best_combo", 0))
 	var wallet := int(summary.get("wallet", 0))
 	var reason := String(summary.get("reason", "unknown"))
-	return "%s %06d\n存活 %s\n剩余时间 %02d\n升级 %02d / 技能 %02d\n最高连击 %02d\n钱包 %05d\n结束原因 %s" % [
+	var meta_line := _format_meta_gain(summary)
+	var base := "%s %06d\n存活 %s\n剩余时间 %02d\n升级 %02d / 技能 %02d\n最高连击 %02d\n钱包 %05d\n结束原因 %s" % [
 		record_label,
 		best_score,
 		_format_time(survival_time),
@@ -73,6 +75,7 @@ func _format_settlement(summary: Dictionary) -> String:
 		wallet,
 		_reason_label(reason),
 	]
+	return "%s\n%s" % [base, meta_line] if meta_line != "" else base
 
 
 func _toggle_details() -> void:
@@ -142,6 +145,26 @@ func _format_details(summary: Dictionary) -> String:
 		for upgrade in upgrades:
 			lines.append("- %s" % String(upgrade))
 	return "\n".join(lines)
+
+
+func _format_meta_gain(summary: Dictionary) -> String:
+	var gains: Dictionary = summary.get("meta_gains", {}) if summary.get("meta_gains", {}) is Dictionary else {}
+	if gains.is_empty():
+		return ""
+	var pilot_xp := int(gains.get("pilot_xp", 0))
+	var ship_mastery := int(gains.get("ship_mastery", 0))
+	var tree_mastery := int(gains.get("skill_tree_mastery", 0))
+	var pilot: Dictionary = summary.get("pilot", {}) if summary.get("pilot", {}) is Dictionary else {}
+	var pilot_level := int(pilot.get("level", gains.get("pilot_level", 1)))
+	var format := String(ui_text.get(&"meta_gain_format")) if ui_text != null else ""
+	if format == "":
+		return ""
+	return format % [
+		pilot_level,
+		pilot_xp,
+		ship_mastery,
+		tree_mastery,
+	]
 
 
 func _format_time(seconds: float) -> String:

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MetaFacilityData2D" format=3 uid="uid://bdn0x5lqhaa7o"]
+
+[ext_resource type="Script" path="res://scripts/data/meta_facility_data_2d.gd" id="1_lv7mt"]
+
+[resource]
+script = ExtResource("1_lv7mt")
+id = &"mission_board"
+display_name = "任务板"
+description = "管理长期目标与阶段任务。"
+sort_order = 30
+max_level = 3
+base_cost = 650
+cost_growth = 1.75
+unlock_pilot_level = 2

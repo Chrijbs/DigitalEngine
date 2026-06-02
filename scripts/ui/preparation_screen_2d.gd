@@ -13,6 +13,7 @@ extends Control
 @onready var coin_label: Label = $SafeArea/Panel/Root/VBox/Header/CoinLabel
 @onready var selected_ship_label: Label = $SafeArea/Panel/Root/VBox/Body/ActionPanel/Margin/VBox/SelectedShipLabel
 @onready var selected_trees_label: Label = $SafeArea/Panel/Root/VBox/Body/ActionPanel/Margin/VBox/SelectedTreesLabel
+@onready var meta_hub_label: Label = $SafeArea/Panel/Root/VBox/Body/ActionPanel/Margin/VBox/MetaHubLabel
 @onready var shop_button: Button = $SafeArea/Panel/Root/VBox/Body/ActionPanel/Margin/VBox/ShopButton
 @onready var start_button: Button = $SafeArea/Panel/Root/VBox/Body/ActionPanel/Margin/VBox/StartButton
 @onready var back_button: Button = $SafeArea/Panel/Root/VBox/Header/BackButton
@@ -102,6 +103,7 @@ func _refresh_summary() -> void:
 	var variant: Resource = progression.get_selected_player_variant()
 	selected_ship_label.text = _ui(&"selected_ship_format") % (String(variant.display_name) if variant != null else _ui(&"no_ship_text"))
 	selected_trees_label.text = _ui(&"selected_trees_format") % [_equipped_tree_ids.size(), progression.get_skill_tree_slot_count()]
+	meta_hub_label.text = _format_meta_hub_summary()
 	start_button.disabled = _equipped_tree_ids.is_empty()
 
 
@@ -276,6 +278,46 @@ func _request_refresh() -> void:
 	_refresh.call_deferred()
 
 
+func _format_meta_hub_summary() -> String:
+	if progression == null or not progression.has_method("get_meta_hub_state"):
+		return ""
+	var state: Dictionary = progression.get_meta_hub_state()
+	var pilot: Dictionary = state.get("pilot", {}) if state.get("pilot", {}) is Dictionary else {}
+	var facilities: Array = state.get("facilities", []) if state.get("facilities", []) is Array else []
+	var pilot_format := _ui(&"pilot_level_format")
+	var mastery_format := _ui(&"mastery_summary_format")
+	var facility_state_format := _ui(&"facility_state_format")
+	var facility_summary_format := _ui(&"facility_summary_format")
+	var pilot_text := pilot_format % [
+		int(pilot.get("level", 1)),
+		int(pilot.get("xp", 0)),
+		int(pilot.get("next_level_xp", 0)),
+	] if pilot_format != "" else ""
+	var mastery_text := mastery_format % [
+		int(state.get("selected_ship_mastery", 0)),
+		int(state.get("equipped_skill_tree_mastery", 0)),
+	] if mastery_format != "" else ""
+	var facility_lines: Array[String] = []
+	for facility in facilities:
+		if not (facility is Dictionary):
+			continue
+		if facility_state_format == "":
+			continue
+		facility_lines.append(facility_state_format % [
+			String(facility.get("display_name", "")),
+			int(facility.get("level", 0)),
+			int(facility.get("max_level", 0)),
+		])
+	var facility_text := ""
+	if not facility_lines.is_empty() and facility_summary_format != "":
+		facility_text = facility_summary_format % ", ".join(facility_lines)
+	var lines: Array[String] = []
+	for line in [pilot_text, mastery_text, facility_text]:
+		if line != "":
+			lines.append(line)
+	return "\n".join(lines)
+
+
 func _id(resource: Resource) -> StringName:
 	var value = resource.get(&"id") if resource != null else &""
 	if value is StringName:
@@ -294,4 +336,7 @@ func _permanent_cost(resource: Resource, level: int) -> int:
 
 
 func _ui(property: StringName) -> String:
-	return String(ui_text.get(property)) if ui_text != null else ""
+	if ui_text == null:
+		return ""
+	var value = ui_text.get(property)
+	return "" if value == null else String(value)
