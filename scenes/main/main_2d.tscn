@@ -67,6 +67,7 @@ script = ExtResource("7_world_background")
 script = ExtResource("7_visual")
 
 [node name="World" type="Node2D" parent="." unique_id=1258018485]
+texture_filter = 1
 
 [node name="EntityContainer" type="Node2D" parent="World" unique_id=1279167816]
 
