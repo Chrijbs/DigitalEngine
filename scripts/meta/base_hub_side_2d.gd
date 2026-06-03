@@ -79,7 +79,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_ESCAPE:
 				if viewport != null:
 					viewport.set_input_as_handled()
-				get_tree().change_scene_to_file(_scene_path(&"title_scene_path"))
+				get_tree().change_scene_to_file(_scene_path(&"preparation_scene_path"))
 
 
 func _on_focus_entered(interactable: BaseHubInteractable2D) -> void:
@@ -107,6 +107,8 @@ func _activate_focused() -> void:
 			_open_terminal(workshop_screen_scene)
 		"mission_board":
 			_open_terminal(mission_board_screen_scene)
+		"preparation":
+			get_tree().change_scene_to_file(_target_scene(_focused, &"preparation_scene_path"))
 		"title":
 			get_tree().change_scene_to_file(_target_scene(_focused, &"title_scene_path"))
 		_:

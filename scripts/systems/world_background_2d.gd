@@ -24,6 +24,17 @@ func bind(p_config: Resource, refs: Dictionary) -> void:
 	reset_scroll()
 
 
+func set_background_config(p_background_config: Resource) -> void:
+	var next_config := p_background_config
+	if next_config == null and config != null:
+		next_config = config.world_background_config
+	if next_config == background_config:
+		return
+	background_config = next_config
+	reset_scroll()
+	queue_redraw()
+
+
 func reset_scroll() -> void:
 	_layer_offsets.clear()
 	_guide_offset = 0.0

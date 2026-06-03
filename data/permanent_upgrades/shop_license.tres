@@ -1,9 +1,15 @@
-[gd_resource type="Resource" script_class="PermanentUpgradeData2D" format=3 uid="uid://vt4sacn5o4eb"]
+[gd_resource type="Resource" script_class="PermanentUpgradeData2D" format=3 uid="uid://bj52awxsgggnl"]
 
 [ext_resource type="Script" uid="uid://cf702acgc1o4p" path="res://scripts/data/permanent_upgrade_data_2d.gd" id="1_0rdwd"]
+[ext_resource type="Resource" path="res://data/materials/blueprint_fragment.tres" id="1_xkyyv"]
 [ext_resource type="Resource" path="res://data/meta/unlock_conditions/pilot_level_3.tres" id="2_pilot3"]
+[ext_resource type="Script" path="res://scripts/data/resource_cost_data_2d.gd" id="2_q2tc6"]
 [ext_resource type="Resource" path="res://data/meta/unlock_conditions/magnet_economy_mastery_50.tres" id="3_magnet50"]
 [ext_resource type="Resource" path="res://data/meta/unlock_conditions/goal_challenge_score_300k.tres" id="4_goal_score300"]
+
+[sub_resource type="Resource" id="Resource_5ipbt"]
+script = ExtResource("2_q2tc6")
+item = ExtResource("1_xkyyv")
 
 [resource]
 script = ExtResource("1_0rdwd")
@@ -13,6 +19,7 @@ description = "结算金币增加。"
 unlock_conditions = Array[Resource]([ExtResource("2_pilot3"), ExtResource("3_magnet50"), ExtResource("4_goal_score300")])
 base_cost = 300
 cost_growth = 1.75
+resource_costs = Array[Resource]([SubResource("Resource_5ipbt")])
 effect_key = &"settlement_coin_multiplier"
 value_per_level = 0.08
 value_suffix = "结算"

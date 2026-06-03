@@ -26,6 +26,7 @@ var burst_greed_spawn_timer := 0.0
 var burst_greed_remaining := 0
 var burst_greed_spawn_interval := 0.055
 var upgrade_system: Node
+var route_segment: Node
 var run_modifiers := {}
 
 
@@ -45,6 +46,14 @@ func bind_upgrade_system(system: Node) -> void:
 	upgrade_system = system
 
 
+func bind_route_segment(system: Node) -> void:
+	route_segment = system
+	if route_segment != null and route_segment.has_signal("segment_changed"):
+		var callback := Callable(self, "_on_route_segment_changed")
+		if not route_segment.is_connected("segment_changed", callback):
+			route_segment.connect("segment_changed", callback)
+
+
 func apply_run_modifiers(modifiers: Dictionary) -> void:
 	run_modifiers = modifiers
 
@@ -53,9 +62,7 @@ func reset() -> void:
 	pending.clear()
 	spawn_telegraphs_cleared.emit()
 	wave_cooldown = _spawn_float(&"initial_wave_cooldown", 0.8)
-	shard_timer = _time_shard_initial_timer()
-	heart_timer = _pickup_float(&"heart_initial_timer", 14.0)
-	coin_timer = _rand_range(_pickup_vector2(&"coin_interval", Vector2(4.6, 7.2)))
+	_reset_pickup_timers_for_segment()
 	burst_greed_timer = 0.0
 	burst_greed_spawn_timer = 0.0
 	burst_greed_remaining = 0
@@ -114,12 +121,7 @@ func start_burst_greed_window(cleared_count: int, params := {}) -> void:
 
 
 func _start_wave(survival_time: float, _play_rect: Rect2, fever_active: bool, tutorial_stage := -1) -> void:
-	var wave_source: Array = []
-	if catalog != null:
-		if tutorial_stage >= 0 and not catalog.tutorial_waves.is_empty():
-			wave_source = catalog.tutorial_waves
-		else:
-			wave_source = catalog.waves
+	var wave_source := _wave_source(tutorial_stage)
 	var wave: Resource = scheduler.select_wave(wave_source, survival_time, tutorial_stage, fever_active)
 	if wave == null:
 		return
@@ -131,6 +133,25 @@ func _start_wave(survival_time: float, _play_rect: Rect2, fever_active: bool, tu
 		rng.randf_range(_spawn_float(&"wave_gap_min", 2.15), _spawn_float(&"wave_gap_max", 3.25)) - survival_time * _spawn_float(&"wave_gap_difficulty_reduction", 0.009)
 	)
 	wave_announced.emit(request_builder.get_wave_display_name(wave))
+
+
+func _wave_source(tutorial_stage: int) -> Array:
+	if catalog == null:
+		return []
+	if tutorial_stage >= 0 and not catalog.tutorial_waves.is_empty():
+		return catalog.tutorial_waves
+	var route_pool := _route_wave_pool()
+	return route_pool if not route_pool.is_empty() else catalog.waves
+
+
+func _route_wave_pool() -> Array:
+	if route_segment == null or not route_segment.has_method("get_current_segment"):
+		return []
+	var segment: Resource = route_segment.get_current_segment()
+	if segment == null:
+		return []
+	var value = segment.get(&"wave_pool")
+	return value if value is Array else []
 
 
 func _spawn_pending(entry: Dictionary, play_rect: Rect2) -> void:
@@ -179,22 +200,25 @@ func _telegraph_position(entry: Dictionary, play_rect: Rect2) -> Vector2:
 
 
 func _update_pickup_timers(delta: float, survival_time: float, play_rect: Rect2) -> void:
-	shard_timer -= delta
-	if shard_timer <= 0.0:
-		_spawn_time_shard_pattern(play_rect, survival_time)
-		shard_timer = _rand_range(_time_shard_interval(survival_time))
-	heart_timer -= delta
-	if heart_timer <= 0.0:
-		_spawn_heart(play_rect)
-		var interval: Vector2 = pickup_spawn_config.heart_interval if pickup_spawn_config != null else Vector2(20.0, 32.0)
-		heart_timer = rng.randf_range(interval.x, interval.y)
-	var coin_min_time := _pickup_float(&"coin_pattern_min_time", 3.0)
+	if _pickup_enabled(&"time_shard"):
+		shard_timer -= delta
+		if shard_timer <= 0.0:
+			_spawn_time_shard_pattern(play_rect, survival_time)
+			shard_timer = _rand_range(_time_shard_interval(survival_time))
+	if _pickup_enabled(&"heart"):
+		heart_timer -= delta
+		if heart_timer <= 0.0:
+			_spawn_heart(play_rect)
+			heart_timer = _rand_range(_heart_interval())
+	if not _pickup_enabled(&"coin"):
+		return
+	var coin_min_time := _pickup_min_survival_time(&"coin", _pickup_float(&"coin_pattern_min_time", 3.0))
 	if survival_time < coin_min_time:
 		return
 	coin_timer -= delta
 	if coin_timer <= 0.0:
 		_spawn_coin_pattern(play_rect)
-		coin_timer = _rand_range(_pickup_vector2(&"coin_interval", Vector2(4.6, 7.2)))
+		coin_timer = _rand_range(_coin_interval())
 
 
 func _spawn_time_shard_pattern(play_rect: Rect2, survival_time: float) -> void:
@@ -262,7 +286,8 @@ func _spawn_pickup_in_play_rect(entity_id: StringName, position: Vector2, play_r
 
 
 func _spawn_coin_pattern(play_rect: Rect2) -> void:
-	var amount := maxi(1, int(round(_pickup_float(&"coin_pattern_amount", 9.0) * _coin_spawn_multiplier())))
+	var base_amount := int(round(_pickup_float(&"coin_pattern_amount", 9.0) * _coin_spawn_multiplier()))
+	var amount := maxi(1, _pickup_amount(&"coin", base_amount))
 	match rng.randi_range(0, 2):
 		0:
 			_spawn_coin_ribbon(play_rect, amount)
@@ -395,30 +420,112 @@ func _time_shard_initial_timer() -> float:
 	if _is_time_shard_early(0.0):
 		var early_initial := _pickup_float(&"time_shard_early_initial_timer", 0.0)
 		if early_initial > 0.0:
-			return early_initial
-	return _pickup_float(&"time_shard_initial_timer", 3.4)
+			return _pickup_interval_seconds(&"time_shard", early_initial)
+	return _pickup_interval_seconds(&"time_shard", _pickup_float(&"time_shard_initial_timer", 3.4))
 
 
 func _time_shard_interval(survival_time: float) -> Vector2:
 	if _is_time_shard_early(survival_time):
 		var early_interval := _pickup_vector2(&"time_shard_early_interval", Vector2.ZERO)
 		if early_interval.x > 0.0 and early_interval.y > 0.0:
-			return Vector2(minf(early_interval.x, early_interval.y), maxf(early_interval.x, early_interval.y))
+			return _pickup_interval(&"time_shard", Vector2(minf(early_interval.x, early_interval.y), maxf(early_interval.x, early_interval.y)))
 	var interval := _pickup_vector2(&"time_shard_interval", Vector2(3.2, 4.8))
-	return Vector2(minf(interval.x, interval.y), maxf(interval.x, interval.y))
+	return _pickup_interval(&"time_shard", Vector2(minf(interval.x, interval.y), maxf(interval.x, interval.y)))
 
 
 func _time_shard_pattern_amount(survival_time: float) -> int:
+	var base_amount := 0
 	if _is_time_shard_early(survival_time):
 		var early_amount := int(_resource_property(pickup_spawn_config, &"time_shard_early_pattern_amount", 0))
 		if early_amount > 0:
-			return early_amount
-	return int(_resource_property(pickup_spawn_config, &"time_shard_pattern_amount", 4))
+			base_amount = early_amount
+	if base_amount <= 0:
+		base_amount = int(_resource_property(pickup_spawn_config, &"time_shard_pattern_amount", 4))
+	return maxi(1, _pickup_amount(&"time_shard", base_amount))
 
 
 func _is_time_shard_early(survival_time: float) -> bool:
 	var duration := _pickup_float(&"time_shard_early_duration_seconds", 0.0)
 	return duration > 0.0 and survival_time < duration
+
+
+func _on_route_segment_changed(_segment: Resource, _state: Dictionary) -> void:
+	_reset_pickup_timers_for_segment()
+
+
+func _reset_pickup_timers_for_segment() -> void:
+	shard_timer = _time_shard_initial_timer()
+	heart_timer = _heart_initial_timer()
+	coin_timer = _rand_range(_coin_interval())
+
+
+func _heart_initial_timer() -> float:
+	return _pickup_interval_seconds(&"heart", _pickup_float(&"heart_initial_timer", 14.0))
+
+
+func _heart_interval() -> Vector2:
+	var interval := _pickup_vector2(&"heart_interval", Vector2(20.0, 32.0))
+	return _pickup_interval(&"heart", Vector2(minf(interval.x, interval.y), maxf(interval.x, interval.y)))
+
+
+func _coin_interval() -> Vector2:
+	var interval := _pickup_vector2(&"coin_interval", Vector2(4.6, 7.2))
+	return _pickup_interval(&"coin", Vector2(minf(interval.x, interval.y), maxf(interval.x, interval.y)))
+
+
+func _pickup_enabled(entity_id: StringName) -> bool:
+	var rule := _pickup_rule(entity_id)
+	if rule == null:
+		return true
+	return bool(_resource_property(rule, &"enabled", true))
+
+
+func _pickup_min_survival_time(entity_id: StringName, fallback: float) -> float:
+	var rule := _pickup_rule(entity_id)
+	if rule == null:
+		return fallback
+	var value := float(_resource_property(rule, &"min_survival_time_seconds", -1.0))
+	return value if value >= 0.0 else fallback
+
+
+func _pickup_interval(entity_id: StringName, base_interval: Vector2) -> Vector2:
+	var multiplier := _pickup_interval_multiplier(entity_id)
+	return Vector2(maxf(0.05, base_interval.x * multiplier), maxf(0.05, base_interval.y * multiplier))
+
+
+func _pickup_interval_seconds(entity_id: StringName, seconds: float) -> float:
+	return maxf(0.05, seconds * _pickup_interval_multiplier(entity_id))
+
+
+func _pickup_interval_multiplier(entity_id: StringName) -> float:
+	var rule := _pickup_rule(entity_id)
+	if rule == null:
+		return 1.0
+	return maxf(0.05, float(_resource_property(rule, &"interval_multiplier", 1.0)))
+
+
+func _pickup_amount(entity_id: StringName, base_amount: int) -> int:
+	var rule := _pickup_rule(entity_id)
+	if rule == null:
+		return base_amount
+	var multiplier := maxf(0.0, float(_resource_property(rule, &"amount_multiplier", 1.0)))
+	return int(round(float(base_amount) * multiplier))
+
+
+func _pickup_rule(entity_id: StringName) -> Resource:
+	var table := _route_pickup_table()
+	if table == null or not table.has_method("rule_for_entity"):
+		return null
+	return table.rule_for_entity(entity_id)
+
+
+func _route_pickup_table() -> Resource:
+	if route_segment == null or not route_segment.has_method("get_current_segment"):
+		return null
+	var segment: Resource = route_segment.get_current_segment()
+	if segment == null:
+		return null
+	return _resource_property(segment, &"pickup_table", null) as Resource
 
 
 func _has_upgrade(upgrade_id: StringName) -> bool:

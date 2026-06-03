@@ -62,7 +62,6 @@ text = "本局结算"
 custom_minimum_size = Vector2(0, 76)
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_vertical = 3
 theme = ExtResource("2_27bkb")
 theme_override_styles/panel = ExtResource("4_li7xd")
 
@@ -96,6 +95,112 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.46, 0.55, 0.62, 1)
 theme_override_font_sizes/font_size = 13
+autowrap_mode = 3
+
+[node name="SummarySections" type="HBoxContainer" parent="Root/Center/Panel/Margin/VBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="OutcomePanel" type="PanelContainer" parent="Root/Center/Panel/Margin/VBox/SummarySections"]
+custom_minimum_size = Vector2(0, 132)
+layout_mode = 2
+size_flags_horizontal = 3
+theme = ExtResource("2_27bkb")
+theme_override_styles/panel = ExtResource("4_li7xd")
+
+[node name="Margin" type="MarginContainer" parent="Root/Center/Panel/Margin/VBox/SummarySections/OutcomePanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 10
+
+[node name="VBox" type="VBoxContainer" parent="Root/Center/Panel/Margin/VBox/SummarySections/OutcomePanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="Root/Center/Panel/Margin/VBox/SummarySections/OutcomePanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.86, 0.62, 1)
+theme_override_font_sizes/font_size = 14
+text = "结果"
+
+[node name="Value" type="Label" parent="Root/Center/Panel/Margin/VBox/SummarySections/OutcomePanel/Margin/VBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 3
+
+[node name="ResourcePanel" type="PanelContainer" parent="Root/Center/Panel/Margin/VBox/SummarySections"]
+custom_minimum_size = Vector2(0, 132)
+layout_mode = 2
+size_flags_horizontal = 3
+theme = ExtResource("2_27bkb")
+theme_override_styles/panel = ExtResource("4_li7xd")
+
+[node name="Margin" type="MarginContainer" parent="Root/Center/Panel/Margin/VBox/SummarySections/ResourcePanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 10
+
+[node name="VBox" type="VBoxContainer" parent="Root/Center/Panel/Margin/VBox/SummarySections/ResourcePanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="Root/Center/Panel/Margin/VBox/SummarySections/ResourcePanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.8, 0.22, 1)
+theme_override_font_sizes/font_size = 14
+text = "资源"
+
+[node name="Value" type="Label" parent="Root/Center/Panel/Margin/VBox/SummarySections/ResourcePanel/Margin/VBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 3
+
+[node name="ProgressPanel" type="PanelContainer" parent="Root/Center/Panel/Margin/VBox/SummarySections"]
+custom_minimum_size = Vector2(0, 132)
+layout_mode = 2
+size_flags_horizontal = 3
+theme = ExtResource("2_27bkb")
+theme_override_styles/panel = ExtResource("4_li7xd")
+
+[node name="Margin" type="MarginContainer" parent="Root/Center/Panel/Margin/VBox/SummarySections/ProgressPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 10
+
+[node name="VBox" type="VBoxContainer" parent="Root/Center/Panel/Margin/VBox/SummarySections/ProgressPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="Root/Center/Panel/Margin/VBox/SummarySections/ProgressPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.52, 0.64, 0.94, 1)
+theme_override_font_sizes/font_size = 14
+text = "成长"
+
+[node name="Value" type="Label" parent="Root/Center/Panel/Margin/VBox/SummarySections/ProgressPanel/Margin/VBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 3
+
+[node name="NextActionLabel" type="Label" parent="Root/Center/Panel/Margin/VBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.46, 0.55, 0.62, 1)
+theme_override_font_sizes/font_size = 13
+text = "下一步"
 autowrap_mode = 3
 
 [node name="ButtonRow" type="HBoxContainer" parent="Root/Center/Panel/Margin/VBox" unique_id=1617386109]
@@ -155,7 +260,7 @@ theme_override_styles/focus = ExtResource("5_cj4ay")
 text = "详细信息"
 
 [node name="DetailsScroll" type="ScrollContainer" parent="Root/Center/Panel/Margin/VBox" unique_id=1774961508]
-custom_minimum_size = Vector2(0, 360)
+custom_minimum_size = Vector2(0, 240)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3

@@ -1,9 +1,21 @@
-[gd_resource type="Resource" script_class="PermanentUpgradeData2D" format=3 uid="uid://c3twdxy8syvcn"]
+[gd_resource type="Resource" script_class="PermanentUpgradeData2D" format=3 uid="uid://dq0eheve6vy1a"]
 
 [ext_resource type="Script" uid="uid://cf702acgc1o4p" path="res://scripts/data/permanent_upgrade_data_2d.gd" id="1_cr0r2"]
+[ext_resource type="Resource" path="res://data/materials/scrap.tres" id="1_e0h7y"]
+[ext_resource type="Script" path="res://scripts/data/resource_cost_data_2d.gd" id="2_f3h4f"]
 [ext_resource type="Resource" path="res://data/meta/unlock_conditions/pilot_level_2.tres" id="2_pilot2"]
+[ext_resource type="Resource" path="res://data/materials/alloy.tres" id="3_k3ptw"]
 [ext_resource type="Resource" path="res://data/meta/unlock_conditions/standard_mastery_35.tres" id="3_standard35"]
 [ext_resource type="Resource" path="res://data/meta/unlock_conditions/goal_stage_first_missions.tres" id="4_goal_missions"]
+
+[sub_resource type="Resource" id="Resource_2a3yc"]
+script = ExtResource("2_f3h4f")
+item = ExtResource("1_e0h7y")
+amount = 2
+
+[sub_resource type="Resource" id="Resource_583rm"]
+script = ExtResource("2_f3h4f")
+item = ExtResource("3_k3ptw")
 
 [resource]
 script = ExtResource("1_cr0r2")
@@ -13,6 +25,7 @@ description = "受击无敌时间增加。"
 unlock_conditions = Array[Resource]([ExtResource("2_pilot2"), ExtResource("3_standard35"), ExtResource("4_goal_missions")])
 base_cost = 240
 cost_growth = 1.68
+resource_costs = Array[Resource]([SubResource("Resource_2a3yc"), SubResource("Resource_583rm")])
 effect_key = &"invulnerable_bonus"
 value_per_level = 0.06
 value_suffix = "秒"

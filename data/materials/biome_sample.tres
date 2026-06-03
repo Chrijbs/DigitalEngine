@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="MaterialData2D" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/material_data_2d.gd" id="1_ex5n3"]
+
+[resource]
+script = ExtResource("1_ex5n3")
+id = &"biome_sample"
+display_name = "Biome Sample"
+kind = "area_resource"
+rarity = "rare"
+tint = Color(0.68, 0.9, 0.72, 1)
+sort_order = 50

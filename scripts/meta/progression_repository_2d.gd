@@ -27,6 +27,7 @@ var player_variant_mastery := {}
 var skill_tree_mastery := {}
 var meta_goal_progress := {}
 var completed_meta_goal_ids: PackedStringArray = []
+var resource_inventory := {}
 var last_meta_gains := {}
 
 
@@ -78,6 +79,9 @@ func load_state() -> void:
 	if not (meta_goal_progress is Dictionary):
 		meta_goal_progress = {}
 	completed_meta_goal_ids = _to_packed(config_file.get_value("meta_hub", "completed_meta_goal_ids", completed_meta_goal_ids))
+	resource_inventory = config_file.get_value("meta_hub", "resource_inventory", resource_inventory)
+	if not (resource_inventory is Dictionary):
+		resource_inventory = {}
 	last_meta_gains = config_file.get_value("meta_hub", "last_meta_gains", last_meta_gains)
 	if not (last_meta_gains is Dictionary):
 		last_meta_gains = {}
@@ -103,6 +107,7 @@ func save_state() -> void:
 	config_file.set_value("meta_hub", "skill_tree_mastery", skill_tree_mastery)
 	config_file.set_value("meta_hub", "meta_goal_progress", meta_goal_progress)
 	config_file.set_value("meta_hub", "completed_meta_goal_ids", completed_meta_goal_ids)
+	config_file.set_value("meta_hub", "resource_inventory", resource_inventory)
 	config_file.set_value("meta_hub", "last_meta_gains", last_meta_gains)
 	config_file.set_value("meta", "updated_at_unix", Time.get_unix_time_from_system())
 	config_file.save(_save_path())
@@ -128,6 +133,7 @@ func reset_to_new_save() -> void:
 	skill_tree_mastery = {}
 	meta_goal_progress = {}
 	completed_meta_goal_ids = PackedStringArray()
+	resource_inventory = {}
 	last_meta_gains = {}
 	_apply_catalog_defaults()
 	save_state()
@@ -152,6 +158,9 @@ func record_run(score: int, coins: int, summary := {}) -> Dictionary:
 	var goal_gains := _apply_meta_goal_progress(summary_data)
 	if not goal_gains.is_empty():
 		meta_gains["meta_goals_completed"] = goal_gains
+	var route_loot_gains := _apply_route_loot(summary_data)
+	if not route_loot_gains.is_empty():
+		meta_gains["route_loot"] = route_loot_gains
 	last_meta_gains = meta_gains.duplicate(true)
 	save_state()
 	return meta_gains
@@ -229,8 +238,12 @@ func purchase_permanent_upgrade(id: StringName) -> bool:
 	var max_level := _resource_int(upgrade, &"max_level", 5)
 	if current >= max_level:
 		return false
-	if not _spend(get_permanent_upgrade_purchase_cost(id)):
+	var coin_cost := get_permanent_upgrade_purchase_cost(id)
+	var resource_costs := _resource_costs(upgrade)
+	if currency < coin_cost or not _can_afford_resource_costs(resource_costs):
 		return false
+	_spend(coin_cost)
+	_spend_resource_costs(resource_costs)
 	permanent_upgrade_levels[String(id)] = current + 1
 	save_state()
 	return true
@@ -289,6 +302,21 @@ func get_permanent_upgrade_purchase_cost(id: StringName) -> int:
 	return _discounted_cost(cost, _facility_effect_float(&"permanent_upgrade_price_discount", 0.0))
 
 
+func get_permanent_upgrade_resource_cost_states(id: StringName) -> Array[Dictionary]:
+	var upgrade: Resource = catalog.find_permanent_upgrade(id) if catalog != null and catalog.has_method("find_permanent_upgrade") else null
+	return _resource_cost_states(_resource_costs(upgrade))
+
+
+func can_purchase_permanent_upgrade(id: StringName) -> bool:
+	var upgrade: Resource = catalog.find_permanent_upgrade(id) if catalog != null and catalog.has_method("find_permanent_upgrade") else null
+	if upgrade == null or not is_shop_item_unlocked(upgrade):
+		return false
+	var current := get_permanent_upgrade_level(id)
+	if current >= _resource_int(upgrade, &"max_level", 5):
+		return false
+	return currency >= get_permanent_upgrade_purchase_cost(id) and _can_afford_resource_costs(_resource_costs(upgrade))
+
+
 func get_permanent_upgrade_level(id: StringName) -> int:
 	return int(permanent_upgrade_levels.get(String(id), 0))
 
@@ -341,6 +369,14 @@ func get_active_mission_ids() -> PackedStringArray:
 
 func get_mission_progress() -> Dictionary:
 	return mission_progress.duplicate(true)
+
+
+func get_resource_inventory() -> Dictionary:
+	return resource_inventory.duplicate(true)
+
+
+func get_resource_amount(id: StringName) -> int:
+	return int(resource_inventory.get(String(id), 0))
 
 
 func get_pilot_level() -> int:
@@ -396,6 +432,7 @@ func get_facility_states() -> Array:
 			"level": level,
 			"max_level": max_level,
 			"next_cost": int(facility.cost_for_next_level(level)) if facility.has_method("cost_for_next_level") else 0,
+			"next_resource_costs": _resource_cost_states(_resource_costs(facility)),
 			"unlocked": get_pilot_level() >= int(_resource_property(facility, &"unlock_pilot_level", 1)),
 			"unlock_pilot_level": int(_resource_property(facility, &"unlock_pilot_level", 1)),
 			"effects": _resource_property(facility, &"effects", {}),
@@ -424,6 +461,8 @@ func get_meta_goal_states() -> Array:
 			"target": target,
 			"completed": is_meta_goal_completed(id),
 			"unlocked": _meta_goal_prerequisites_met(goal),
+			"required_goal_ids": _meta_goal_required_ids(goal),
+			"required_goal_names": _meta_goal_required_names(goal),
 			"sort_order": _resource_int(goal, &"sort_order", 0),
 		})
 	result.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
@@ -454,11 +493,28 @@ func purchase_facility_level(id: StringName) -> bool:
 	if current >= max_level:
 		return false
 	var cost := int(facility.cost_for_next_level(current)) if facility.has_method("cost_for_next_level") else 0
-	if not _spend(_discounted_cost(cost)):
+	var coin_cost := _discounted_cost(cost)
+	var resource_costs := _resource_costs(facility)
+	if currency < coin_cost or not _can_afford_resource_costs(resource_costs):
 		return false
+	_spend(coin_cost)
+	_spend_resource_costs(resource_costs)
 	facility_levels[String(id)] = current + 1
 	save_state()
 	return true
+
+
+func can_purchase_facility_level(id: StringName) -> bool:
+	var facility := _facility_by_id(id)
+	if facility == null:
+		return false
+	if get_pilot_level() < int(_resource_property(facility, &"unlock_pilot_level", 1)):
+		return false
+	var current := get_facility_level(id)
+	if current >= int(_resource_property(facility, &"max_level", 1)):
+		return false
+	var cost := int(facility.cost_for_next_level(current)) if facility.has_method("cost_for_next_level") else 0
+	return currency >= _discounted_cost(cost) and _can_afford_resource_costs(_resource_costs(facility))
 
 
 func get_player_variant_mastery(id: StringName) -> int:
@@ -469,6 +525,28 @@ func get_skill_tree_mastery(id: StringName) -> int:
 	return int(round(float(skill_tree_mastery.get(String(id), 0.0))))
 
 
+func get_mastery_display_state(points: int) -> Dictionary:
+	var step := maxi(1, int(_config_property(&"mastery_points_per_level", 100)))
+	var min_level := maxi(1, int(_config_property(&"mastery_min_level", 1)))
+	var safe_points := maxi(0, points)
+	var level := min_level + int(floor(float(safe_points) / float(step)))
+	var current := safe_points % step
+	return {
+		"points": safe_points,
+		"level": level,
+		"current": current,
+		"target": step,
+	}
+
+
+func get_player_variant_mastery_state(id: StringName) -> Dictionary:
+	return get_mastery_display_state(get_player_variant_mastery(id))
+
+
+func get_skill_tree_mastery_state(id: StringName) -> Dictionary:
+	return get_mastery_display_state(get_skill_tree_mastery(id))
+
+
 func get_meta_hub_state() -> Dictionary:
 	var equipped_mastery := 0
 	for id in get_equipped_skill_tree_ids():
@@ -477,6 +555,7 @@ func get_meta_hub_state() -> Dictionary:
 		"pilot": get_pilot_level_state(),
 		"facilities": get_facility_states(),
 		"meta_goals": get_meta_goal_states(),
+		"resource_inventory": get_resource_inventory(),
 		"selected_ship_mastery": get_player_variant_mastery(StringName(selected_player_variant_id)),
 		"equipped_skill_tree_mastery": equipped_mastery,
 		"last_meta_gains": last_meta_gains.duplicate(true),
@@ -620,6 +699,22 @@ func _apply_meta_goal_progress(summary: Dictionary) -> Array:
 	return completed
 
 
+func _apply_route_loot(summary: Dictionary) -> Array:
+	var route_loot: Dictionary = summary.get("route_loot", {}) if summary.get("route_loot", {}) is Dictionary else {}
+	var items: Array = route_loot.get("items", []) if route_loot.get("items", []) is Array else []
+	var gains: Array[Dictionary] = []
+	for item in items:
+		if not (item is Dictionary):
+			continue
+		var id := String(_dictionary_value(item, &"id", ""))
+		var amount := int(item.get("amount", 0))
+		if id == "" or amount <= 0:
+			continue
+		resource_inventory[id] = int(resource_inventory.get(id, 0)) + amount
+		gains.append(item.duplicate(true))
+	return gains
+
+
 func _meta_goal_run_value(goal: Resource, summary: Dictionary) -> float:
 	var stat := String(_resource_property(goal, &"progress_stat", &""))
 	if stat == "":
@@ -664,13 +759,32 @@ func _meta_goal_by_id(id: StringName) -> Resource:
 
 
 func _meta_goal_prerequisites_met(goal: Resource) -> bool:
-	var required = _resource_property(goal, &"required_goal_ids", [])
-	if not (required is Array):
-		return true
-	for id in required:
+	for id in _meta_goal_required_ids(goal):
 		if not is_meta_goal_completed(StringName(id)):
 			return false
 	return true
+
+
+func _meta_goal_required_ids(goal: Resource) -> Array[StringName]:
+	var result: Array[StringName] = []
+	var required = _resource_property(goal, &"required_goal_ids", [])
+	if not (required is Array):
+		return result
+	for id in required:
+		var required_id := StringName(id)
+		if required_id != &"":
+			result.append(required_id)
+	return result
+
+
+func _meta_goal_required_names(goal: Resource) -> Array[String]:
+	var result: Array[String] = []
+	for id in _meta_goal_required_ids(goal):
+		var required_goal := _meta_goal_by_id(id)
+		var display_name := String(_resource_property(required_goal, &"display_name", String(id)))
+		if display_name != "":
+			result.append(display_name)
+	return result
 
 
 func _facility_by_id(id: StringName) -> Resource:
@@ -806,6 +920,52 @@ func _spend(cost: int) -> bool:
 		return false
 	currency -= cost
 	return true
+
+
+func _resource_costs(resource: Resource) -> Array:
+	if resource == null:
+		return []
+	var value = resource.get(&"resource_costs")
+	return value if value is Array else []
+
+
+func _resource_cost_states(costs: Array) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for cost in costs:
+		if cost == null:
+			continue
+		var item: Resource = _resource_property(cost, &"item", null) as Resource
+		var id := _resource_id(item)
+		var required := maxi(0, int(_resource_property(cost, &"amount", 0)))
+		if id == &"" or required <= 0:
+			continue
+		var owned := get_resource_amount(id)
+		result.append({
+			"id": id,
+			"display_name": String(_resource_property(item, &"display_name", String(id))),
+			"kind": String(_resource_property(item, &"kind", "material")),
+			"rarity": String(_resource_property(item, &"rarity", "common")),
+			"required": required,
+			"owned": owned,
+			"satisfied": owned >= required,
+		})
+	return result
+
+
+func _can_afford_resource_costs(costs: Array) -> bool:
+	for state in _resource_cost_states(costs):
+		if not bool(state.get("satisfied", false)):
+			return false
+	return true
+
+
+func _spend_resource_costs(costs: Array) -> void:
+	for state in _resource_cost_states(costs):
+		var id := String(state.get("id", ""))
+		var required := int(state.get("required", 0))
+		if id == "" or required <= 0:
+			continue
+		resource_inventory[id] = maxi(0, int(resource_inventory.get(id, 0)) - required)
 
 
 func _discounted_cost(cost: int, extra_discount := 0.0) -> int:

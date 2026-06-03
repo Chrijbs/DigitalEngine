@@ -1,6 +1,13 @@
-[gd_resource type="Resource" script_class="MetaFacilityData2D" format=3 uid="uid://cinoeuv8a2y1p"]
+[gd_resource type="Resource" script_class="MetaFacilityData2D" format=3 uid="uid://cvh2ww5pnov4d"]
 
-[ext_resource type="Script" path="res://scripts/data/meta_facility_data_2d.gd" id="1_b1hft"]
+[ext_resource type="Resource" path="res://data/materials/scrap.tres" id="1_axyn8"]
+[ext_resource type="Script" uid="uid://cg1uxljxq3wq4" path="res://scripts/data/meta_facility_data_2d.gd" id="1_b1hft"]
+[ext_resource type="Script" path="res://scripts/data/resource_cost_data_2d.gd" id="2_ukjd5"]
+
+[sub_resource type="Resource" id="Resource_n76qn"]
+script = ExtResource("2_ukjd5")
+item = ExtResource("1_axyn8")
+amount = 5
 
 [resource]
 script = ExtResource("1_b1hft")
@@ -8,10 +15,9 @@ id = &"hangar"
 display_name = "机库"
 description = "降低飞船购买价格，提高飞船熟练度获取。"
 sort_order = 10
-max_level = 3
 base_cost = 700
 cost_growth = 1.8
-unlock_pilot_level = 1
+resource_costs = Array[Resource]([SubResource("Resource_n76qn")])
 effects = {
 "ship_mastery_multiplier": [1.0, 1.1, 1.2, 1.35],
 "ship_price_discount": [0.0, 0.05, 0.1, 0.15]

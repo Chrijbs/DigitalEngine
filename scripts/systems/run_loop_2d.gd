@@ -4,6 +4,7 @@ extends Node
 signal run_summary_requested(summary: Dictionary)
 
 const RunTelemetryDebugRepository2D := preload("res://scripts/meta/run_telemetry_debug_repository_2d.gd")
+const RunSummaryBuilder2D := preload("res://scripts/systems/run_summary_builder_2d.gd")
 
 @export var config: Resource
 @export var catalog: Resource
@@ -16,6 +17,9 @@ var time_mode: Node
 var reward: Node
 var spawn: Node
 var spawn_telegraph: Node
+var distance_system: Node
+var route_segment: Node
+var run_loot: Node
 var interaction: Node
 var time_skill: Node
 var timeline_rewind: Node
@@ -46,6 +50,7 @@ var spawn_config: Resource
 var run_telemetry_config: Resource
 var loadout_resolver := preload("res://scripts/meta/loadout_resolver_2d.gd").new()
 var run_telemetry_debug := RunTelemetryDebugRepository2D.new()
+var run_summary_builder := RunSummaryBuilder2D.new()
 
 
 func bind(refs: Dictionary) -> void:
@@ -57,6 +62,9 @@ func bind(refs: Dictionary) -> void:
 	reward = refs.get("reward")
 	spawn = refs.get("spawn")
 	spawn_telegraph = refs.get("spawn_telegraph")
+	distance_system = refs.get("distance_system")
+	route_segment = refs.get("route_segment")
+	run_loot = refs.get("run_loot")
 	interaction = refs.get("interaction")
 	time_skill = refs.get("time_skill")
 	timeline_rewind = refs.get("timeline_rewind")
@@ -74,6 +82,19 @@ func bind(refs: Dictionary) -> void:
 	_prepare_loadout()
 
 	time_mode.configure(config)
+	if distance_system != null and distance_system.has_method("configure"):
+		distance_system.configure(config, {
+			"run_state": run_state,
+		})
+	if route_segment != null and route_segment.has_method("configure"):
+		route_segment.configure(config, {
+			"run_state": run_state,
+		})
+	if run_loot != null and run_loot.has_method("configure"):
+		run_loot.configure(config, {
+			"run_state": run_state,
+			"route_segment": route_segment,
+		})
 	reward.configure(config, _run_modifiers)
 	if reward.has_method("bind_upgrade_system"):
 		reward.bind_upgrade_system(upgrade_system)
@@ -82,6 +103,8 @@ func bind(refs: Dictionary) -> void:
 		spawn_telegraph.configure(config)
 	if spawn.has_method("bind_upgrade_system"):
 		spawn.bind_upgrade_system(upgrade_system)
+	if spawn.has_method("bind_route_segment"):
+		spawn.bind_route_segment(route_segment)
 	if spawn.has_method("apply_run_modifiers"):
 		spawn.apply_run_modifiers(_run_modifiers)
 	if upgrade_system != null:
@@ -194,6 +217,12 @@ func start_run(show_tutorial := false) -> void:
 	for child in entity_container.get_children():
 		child.queue_free()
 	run_state.reset(config, show_tutorial, _run_modifiers)
+	if distance_system != null and distance_system.has_method("reset"):
+		distance_system.reset()
+	if route_segment != null and route_segment.has_method("reset"):
+		route_segment.reset()
+	if run_loot != null and run_loot.has_method("reset"):
+		run_loot.reset()
 	time_mode.reset()
 	reward.reset()
 	if upgrade_system != null:
@@ -228,6 +257,12 @@ func finish_tutorial_into_play() -> void:
 		tutorial_system.stop()
 	if run_state != null and run_state.has_method("start_playing_from_tutorial"):
 		run_state.start_playing_from_tutorial(config, _run_modifiers)
+	if distance_system != null and distance_system.has_method("reset"):
+		distance_system.reset()
+	if route_segment != null and route_segment.has_method("reset"):
+		route_segment.reset()
+	if run_loot != null and run_loot.has_method("reset"):
+		run_loot.reset()
 	if time_mode != null:
 		time_mode.reset()
 	if run_telemetry_debug != null:
@@ -274,8 +309,10 @@ func _process(delta: float) -> void:
 	if _run_end_sequence_active:
 		return
 	var normal_speed: float = _spawn_float(&"base_scroll_speed", 360.0)
-	if run_state != null and run_state.has_method("advance_distance") and run_state.is_time_advancing() and timer_rate > 0.0:
-		run_state.advance_distance(delta * normal_speed * world_scale / _distance_pixels_per_meter())
+	if distance_system != null and distance_system.has_method("update_distance"):
+		distance_system.update_distance(delta, timer_rate, world_scale, normal_speed)
+	if run_loot != null and run_loot.has_method("update_loot") and run_state != null and "distance_meters" in run_state:
+		run_loot.update_loot(run_state.distance_meters)
 	if timer_rate > 0.0 and reward != null and reward.has_method("register_timer_drain"):
 		reward.register_timer_drain(delta * timer_rate, time_mode.speed_mode)
 	reward.update(delta, time_mode.time_throttle, time_mode.speed_mode, world_scale)
@@ -624,66 +661,19 @@ func _overdrive_pressure() -> float:
 
 
 func _build_run_summary(reason: StringName) -> Dictionary:
-	return {
-		"reason": String(reason),
-		"score": reward.score if reward != null else 0.0,
-		"best_score": progression.best_score if progression != null and "best_score" in progression else 0,
-		"previous_best_score": progression.best_score if progression != null and "best_score" in progression else 0,
-		"new_best_score": false,
-		"coins": reward.coins if reward != null else 0,
-		"settlement_coins": _settlement_coins(),
-		"wallet": progression.currency if progression != null and "currency" in progression else 0,
-		"survival_time": run_state.survival_time if run_state != null else 0.0,
-		"distance_meters": run_state.distance_meters if run_state != null and "distance_meters" in run_state else 0.0,
-		"time_left": run_state.time_left if run_state != null else 0.0,
-		"upgrade_level": upgrade_system.level if upgrade_system != null and "level" in upgrade_system else 0,
-		"upgrade_count": upgrade_system.acquired_ids.size() if upgrade_system != null and "acquired_ids" in upgrade_system else 0,
-		"best_combo": reward.best_combo_stacks if reward != null and "best_combo_stacks" in reward else reward.combo_stacks if reward != null else 0,
-		"run_stats": reward.get_run_stats() if reward != null and reward.has_method("get_run_stats") else {},
-		"upgrades": _acquired_upgrade_labels(),
-		"missions_completed": mission_system.get_completed_count() if mission_system != null and mission_system.has_method("get_completed_count") else 0,
-		"selected_player_variant_id": String(_resource_property(_selected_player_variant, &"id", "")),
-		"skill_tree_ids": _string_name_array_to_strings(_allowed_skill_tree_ids),
-	}
-
-
-func _settlement_coins() -> int:
-	if reward == null:
-		return 0
-	var multiplier := 1.0
-	if progression != null and progression.has_method("get_settlement_coin_multiplier"):
-		multiplier = progression.get_settlement_coin_multiplier()
-	return int(round(float(reward.coins) * multiplier))
-
-
-func _acquired_upgrade_labels() -> Array[String]:
-	var result: Array[String] = []
-	if upgrade_system == null or not ("acquired_ids" in upgrade_system):
-		return result
-	for upgrade_id in upgrade_system.acquired_ids:
-		var upgrade := _upgrade_by_id(StringName(upgrade_id))
-		if upgrade == null:
-			result.append(String(upgrade_id))
-			continue
-		var display_name := String(_resource_property(upgrade, &"display_name", String(upgrade_id)))
-		var tree_name := String(_resource_property(upgrade, &"tree_display_name", ""))
-		var label := display_name
-		if tree_name != "":
-			label = "%s / %s" % [tree_name, display_name]
-		result.append(label)
-	return result
-
-
-func _upgrade_by_id(upgrade_id: StringName) -> Resource:
-	if catalog == null:
-		return null
-	var upgrades = catalog.get(&"upgrades")
-	if not (upgrades is Array):
-		return null
-	for upgrade in upgrades:
-		if upgrade != null and _resource_property(upgrade, &"id", &"") == upgrade_id:
-			return upgrade
-	return null
+	return run_summary_builder.build(reason, {
+		"reward": reward,
+		"progression": progression,
+		"run_state": run_state,
+		"route_segment": route_segment,
+		"run_loot": run_loot,
+		"upgrade_system": upgrade_system,
+		"mission_system": mission_system,
+		"catalog": catalog,
+	}, {
+		"selected_player_variant": _selected_player_variant,
+		"skill_tree_ids": _allowed_skill_tree_ids,
+	})
 
 
 func _configure_subconfigs() -> void:
@@ -741,10 +731,6 @@ func _reward_float(property: StringName, fallback: float) -> float:
 
 func _spawn_float(property: StringName, fallback: float) -> float:
 	return float(_resource_property(spawn_config, property, fallback))
-
-
-func _distance_pixels_per_meter() -> float:
-	return maxf(1.0, _run_float(&"distance_pixels_per_meter", 100.0))
 
 
 func _visual_float(property: StringName, fallback: float) -> float:

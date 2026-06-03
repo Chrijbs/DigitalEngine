@@ -12,10 +12,15 @@ const MODE_MISSION_BOARD := "mission_board"
 @export var facility_id: StringName = &""
 @export var catalog: Resource = preload("res://data/content/content_catalog_2d.tres")
 @export var ui_text: Resource = preload("res://data/ui/hub_terminal_ui_text_default.tres")
-@export var row_button_scene: PackedScene = preload("res://scenes/ui/widgets/preparation_shop_row_button_2d.tscn")
+@export var row_button_scene: PackedScene = preload("res://scenes/ui/widgets/hub_terminal_item_row_2d.tscn")
+@export var resource_chip_scene: PackedScene = preload("res://scenes/ui/widgets/resource_chip_2d.tscn")
+@export var cost_row_scene: PackedScene = preload("res://scenes/ui/widgets/cost_row_2d.tscn")
+@export var progress_meter_scene: PackedScene = preload("res://scenes/ui/widgets/progress_meter_2d.tscn")
+@export var resource_inventory_panel_scene: PackedScene = preload("res://scenes/ui/widgets/resource_inventory_panel_2d.tscn")
 
 @export var progression_path: NodePath = ^"ProgressionRepository"
 @export var currency_label_path: NodePath = ^"Panel/Margin/VBox/Header/CurrencyLabel"
+@export var wallet_chips_path: NodePath = ^"Panel/Margin/VBox/Header/WalletChips"
 @export var facility_button_path: NodePath = ^"Panel/Margin/VBox/ActionRow/FacilityButton"
 @export var secondary_button_path: NodePath = ^"Panel/Margin/VBox/ActionRow/SecondaryButton"
 @export var list_path: NodePath = ^"Panel/Margin/VBox/Body/ListPanel/Margin/VBox/Scroll/List"
@@ -23,12 +28,23 @@ const MODE_MISSION_BOARD := "mission_board"
 @export var close_button_path: NodePath = ^"Panel/Margin/VBox/Footer/CloseButton"
 @export var pilot_context_label_path: NodePath = ^"Panel/Margin/VBox/ContextRow/PilotLabel"
 @export var loadout_context_label_path: NodePath = ^"Panel/Margin/VBox/ContextRow/LoadoutLabel"
+@export var selected_detail_heading_label_path: NodePath = ^"Panel/Margin/VBox/Body/DetailPanel/Margin/VBox/DetailHeading"
+@export var selected_detail_title_label_path: NodePath = ^"Panel/Margin/VBox/Body/DetailPanel/Margin/VBox/DetailTitle"
+@export var selected_detail_status_label_path: NodePath = ^"Panel/Margin/VBox/Body/DetailPanel/Margin/VBox/DetailStatus"
+@export var selected_detail_body_label_path: NodePath = ^"Panel/Margin/VBox/Body/DetailPanel/Margin/VBox/DetailBody"
+@export var selected_detail_requirements_label_path: NodePath = ^"Panel/Margin/VBox/Body/DetailPanel/Margin/VBox/DetailRequirements"
+@export var selected_detail_cost_label_path: NodePath = ^"Panel/Margin/VBox/Body/DetailPanel/Margin/VBox/DetailCost"
+@export var selected_detail_action_button_path: NodePath = ^"Panel/Margin/VBox/Body/DetailPanel/Margin/VBox/DetailActionButton"
 @export var focus_title_label_path: NodePath = ^"Panel/Margin/VBox/Body/InfoPanel/Margin/VBox/FocusTitle"
 @export var focus_body_label_path: NodePath = ^"Panel/Margin/VBox/Body/InfoPanel/Margin/VBox/FocusBody"
+@export var resource_inventory_slot_path: NodePath = ^"Panel/Margin/VBox/Body/InfoPanel/Margin/VBox/InventorySlot"
+@export var progress_slots_path: NodePath = ^"Panel/Margin/VBox/Body/InfoPanel/Margin/VBox/ProgressSlots"
+@export var cost_slots_path: NodePath = ^"Panel/Margin/VBox/Body/InfoPanel/Margin/VBox/CostSlots"
 @export var next_goal_label_path: NodePath = ^"Panel/Margin/VBox/Body/InfoPanel/Margin/VBox/NextGoal"
 
 @onready var progression: ProgressionRepository2D = get_node_or_null(progression_path) as ProgressionRepository2D
 @onready var currency_label: Label = get_node_or_null(currency_label_path) as Label
+@onready var wallet_chips: HBoxContainer = get_node_or_null(wallet_chips_path) as HBoxContainer
 @onready var facility_button: Button = get_node_or_null(facility_button_path) as Button
 @onready var secondary_button: Button = get_node_or_null(secondary_button_path) as Button
 @onready var list: VBoxContainer = get_node_or_null(list_path) as VBoxContainer
@@ -36,13 +52,26 @@ const MODE_MISSION_BOARD := "mission_board"
 @onready var close_button: Button = get_node_or_null(close_button_path) as Button
 @onready var pilot_context_label: Label = get_node_or_null(pilot_context_label_path) as Label
 @onready var loadout_context_label: Label = get_node_or_null(loadout_context_label_path) as Label
+@onready var selected_detail_heading_label: Label = get_node_or_null(selected_detail_heading_label_path) as Label
+@onready var selected_detail_title_label: Label = get_node_or_null(selected_detail_title_label_path) as Label
+@onready var selected_detail_status_label: Label = get_node_or_null(selected_detail_status_label_path) as Label
+@onready var selected_detail_body_label: Label = get_node_or_null(selected_detail_body_label_path) as Label
+@onready var selected_detail_requirements_label: Label = get_node_or_null(selected_detail_requirements_label_path) as Label
+@onready var selected_detail_cost_label: Label = get_node_or_null(selected_detail_cost_label_path) as Label
+@onready var selected_detail_action_button: Button = get_node_or_null(selected_detail_action_button_path) as Button
 @onready var focus_title_label: Label = get_node_or_null(focus_title_label_path) as Label
 @onready var focus_body_label: Label = get_node_or_null(focus_body_label_path) as Label
+@onready var resource_inventory_slot: VBoxContainer = get_node_or_null(resource_inventory_slot_path) as VBoxContainer
+@onready var progress_slots: VBoxContainer = get_node_or_null(progress_slots_path) as VBoxContainer
+@onready var cost_slots: VBoxContainer = get_node_or_null(cost_slots_path) as VBoxContainer
 @onready var next_goal_label: Label = get_node_or_null(next_goal_label_path) as Label
 
 var _items: Array[Resource] = []
 var _goal_states: Array[Dictionary] = []
 var _equipped_tree_ids := PackedStringArray()
+var _selected_item_id: StringName = &""
+var _selected_goal_id: StringName = &""
+var _selected_detail_kind := ""
 var _configured_progression: ProgressionRepository2D
 var _pilot_context_template := ""
 var _loadout_context_template := ""
@@ -59,6 +88,8 @@ func _ready() -> void:
 		facility_button.pressed.connect(_buy_facility)
 	if secondary_button != null:
 		secondary_button.pressed.connect(_buy_skill_slot)
+	if selected_detail_action_button != null:
+		selected_detail_action_button.pressed.connect(_activate_selected_detail)
 	_configure_progression()
 	_refresh()
 
@@ -87,7 +118,8 @@ func _refresh() -> void:
 	_configure_progression()
 	_equipped_tree_ids = progression.get_equipped_skill_tree_ids() if progression != null else PackedStringArray()
 	if currency_label != null:
-		currency_label.text = _ui(&"currency_format") % (progression.currency if progression != null else 0)
+		currency_label.text = _wallet_text()
+	_refresh_wallet_chips()
 	_refresh_context()
 	_refresh_facility()
 	match mode:
@@ -99,7 +131,9 @@ func _refresh() -> void:
 			_refresh_workshop()
 		MODE_MISSION_BOARD:
 			_refresh_mission_board()
+	_refresh_selected_detail()
 	_refresh_focus()
+	_refresh_structured_widgets()
 
 
 func _refresh_context() -> void:
@@ -124,6 +158,224 @@ func _refresh_focus() -> void:
 		focus_body_label.text = _mode_focus_text()
 	if next_goal_label != null:
 		next_goal_label.text = _next_goal_text()
+
+
+func _refresh_wallet_chips() -> void:
+	if wallet_chips == null:
+		if currency_label != null:
+			currency_label.visible = true
+		return
+	if currency_label != null:
+		currency_label.visible = false
+	_clear_container(wallet_chips)
+	var coins := progression.currency if progression != null else 0
+	var coin_chip = _add_resource_chip(wallet_chips)
+	if coin_chip != null and coin_chip.has_method("set_plain"):
+		coin_chip.set_plain(_ui(&"currency_chip_label"), str(coins), Color(0.98, 0.72, 0.24, 1.0), null, true)
+	if progression == null or not progression.has_method("get_resource_inventory"):
+		return
+	var inventory: Dictionary = progression.get_resource_inventory()
+	for material in _catalog_materials():
+		var id := _resource_id(material)
+		var amount := int(inventory.get(String(id), 0))
+		if amount <= 0:
+			continue
+		var chip = _add_resource_chip(wallet_chips)
+		if chip != null and chip.has_method("set_resource_amount"):
+			chip.set_resource_amount(material, amount)
+	for id in inventory.keys():
+		if _catalog_has_material_id(String(id)):
+			continue
+		var amount := int(inventory.get(id, 0))
+		if amount <= 0:
+			continue
+		var chip = _add_resource_chip(wallet_chips)
+		if chip != null and chip.has_method("set_plain"):
+			chip.set_plain(String(id), "x%d" % amount)
+
+
+func _refresh_structured_widgets() -> void:
+	_refresh_resource_inventory_panel()
+	_refresh_structured_progress()
+	_refresh_structured_costs()
+
+
+func _refresh_resource_inventory_panel() -> void:
+	if resource_inventory_slot == null:
+		return
+	_clear_container(resource_inventory_slot)
+	if mode != MODE_WORKSHOP or progression == null or resource_inventory_panel_scene == null:
+		resource_inventory_slot.visible = false
+		return
+	var panel := resource_inventory_panel_scene.instantiate()
+	if panel == null:
+		resource_inventory_slot.visible = false
+		return
+	resource_inventory_slot.add_child(panel)
+	if panel.has_method("set_inventory"):
+		panel.set("title_text", _ui(&"resource_inventory_title"))
+		panel.set("empty_text", _ui(&"resource_inventory_empty_text_structured"))
+		panel.set_inventory(_catalog_materials(), progression.get_resource_inventory() if progression.has_method("get_resource_inventory") else {})
+	resource_inventory_slot.visible = true
+
+
+func _refresh_structured_progress() -> void:
+	if progress_slots == null:
+		return
+	_clear_container(progress_slots)
+	if progression == null:
+		progress_slots.visible = false
+		return
+	var pilot: Dictionary = progression.get_pilot_level_state() if progression.has_method("get_pilot_level_state") else {}
+	if not pilot.is_empty():
+		_add_progress_meter(
+			_ui(&"pilot_progress_title"),
+			float(pilot.get("xp", 0)),
+			float(maxi(1, int(pilot.get("next_level_xp", 1)))),
+			"%d/%d" % [int(pilot.get("xp", 0)), int(pilot.get("next_level_xp", 1))]
+		)
+	match mode:
+		MODE_HANGAR:
+			_add_selected_ship_mastery_meter()
+		MODE_SKILL_TERMINAL:
+			_add_equipped_skill_tree_meters()
+		MODE_WORKSHOP:
+			var totals := _permanent_upgrade_totals()
+			_add_progress_meter(_ui(&"permanent_upgrade_progress_title"), float(totals[0]), float(maxi(1, totals[1])))
+		MODE_MISSION_BOARD:
+			_add_meta_goal_meters()
+	progress_slots.visible = progress_slots.get_child_count() > 0
+
+
+func _refresh_structured_costs() -> void:
+	if cost_slots == null:
+		return
+	_clear_container(cost_slots)
+	if progression == null:
+		cost_slots.visible = false
+		return
+	var facility_state := _facility_state(facility_id)
+	if _facility_has_next_cost(facility_state):
+		var facility_row = _add_cost_row(_ui(&"facility_cost_title"))
+		if facility_row != null and facility_row.has_method("set_costs"):
+			var coin_cost := int(facility_state.get("next_cost", 0))
+			var resource_costs: Array = facility_state.get("next_resource_costs", []) if facility_state.get("next_resource_costs", []) is Array else []
+			facility_row.set_costs(coin_cost, resource_costs, progression.currency >= coin_cost)
+	if mode == MODE_SKILL_TERMINAL:
+		var next_slot := progression.get_skill_tree_slot_count() + 1
+		if next_slot <= progression.get_max_skill_tree_slots():
+			var slot_cost := progression.get_next_skill_tree_slot_cost()
+			var slot_row = _add_cost_row(_ui(&"skill_slot_cost_title"))
+			if slot_row != null and slot_row.has_method("set_costs"):
+				slot_row.set_costs(slot_cost, [], progression.currency >= slot_cost)
+	cost_slots.visible = cost_slots.get_child_count() > 0
+
+
+func _add_selected_ship_mastery_meter() -> void:
+	if progression == null:
+		return
+	var variant: Resource = progression.get_selected_player_variant() if progression.has_method("get_selected_player_variant") else null
+	var ship_id := _resource_id(variant)
+	var mastery := progression.get_player_variant_mastery(ship_id) if progression.has_method("get_player_variant_mastery") else 0
+	var title := _ui(&"ship_mastery_progress_title")
+	if _display_name(variant) != "":
+		title = "%s / %s" % [title, _display_name(variant)]
+	_add_mastery_meter(title, mastery)
+
+
+func _add_equipped_skill_tree_meters() -> void:
+	if progression == null:
+		return
+	for id in _equipped_tree_ids:
+		var tree: Resource = catalog.find_skill_tree(StringName(id)) if catalog != null and catalog.has_method("find_skill_tree") else null
+		var mastery := progression.get_skill_tree_mastery(StringName(id)) if progression.has_method("get_skill_tree_mastery") else 0
+		var title := _display_name(tree)
+		if title == "":
+			title = _ui(&"skill_tree_mastery_progress_title")
+		_add_mastery_meter(title, mastery)
+
+
+func _add_meta_goal_meters() -> void:
+	var shown := 0
+	for state in _goal_states:
+		if shown >= 4:
+			break
+		if not (state is Dictionary):
+			continue
+		var completed := bool(state.get("completed", false))
+		var locked := not bool(state.get("unlocked", true))
+		if completed and shown > 0:
+			continue
+		var title := String(state.get("display_name", ""))
+		_add_progress_meter(
+			title,
+			float(state.get("progress", 0.0)),
+			float(maxf(1.0, float(state.get("target", 1.0)))),
+			"%d/%d" % [int(round(float(state.get("progress", 0.0)))), int(round(float(state.get("target", 1.0))))],
+			completed,
+			locked
+		)
+		shown += 1
+
+
+func _add_mastery_meter(title: String, mastery: int) -> void:
+	var state := progression.get_mastery_display_state(mastery) if progression != null and progression.has_method("get_mastery_display_state") else {
+		"level": 1,
+		"current": mastery,
+		"target": maxi(100, mastery),
+	}
+	var label := _ui(&"mastery_level_title_format") % [title, int(state.get("level", 1))]
+	var value_text := _ui(&"mastery_progress_value_format") % [int(state.get("current", 0)), int(state.get("target", 1))]
+	_add_progress_meter(label, float(state.get("current", 0)), float(maxi(1, int(state.get("target", 1)))), value_text)
+
+
+func _add_resource_chip(parent: Node) -> Node:
+	if resource_chip_scene == null or parent == null:
+		return null
+	var chip := resource_chip_scene.instantiate()
+	if chip == null:
+		return null
+	parent.add_child(chip)
+	return chip
+
+
+func _add_cost_row(title: String) -> Node:
+	if cost_row_scene == null or cost_slots == null:
+		return null
+	var row := cost_row_scene.instantiate()
+	if row == null:
+		return null
+	row.title_text = title
+	cost_slots.add_child(row)
+	return row
+
+
+func _add_progress_meter(title: String, current: float, target: float, value_text := "", completed := false, locked := false) -> Node:
+	if progress_meter_scene == null or progress_slots == null:
+		return null
+	var meter := progress_meter_scene.instantiate()
+	if meter == null:
+		return null
+	progress_slots.add_child(meter)
+	if meter.has_method("set_progress"):
+		meter.set_progress(title, current, target, value_text, completed, locked)
+	return meter
+
+
+func _clear_container(container: Node) -> void:
+	if container == null:
+		return
+	for child in container.get_children():
+		container.remove_child(child)
+		child.queue_free()
+
+
+func _facility_has_next_cost(state: Dictionary) -> bool:
+	if state.is_empty():
+		return false
+	if not bool(state.get("unlocked", false)):
+		return false
+	return int(state.get("level", 0)) < int(state.get("max_level", 0))
 
 
 func _refresh_facility() -> void:
@@ -197,29 +449,76 @@ func _set_secondary_button_hidden() -> void:
 func _build_item_rows() -> void:
 	if list == null:
 		return
+	_ensure_selected_item()
 	_clear_dynamic_rows()
 	for i in range(_items.size()):
 		var button := _add_row("Item%d" % i)
 		if button == null:
 			continue
 		var item: Resource = _items[i]
-		button.text = _item_text(item)
-		button.disabled = _item_disabled(item)
-		button.pressed.connect(_activate_item.bind(i))
+		_configure_item_row(button, item)
+		button.disabled = false
+		button.pressed.connect(_select_item.bind(i))
 	_refresh_empty_state(_items.is_empty())
 
 
 func _build_goal_rows() -> void:
 	if list == null:
 		return
+	_ensure_selected_goal()
 	_clear_dynamic_rows()
 	for i in range(_goal_states.size()):
 		var button := _add_row("Goal%d" % i)
 		if button == null:
 			continue
-		button.text = _meta_goal_text(_goal_states[i])
-		button.disabled = true
+		_configure_goal_row(button, _goal_states[i])
+		button.disabled = false
+		button.pressed.connect(_select_goal.bind(i))
 	_refresh_empty_state(_goal_states.is_empty())
+
+
+func _ensure_selected_item() -> void:
+	if _items.is_empty():
+		_selected_item_id = &""
+		if mode != MODE_MISSION_BOARD:
+			_selected_detail_kind = ""
+		return
+	for item in _items:
+		if _resource_id(item) == _selected_item_id:
+			_selected_detail_kind = "item"
+			return
+	_selected_item_id = _resource_id(_items[0])
+	_selected_detail_kind = "item"
+
+
+func _ensure_selected_goal() -> void:
+	if _goal_states.is_empty():
+		_selected_goal_id = &""
+		if mode == MODE_MISSION_BOARD:
+			_selected_detail_kind = ""
+		return
+	for state in _goal_states:
+		if StringName(String(state.get("id", ""))) == _selected_goal_id:
+			_selected_detail_kind = "goal"
+			return
+	_selected_goal_id = StringName(String(_goal_states[0].get("id", "")))
+	_selected_detail_kind = "goal"
+
+
+func _select_item(index: int) -> void:
+	if index < 0 or index >= _items.size():
+		return
+	_selected_item_id = _resource_id(_items[index])
+	_selected_detail_kind = "item"
+	_refresh_selected_detail()
+
+
+func _select_goal(index: int) -> void:
+	if index < 0 or index >= _goal_states.size():
+		return
+	_selected_goal_id = StringName(String(_goal_states[index].get("id", "")))
+	_selected_detail_kind = "goal"
+	_refresh_selected_detail()
 
 
 func _add_row(row_name: String) -> Button:
@@ -231,8 +530,132 @@ func _add_row(row_name: String) -> Button:
 		push_error("HubTerminalScreen2D: row button scene root must be Button.")
 		return null
 	button.name = row_name
+	button.text = ""
 	list.add_child(button)
 	return button
+
+
+func _configure_item_row(button: Button, item: Resource) -> void:
+	if button == null:
+		return
+	if not button.has_method("set_row"):
+		button.text = _item_text(item)
+		return
+	var data := _item_row_data(item)
+	button.set_row(
+		String(data.get("title", "")),
+		String(data.get("body", "")),
+		String(data.get("status", "")),
+		String(data.get("cost", "")),
+		bool(data.get("selected", false)),
+		bool(data.get("locked", false)),
+		bool(data.get("warning", false))
+	)
+
+
+func _configure_goal_row(button: Button, state: Dictionary) -> void:
+	if button == null:
+		return
+	if not button.has_method("set_row"):
+		button.text = _meta_goal_text(state)
+		return
+	var category := String(state.get("category", "stage"))
+	var category_label := _ui(&"challenge_goal_label") if category == "challenge" else _ui(&"stage_goal_label")
+	var title := "[%s] %s" % [category_label, String(state.get("display_name", ""))]
+	var body := String(state.get("description", ""))
+	var completed := bool(state.get("completed", false))
+	var locked := not bool(state.get("unlocked", true))
+	var status := _ui(&"row_status_complete") if completed else _ui(&"row_status_locked") if locked else _ui(&"row_status_active")
+	if not completed and not locked:
+		status = _ui(&"meta_goal_progress_status_format") % [float(state.get("progress", 0.0)), float(state.get("target", 1.0))]
+	button.set_row(title, body, status, "", completed, locked, false)
+
+
+func _item_row_data(item: Resource) -> Dictionary:
+	if item == null:
+		return {}
+	var id := _resource_id(item)
+	var title := _display_name(item)
+	var body := _description(item)
+	match mode:
+		MODE_HANGAR:
+			var selected := progression != null and String(id) == progression.selected_player_variant_id
+			var owned := progression != null and progression.is_player_variant_owned(id)
+			if owned:
+				return {
+					"title": title,
+					"body": body,
+					"status": _ui(&"row_status_selected") if selected else _ui(&"row_status_owned"),
+					"selected": selected,
+				}
+			if not _shop_item_unlocked(item):
+				return _locked_row_data(item)
+			return {
+				"title": title,
+				"body": body,
+				"status": _ui(&"row_status_purchase"),
+				"cost": _cost_text(_shop_item_cost(item), []),
+				"warning": progression == null or progression.currency < _shop_item_cost(item),
+			}
+		MODE_SKILL_TERMINAL:
+			var equipped := _equipped_tree_ids.has(String(id))
+			var unlocked := progression != null and progression.is_skill_tree_unlocked(id)
+			if unlocked:
+				return {
+					"title": title,
+					"body": body,
+					"status": _ui(&"row_status_equipped") if equipped else _ui(&"row_status_unlocked"),
+					"selected": equipped,
+				}
+			if not _shop_item_unlocked(item):
+				return _locked_row_data(item)
+			return {
+				"title": title,
+				"body": body,
+				"status": _ui(&"row_status_purchase"),
+				"cost": _cost_text(_shop_item_cost(item), []),
+				"warning": progression == null or progression.currency < _shop_item_cost(item),
+			}
+		MODE_WORKSHOP:
+			var level := progression.get_permanent_upgrade_level(id) if progression != null else 0
+			var max_level := int(_resource_property(item, &"max_level", 5))
+			var status := _ui(&"row_status_max") if level >= max_level else _ui(&"facility_progress_format") % [title, level, max_level]
+			var value_suffix := String(_resource_property(item, &"value_suffix", ""))
+			var value_text := _ui(&"permanent_value_compare_format") % [
+				_permanent_value(item, level),
+				value_suffix,
+				_permanent_value(item, mini(level + 1, max_level)),
+				value_suffix,
+			]
+			if level >= max_level:
+				return {
+					"title": title,
+					"body": "%s\n%s" % [body, value_text],
+					"status": status,
+					"selected": true,
+				}
+			if not _shop_item_unlocked(item):
+				return _locked_row_data(item)
+			return {
+				"title": title,
+				"body": "%s\n%s" % [body, value_text],
+				"status": status,
+				"cost": _cost_text(_shop_item_cost(item), _permanent_resource_cost_states(id)),
+				"warning": _item_disabled(item),
+			}
+	return {
+		"title": title,
+		"body": body,
+	}
+
+
+func _locked_row_data(item: Resource) -> Dictionary:
+	return {
+		"title": _display_name(item),
+		"body": "%s\n%s" % [_description(item), _format_shop_unlock_requirements(item)],
+		"status": _ui(&"row_status_locked"),
+		"locked": true,
+	}
 
 
 func _clear_dynamic_rows() -> void:
@@ -276,14 +699,16 @@ func _item_text(item: Resource) -> String:
 				return _ui(&"permanent_max_format") % [_display_name(item), level, max_level, _description(item)]
 			if not _shop_item_unlocked(item):
 				return _locked_item_text(item)
-			return _ui(&"permanent_item_format") % [
+			var cost_text := _cost_text(_shop_item_cost(item), _permanent_resource_cost_states(id))
+			var format := _ui(&"permanent_item_resource_format", "%s Lv%d/%d\n%s\nCurrent %.2f%s / Cost %s")
+			return format % [
 				_display_name(item),
 				level,
 				max_level,
 				_description(item),
 				_permanent_value(item, level),
 				String(_resource_property(item, &"value_suffix", "")),
-				_shop_item_cost(item),
+				cost_text,
 			]
 	return _display_name(item)
 
@@ -302,9 +727,7 @@ func _item_disabled(item: Resource) -> bool:
 				return false
 			return not _shop_item_unlocked(item) or progression.currency < _shop_item_cost(item)
 		MODE_WORKSHOP:
-			var level := progression.get_permanent_upgrade_level(id)
-			var max_level := int(_resource_property(item, &"max_level", 5))
-			return level >= max_level or not _shop_item_unlocked(item) or progression.currency < _shop_item_cost(item)
+			return not progression.can_purchase_permanent_upgrade(id) if progression.has_method("can_purchase_permanent_upgrade") else true
 	return true
 
 
@@ -327,6 +750,36 @@ func _activate_item(index: int) -> void:
 		MODE_WORKSHOP:
 			progression.purchase_permanent_upgrade(id)
 	_request_refresh()
+
+
+func _activate_selected_detail() -> void:
+	if _selected_detail_kind != "item":
+		return
+	var index := _selected_item_index()
+	if index < 0:
+		return
+	_activate_item(index)
+
+
+func _selected_item_index() -> int:
+	for i in range(_items.size()):
+		if _resource_id(_items[i]) == _selected_item_id:
+			return i
+	return -1
+
+
+func _selected_item() -> Resource:
+	var index := _selected_item_index()
+	if index >= 0:
+		return _items[index]
+	return null
+
+
+func _selected_goal_state() -> Dictionary:
+	for state in _goal_states:
+		if state is Dictionary and StringName(String(state.get("id", ""))) == _selected_goal_id:
+			return state
+	return {}
 
 
 func _toggle_skill_tree(id: StringName) -> void:
@@ -380,7 +833,9 @@ func _facility_text(state: Dictionary) -> String:
 		return _ui(&"facility_locked_format") % [title, level, max_level, description, int(state.get("unlock_pilot_level", 1))]
 	if level >= max_level:
 		return _ui(&"facility_max_format") % [title, level, max_level, description]
-	return _ui(&"facility_item_format") % [title, level, max_level, description, int(state.get("next_cost", 0))]
+	var cost_text := _cost_text(int(state.get("next_cost", 0)), state.get("next_resource_costs", []))
+	var format := _ui(&"facility_item_resource_format", "%s Lv%d/%d\n%s\nCost %s")
+	return format % [title, level, max_level, description, cost_text]
 
 
 func _facility_disabled(state: Dictionary) -> bool:
@@ -388,7 +843,11 @@ func _facility_disabled(state: Dictionary) -> bool:
 		return true
 	var level := int(state.get("level", 0))
 	var max_level := int(state.get("max_level", 0))
-	return not bool(state.get("unlocked", false)) or level >= max_level or progression.currency < int(state.get("next_cost", 0))
+	if not bool(state.get("unlocked", false)) or level >= max_level:
+		return true
+	if progression.has_method("can_purchase_facility_level"):
+		return not progression.can_purchase_facility_level(StringName(String(state.get("id", ""))))
+	return progression.currency < int(state.get("next_cost", 0))
 
 
 func _meta_goal_text(state: Dictionary) -> String:
@@ -407,6 +866,167 @@ func _meta_goal_text(state: Dictionary) -> String:
 		float(state.get("progress", 0.0)),
 		float(state.get("target", 1.0)),
 	]
+
+
+func _refresh_selected_detail() -> void:
+	if selected_detail_title_label == null and selected_detail_body_label == null and selected_detail_action_button == null:
+		return
+	var data := {}
+	if _selected_detail_kind == "goal":
+		data = _selected_goal_detail_data(_selected_goal_state())
+	elif _selected_detail_kind == "item":
+		data = _selected_item_detail_data(_selected_item())
+	if data.is_empty():
+		data = {
+			"title": _ui(&"selected_detail_heading"),
+			"status": "",
+			"body": _ui(&"selected_detail_empty_text"),
+			"requirements": "",
+			"cost": "",
+			"action_text": _ui(&"detail_action_view_only"),
+			"action_disabled": true,
+		}
+	_apply_selected_detail_data(data)
+
+
+func _apply_selected_detail_data(data: Dictionary) -> void:
+	if selected_detail_title_label != null:
+		selected_detail_title_label.text = String(data.get("title", ""))
+	if selected_detail_status_label != null:
+		selected_detail_status_label.text = String(data.get("status", ""))
+		selected_detail_status_label.visible = selected_detail_status_label.text != ""
+	if selected_detail_body_label != null:
+		selected_detail_body_label.text = String(data.get("body", ""))
+	var requirements := String(data.get("requirements", ""))
+	if selected_detail_requirements_label != null:
+		selected_detail_requirements_label.text = _detail_field_text(_ui(&"selected_detail_requirements_title"), requirements)
+		selected_detail_requirements_label.visible = requirements != ""
+	var cost := String(data.get("cost", ""))
+	if selected_detail_cost_label != null:
+		selected_detail_cost_label.text = _detail_field_text(_ui(&"selected_detail_cost_title"), cost)
+		selected_detail_cost_label.visible = cost != ""
+	if selected_detail_action_button != null:
+		selected_detail_action_button.text = String(data.get("action_text", _ui(&"detail_action_view_only")))
+		selected_detail_action_button.disabled = bool(data.get("action_disabled", true))
+
+
+func _selected_item_detail_data(item: Resource) -> Dictionary:
+	if item == null:
+		return {}
+	var id := _resource_id(item)
+	var title := _display_name(item)
+	var body := _description(item)
+	var status := ""
+	var cost := ""
+	var requirements := ""
+	var action_text := _ui(&"detail_action_view_only")
+	var action_disabled := true
+	match mode:
+		MODE_HANGAR:
+			var selected := progression != null and String(id) == progression.selected_player_variant_id
+			var owned := progression != null and progression.is_player_variant_owned(id)
+			var unlocked := _shop_item_unlocked(item)
+			status = _ui(&"row_status_selected") if selected else _ui(&"row_status_owned") if owned else _ui(&"row_status_purchase") if unlocked else _ui(&"row_status_locked")
+			if not unlocked:
+				requirements = _format_shop_unlock_requirements(item)
+				action_text = _ui(&"detail_action_locked")
+			elif owned:
+				action_text = _ui(&"detail_action_selected_ship") if selected else _ui(&"detail_action_select_ship")
+				action_disabled = selected
+			else:
+				cost = _cost_text(_shop_item_cost(item), [])
+				var can_afford := progression != null and progression.currency >= _shop_item_cost(item)
+				action_text = _ui(&"detail_action_purchase") if can_afford else _ui(&"detail_action_insufficient")
+				action_disabled = not can_afford
+		MODE_SKILL_TERMINAL:
+			var equipped := _equipped_tree_ids.has(String(id))
+			var unlocked := progression != null and progression.is_skill_tree_unlocked(id)
+			var shop_unlocked := _shop_item_unlocked(item)
+			status = _ui(&"row_status_equipped") if equipped else _ui(&"row_status_unlocked") if unlocked else _ui(&"row_status_purchase") if shop_unlocked else _ui(&"row_status_locked")
+			if not shop_unlocked:
+				requirements = _format_shop_unlock_requirements(item)
+				action_text = _ui(&"detail_action_locked")
+			elif unlocked:
+				if equipped:
+					action_text = _ui(&"detail_action_unequip")
+					action_disabled = false
+				elif progression != null and _equipped_tree_ids.size() < progression.get_skill_tree_slot_count():
+					action_text = _ui(&"detail_action_equip")
+					action_disabled = false
+				else:
+					action_text = _ui(&"detail_action_slot_full")
+			else:
+				cost = _cost_text(_shop_item_cost(item), [])
+				var can_afford := progression != null and progression.currency >= _shop_item_cost(item)
+				action_text = _ui(&"detail_action_purchase") if can_afford else _ui(&"detail_action_insufficient")
+				action_disabled = not can_afford
+		MODE_WORKSHOP:
+			var level := progression.get_permanent_upgrade_level(id) if progression != null else 0
+			var max_level := int(_resource_property(item, &"max_level", 5))
+			var value_suffix := String(_resource_property(item, &"value_suffix", ""))
+			var value_text := _ui(&"permanent_value_compare_format") % [
+				_permanent_value(item, level),
+				value_suffix,
+				_permanent_value(item, mini(level + 1, max_level)),
+				value_suffix,
+			]
+			body = "%s\n%s" % [body, value_text]
+			status = _ui(&"row_status_max") if level >= max_level else _ui(&"facility_progress_format") % [title, level, max_level]
+			if not _shop_item_unlocked(item):
+				requirements = _format_shop_unlock_requirements(item)
+				action_text = _ui(&"detail_action_locked")
+			elif level >= max_level:
+				action_text = _ui(&"detail_action_maxed")
+			else:
+				cost = _cost_text(_shop_item_cost(item), _permanent_resource_cost_states(id))
+				var can_upgrade := progression != null and progression.has_method("can_purchase_permanent_upgrade") and progression.can_purchase_permanent_upgrade(id)
+				action_text = _ui(&"detail_action_upgrade") if can_upgrade else _ui(&"detail_action_insufficient")
+				action_disabled = not can_upgrade
+	return {
+		"title": title,
+		"status": status,
+		"body": body,
+		"requirements": requirements,
+		"cost": cost,
+		"action_text": action_text,
+		"action_disabled": action_disabled,
+	}
+
+
+func _selected_goal_detail_data(state: Dictionary) -> Dictionary:
+	if state.is_empty():
+		return {}
+	var category := String(state.get("category", "stage"))
+	var category_label := _ui(&"challenge_goal_label") if category == "challenge" else _ui(&"stage_goal_label")
+	var completed := bool(state.get("completed", false))
+	var locked := not bool(state.get("unlocked", true))
+	var status := _ui(&"row_status_complete") if completed else _ui(&"row_status_locked") if locked else _ui(&"selected_detail_progress_format") % [float(state.get("progress", 0.0)), float(state.get("target", 1.0))]
+	return {
+		"title": "[%s] %s" % [category_label, String(state.get("display_name", ""))],
+		"status": status,
+		"body": String(state.get("description", "")),
+		"requirements": _format_meta_goal_requirements(state) if locked else "",
+		"cost": "",
+		"action_text": _ui(&"detail_action_view_only"),
+		"action_disabled": true,
+	}
+
+
+func _detail_field_text(title: String, body: String) -> String:
+	if body == "":
+		return ""
+	if title == "":
+		return body
+	return "%s\n%s" % [title, body]
+
+
+func _format_meta_goal_requirements(state: Dictionary) -> String:
+	var names: Array = state.get("required_goal_names", []) if state.get("required_goal_names", []) is Array else []
+	var parts: Array[String] = []
+	for name in names:
+		if String(name) != "":
+			parts.append(_ui(&"unlock_goal_format") % String(name))
+	return _ui(&"unlock_requirements_joiner").join(parts) if not parts.is_empty() else _ui(&"selected_detail_no_requirements_text")
 
 
 func _mode_focus_text() -> String:
@@ -432,6 +1052,7 @@ func _mode_focus_text() -> String:
 			return _render_template(_focus_body_template, {
 				"level_total": totals[0],
 				"max_total": totals[1],
+				"resources": _resource_inventory_text(),
 			})
 		MODE_MISSION_BOARD:
 			var counts := _meta_goal_counts()
@@ -580,6 +1201,81 @@ func _shop_item_cost(item: Resource) -> int:
 	return 0
 
 
+func _wallet_text() -> String:
+	var coins := progression.currency if progression != null else 0
+	var base := _ui(&"currency_format") % coins
+	var resources := _resource_inventory_text()
+	if resources == "":
+		return base
+	var format := _ui(&"resource_inventory_format", "RES %s")
+	if format == "":
+		return "%s\n%s" % [base, resources]
+	return "%s\n%s" % [base, format % resources]
+
+
+func _resource_inventory_text() -> String:
+	if progression == null or not progression.has_method("get_resource_inventory"):
+		return _ui(&"resource_inventory_empty_text", "none")
+	var inventory: Dictionary = progression.get_resource_inventory()
+	var parts: Array[String] = []
+	for material in _catalog_materials():
+		var id := _resource_id(material)
+		var amount := int(inventory.get(String(id), 0))
+		if amount > 0:
+			parts.append(_ui(&"resource_inventory_item_format", "%s x%d") % [_display_name(material), amount])
+	for id in inventory.keys():
+		if _inventory_id_already_listed(String(id), parts):
+			continue
+		var amount := int(inventory.get(id, 0))
+		if amount > 0:
+			parts.append(_ui(&"resource_inventory_item_format", "%s x%d") % [String(id), amount])
+	if parts.is_empty():
+		return _ui(&"resource_inventory_empty_text", "none")
+	return _ui(&"resource_inventory_joiner", " / ").join(parts)
+
+
+func _inventory_id_already_listed(id: String, _parts: Array[String]) -> bool:
+	for material in _catalog_materials():
+		if String(_resource_id(material)) == id:
+			return true
+	return false
+
+
+func _catalog_has_material_id(id: String) -> bool:
+	for material in _catalog_materials():
+		if String(_resource_id(material)) == id:
+			return true
+	return false
+
+
+func _cost_text(coin_cost: int, resource_cost_states: Array) -> String:
+	var parts: Array[String] = []
+	parts.append(_ui(&"coin_cost_format", "COIN %d") % coin_cost)
+	var resource_text := _resource_cost_states_text(resource_cost_states)
+	if resource_text != "":
+		parts.append(resource_text)
+	return _ui(&"resource_cost_joiner", " / ").join(parts)
+
+
+func _permanent_resource_cost_states(id: StringName) -> Array:
+	if progression != null and progression.has_method("get_permanent_upgrade_resource_cost_states"):
+		return progression.get_permanent_upgrade_resource_cost_states(id)
+	return []
+
+
+func _resource_cost_states_text(states: Array) -> String:
+	var parts: Array[String] = []
+	for state in states:
+		if not (state is Dictionary):
+			continue
+		parts.append(_ui(&"resource_cost_item_format", "%s %d/%d") % [
+			String(state.get("display_name", state.get("id", ""))),
+			int(state.get("owned", 0)),
+			int(state.get("required", 0)),
+		])
+	return _ui(&"resource_cost_joiner", " / ").join(parts)
+
+
 func _permanent_value(item: Resource, level: int) -> float:
 	if item != null and item.has_method("value_at_level"):
 		return float(item.value_at_level(level))
@@ -595,6 +1291,13 @@ func _resource_id(resource: Resource) -> StringName:
 	if value is String:
 		return StringName(value)
 	return &""
+
+
+func _catalog_materials() -> Array:
+	if catalog == null:
+		return []
+	var value = catalog.get(&"materials")
+	return value if value is Array else []
 
 
 func _display_name(resource: Resource) -> String:
@@ -644,8 +1347,10 @@ func _apply_static_texts() -> void:
 	var title_label := get_node_or_null("Panel/Margin/VBox/Header/Title") as Label
 	if title_label != null and title != "":
 		title_label.text = title
-	if focus_title_label != null and title != "":
-		focus_title_label.text = title
+	if focus_title_label != null:
+		focus_title_label.text = _ui(&"current_status_heading", title)
+	if selected_detail_heading_label != null:
+		selected_detail_heading_label.text = _ui(&"selected_detail_heading", selected_detail_heading_label.text)
 	var list_title := get_node_or_null("Panel/Margin/VBox/Body/ListPanel/Margin/VBox/Title") as Label
 	if list_title != null:
 		list_title.text = _ui(&"list_title", list_title.text)

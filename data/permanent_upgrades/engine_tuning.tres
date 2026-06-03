@@ -1,7 +1,13 @@
-[gd_resource type="Resource" script_class="PermanentUpgradeData2D" format=3 uid="uid://dt58ypyqqwn6y"]
+[gd_resource type="Resource" script_class="PermanentUpgradeData2D" format=3 uid="uid://bawqrvs6h8wer"]
 
 [ext_resource type="Script" uid="uid://cf702acgc1o4p" path="res://scripts/data/permanent_upgrade_data_2d.gd" id="1_8m7jj"]
+[ext_resource type="Resource" path="res://data/materials/alloy.tres" id="1_htqep"]
 [ext_resource type="Resource" path="res://data/meta/unlock_conditions/goal_stage_first_flight.tres" id="2_goal_flight"]
+[ext_resource type="Script" path="res://scripts/data/resource_cost_data_2d.gd" id="2_pi8n8"]
+
+[sub_resource type="Resource" id="Resource_257j0"]
+script = ExtResource("2_pi8n8")
+item = ExtResource("1_htqep")
 
 [resource]
 script = ExtResource("1_8m7jj")
@@ -10,6 +16,7 @@ display_name = "引擎调校"
 description = "移动速度提高。"
 unlock_conditions = Array[Resource]([ExtResource("2_goal_flight")])
 base_cost = 220
+resource_costs = Array[Resource]([SubResource("Resource_257j0")])
 effect_key = &"move_speed_multiplier"
 value_per_level = 0.04
 value_suffix = "速度"

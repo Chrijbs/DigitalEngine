@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="SegmentLootTableData2D" format=3 uid="uid://dn7tlqd2roy3f"]
+
+[ext_resource type="Resource" path="res://data/materials/scrap.tres" id="1_j77kw"]
+[ext_resource type="Script" path="res://scripts/data/segment_loot_entry_data_2d.gd" id="2_ua0ol"]
+[ext_resource type="Resource" path="res://data/materials/data_core.tres" id="3_ubvpa"]
+[ext_resource type="Script" path="res://scripts/data/segment_loot_table_data_2d.gd" id="4_pg7dg"]
+
+[sub_resource type="Resource" id="Resource_k8fcf"]
+script = ExtResource("2_ua0ol")
+item = ExtResource("1_j77kw")
+max_amount = 3
+minimum_segment_progress = 0.15
+distance_step_meters = 180.0
+amount_per_step = 1
+notes = "Basic hull and facility material from the shallow route."
+
+[sub_resource type="Resource" id="Resource_wfbbx"]
+script = ExtResource("2_ua0ol")
+item = ExtResource("3_ubvpa")
+chance = 0.25
+minimum_segment_progress = 0.65
+notes = "Early intel reward for strong first-segment runs."
+
+[resource]
+script = ExtResource("4_pg7dg")
+id = &"loot_table_0_500m"
+display_name = "0-500m Route Loot"
+entries = Array[Resource]([SubResource("Resource_k8fcf"), SubResource("Resource_wfbbx")])
+notes = "Intro segment loot. Rewards basic construction materials without replacing coins."

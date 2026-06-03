@@ -4,7 +4,7 @@
 [ext_resource type="Resource" uid="uid://bxsqd6okdin3g" path="res://data/config/game_config_2d.tres" id="2_config"]
 [ext_resource type="Resource" uid="uid://cbvjdabl8twb5" path="res://data/content/content_catalog_2d.tres" id="3_catalog"]
 [ext_resource type="PackedScene" uid="uid://m1wsugbij01u" path="res://scenes/entities/player_actor_2d.tscn" id="4_player"]
-[ext_resource type="Script" path="res://scripts/systems/world_pixel_layer_2d.gd" id="5_rrtd7"]
+[ext_resource type="Script" uid="uid://dock6venadavo" path="res://scripts/systems/world_pixel_layer_2d.gd" id="5_rrtd7"]
 [ext_resource type="Script" uid="uid://dq84lp8kvymoi" path="res://scripts/systems/run_loop_2d.gd" id="5_run_loop"]
 [ext_resource type="Script" uid="uid://ctqoewwv4mod8" path="res://scripts/systems/run_state_2d.gd" id="6_run_state"]
 [ext_resource type="Script" uid="uid://wo1b8h7otf6w" path="res://scripts/systems/input_controller_2d.gd" id="7_input"]
@@ -25,13 +25,16 @@
 [ext_resource type="PackedScene" uid="uid://v4e5forraxyb" path="res://scenes/ui/run_summary_2d.tscn" id="19_summary"]
 [ext_resource type="Script" uid="uid://nfcmu4qcfhku" path="res://scripts/systems/time_skill_system_2d.gd" id="20_time_skill"]
 [ext_resource type="Script" uid="uid://b1t682kalw64w" path="res://scripts/meta/progression_repository_2d.gd" id="21_2m4q6"]
-[ext_resource type="PackedScene" path="res://scenes/ui/screen_effects_2d.tscn" id="21_screen_effects"]
+[ext_resource type="PackedScene" uid="uid://b17fdlo5iu62h" path="res://scenes/ui/screen_effects_2d.tscn" id="21_screen_effects"]
 [ext_resource type="Script" uid="uid://c04xwny8onhh1" path="res://scripts/systems/tutorial_system_2d.gd" id="22_fmecs"]
 [ext_resource type="Shader" uid="uid://b6xu3i6knoux8" path="res://scenes/ui/shaders/time_snap_freeze.gdshader" id="23_fmecs"]
 [ext_resource type="Shader" uid="uid://yh60ypkqf5bk" path="res://scenes/ui/shaders/backlash_vignette.gdshader" id="24_1wv50"]
 [ext_resource type="Script" uid="uid://dmjo3cmdyr2j8" path="res://scripts/systems/death_wall_system_2d.gd" id="25_death_wall"]
 [ext_resource type="Script" uid="uid://devoc07wdwvd0" path="res://scripts/systems/upgrade_system_2d.gd" id="26_upgrade_system"]
 [ext_resource type="PackedScene" uid="uid://dyup0q873i1sk" path="res://scenes/ui/upgrade_choice_2d.tscn" id="27_upgrade_choice"]
+[ext_resource type="Script" path="res://scripts/systems/run_distance_system_2d.gd" id="28_8uawp"]
+[ext_resource type="Script" path="res://scripts/systems/route_segment_system_2d.gd" id="29_xjf2f"]
+[ext_resource type="Script" path="res://scripts/systems/run_loot_system_2d.gd" id="30_run_loot"]
 [ext_resource type="PackedScene" path="res://scenes/ui/tutorial_overlay_2d.tscn" id="32_1wv50"]
 [ext_resource type="Script" uid="uid://b6xlna0ysv718" path="res://scripts/systems/mission_system_2d.gd" id="33_mission_system"]
 [ext_resource type="Script" uid="uid://cktixh5vcf0rc" path="res://scripts/systems/spawn_telegraph_system_2d.gd" id="34_1wv50"]
@@ -67,11 +70,11 @@ script = ExtResource("7_world_background")
 
 [node name="WorldPixelLayer" type="SubViewportContainer" parent="." unique_id=1170138206]
 mouse_filter = 2
-stretch = false
 script = ExtResource("5_rrtd7")
 
 [node name="SubViewport" type="SubViewport" parent="WorldPixelLayer" unique_id=2138167292]
 transparent_bg = true
+handle_input_locally = false
 render_target_update_mode = 4
 
 [node name="VisualCanvas" type="Node2D" parent="WorldPixelLayer/SubViewport" unique_id=840921898]
@@ -91,13 +94,6 @@ script = ExtResource("15_feedback")
 script = ExtResource("34_1wv50")
 
 [node name="WorldPixelizeEffect" parent="WorldPixelLayer/SubViewport" unique_id=198881405 instance=ExtResource("11_dsfvg")]
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
 
 [node name="Systems" type="Node" parent="." unique_id=1827424662]
 
@@ -151,6 +147,15 @@ script = ExtResource("22_fmecs")
 
 [node name="MissionSystem" type="Node" parent="Systems" unique_id=44530780]
 script = ExtResource("33_mission_system")
+
+[node name="RunDistanceSystem" type="Node" parent="Systems" unique_id=623824781]
+script = ExtResource("28_8uawp")
+
+[node name="RouteSegmentSystem" type="Node" parent="Systems" unique_id=1902445360]
+script = ExtResource("29_xjf2f")
+
+[node name="RunLootSystem" type="Node" parent="Systems"]
+script = ExtResource("30_run_loot")
 
 [node name="ScreenEffects" parent="." unique_id=558164399 instance=ExtResource("21_screen_effects")]
 allow_pixelize = false

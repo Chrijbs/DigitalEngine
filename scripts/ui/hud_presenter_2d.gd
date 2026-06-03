@@ -8,6 +8,7 @@ var reward: Node
 var time_mode: Node
 var player: Node
 var upgrade_system: Node
+var route_segment: Node
 var mission_system: Node
 var snap_cd := 0.0
 var burst_cd := 0.0
@@ -23,6 +24,7 @@ func bind(refs: Dictionary) -> void:
 	time_mode = refs.get("time_mode")
 	player = refs.get("player")
 	upgrade_system = refs.get("upgrade_system")
+	route_segment = refs.get("route_segment")
 	mission_system = refs.get("mission_system")
 	if time_mode != null:
 		time_mode.cooldowns_changed.connect(_on_cooldowns_changed)
@@ -51,6 +53,7 @@ func _process(_delta: float) -> void:
 		"score": reward.score if reward != null else 0.0,
 		"time_left": run_state.time_left if run_state != null else 0.0,
 		"distance_meters": run_state.distance_meters if run_state != null and "distance_meters" in run_state else 0.0,
+		"route_segment": route_segment.get_current_segment_state() if route_segment != null and route_segment.has_method("get_current_segment_state") else {},
 		"start_time": run_state.start_time if run_state != null and "start_time" in run_state else 60.0,
 		"mode": mode,
 		"speed_mode": time_mode.speed_mode if time_mode != null else 1,

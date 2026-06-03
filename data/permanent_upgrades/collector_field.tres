@@ -1,8 +1,15 @@
-[gd_resource type="Resource" script_class="PermanentUpgradeData2D" format=3 uid="uid://drcpnn1s7csxb"]
+[gd_resource type="Resource" script_class="PermanentUpgradeData2D" format=3 uid="uid://cqnrb5qnjqsts"]
 
 [ext_resource type="Script" uid="uid://cf702acgc1o4p" path="res://scripts/data/permanent_upgrade_data_2d.gd" id="1_3w7ro"]
+[ext_resource type="Resource" path="res://data/materials/scrap.tres" id="1_su4io"]
+[ext_resource type="Script" path="res://scripts/data/resource_cost_data_2d.gd" id="2_e1eaq"]
 [ext_resource type="Resource" path="res://data/meta/unlock_conditions/pilot_level_2.tres" id="2_pilot2"]
 [ext_resource type="Resource" path="res://data/meta/unlock_conditions/goal_stage_first_flight.tres" id="3_goal_flight"]
+
+[sub_resource type="Resource" id="Resource_d4g3l"]
+script = ExtResource("2_e1eaq")
+item = ExtResource("1_su4io")
+amount = 2
 
 [resource]
 script = ExtResource("1_3w7ro")
@@ -11,6 +18,7 @@ display_name = "金币磁场"
 description = "金币磁吸范围提高。"
 unlock_conditions = Array[Resource]([ExtResource("2_pilot2"), ExtResource("3_goal_flight")])
 base_cost = 240
+resource_costs = Array[Resource]([SubResource("Resource_d4g3l")])
 effect_key = &"coin_magnet_multiplier"
 value_per_level = 0.12
 value_suffix = "范围"

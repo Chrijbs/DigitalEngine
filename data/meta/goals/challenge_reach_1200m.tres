@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MetaGoalData2D" format=3 uid="uid://demrfjyqhfug3"]
+
+[ext_resource type="Script" uid="uid://cj67dq47foptr" path="res://scripts/data/meta_goal_data_2d.gd" id="1_yb4nd"]
+
+[resource]
+script = ExtResource("1_yb4nd")
+id = &"challenge_reach_1200m"
+display_name = "Reach 1200m"
+description = "Reach 1200m in one run."
+category = "challenge"
+sort_order = 115
+progress_stat = &"distance_meters"
+target_value = 1200.0
+required_goal_ids = Array[StringName]([&"stage_reach_500m"])

@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="SegmentLootTableData2D" format=3 uid="uid://r252jhai8oqo"]
+
+[ext_resource type="Resource" path="res://data/materials/alloy.tres" id="1_f2i0t"]
+[ext_resource type="Script" path="res://scripts/data/segment_loot_entry_data_2d.gd" id="2_ciucy"]
+[ext_resource type="Resource" path="res://data/materials/data_core.tres" id="3_p4iv7"]
+[ext_resource type="Resource" path="res://data/materials/blueprint_fragment.tres" id="4_vvr76"]
+[ext_resource type="Resource" path="res://data/materials/biome_sample.tres" id="5_palqy"]
+[ext_resource type="Script" path="res://scripts/data/segment_loot_table_data_2d.gd" id="6_ebu5q"]
+
+[sub_resource type="Resource" id="Resource_xe5xs"]
+script = ExtResource("2_ciucy")
+item = ExtResource("1_f2i0t")
+min_amount = 2
+max_amount = 5
+minimum_segment_progress = 0.05
+distance_step_meters = 320.0
+amount_per_step = 1
+notes = "Deep route advanced material."
+
+[sub_resource type="Resource" id="Resource_mnlek"]
+script = ExtResource("2_ciucy")
+item = ExtResource("3_p4iv7")
+chance = 0.7
+max_amount = 3
+minimum_segment_progress = 0.2
+notes = "Deep route intel."
+
+[sub_resource type="Resource" id="Resource_wt4n2"]
+script = ExtResource("2_ciucy")
+item = ExtResource("4_vvr76")
+chance = 0.45
+max_amount = 2
+minimum_segment_progress = 0.35
+notes = "Ship, module, or facility blueprint progress."
+
+[sub_resource type="Resource" id="Resource_5gsgx"]
+script = ExtResource("2_ciucy")
+item = ExtResource("5_palqy")
+chance = 0.55
+max_amount = 2
+minimum_segment_progress = 0.45
+notes = "Area-specific sample for biome adaptation and gallery unlocks."
+
+[resource]
+script = ExtResource("6_ebu5q")
+id = &"loot_table_1200m_plus"
+display_name = "1200m+ Route Loot"
+entries = Array[Resource]([SubResource("Resource_xe5xs"), SubResource("Resource_mnlek"), SubResource("Resource_wt4n2"), SubResource("Resource_5gsgx")])
+notes = "Deep segment loot. Focuses on progression materials and region resources."

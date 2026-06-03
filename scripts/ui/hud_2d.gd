@@ -40,6 +40,7 @@ const TEXT_BINDINGS := [
 
 @onready var gameplay_root: Control = get_node_or_null("GameplayRoot") as Control
 @onready var distance_value: Label = get_node_or_null("GameplayRoot/DistanceValue") as Label
+@onready var route_segment_value: Label = get_node_or_null("GameplayRoot/RouteSegmentValue") as Label
 @onready var score_value: Label = get_node_or_null("GameplayRoot/ScoreValue") as Label
 @onready var heart_1_empty: TextureRect = get_node_or_null("GameplayRoot/HudModule/LifeRow/Heart1/Empty") as TextureRect
 @onready var heart_1_full: TextureRect = get_node_or_null("GameplayRoot/HudModule/LifeRow/Heart1/Full") as TextureRect
@@ -140,6 +141,7 @@ func update_state(state: Dictionary) -> void:
 	var score := float(state.get("score", 0.0))
 	var time_left := float(state.get("time_left", 0.0))
 	var distance_meters := float(state.get("distance_meters", 0.0))
+	var route_segment := _dictionary(state.get("route_segment", {}))
 	var coins := int(state.get("coins", 0))
 	var lives := int(state.get("lives", 0))
 	var max_lives := maxi(1, int(state.get("max_lives", 1)))
@@ -152,6 +154,7 @@ func update_state(state: Dictionary) -> void:
 
 	_set_label(score_value, "%06d" % int(round(score)))
 	_set_label(distance_value, _ui(&"distance_format", "DIST %04dm") % int(round(maxf(distance_meters, 0.0))))
+	_set_route_segment_label(route_segment)
 	_set_label(time_value, "%03d" % int(ceil(maxf(time_left, 0.0))))
 	_set_label(reserve_value, _format_reserve_value(lives, max_lives))
 	_set_label(fast_value, "%02d" % int(round(fast_ratio * 99.0)))
@@ -208,6 +211,18 @@ func show_message(text: String) -> void:
 func _set_label(label: Label, text: String) -> void:
 	if label != null:
 		label.text = text
+
+
+func _set_route_segment_label(segment: Dictionary) -> void:
+	if route_segment_value == null:
+		return
+	var display_name := String(segment.get("display_name", ""))
+	if display_name == "":
+		route_segment_value.text = _ui(&"route_segment_empty_text", "")
+		route_segment_value.visible = route_segment_value.text != ""
+		return
+	route_segment_value.text = _ui(&"route_segment_format", "ROUTE %s") % display_name
+	route_segment_value.visible = true
 
 
 func _format_reserve_value(lives: int, max_lives: int) -> String:

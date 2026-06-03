@@ -12,6 +12,7 @@ extends Resource
 @export var skill_trees: Array[Resource] = []
 @export var permanent_upgrades: Array[Resource] = []
 @export var upgrades: Array[Resource] = []
+@export var materials: Array[Resource] = []
 
 
 func find_entity(id: StringName) -> Resource:
@@ -57,6 +58,13 @@ func find_permanent_upgrade(id: StringName) -> Resource:
 	for upgrade in permanent_upgrades:
 		if _resource_id(upgrade) == id:
 			return upgrade
+	return null
+
+
+func find_material(id: StringName) -> Resource:
+	for material in materials:
+		if _resource_id(material) == id:
+			return material
 	return null
 
 

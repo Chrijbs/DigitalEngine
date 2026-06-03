@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="MaterialData2D" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/material_data_2d.gd" id="1_weseh"]
+
+[resource]
+script = ExtResource("1_weseh")
+id = &"data_core"
+display_name = "Data Core"
+kind = "intel"
+rarity = "uncommon"
+tint = Color(0.48, 0.82, 1, 1)
+sort_order = 30

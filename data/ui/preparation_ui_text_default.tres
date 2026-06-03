@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="PreparationUIText2D" format=3 uid="uid://bt3cb2fttt4ft"]
+[gd_resource type="Resource" script_class="PreparationUIText2D" format=3 uid="uid://xnfkkojn3avx"]
 
-[ext_resource type="Script" path="res://scripts/data/preparation_ui_text_2d.gd" id="1_elc6y"]
+[ext_resource type="Script" uid="uid://joxy7300fo51" path="res://scripts/data/preparation_ui_text_2d.gd" id="1_elc6y"]
 
 [resource]
 script = ExtResource("1_elc6y")
@@ -20,9 +20,6 @@ shop_tab_ship_text = "飞船"
 shop_tab_tree_text = "技能树"
 shop_tab_permanent_text = "永久加成"
 close_button_text = "关闭"
-hub_overview_title = "基地总览"
-facility_section_title = "设施"
-goal_section_title = "阶段与挑战"
 currency_format = "金币 %05d"
 selected_prefix = "✓ "
 selected_ship_format = "飞船：%s"
@@ -57,15 +54,7 @@ pilot_level_format = "驾驶员 Lv%d 经验 %d/%d"
 mastery_summary_format = "飞船熟练 %d  技能树熟练 %d"
 facility_state_format = "%s Lv%d/%d"
 facility_summary_format = "设施：%s"
-facility_item_format = "%s Lv%d/%d
-%s
-升级价格 %d"
-facility_locked_format = "%s Lv%d/%d
-%s
-驾驶员 Lv%d 解锁"
-facility_max_format = "%s Lv%d/%d
-%s
-已满级"
+base_management_note = "资源、设施、永久升级在基地终端管理"
 locked_shop_item_format = "%s
 %s
 解锁：%s"
@@ -74,14 +63,3 @@ unlock_mastery_format = "%s熟练 %d"
 unlock_goal_format = "完成：%s"
 unlock_requirements_joiner = " / "
 no_unlock_requirement_text = "无"
-stage_goal_label = "阶段"
-challenge_goal_label = "挑战"
-meta_goal_item_format = "[%s] %s
-%s
-进度 %.0f/%.0f"
-meta_goal_completed_format = "[%s] %s
-%s
-已完成"
-meta_goal_locked_format = "[%s] %s
-%s
-未解锁"

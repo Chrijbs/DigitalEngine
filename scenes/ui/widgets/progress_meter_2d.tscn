@@ -1,0 +1,24 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/widgets/progress_meter_2d.gd" id="1_progress_meter"]
+[ext_resource type="Theme" path="res://scenes/ui/styles/operator_theme.tres" id="2_theme"]
+[ext_resource type="StyleBox" path="res://scenes/ui/styles/operator_progress_bg.tres" id="3_bg"]
+
+[node name="ProgressMeter2D" type="VBoxContainer"]
+custom_minimum_size = Vector2(220, 42)
+theme = ExtResource("2_theme")
+script = ExtResource("1_progress_meter")
+
+[node name="Header" type="HBoxContainer" parent="."]
+
+[node name="TitleLabel" type="Label" parent="Header"]
+size_flags_horizontal = 3
+clip_text = true
+
+[node name="ValueLabel" type="Label" parent="Header"]
+horizontal_alignment = 2
+
+[node name="ProgressBar" type="ProgressBar" parent="."]
+custom_minimum_size = Vector2(220, 8)
+show_percentage = false
+theme_override_styles/background = ExtResource("3_bg")

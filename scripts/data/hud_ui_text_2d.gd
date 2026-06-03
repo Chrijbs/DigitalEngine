@@ -6,6 +6,8 @@ extends Resource
 @export var coin_label := ""
 @export var reserve_empty_text := ""
 @export var distance_format := "DIST %04dm"
+@export var route_segment_format := "ROUTE %s"
+@export var route_segment_empty_text := ""
 
 @export_group("Pause")
 @export var pause_title := ""

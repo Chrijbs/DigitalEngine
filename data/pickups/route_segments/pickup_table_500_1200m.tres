@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="SegmentPickupTableData2D" format=3 uid="uid://dpr0t3vckigyr"]
+
+[ext_resource type="Script" path="res://scripts/data/segment_pickup_rule_data_2d.gd" id="1_xlffg"]
+[ext_resource type="Script" path="res://scripts/data/segment_pickup_table_data_2d.gd" id="2_74b31"]
+
+[sub_resource type="Resource" id="Resource_qfu1v"]
+script = ExtResource("1_xlffg")
+entity_id = &"time_shard"
+interval_multiplier = 1.25
+amount_multiplier = 0.9
+notes = "Less range recovery as the route opens."
+
+[sub_resource type="Resource" id="Resource_ihyk3"]
+script = ExtResource("1_xlffg")
+entity_id = &"coin"
+interval_multiplier = 0.8
+amount_multiplier = 1.1
+notes = "More frequent reward pressure."
+
+[sub_resource type="Resource" id="Resource_a07di"]
+script = ExtResource("1_xlffg")
+entity_id = &"heart"
+interval_multiplier = 1.2
+notes = "Recovery appears less often."
+
+[resource]
+script = ExtResource("2_74b31")
+id = &"pickup_table_500_1200m"
+display_name = "500-1200m Pickups"
+pickup_rules = Array[Resource]([SubResource("Resource_qfu1v"), SubResource("Resource_ihyk3"), SubResource("Resource_a07di")])
+notes = "Mid-route pickup table. Favors reward while reducing support density."

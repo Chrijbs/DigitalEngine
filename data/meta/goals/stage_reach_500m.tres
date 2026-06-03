@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="MetaGoalData2D" format=3 uid="uid://cvtf8m6mj7nor"]
+
+[ext_resource type="Script" uid="uid://cj67dq47foptr" path="res://scripts/data/meta_goal_data_2d.gd" id="1_d4vef"]
+
+[resource]
+script = ExtResource("1_d4vef")
+id = &"stage_reach_500m"
+display_name = "Reach 500m"
+description = "Reach 500m in one run."
+sort_order = 20
+progress_stat = &"distance_meters"
+target_value = 500.0

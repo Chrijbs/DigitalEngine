@@ -1,9 +1,21 @@
-[gd_resource type="Resource" script_class="PermanentUpgradeData2D" format=3 uid="uid://b45glsxu5i6nj"]
+[gd_resource type="Resource" script_class="PermanentUpgradeData2D" format=3 uid="uid://dtk8e1jpmg62r"]
 
 [ext_resource type="Script" uid="uid://cf702acgc1o4p" path="res://scripts/data/permanent_upgrade_data_2d.gd" id="1_0cn4c"]
+[ext_resource type="Resource" path="res://data/materials/scrap.tres" id="1_5bdjh"]
+[ext_resource type="Script" path="res://scripts/data/resource_cost_data_2d.gd" id="2_2micq"]
 [ext_resource type="Resource" path="res://data/meta/unlock_conditions/pilot_level_3.tres" id="2_pilot3"]
+[ext_resource type="Resource" path="res://data/materials/data_core.tres" id="3_3pb2b"]
 [ext_resource type="Resource" path="res://data/meta/unlock_conditions/time_recovery_mastery_50.tres" id="3_time50"]
 [ext_resource type="Resource" path="res://data/meta/unlock_conditions/goal_challenge_survive_5min.tres" id="4_goal_survive"]
+
+[sub_resource type="Resource" id="Resource_0kx23"]
+script = ExtResource("2_2micq")
+item = ExtResource("1_5bdjh")
+amount = 2
+
+[sub_resource type="Resource" id="Resource_811ya"]
+script = ExtResource("2_2micq")
+item = ExtResource("3_3pb2b")
 
 [resource]
 script = ExtResource("1_0cn4c")
@@ -13,6 +25,7 @@ description = "时间碎片收益提高。"
 unlock_conditions = Array[Resource]([ExtResource("2_pilot3"), ExtResource("3_time50"), ExtResource("4_goal_survive")])
 base_cost = 280
 cost_growth = 1.72
+resource_costs = Array[Resource]([SubResource("Resource_0kx23"), SubResource("Resource_811ya")])
 effect_key = &"time_shard_bonus_add"
 value_per_level = 0.25
 value_suffix = "秒"

@@ -8,6 +8,7 @@ extends Resource
 @export var max_level := 3
 @export var base_cost := 500
 @export var cost_growth := 1.75
+@export var resource_costs: Array[Resource] = []
 @export var unlock_pilot_level := 1
 @export var effects := {}
 

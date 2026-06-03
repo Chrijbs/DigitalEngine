@@ -1,15 +1,17 @@
-[gd_resource type="Resource" script_class="MetaHubConfig2D" load_steps=14 format=3 uid="uid://b3r18mj2pdoxv"]
+[gd_resource type="Resource" script_class="MetaHubConfig2D" format=3 uid="uid://b3r18mj2pdoxv"]
 
-[ext_resource type="Script" path="res://scripts/data/meta_hub_config_2d.gd" id="1_fitcb"]
-[ext_resource type="Resource" path="res://data/meta/facilities/hangar.tres" id="2_hangar"]
-[ext_resource type="Resource" path="res://data/meta/facilities/skill_terminal.tres" id="3_skill_terminal"]
-[ext_resource type="Resource" path="res://data/meta/facilities/mission_board.tres" id="4_mission_board"]
-[ext_resource type="Resource" path="res://data/meta/facilities/workshop.tres" id="5_workshop"]
+[ext_resource type="Script" uid="uid://cx1jgyy302hhu" path="res://scripts/data/meta_hub_config_2d.gd" id="1_fitcb"]
+[ext_resource type="Resource" uid="uid://cvh2ww5pnov4d" path="res://data/meta/facilities/hangar.tres" id="2_hangar"]
+[ext_resource type="Resource" uid="uid://d1arxrv0i1fva" path="res://data/meta/facilities/skill_terminal.tres" id="3_skill_terminal"]
+[ext_resource type="Resource" uid="uid://cd0pi5ejsu78b" path="res://data/meta/facilities/mission_board.tres" id="4_mission_board"]
+[ext_resource type="Resource" uid="uid://bgw34cxxx5pr8" path="res://data/meta/facilities/workshop.tres" id="5_workshop"]
 [ext_resource type="Resource" path="res://data/meta/goals/stage_first_flight.tres" id="6_goal_first_flight"]
 [ext_resource type="Resource" path="res://data/meta/goals/stage_first_skills.tres" id="7_goal_first_skills"]
 [ext_resource type="Resource" path="res://data/meta/goals/stage_first_missions.tres" id="8_goal_first_missions"]
 [ext_resource type="Resource" path="res://data/meta/goals/stage_score_120k.tres" id="9_goal_score120"]
+[ext_resource type="Resource" uid="uid://cvtf8m6mj7nor" path="res://data/meta/goals/stage_reach_500m.tres" id="10_goal_reach500"]
 [ext_resource type="Resource" path="res://data/meta/goals/challenge_survive_5min.tres" id="10_goal_survive5"]
+[ext_resource type="Resource" uid="uid://demrfjyqhfug3" path="res://data/meta/goals/challenge_reach_1200m.tres" id="11_goal_reach1200"]
 [ext_resource type="Resource" path="res://data/meta/goals/challenge_score_300k.tres" id="11_goal_score300"]
 [ext_resource type="Resource" path="res://data/meta/goals/challenge_snap_20.tres" id="12_goal_snap20"]
 [ext_resource type="Resource" path="res://data/meta/goals/challenge_burst_clear_120.tres" id="13_goal_burst120"]
@@ -17,13 +19,5 @@
 [resource]
 script = ExtResource("1_fitcb")
 pilot_level_xp_requirements = Array[int]([0, 600, 1600, 3200, 5600, 9000, 13500, 19000, 26000, 34500])
-run_xp_minimum = 10
-run_xp_score_divisor = 12000.0
-run_xp_coin_multiplier = 0.25
-run_xp_survival_multiplier = 0.35
-ship_mastery_score_divisor = 18000.0
-ship_mastery_survival_multiplier = 0.25
-skill_tree_mastery_score_divisor = 22000.0
-skill_tree_mastery_upgrade_multiplier = 8.0
 facilities = Array[Resource]([ExtResource("2_hangar"), ExtResource("3_skill_terminal"), ExtResource("4_mission_board"), ExtResource("5_workshop")])
-meta_goals = Array[Resource]([ExtResource("6_goal_first_flight"), ExtResource("7_goal_first_skills"), ExtResource("8_goal_first_missions"), ExtResource("9_goal_score120"), ExtResource("10_goal_survive5"), ExtResource("11_goal_score300"), ExtResource("12_goal_snap20"), ExtResource("13_goal_burst120")])
+meta_goals = Array[Resource]([ExtResource("6_goal_first_flight"), ExtResource("10_goal_reach500"), ExtResource("7_goal_first_skills"), ExtResource("8_goal_first_missions"), ExtResource("9_goal_score120"), ExtResource("10_goal_survive5"), ExtResource("11_goal_reach1200"), ExtResource("11_goal_score300"), ExtResource("12_goal_snap20"), ExtResource("13_goal_burst120")])

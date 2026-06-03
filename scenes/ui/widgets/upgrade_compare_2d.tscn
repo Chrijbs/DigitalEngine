@@ -1,0 +1,38 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/widgets/upgrade_compare_2d.gd" id="1_upgrade_compare"]
+[ext_resource type="Theme" path="res://scenes/ui/styles/operator_theme.tres" id="2_theme"]
+[ext_resource type="StyleBox" path="res://scenes/ui/styles/operator_card.tres" id="3_panel"]
+[ext_resource type="PackedScene" path="res://scenes/ui/widgets/cost_row_2d.tscn" id="4_cost_row"]
+
+[node name="UpgradeCompare2D" type="PanelContainer"]
+theme = ExtResource("2_theme")
+theme_override_styles/panel = ExtResource("3_panel")
+script = ExtResource("1_upgrade_compare")
+current_prefix = "当前"
+next_prefix = "下级"
+
+[node name="Margin" type="MarginContainer" parent="."]
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 8
+
+[node name="VBox" type="VBoxContainer" parent="Margin"]
+theme_override_constants/separation = 6
+
+[node name="TitleLabel" type="Label" parent="Margin/VBox"]
+theme_override_font_sizes/font_size = 16
+
+[node name="DescriptionLabel" type="Label" parent="Margin/VBox"]
+autowrap_mode = 3
+
+[node name="Values" type="HBoxContainer" parent="Margin/VBox"]
+
+[node name="CurrentLabel" type="Label" parent="Margin/VBox/Values"]
+size_flags_horizontal = 3
+
+[node name="NextLabel" type="Label" parent="Margin/VBox/Values"]
+size_flags_horizontal = 3
+
+[node name="CostRow" parent="Margin/VBox" instance=ExtResource("4_cost_row")]

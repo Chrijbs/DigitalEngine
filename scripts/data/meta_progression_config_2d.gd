@@ -15,5 +15,9 @@ extends Resource
 @export_group("Shop")
 @export_range(0.0, 0.95, 0.01) var max_shop_discount := 0.6
 
+@export_group("Mastery Display")
+@export var mastery_points_per_level := 100
+@export var mastery_min_level := 1
+
 @export_group("Meta Hub")
 @export var meta_hub_config: Resource

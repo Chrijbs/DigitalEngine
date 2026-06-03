@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="SegmentLootTableData2D" format=3 uid="uid://d0cu38be24hbq"]
+
+[ext_resource type="Resource" path="res://data/materials/scrap.tres" id="1_yrmjb"]
+[ext_resource type="Script" path="res://scripts/data/segment_loot_entry_data_2d.gd" id="2_5uogc"]
+[ext_resource type="Resource" path="res://data/materials/alloy.tres" id="3_o60vs"]
+[ext_resource type="Resource" path="res://data/materials/data_core.tres" id="4_04mg5"]
+[ext_resource type="Resource" path="res://data/materials/blueprint_fragment.tres" id="5_hgfie"]
+[ext_resource type="Script" path="res://scripts/data/segment_loot_table_data_2d.gd" id="6_0pgqv"]
+
+[sub_resource type="Resource" id="Resource_qxgj8"]
+script = ExtResource("2_5uogc")
+item = ExtResource("1_yrmjb")
+min_amount = 3
+max_amount = 6
+minimum_segment_progress = 0.1
+distance_step_meters = 240.0
+amount_per_step = 1
+notes = "Common material remains present in mid route."
+
+[sub_resource type="Resource" id="Resource_2wgir"]
+script = ExtResource("2_5uogc")
+item = ExtResource("3_o60vs")
+chance = 0.65
+max_amount = 3
+minimum_segment_progress = 0.25
+notes = "Higher tier facility material starts here."
+
+[sub_resource type="Resource" id="Resource_1apor"]
+script = ExtResource("2_5uogc")
+item = ExtResource("4_04mg5")
+chance = 0.45
+max_amount = 2
+minimum_segment_progress = 0.45
+notes = "Navigation and skill intel reward."
+
+[sub_resource type="Resource" id="Resource_33qkt"]
+script = ExtResource("2_5uogc")
+item = ExtResource("5_hgfie")
+chance = 0.25
+minimum_segment_progress = 0.75
+notes = "Blueprint fragments begin after a committed push."
+
+[resource]
+script = ExtResource("6_0pgqv")
+id = &"loot_table_500_1200m"
+display_name = "500-1200m Route Loot"
+entries = Array[Resource]([SubResource("Resource_qxgj8"), SubResource("Resource_2wgir"), SubResource("Resource_1apor"), SubResource("Resource_33qkt")])
+notes = "Mid segment loot. Adds advanced material and blueprint pressure."

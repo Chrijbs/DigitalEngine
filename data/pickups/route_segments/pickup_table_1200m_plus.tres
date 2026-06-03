@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="SegmentPickupTableData2D" format=3 uid="uid://bv5j1mvfg8xpl"]
+
+[ext_resource type="Script" path="res://scripts/data/segment_pickup_rule_data_2d.gd" id="1_fmfsn"]
+[ext_resource type="Script" path="res://scripts/data/segment_pickup_table_data_2d.gd" id="2_dpdd7"]
+
+[sub_resource type="Resource" id="Resource_mqyy7"]
+script = ExtResource("1_fmfsn")
+entity_id = &"time_shard"
+interval_multiplier = 1.5
+amount_multiplier = 0.75
+notes = "Scarce range recovery for deep route pressure."
+
+[sub_resource type="Resource" id="Resource_ureuu"]
+script = ExtResource("1_fmfsn")
+entity_id = &"coin"
+interval_multiplier = 0.7
+amount_multiplier = 1.25
+notes = "High value density in deep route."
+
+[sub_resource type="Resource" id="Resource_0ufpt"]
+script = ExtResource("1_fmfsn")
+entity_id = &"heart"
+interval_multiplier = 1.45
+notes = "Recovery is rare in deep route."
+
+[resource]
+script = ExtResource("2_dpdd7")
+id = &"pickup_table_1200m_plus"
+display_name = "1200m+ Pickups"
+pickup_rules = Array[Resource]([SubResource("Resource_mqyy7"), SubResource("Resource_ureuu"), SubResource("Resource_0ufpt")])
+notes = "Deep-route pickup table. Higher reward density with lower sustain."

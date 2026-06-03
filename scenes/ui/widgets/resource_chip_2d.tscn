@@ -1,0 +1,32 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/widgets/resource_chip_2d.gd" id="1_resource_chip"]
+[ext_resource type="Theme" path="res://scenes/ui/styles/operator_theme.tres" id="2_theme"]
+[ext_resource type="StyleBox" path="res://scenes/ui/styles/operator_card.tres" id="3_panel"]
+
+[node name="ResourceChip2D" type="PanelContainer"]
+custom_minimum_size = Vector2(112, 28)
+theme = ExtResource("2_theme")
+theme_override_styles/panel = ExtResource("3_panel")
+script = ExtResource("1_resource_chip")
+
+[node name="Margin" type="MarginContainer" parent="."]
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 4
+
+[node name="HBox" type="HBoxContainer" parent="Margin"]
+theme_override_constants/separation = 6
+
+[node name="Icon" type="TextureRect" parent="Margin/HBox"]
+visible = false
+custom_minimum_size = Vector2(16, 16)
+stretch_mode = 5
+
+[node name="NameLabel" type="Label" parent="Margin/HBox"]
+size_flags_horizontal = 3
+clip_text = true
+
+[node name="AmountLabel" type="Label" parent="Margin/HBox"]
+horizontal_alignment = 2

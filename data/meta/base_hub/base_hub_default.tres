@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="BaseHubConfig2D" format=3 uid="uid://5pqinwwettp6"]
+[gd_resource type="Resource" script_class="BaseHubConfig2D" format=3 uid="uid://5rtun4k06fm7"]
 
 [ext_resource type="Texture2D" uid="uid://d1sagpdu8jbpf" path="res://assets/spritesheets/player/base/player_base_idle.tres" id="1_dn5iu"]
 [ext_resource type="Script" uid="uid://b2dxj27vmxlpg" path="res://scripts/data/base_hub_config_2d.gd" id="2_q75gh"]

@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="RunSummaryUIText2D" format=3 uid="uid://cfth3nr7vghxl"]
 
-[ext_resource type="Script" path="res://scripts/data/run_summary_ui_text_2d.gd" id="1_eatl7"]
+[ext_resource type="Script" uid="uid://bfkqd78pf2d7" path="res://scripts/data/run_summary_ui_text_2d.gd" id="1_eatl7"]
 
 [resource]
 script = ExtResource("1_eatl7")
@@ -10,7 +10,25 @@ score_format = "分数 %06d"
 coins_format = "金币 +%05d"
 new_record_label = "新纪录"
 best_record_label = "历史最高"
-distance_format = "DIST %04dm"
+outcome_section_title = "结果"
+resource_section_title = "资源"
+progression_section_title = "成长"
+next_action_prefix = "下一步：%s"
+outcome_section_format = "距离 %dm
+段落 %s
+存活 %s
+结束 %s"
+resource_section_format = "金币 +%d
+钱包 %d
+材料 %s"
+progression_section_format = "驾驶员 Lv%d  +%d XP
+飞船熟练 +%d
+技能树熟练 +%d
+目标 %s"
+completed_meta_goal_format = "%s"
+next_action_with_resources = "回到基地，在 Workshop 查看材料和可升级项。"
+next_action_with_goals = "查看任务板，确认已完成目标和下一目标。"
+next_action_default = "调整装配后再次出发。"
 settlement_format = "%s %06d
 存活 %s
 剩余时间 %02d

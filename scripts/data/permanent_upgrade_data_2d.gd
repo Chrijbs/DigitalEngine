@@ -8,6 +8,7 @@ extends Resource
 @export var max_level := 5
 @export var base_cost := 100
 @export var cost_growth := 1.65
+@export var resource_costs: Array[Resource] = []
 @export var effect_key: StringName = &""
 @export var value_per_level := 0.0
 @export var value_suffix := ""

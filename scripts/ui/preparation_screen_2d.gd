@@ -8,6 +8,7 @@ extends Control
 @export var shop_row_button_scene: PackedScene = preload("res://scenes/ui/widgets/preparation_shop_row_button_2d.tscn")
 @export_file("*.tscn") var main_scene_path := "res://scenes/main/main_2d.tscn"
 @export_file("*.tscn") var title_scene_path := "res://scenes/ui/title_screen_2d.tscn"
+@export_file("*.tscn") var hub_scene_path := "res://scenes/meta/base_hub_2d.tscn"
 
 const TEXT_BINDINGS := [
 	["SafeArea/Panel/Root/VBox/Header/Title", "screen_title"],
@@ -28,12 +29,6 @@ const TEXT_BINDINGS := [
 	["ShopOverlay/Center/Panel/Margin/VBox/TabRow/PermanentTab", "shop_tab_permanent_text"],
 	["ShopOverlay/Center/Panel/Margin/VBox/ShopScroll/ShopList/EmptyLabel", "empty_text"],
 	["ShopOverlay/Center/Panel/Margin/VBox/ButtonRow/CloseButton", "close_button_text"],
-	["HubOverlay/Center/Panel/Margin/VBox/Title", "hub_overview_title"],
-	["HubOverlay/Center/Panel/Margin/VBox/FacilityTitle", "facility_section_title"],
-	["HubOverlay/Center/Panel/Margin/VBox/FacilityScroll/FacilityList/EmptyLabel", "empty_text"],
-	["HubOverlay/Center/Panel/Margin/VBox/GoalTitle", "goal_section_title"],
-	["HubOverlay/Center/Panel/Margin/VBox/GoalScroll/GoalList/EmptyLabel", "empty_text"],
-	["HubOverlay/Center/Panel/Margin/VBox/ButtonRow/CloseButton", "close_button_text"],
 ]
 
 @onready var progression: Node = $ProgressionRepository
@@ -55,21 +50,13 @@ const TEXT_BINDINGS := [
 @onready var shop_close_button: Button = $ShopOverlay/Center/Panel/Margin/VBox/ButtonRow/CloseButton
 @onready var shop_slot_button: Button = $ShopOverlay/Center/Panel/Margin/VBox/SlotButton
 @onready var shop_list: VBoxContainer = $ShopOverlay/Center/Panel/Margin/VBox/ShopScroll/ShopList
-@onready var hub_overlay: Control = $HubOverlay
-@onready var hub_close_button: Button = $HubOverlay/Center/Panel/Margin/VBox/ButtonRow/CloseButton
-@onready var facility_list: VBoxContainer = $HubOverlay/Center/Panel/Margin/VBox/FacilityScroll/FacilityList
-@onready var goal_list: VBoxContainer = $HubOverlay/Center/Panel/Margin/VBox/GoalScroll/GoalList
 
 var _equipped_tree_ids := PackedStringArray()
 var _shop_tab := "ships"
 var _shop_items: Array[Resource] = []
-var _facility_states: Array = []
-var _goal_states: Array = []
 var _ship_buttons: Array[Button] = []
 var _tree_buttons: Array[Button] = []
 var _shop_rows: Array[Button] = []
-var _facility_rows: Array[Button] = []
-var _goal_rows: Array[Button] = []
 
 
 func _ready() -> void:
@@ -79,9 +66,8 @@ func _ready() -> void:
 	back_button.pressed.connect(_go_back)
 	start_button.pressed.connect(_start_run)
 	hub_button.pressed.connect(_open_hub)
-	shop_button.pressed.connect(_open_shop)
+	shop_button.hide()
 	shop_close_button.pressed.connect(_close_shop)
-	hub_close_button.pressed.connect(_close_hub)
 	shop_ship_tab.pressed.connect(func(): _set_shop_tab("ships"))
 	shop_tree_tab.pressed.connect(func(): _set_shop_tab("trees"))
 	shop_permanent_tab.pressed.connect(func(): _set_shop_tab("permanent"))
@@ -89,7 +75,6 @@ func _ready() -> void:
 	_build_ship_buttons()
 	_build_tree_buttons()
 	shop_overlay.hide()
-	hub_overlay.hide()
 	_refresh()
 	start_button.grab_focus()
 
@@ -101,8 +86,6 @@ func _refresh() -> void:
 	_refresh_summary()
 	if shop_overlay.visible:
 		_refresh_shop()
-	if hub_overlay.visible:
-		_refresh_hub()
 
 
 func _refresh_ships() -> void:
@@ -150,15 +133,13 @@ func _refresh_summary() -> void:
 
 
 func _open_shop() -> void:
-	hub_overlay.hide()
 	shop_overlay.show()
 	_set_shop_tab(_shop_tab)
 
 
 func _open_hub() -> void:
-	shop_overlay.hide()
-	hub_overlay.show()
-	_refresh_hub()
+	progression.set_equipped_skill_trees(_equipped_tree_ids)
+	get_tree().change_scene_to_file(hub_scene_path)
 
 
 func _set_shop_tab(tab: String) -> void:
@@ -172,10 +153,6 @@ func _go_back() -> void:
 
 func _close_shop() -> void:
 	shop_overlay.hide()
-
-
-func _close_hub() -> void:
-	hub_overlay.hide()
 
 
 func _refresh_shop() -> void:
@@ -288,85 +265,6 @@ func _format_shop_unlock_requirements(item: Resource) -> String:
 	return joiner.join(parts) if not parts.is_empty() else _ui(&"no_unlock_requirement_text")
 
 
-func _refresh_hub() -> void:
-	_facility_states.clear()
-	if progression != null and progression.has_method("get_facility_states"):
-		_facility_states.append_array(progression.get_facility_states())
-	_build_facility_rows()
-	for i in range(_facility_rows.size()):
-		var row := _facility_rows[i]
-		var state: Dictionary = _facility_states[i]
-		row.text = _facility_text(state)
-		row.disabled = _facility_disabled(state)
-	_refresh_meta_goals()
-
-
-func _refresh_meta_goals() -> void:
-	_goal_states.clear()
-	if progression != null and progression.has_method("get_meta_goal_states"):
-		_goal_states.append_array(progression.get_meta_goal_states())
-	_build_goal_rows()
-	for i in range(_goal_rows.size()):
-		var row := _goal_rows[i]
-		var state: Dictionary = _goal_states[i]
-		row.text = _meta_goal_text(state)
-		row.disabled = true
-
-
-func _facility_text(state: Dictionary) -> String:
-	var level := int(state.get("level", 0))
-	var max_level := int(state.get("max_level", 0))
-	var title := String(state.get("display_name", ""))
-	var description := String(state.get("description", ""))
-	if not bool(state.get("unlocked", false)):
-		var locked_format := _ui(&"facility_locked_format")
-		return locked_format % [title, level, max_level, description, int(state.get("unlock_pilot_level", 1))] if locked_format != "" else title
-	if level >= max_level:
-		var max_format := _ui(&"facility_max_format")
-		return max_format % [title, level, max_level, description] if max_format != "" else title
-	var item_format := _ui(&"facility_item_format")
-	return item_format % [title, level, max_level, description, int(state.get("next_cost", 0))] if item_format != "" else title
-
-
-func _facility_disabled(state: Dictionary) -> bool:
-	var level := int(state.get("level", 0))
-	var max_level := int(state.get("max_level", 0))
-	return not bool(state.get("unlocked", false)) or level >= max_level or progression.currency < int(state.get("next_cost", 0))
-
-
-func _meta_goal_text(state: Dictionary) -> String:
-	var category := String(state.get("category", "stage"))
-	var category_label := _ui(&"challenge_goal_label") if category == "challenge" else _ui(&"stage_goal_label")
-	var title := String(state.get("display_name", ""))
-	var description := String(state.get("description", ""))
-	if not bool(state.get("unlocked", true)):
-		var locked_format := _ui(&"meta_goal_locked_format")
-		return locked_format % [category_label, title, description] if locked_format != "" else title
-	if bool(state.get("completed", false)):
-		var completed_format := _ui(&"meta_goal_completed_format")
-		return completed_format % [category_label, title, description] if completed_format != "" else title
-	var item_format := _ui(&"meta_goal_item_format")
-	return item_format % [
-		category_label,
-		title,
-		description,
-		float(state.get("progress", 0.0)),
-		float(state.get("target", 1.0)),
-	] if item_format != "" else title
-
-
-func _buy_facility(index: int) -> void:
-	if index < 0 or index >= _facility_states.size():
-		return
-	var state: Dictionary = _facility_states[index]
-	var id := StringName(String(state.get("id", "")))
-	if id == &"":
-		return
-	if progression != null and progression.has_method("purchase_facility_level"):
-		progression.purchase_facility_level(id)
-	_request_refresh()
-
-
 func _select_ship(index: int) -> void:
 	if index < 0 or index >= catalog.player_variants.size():
 		return
@@ -445,27 +343,6 @@ func _build_shop_rows() -> void:
 		_shop_rows.append(button)
 
 
-func _build_facility_rows() -> void:
-	_clear_children(facility_list)
-	_facility_rows.clear()
-	for i in range(_facility_states.size()):
-		var button := _add_button(facility_list, shop_row_button_scene, "Facility%d" % i)
-		if button == null:
-			continue
-		button.pressed.connect(_buy_facility.bind(i))
-		_facility_rows.append(button)
-
-
-func _build_goal_rows() -> void:
-	_clear_children(goal_list)
-	_goal_rows.clear()
-	for i in range(_goal_states.size()):
-		var button := _add_button(goal_list, shop_row_button_scene, "Goal%d" % i)
-		if button == null:
-			continue
-		_goal_rows.append(button)
-
-
 func _add_button(parent: Node, scene: PackedScene, button_name: String) -> Button:
 	if scene == null:
 		push_error("PreparationScreen2D: missing list button scene '%s'." % button_name)
@@ -520,7 +397,10 @@ func _format_meta_hub_summary() -> String:
 			int(facility.get("max_level", 0)),
 		])
 	var facility_text := ""
-	if not facility_lines.is_empty() and facility_summary_format != "":
+	var base_note := _ui(&"base_management_note")
+	if base_note != "":
+		facility_text = base_note
+	elif not facility_lines.is_empty() and facility_summary_format != "":
 		facility_text = facility_summary_format % ", ".join(facility_lines)
 	var lines: Array[String] = []
 	for line in [pilot_text, mastery_text, facility_text]:

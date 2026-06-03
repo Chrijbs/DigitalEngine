@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RouteMapConfig2D" format=3 uid="uid://1nhk326fotqd"]
+
+[ext_resource type="Script" path="res://scripts/data/route_map_config_2d.gd" id="1_4qiqt"]
+[ext_resource type="Resource" path="res://data/route_segments/segment_00_0_500m.tres" id="2_segment0"]
+[ext_resource type="Resource" path="res://data/route_segments/segment_01_500_1200m.tres" id="3_segment1"]
+[ext_resource type="Resource" path="res://data/route_segments/segment_02_1200m_plus.tres" id="4_segment2"]
+
+[resource]
+script = ExtResource("1_4qiqt")
+id = &"default_route"
+display_name = "Default Route"
+default_segment_id = &"segment_00_0_500m"
+segments = Array[Resource]([ExtResource("2_segment0"), ExtResource("3_segment1"), ExtResource("4_segment2")])

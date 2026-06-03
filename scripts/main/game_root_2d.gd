@@ -18,6 +18,9 @@ const PREPARATION_SCREEN_PATH := "res://scenes/ui/preparation_screen_2d.tscn"
 @onready var time_mode: Node = $Systems/TimeModeController
 @onready var reward: Node = $Systems/RewardSystem
 @onready var spawn: Node = $Systems/SpawnSystem
+@onready var distance_system: Node = $Systems/RunDistanceSystem
+@onready var route_segment: Node = $Systems/RouteSegmentSystem
+@onready var run_loot: Node = $Systems/RunLootSystem
 @onready var spawn_telegraph: Node = $WorldPixelLayer/SubViewport/SpawnTelegraphSystem
 @onready var interaction: Node = $Systems/InteractionSystem
 @onready var time_skill: Node = $Systems/TimeSkillSystem
@@ -50,6 +53,9 @@ func _ready() -> void:
 		"time_mode": time_mode,
 		"reward": reward,
 		"spawn": spawn,
+		"distance_system": distance_system,
+		"route_segment": route_segment,
+		"run_loot": run_loot,
 		"spawn_telegraph": spawn_telegraph,
 		"interaction": interaction,
 		"time_skill": time_skill,
@@ -71,6 +77,10 @@ func _ready() -> void:
 		"spawn": spawn,
 		"upgrade_system": upgrade_system,
 	})
+	if route_segment != null and route_segment.has_signal("segment_changed"):
+		route_segment.segment_changed.connect(_on_route_segment_changed)
+		if route_segment.has_method("get_current_segment"):
+			_apply_route_segment_background(route_segment.get_current_segment())
 	if world_pixel_layer != null and world_pixel_layer.has_method("configure"):
 		world_pixel_layer.configure(config.feedback_visual_config if config != null else null, config)
 	if screen_effects != null and screen_effects.has_method("configure"):
@@ -92,6 +102,7 @@ func _ready() -> void:
 		"time_mode": time_mode,
 		"player": player,
 		"upgrade_system": upgrade_system,
+		"route_segment": route_segment,
 		"mission_system": mission_system,
 	})
 	cheat_api.bind(run_loop)
@@ -152,6 +163,19 @@ func _on_mission_run_started(missions: Array) -> void:
 func _on_mission_completed(mission: Dictionary) -> void:
 	if tutorial_overlay != null and tutorial_overlay.has_method("show_mission_completed"):
 		tutorial_overlay.show_mission_completed(mission)
+
+
+func _on_route_segment_changed(segment: Resource, _state: Dictionary) -> void:
+	_apply_route_segment_background(segment)
+
+
+func _apply_route_segment_background(segment: Resource) -> void:
+	if world_background == null or not world_background.has_method("set_background_config"):
+		return
+	var background_config: Resource = null
+	if segment != null:
+		background_config = segment.get(&"background_config") as Resource
+	world_background.set_background_config(background_config)
 
 
 func _return_to_title() -> void:

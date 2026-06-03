@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MaterialData2D" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/material_data_2d.gd" id="1_atfrr"]
+
+[resource]
+script = ExtResource("1_atfrr")
+id = &"alloy"
+display_name = "Alloy"
+rarity = "uncommon"
+tint = Color(0.48, 0.66, 0.88, 1)
+sort_order = 20

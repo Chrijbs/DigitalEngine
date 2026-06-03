@@ -10,6 +10,7 @@ extends Resource
 @export var spawn_telegraph_config: Resource
 @export var feedback_visual_config: Resource
 @export var world_background_config: Resource
+@export var route_map_config: Resource
 @export var pickup_spawn_config: Resource
 @export var rewind_config: Resource
 @export var death_wall_config: Resource

@@ -8,6 +8,13 @@ signal title_requested()
 @export var score_label_path: NodePath = ^"Root/Center/Panel/Margin/VBox/ResultStrip/Margin/HBox/ScoreValue"
 @export var coins_label_path: NodePath = ^"Root/Center/Panel/Margin/VBox/ResultStrip/Margin/HBox/CoinsValue"
 @export var settlement_label_path: NodePath = ^"Root/Center/Panel/Margin/VBox/ResultStrip/Margin/HBox/SettlementValue"
+@export var outcome_title_path: NodePath = ^"Root/Center/Panel/Margin/VBox/SummarySections/OutcomePanel/Margin/VBox/Title"
+@export var outcome_value_path: NodePath = ^"Root/Center/Panel/Margin/VBox/SummarySections/OutcomePanel/Margin/VBox/Value"
+@export var resource_title_path: NodePath = ^"Root/Center/Panel/Margin/VBox/SummarySections/ResourcePanel/Margin/VBox/Title"
+@export var resource_value_path: NodePath = ^"Root/Center/Panel/Margin/VBox/SummarySections/ResourcePanel/Margin/VBox/Value"
+@export var progression_title_path: NodePath = ^"Root/Center/Panel/Margin/VBox/SummarySections/ProgressPanel/Margin/VBox/Title"
+@export var progression_value_path: NodePath = ^"Root/Center/Panel/Margin/VBox/SummarySections/ProgressPanel/Margin/VBox/Value"
+@export var next_action_label_path: NodePath = ^"Root/Center/Panel/Margin/VBox/NextActionLabel"
 @export var details_scroll_path: NodePath = ^"Root/Center/Panel/Margin/VBox/DetailsScroll"
 @export var details_label_path: NodePath = ^"Root/Center/Panel/Margin/VBox/DetailsScroll/DetailsValue"
 @export var details_button_path: NodePath = ^"Root/Center/Panel/Margin/VBox/ButtonRow/DetailsButton"
@@ -19,6 +26,13 @@ signal title_requested()
 @onready var score_label: Label = get_node(score_label_path) as Label
 @onready var coins_label: Label = get_node(coins_label_path) as Label
 @onready var settlement_label: Label = get_node(settlement_label_path) as Label
+@onready var outcome_title: Label = get_node_or_null(outcome_title_path) as Label
+@onready var outcome_value: Label = get_node_or_null(outcome_value_path) as Label
+@onready var resource_title: Label = get_node_or_null(resource_title_path) as Label
+@onready var resource_value: Label = get_node_or_null(resource_value_path) as Label
+@onready var progression_title: Label = get_node_or_null(progression_title_path) as Label
+@onready var progression_value: Label = get_node_or_null(progression_value_path) as Label
+@onready var next_action_label: Label = get_node_or_null(next_action_label_path) as Label
 @onready var details_scroll: Control = get_node_or_null(details_scroll_path) as Control
 @onready var details_label: Label = get_node_or_null(details_label_path) as Label
 @onready var details_button: Button = get_node_or_null(details_button_path) as Button
@@ -48,10 +62,23 @@ func open(summary: Dictionary) -> void:
 	score_label.text = _ui(&"score_format") % int(round(score))
 	coins_label.text = _ui(&"coins_format") % settlement_coins
 	if settlement_label != null:
-		settlement_label.text = _format_settlement(summary)
+		settlement_label.text = _format_top_settlement(summary)
+	_refresh_sections(summary)
 	_refresh_details()
 	show()
 	restart_button.grab_focus()
+
+
+func _format_top_settlement(summary: Dictionary) -> String:
+	var distance_meters := float(summary.get("distance_meters", 0.0))
+	var route_segment_line := _format_route_segment(summary)
+	var reason := String(summary.get("reason", "unknown"))
+	var lines: Array[String] = []
+	lines.append(_ui(&"distance_format") % int(round(maxf(distance_meters, 0.0))))
+	if route_segment_line != "":
+		lines.append(route_segment_line)
+	lines.append(_reason_label(reason))
+	return "\n".join(lines)
 
 
 func _format_settlement(summary: Dictionary) -> String:
@@ -81,7 +108,135 @@ func _format_settlement(summary: Dictionary) -> String:
 	var distance_format := _ui(&"distance_format")
 	if distance_format != "":
 		base = "%s\n%s" % [base, distance_format % int(round(maxf(distance_meters, 0.0)))]
+	var route_segment_line := _format_route_segment(summary)
+	if route_segment_line != "":
+		base = "%s\n%s" % [base, route_segment_line]
+	var route_loot_line := _format_route_loot(summary)
+	if route_loot_line != "":
+		base = "%s\n%s" % [base, route_loot_line]
 	return _ui(&"settlement_with_meta_format") % [base, meta_line] if meta_line != "" else base
+
+
+func _refresh_sections(summary: Dictionary) -> void:
+	if outcome_title != null:
+		outcome_title.text = _ui(&"outcome_section_title")
+	if resource_title != null:
+		resource_title.text = _ui(&"resource_section_title")
+	if progression_title != null:
+		progression_title.text = _ui(&"progression_section_title")
+	if outcome_value != null:
+		outcome_value.text = _format_outcome_section(summary)
+	if resource_value != null:
+		resource_value.text = _format_resource_section(summary)
+	if progression_value != null:
+		progression_value.text = _format_progression_section(summary)
+	if next_action_label != null:
+		next_action_label.text = _ui(&"next_action_prefix") % _next_action_text(summary)
+
+
+func _format_outcome_section(summary: Dictionary) -> String:
+	var route_segment: Dictionary = summary.get("route_segment", {}) if summary.get("route_segment", {}) is Dictionary else {}
+	var segment_name := String(route_segment.get("display_name", "-"))
+	return _ui(&"outcome_section_format") % [
+		int(round(maxf(float(summary.get("distance_meters", 0.0)), 0.0))),
+		segment_name if segment_name != "" else "-",
+		_format_time(float(summary.get("survival_time", 0.0))),
+		_reason_label(String(summary.get("reason", "unknown"))),
+	]
+
+
+func _format_resource_section(summary: Dictionary) -> String:
+	var route_loot_text := _route_loot_items_text(summary)
+	if route_loot_text == "":
+		route_loot_text = "-"
+	return _ui(&"resource_section_format") % [
+		int(summary.get("settlement_coins", summary.get("coins", 0))),
+		int(summary.get("wallet", 0)),
+		route_loot_text,
+	]
+
+
+func _format_progression_section(summary: Dictionary) -> String:
+	var gains: Dictionary = summary.get("meta_gains", {}) if summary.get("meta_gains", {}) is Dictionary else {}
+	var pilot: Dictionary = summary.get("pilot", {}) if summary.get("pilot", {}) is Dictionary else {}
+	var completed_goals := _completed_meta_goal_text(gains)
+	if completed_goals == "":
+		completed_goals = "-"
+	return _ui(&"progression_section_format") % [
+		int(pilot.get("level", gains.get("pilot_level", 1))),
+		int(gains.get("pilot_xp", 0)),
+		int(gains.get("ship_mastery", 0)),
+		int(gains.get("skill_tree_mastery", 0)),
+		completed_goals,
+	]
+
+
+func _completed_meta_goal_text(gains: Dictionary) -> String:
+	var goals: Array = gains.get("meta_goals_completed", []) if gains.get("meta_goals_completed", []) is Array else []
+	var parts: Array[String] = []
+	for goal in goals:
+		if goal is Dictionary:
+			var display_name := String(goal.get("display_name", goal.get("id", "")))
+			if display_name != "":
+				parts.append(_ui(&"completed_meta_goal_format") % display_name)
+	return ", ".join(parts)
+
+
+func _next_action_text(summary: Dictionary) -> String:
+	var route_loot: Dictionary = summary.get("route_loot", {}) if summary.get("route_loot", {}) is Dictionary else {}
+	var items: Array = route_loot.get("items", []) if route_loot.get("items", []) is Array else []
+	if not items.is_empty():
+		return _ui(&"next_action_with_resources")
+	var gains: Dictionary = summary.get("meta_gains", {}) if summary.get("meta_gains", {}) is Dictionary else {}
+	var goals: Array = gains.get("meta_goals_completed", []) if gains.get("meta_goals_completed", []) is Array else []
+	if not goals.is_empty():
+		return _ui(&"next_action_with_goals")
+	return _ui(&"next_action_default")
+
+
+func _format_route_segment(summary: Dictionary) -> String:
+	var route_segment: Dictionary = summary.get("route_segment", {}) if summary.get("route_segment", {}) is Dictionary else {}
+	var display_name := String(route_segment.get("display_name", ""))
+	if display_name == "":
+		return ""
+	var format := _ui(&"route_segment_format")
+	if format == "":
+		return ""
+	return format % display_name
+
+
+func _format_route_loot(summary: Dictionary) -> String:
+	var text := _route_loot_items_text(summary)
+	if text == "":
+		return ""
+	var format := _ui(&"route_loot_format")
+	if format == "":
+		return ""
+	return format % text
+
+
+func _route_loot_items_text(summary: Dictionary) -> String:
+	var route_loot: Dictionary = summary.get("route_loot", {}) if summary.get("route_loot", {}) is Dictionary else {}
+	var items: Array = route_loot.get("items", []) if route_loot.get("items", []) is Array else []
+	if items.is_empty():
+		return ""
+	var item_format := _ui(&"route_loot_item_format")
+	if item_format == "":
+		return ""
+	var parts: Array[String] = []
+	for item in items:
+		if not (item is Dictionary):
+			continue
+		var amount := int(item.get("amount", 0))
+		if amount <= 0:
+			continue
+		var display_name := String(item.get("display_name", item.get("id", "")))
+		if display_name == "":
+			continue
+		parts.append(item_format % [display_name, amount])
+	if parts.is_empty():
+		return ""
+	return ", ".join(parts)
 
 
 func _toggle_details() -> void:
