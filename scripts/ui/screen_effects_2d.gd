@@ -4,10 +4,12 @@ extends CanvasLayer
 signal run_end_sequence_finished()
 
 @export var camera_path: NodePath = ^"../ScreenCamera"
+@export var pixelize_material: ShaderMaterial
 @export var snap_material: ShaderMaterial
 @export var backlash_material: ShaderMaterial
 
 @onready var camera: Camera2D = get_node_or_null(camera_path) as Camera2D
+@onready var pixelize_rect: ColorRect = $PixelizeLayer
 @onready var snap_rect: ColorRect = $SnapLayer
 @onready var backlash_rect: ColorRect = $BacklashLayer
 
@@ -122,6 +124,8 @@ func _process(_delta: float) -> void:
 
 
 func _assign_materials() -> void:
+	if pixelize_rect != null and pixelize_material != null:
+		pixelize_rect.material = pixelize_material
 	if snap_rect != null and snap_material != null:
 		snap_rect.material = snap_material
 	if backlash_rect != null and backlash_material != null:
@@ -129,7 +133,21 @@ func _assign_materials() -> void:
 
 
 func _apply_visual_config() -> void:
-	pass
+	if pixelize_rect != null:
+		pixelize_rect.visible = _visual_bool(&"pixelize_enabled", true)
+	if pixelize_material != null:
+		_set_shader_float(pixelize_material, &"enabled_amount", _visual_float(&"pixelize_amount", 0.92))
+		_set_shader_vector2(pixelize_material, &"virtual_resolution", _visual_vector2(&"pixel_virtual_resolution", Vector2(480.0, 270.0)))
+		_set_shader_float(pixelize_material, &"pixel_grid_strength", _visual_float(&"pixel_grid_strength", 0.08))
+		_set_shader_float(pixelize_material, &"posterize_strength", _visual_float(&"pixel_posterize_strength", 0.42))
+		_set_shader_float(pixelize_material, &"color_steps", _visual_float(&"pixel_color_steps", 24.0))
+		_set_shader_float(pixelize_material, &"dither_strength", _visual_float(&"pixel_dither_strength", 0.16))
+		_set_shader_float(pixelize_material, &"contrast", _visual_float(&"pixel_contrast", 1.08))
+		_set_shader_float(pixelize_material, &"saturation", _visual_float(&"pixel_saturation", 1.08))
+		_set_shader_color(pixelize_material, &"shadow_tint", _visual_color(&"pixel_shadow_tint", Color(0.08, 0.10, 0.16, 1.0)))
+		_set_shader_float(pixelize_material, &"edge_strength", _visual_float(&"pixel_edge_strength", 0.22))
+		_set_shader_float(pixelize_material, &"edge_threshold", _visual_float(&"pixel_edge_threshold", 0.12))
+		_set_shader_float(pixelize_material, &"edge_sample_px", _visual_float(&"pixel_edge_sample_px", 1.0))
 
 
 func _apply_fullscreen_layout() -> void:
@@ -138,7 +156,7 @@ func _apply_fullscreen_layout() -> void:
 
 func _apply_effect_layout() -> void:
 	var effect_rect := _effect_rect()
-	for rect in [snap_rect, backlash_rect]:
+	for rect in [pixelize_rect, snap_rect, backlash_rect]:
 		if rect != null:
 			rect.set_anchors_preset(Control.PRESET_TOP_LEFT)
 			rect.position = effect_rect.position
@@ -243,9 +261,43 @@ func _set_shader_float(material: ShaderMaterial, parameter: StringName, value: f
 		material.set_shader_parameter(parameter, value)
 
 
+func _set_shader_vector2(material: ShaderMaterial, parameter: StringName, value: Vector2) -> void:
+	if material != null:
+		material.set_shader_parameter(parameter, value)
+
+
+func _set_shader_color(material: ShaderMaterial, parameter: StringName, value: Color) -> void:
+	if material != null:
+		material.set_shader_parameter(parameter, value)
+
+
+func _visual_bool(property: StringName, fallback: bool) -> bool:
+	if visual_config != null:
+		var value = visual_config.get(property)
+		if value != null:
+			return bool(value)
+	return fallback
+
+
 func _visual_float(property: StringName, fallback: float) -> float:
 	if visual_config != null:
 		var value = visual_config.get(property)
 		if value != null:
 			return float(value)
+	return fallback
+
+
+func _visual_vector2(property: StringName, fallback: Vector2) -> Vector2:
+	if visual_config != null:
+		var value = visual_config.get(property)
+		if value is Vector2:
+			return value
+	return fallback
+
+
+func _visual_color(property: StringName, fallback: Color) -> Color:
+	if visual_config != null:
+		var value = visual_config.get(property)
+		if value is Color:
+			return value
 	return fallback
