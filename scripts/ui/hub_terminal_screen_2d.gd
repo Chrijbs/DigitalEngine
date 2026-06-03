@@ -52,6 +52,7 @@ var _next_goal_template := ""
 
 func _ready() -> void:
 	_capture_scene_templates()
+	_apply_static_texts()
 	if close_button != null:
 		close_button.pressed.connect(func(): closed.emit())
 	if facility_button != null:
@@ -616,10 +617,10 @@ func _request_refresh() -> void:
 
 
 func _capture_scene_templates() -> void:
-	_pilot_context_template = pilot_context_label.text if pilot_context_label != null else ""
-	_loadout_context_template = loadout_context_label.text if loadout_context_label != null else ""
-	_focus_body_template = focus_body_label.text if focus_body_label != null else ""
-	_next_goal_template = next_goal_label.text if next_goal_label != null else ""
+	_pilot_context_template = _ui(&"pilot_context_format", pilot_context_label.text if pilot_context_label != null else "")
+	_loadout_context_template = _ui(&"loadout_context_format", loadout_context_label.text if loadout_context_label != null else "")
+	_focus_body_template = _mode_focus_template()
+	_next_goal_template = _ui(&"next_goal_template", next_goal_label.text if next_goal_label != null else "")
 
 
 func _render_template(template: String, values: Dictionary) -> String:
@@ -629,8 +630,54 @@ func _render_template(template: String, values: Dictionary) -> String:
 	return result
 
 
-func _ui(property: StringName) -> String:
+func _ui(property: StringName, fallback := "") -> String:
 	if ui_text == null:
-		return ""
+		return fallback
 	var value = ui_text.get(property)
-	return "" if value == null else String(value)
+	if value == null or String(value) == "":
+		return fallback
+	return String(value)
+
+
+func _apply_static_texts() -> void:
+	var title := _mode_title()
+	var title_label := get_node_or_null("Panel/Margin/VBox/Header/Title") as Label
+	if title_label != null and title != "":
+		title_label.text = title
+	if focus_title_label != null and title != "":
+		focus_title_label.text = title
+	var list_title := get_node_or_null("Panel/Margin/VBox/Body/ListPanel/Margin/VBox/Title") as Label
+	if list_title != null:
+		list_title.text = _ui(&"list_title", list_title.text)
+	if close_button != null:
+		close_button.text = _ui(&"close_button_text", close_button.text)
+	if facility_button != null:
+		facility_button.text = _ui(&"facility_button_text", facility_button.text)
+	if secondary_button != null:
+		secondary_button.text = _ui(&"secondary_button_text", secondary_button.text)
+
+
+func _mode_title() -> String:
+	match mode:
+		MODE_HANGAR:
+			return _ui(&"hangar_title")
+		MODE_SKILL_TERMINAL:
+			return _ui(&"skill_terminal_title")
+		MODE_WORKSHOP:
+			return _ui(&"workshop_title")
+		MODE_MISSION_BOARD:
+			return _ui(&"mission_board_title")
+	return ""
+
+
+func _mode_focus_template() -> String:
+	match mode:
+		MODE_HANGAR:
+			return _ui(&"hangar_focus_body_template", focus_body_label.text if focus_body_label != null else "")
+		MODE_SKILL_TERMINAL:
+			return _ui(&"skill_terminal_focus_body_template", focus_body_label.text if focus_body_label != null else "")
+		MODE_WORKSHOP:
+			return _ui(&"workshop_focus_body_template", focus_body_label.text if focus_body_label != null else "")
+		MODE_MISSION_BOARD:
+			return _ui(&"mission_board_focus_body_template", focus_body_label.text if focus_body_label != null else "")
+	return focus_body_label.text if focus_body_label != null else ""

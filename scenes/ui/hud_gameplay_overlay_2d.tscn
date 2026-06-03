@@ -1,0 +1,677 @@
+[gd_scene format=3 uid="uid://bijwh5c4jrjuq"]
+
+[ext_resource type="FontFile" uid="uid://hgcln18v8acu" path="res://assets/ui/fonts/de_line.ttf" id="1_poi87"]
+[ext_resource type="StyleBox" uid="uid://ctjk1ipy5utpp" path="res://scenes/ui/styles/vi_hud_energy_bar_bg.tres" id="2_0qrm3"]
+[ext_resource type="StyleBox" uid="uid://c2am7acu8ir72" path="res://scenes/ui/styles/vi_hud_energy_bar_fill.tres" id="3_6b7hf"]
+[ext_resource type="Texture2D" uid="uid://ct0glkijxjvwn" path="res://assets/ui/hud/vi_dial_arc.svg" id="4_1eo2d"]
+[ext_resource type="Texture2D" uid="uid://bg8ucvkrublgu" path="res://assets/ui/hud/vi_dial_threshold_arc.svg" id="5_iunwb"]
+[ext_resource type="Texture2D" uid="uid://bri3j56o2encf" path="res://assets/ui/hud/vi_node_dot.svg" id="6_r5afu"]
+[ext_resource type="Texture2D" uid="uid://cqacqixacqjon" path="res://assets/ui/hud/vi_mini_dial_frame.svg" id="7_aqpq4"]
+
+[node name="GameplayRoot" type="Control" unique_id=864012627]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(0.75, 0.75)
+pivot_offset = Vector2(960, 0)
+
+[node name="ScoreValue" type="Label" parent="." unique_id=1734392814]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = 74.00012
+offset_top = 233.0
+offset_right = 270.00012
+offset_bottom = 275.0
+grow_horizontal = 2
+scale = Vector2(0.72, 1.05)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("1_poi87")
+theme_override_font_sizes/font_size = 36
+text = "000000"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ScoreTitle" type="Label" parent="." unique_id=533452519]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = 17.0
+offset_top = 238.0
+offset_right = 119.0
+offset_bottom = 274.0
+grow_horizontal = 2
+scale = Vector2(0.72, 1.05)
+theme_override_colors/font_color = Color(0.4509804, 0.5529412, 0.8156863, 1)
+theme_override_fonts/font = ExtResource("1_poi87")
+theme_override_font_sizes/font_size = 28
+text = "SCORE"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CoinCluster" type="Control" parent="." unique_id=1907143362]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -207.0
+offset_top = 237.0
+offset_right = 18.0
+offset_bottom = 275.0
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="CoinTitle" type="Label" parent="CoinCluster" unique_id=1708406707]
+layout_mode = 0
+offset_left = 55.000008
+offset_top = 5.0
+offset_right = 129.0
+offset_bottom = 37.0
+scale = Vector2(0.72, 1.05)
+theme_override_colors/font_color = Color(0.61960787, 0.6862745, 0.27450982, 1)
+theme_override_fonts/font = ExtResource("1_poi87")
+theme_override_font_sizes/font_size = 28
+text = "COIN"
+
+[node name="CoinValue" type="Label" parent="CoinCluster" unique_id=361382189]
+layout_mode = 1
+anchors_preset = -1
+offset_left = 110.0
+offset_top = 2.0000002
+offset_right = 254.0
+offset_bottom = 40.0
+scale = Vector2(0.72, 1.05)
+theme_override_colors/font_color = Color(0.61960787, 0.6862745, 0.27450982, 1)
+theme_override_fonts/font = ExtResource("1_poi87")
+theme_override_font_sizes/font_size = 32
+text = "00000"
+
+[node name="TopEnergy" type="Control" parent="." unique_id=620563412]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -260.0
+offset_top = 52.0
+offset_right = 246.0
+offset_bottom = 68.0
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="EnergyProgress" type="ProgressBar" parent="TopEnergy" unique_id=662506555]
+layout_mode = 0
+offset_right = 506.0
+offset_bottom = 14.0
+theme_override_styles/background = ExtResource("2_0qrm3")
+theme_override_styles/fill = ExtResource("3_6b7hf")
+show_percentage = false
+
+[node name="HudModule" type="Control" parent="." unique_id=1397035147]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -432.0
+offset_right = 432.0
+offset_bottom = 250.0
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="FastDial" type="Control" parent="HudModule" unique_id=2075097031]
+anchors_preset = 0
+offset_left = 14.0
+offset_right = 184.0
+offset_bottom = 235.0
+mouse_filter = 2
+
+[node name="Arc" type="TextureRect" parent="HudModule/FastDial" unique_id=1728391587]
+layout_mode = 0
+offset_left = 3.0
+offset_top = 24.0
+offset_right = 173.0
+offset_bottom = 126.0
+texture = ExtResource("4_1eo2d")
+
+[node name="Arc2" type="TextureRect" parent="HudModule/FastDial/Arc" unique_id=145561290]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.44700003
+anchor_top = 0.5
+anchor_right = 0.44700003
+anchor_bottom = 0.5
+offset_left = -45.989998
+offset_top = -16.0
+offset_right = 74.009995
+offset_bottom = 56.0
+rotation = -0.088753074
+texture = ExtResource("5_iunwb")
+expand_mode = 1
+
+[node name="ColorRect" type="ColorRect" parent="HudModule/FastDial/Arc" unique_id=2088900886]
+layout_mode = 0
+offset_left = 85.0
+offset_top = 5.0
+offset_right = 89.0
+offset_bottom = 24.0
+
+[node name="SpeedNeedle" type="Control" parent="HudModule/FastDial" unique_id=2095180651]
+anchors_preset = 0
+offset_left = 85.0
+offset_top = 91.0
+offset_right = 85.0
+offset_bottom = 91.0
+rotation = -0.8
+mouse_filter = 2
+
+[node name="Needle" type="ColorRect" parent="HudModule/FastDial/SpeedNeedle" unique_id=413733488]
+layout_mode = 0
+offset_left = -2.0
+offset_top = -68.68402
+offset_right = 2.0
+mouse_filter = 2
+
+[node name="Hub" type="TextureRect" parent="HudModule/FastDial" unique_id=2010471381]
+layout_mode = 0
+offset_left = 76.0
+offset_top = 82.0
+offset_right = 100.0
+offset_bottom = 106.0
+texture = ExtResource("6_r5afu")
+
+[node name="SpeedValue" type="Label" parent="HudModule/FastDial" unique_id=14382898]
+layout_mode = 0
+offset_left = 28.666666
+offset_top = 96.0
+offset_right = 204.66667
+offset_bottom = 236.0
+scale = Vector2(0.72, 1.12)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("1_poi87")
+theme_override_font_sizes/font_size = 118
+text = "00"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ModeValue2" type="Label" parent="HudModule/FastDial" unique_id=470970460]
+layout_mode = 0
+offset_left = 731.0
+offset_top = 43.0
+offset_right = 767.0
+offset_bottom = 92.0
+scale = Vector2(0.82, 1.08)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("1_poi87")
+theme_override_font_sizes/font_size = 45
+text = "2"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SlowDial" type="Control" parent="HudModule" unique_id=1748582344]
+anchors_preset = 0
+offset_left = 679.0
+offset_right = 849.0
+offset_bottom = 235.0
+mouse_filter = 2
+
+[node name="Arc" type="TextureRect" parent="HudModule/SlowDial" unique_id=313870024]
+layout_mode = 0
+offset_left = -6.0
+offset_top = 25.0
+offset_right = 164.0
+offset_bottom = 126.0
+texture = ExtResource("4_1eo2d")
+
+[node name="Arc3" type="TextureRect" parent="HudModule/SlowDial" unique_id=978359909]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.44700003
+anchor_top = 0.5
+anchor_right = 0.44700003
+anchor_bottom = 0.5
+offset_left = -52.989883
+offset_top = -58.5
+offset_right = 67.01012
+offset_bottom = 13.5
+rotation = -0.088753074
+texture = ExtResource("5_iunwb")
+expand_mode = 1
+
+[node name="ColorRect2" type="ColorRect" parent="HudModule/SlowDial" unique_id=1409052468]
+layout_mode = 0
+offset_left = 77.0
+offset_top = 29.0
+offset_right = 81.0
+offset_bottom = 48.0
+
+[node name="SnapNeedle" type="Control" parent="HudModule/SlowDial" unique_id=973048948]
+anchors_preset = 0
+offset_left = 75.0
+offset_top = 91.0
+offset_right = 75.0
+offset_bottom = 91.0
+rotation = 0.8
+mouse_filter = 2
+
+[node name="Needle" type="ColorRect" parent="HudModule/SlowDial/SnapNeedle" unique_id=765963278]
+layout_mode = 0
+offset_left = -2.0
+offset_top = -76.34357
+offset_right = 2.0
+mouse_filter = 2
+
+[node name="Hub" type="TextureRect" parent="HudModule/SlowDial" unique_id=969585138]
+layout_mode = 0
+offset_left = 66.0
+offset_top = 82.0
+offset_right = 90.0
+offset_bottom = 106.0
+texture = ExtResource("6_r5afu")
+
+[node name="SnapValue" type="Label" parent="HudModule/SlowDial" unique_id=1848779769]
+layout_mode = 0
+offset_left = 12.999999
+offset_top = 96.0
+offset_right = 203.0
+offset_bottom = 236.0
+scale = Vector2(0.72, 1.12)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("1_poi87")
+theme_override_font_sizes/font_size = 118
+text = "00"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ModeValue" type="Label" parent="HudModule/SlowDial" unique_id=538966502]
+layout_mode = 0
+offset_left = -585.0
+offset_top = 44.000004
+offset_right = -549.0
+offset_bottom = 93.0
+scale = Vector2(0.82, 1.08)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("1_poi87")
+theme_override_font_sizes/font_size = 45
+text = "1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ReserveValue" type="Label" parent="HudModule" unique_id=1357920330]
+layout_mode = 0
+offset_left = 186.66666
+offset_top = 33.333332
+offset_right = 267.66666
+offset_bottom = 86.33333
+scale = Vector2(0.78, 1.08)
+theme_override_colors/font_color = Color(0.4509804, 0.5529412, 0.8156863, 1)
+theme_override_font_sizes/font_size = 38
+text = "1\\8"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="LifeRow" type="Control" parent="HudModule" unique_id=526780005]
+anchors_preset = 0
+offset_left = 204.0
+offset_top = 129.0
+offset_right = 340.0
+offset_bottom = 174.0
+mouse_filter = 2
+
+[node name="Heart1" type="Control" parent="HudModule/LifeRow" unique_id=2033972826]
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+mouse_filter = 2
+
+[node name="Empty" type="TextureRect" parent="HudModule/LifeRow/Heart1" unique_id=1332558795]
+visible = false
+modulate = Color(0.1882353, 0.1882353, 0.1882353, 1)
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+texture = ExtResource("6_r5afu")
+
+[node name="Full" type="TextureRect" parent="HudModule/LifeRow/Heart1" unique_id=383759014]
+modulate = Color(0.61960787, 0.6862745, 0.27450982, 1)
+layout_mode = 0
+offset_left = -10.666667
+offset_top = -47.666668
+offset_right = 44.333332
+offset_bottom = 6.333332
+texture = ExtResource("6_r5afu")
+
+[node name="Heart2" type="Control" parent="HudModule/LifeRow" unique_id=720035456]
+anchors_preset = 0
+offset_left = 46.0
+offset_right = 86.0
+offset_bottom = 40.0
+mouse_filter = 2
+
+[node name="Empty" type="TextureRect" parent="HudModule/LifeRow/Heart2" unique_id=1981066841]
+visible = false
+modulate = Color(0.1882353, 0.1882353, 0.1882353, 1)
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+texture = ExtResource("6_r5afu")
+
+[node name="Full" type="TextureRect" parent="HudModule/LifeRow/Heart2" unique_id=239337480]
+modulate = Color(0.61960787, 0.6862745, 0.27450982, 1)
+layout_mode = 0
+offset_left = -56.666664
+offset_top = -0.66666794
+offset_right = -2.6666641
+offset_bottom = 53.333332
+texture = ExtResource("6_r5afu")
+
+[node name="Heart3" type="Control" parent="HudModule/LifeRow" unique_id=325882595]
+anchors_preset = 0
+offset_left = 92.0
+offset_right = 132.0
+offset_bottom = 40.0
+mouse_filter = 2
+
+[node name="Empty" type="TextureRect" parent="HudModule/LifeRow/Heart3" unique_id=1159237663]
+visible = false
+modulate = Color(0.1882353, 0.1882353, 0.1882353, 1)
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+texture = ExtResource("6_r5afu")
+
+[node name="Full" type="TextureRect" parent="HudModule/LifeRow/Heart3" unique_id=169837107]
+modulate = Color(0.61960787, 0.6862745, 0.27450982, 1)
+layout_mode = 0
+offset_left = -102.66667
+offset_top = 47.333332
+offset_right = -48.66667
+offset_bottom = 101.33333
+texture = ExtResource("6_r5afu")
+
+[node name="TimeValue" type="Label" parent="HudModule" unique_id=805112676]
+layout_mode = 0
+offset_left = 322.66666
+offset_top = 78.666664
+offset_right = 619.6666
+offset_bottom = 240.66666
+scale = Vector2(0.78, 1.05)
+theme_override_colors/font_color = Color(0.9607843, 0.4509804, 0.18039216, 1)
+theme_override_fonts/font = ExtResource("1_poi87")
+theme_override_font_sizes/font_size = 148
+text = "004"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BurstMiniDial" type="Control" parent="HudModule" unique_id=1491942265]
+anchors_preset = 0
+offset_left = 604.0
+offset_top = 63.333332
+offset_right = 664.0
+offset_bottom = 123.33333
+scale = Vector2(0.72, 0.72)
+mouse_filter = 2
+
+[node name="Arc" type="TextureRect" parent="HudModule/BurstMiniDial" unique_id=427460516]
+layout_mode = 0
+offset_right = 80.0
+offset_bottom = 80.0
+texture = ExtResource("7_aqpq4")
+
+[node name="BurstNeedle" type="Control" parent="HudModule/BurstMiniDial" unique_id=1759423070]
+anchors_preset = 0
+offset_left = 40.0
+offset_top = 42.0
+offset_right = 40.0
+offset_bottom = 42.0
+rotation = -0.4
+mouse_filter = 2
+
+[node name="Needle" type="ColorRect" parent="HudModule/BurstMiniDial/BurstNeedle" unique_id=108392816]
+layout_mode = 0
+offset_left = -1.0
+offset_top = -12.787354
+offset_right = 1.0
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="HudModule/BurstMiniDial" unique_id=627905326]
+visible = false
+layout_mode = 0
+offset_left = 38.0
+offset_top = -8.0
+offset_right = 70.0
+offset_bottom = 18.0
+theme_override_colors/font_color = Color(0.4509804, 0.5529412, 0.8156863, 1)
+theme_override_fonts/font = ExtResource("1_poi87")
+theme_override_font_sizes/font_size = 20
+text = "B"
+horizontal_alignment = 1
+
+[node name="BurstValue" type="Label" parent="HudModule/BurstMiniDial" unique_id=889839864]
+visible = false
+layout_mode = 0
+offset_left = 44.0
+offset_top = 22.0
+offset_right = 76.0
+offset_bottom = 50.0
+theme_override_colors/font_color = Color(0.4509804, 0.5529412, 0.8156863, 1)
+theme_override_fonts/font = ExtResource("1_poi87")
+theme_override_font_sizes/font_size = 26
+text = "99"
+horizontal_alignment = 1
+
+[node name="ScaleTopValue" type="Label" parent="HudModule/BurstMiniDial" unique_id=1893737737]
+layout_mode = 0
+offset_left = 4.166665
+offset_top = -13.888885
+offset_right = 28.166664
+offset_bottom = 13.111115
+theme_override_colors/font_color = Color(0.4509804, 0.5529412, 0.8156863, 1)
+theme_override_fonts/font = ExtResource("1_poi87")
+theme_override_font_sizes/font_size = 25
+text = "2"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ScaleTopUnit" type="Label" parent="HudModule/BurstMiniDial" unique_id=710569854]
+layout_mode = 0
+offset_left = 52.166676
+offset_top = -12.888885
+offset_right = 74.16667
+offset_bottom = 14.111115
+theme_override_colors/font_color = Color(0.4509804, 0.5529412, 0.8156863, 1)
+theme_override_fonts/font = ExtResource("1_poi87")
+theme_override_font_sizes/font_size = 25
+text = "M"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ScaleLowValue" type="Label" parent="HudModule/BurstMiniDial" unique_id=626076958]
+layout_mode = 0
+offset_left = 2.777785
+offset_top = 61.11111
+offset_right = 24.777784
+offset_bottom = 88.111115
+theme_override_colors/font_color = Color(0.8862745, 0.7019608, 0.84313726, 1)
+theme_override_fonts/font = ExtResource("1_poi87")
+theme_override_font_sizes/font_size = 25
+text = "0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ScaleLowUnit" type="Label" parent="HudModule/BurstMiniDial" unique_id=966569035]
+layout_mode = 0
+offset_left = 62.777786
+offset_top = 61.11111
+offset_right = 82.77779
+offset_bottom = 88.111115
+theme_override_colors/font_color = Color(0.8862745, 0.7019608, 0.84313726, 1)
+theme_override_fonts/font = ExtResource("1_poi87")
+theme_override_font_sizes/font_size = 25
+text = "I"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TickL" type="ColorRect" parent="HudModule/BurstMiniDial" unique_id=1621003663]
+visible = false
+layout_mode = 0
+offset_left = 6.0
+offset_top = 32.0
+offset_right = 8.0
+offset_bottom = 42.0
+rotation = -0.7
+color = Color(0.8862745, 0.7019608, 0.84313726, 1)
+
+[node name="TickR" type="ColorRect" parent="HudModule/BurstMiniDial" unique_id=1984106140]
+visible = false
+layout_mode = 0
+offset_left = 50.0
+offset_top = 32.0
+offset_right = 52.0
+offset_bottom = 42.0
+rotation = 0.7
+color = Color(0.8862745, 0.7019608, 0.84313726, 1)
+
+[node name="SnapMiniDial" type="Control" parent="HudModule" unique_id=1768289200]
+anchors_preset = 0
+offset_left = 604.0
+offset_top = 142.0
+offset_right = 664.0
+offset_bottom = 202.0
+scale = Vector2(0.72, 0.72)
+mouse_filter = 2
+
+[node name="Arc" type="TextureRect" parent="HudModule/SnapMiniDial" unique_id=618982298]
+layout_mode = 0
+offset_right = 80.0
+offset_bottom = 80.0
+texture = ExtResource("7_aqpq4")
+
+[node name="SnapStatusNeedle" type="Control" parent="HudModule/SnapMiniDial" unique_id=838749851]
+anchors_preset = 0
+offset_left = 40.0
+offset_top = 42.0
+offset_right = 40.0
+offset_bottom = 42.0
+rotation = 0.4
+mouse_filter = 2
+
+[node name="Needle" type="ColorRect" parent="HudModule/SnapMiniDial/SnapStatusNeedle" unique_id=713099978]
+layout_mode = 0
+offset_left = -1.0
+offset_top = -12.7873535
+offset_right = 1.0
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="HudModule/SnapMiniDial" unique_id=1622417893]
+visible = false
+layout_mode = 0
+offset_left = 38.0
+offset_top = -8.0
+offset_right = 70.0
+offset_bottom = 18.0
+theme_override_colors/font_color = Color(0.4509804, 0.5529412, 0.8156863, 1)
+theme_override_fonts/font = ExtResource("1_poi87")
+theme_override_font_sizes/font_size = 20
+text = "S"
+horizontal_alignment = 1
+
+[node name="SnapValue" type="Label" parent="HudModule/SnapMiniDial" unique_id=18343176]
+visible = false
+layout_mode = 0
+offset_left = 44.0
+offset_top = 22.0
+offset_right = 76.0
+offset_bottom = 50.0
+theme_override_colors/font_color = Color(0.4509804, 0.5529412, 0.8156863, 1)
+theme_override_fonts/font = ExtResource("1_poi87")
+theme_override_font_sizes/font_size = 26
+text = "99"
+horizontal_alignment = 1
+
+[node name="ScaleTopValue" type="Label" parent="HudModule/SnapMiniDial" unique_id=1080305957]
+layout_mode = 0
+offset_left = 6.9444447
+offset_top = -12.499997
+offset_right = 30.944445
+offset_bottom = 14.500003
+theme_override_colors/font_color = Color(0.4509804, 0.5529412, 0.8156863, 1)
+theme_override_fonts/font = ExtResource("1_poi87")
+theme_override_font_sizes/font_size = 25
+text = "2"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ScaleTopUnit" type="Label" parent="HudModule/SnapMiniDial" unique_id=1387963220]
+layout_mode = 0
+offset_left = 54.944443
+offset_top = -11.499997
+offset_right = 76.94444
+offset_bottom = 15.500003
+theme_override_colors/font_color = Color(0.4509804, 0.5529412, 0.8156863, 1)
+theme_override_fonts/font = ExtResource("1_poi87")
+theme_override_font_sizes/font_size = 25
+text = "M"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ScaleLowValue" type="Label" parent="HudModule/SnapMiniDial" unique_id=1188813962]
+layout_mode = 0
+offset_left = 2.7777848
+offset_top = 63.88889
+offset_right = 24.777784
+offset_bottom = 90.888885
+theme_override_colors/font_color = Color(0.8862745, 0.7019608, 0.84313726, 1)
+theme_override_fonts/font = ExtResource("1_poi87")
+theme_override_font_sizes/font_size = 25
+text = "0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ScaleLowUnit" type="Label" parent="HudModule/SnapMiniDial" unique_id=2107863220]
+layout_mode = 0
+offset_left = 62.777786
+offset_top = 63.88889
+offset_right = 82.77779
+offset_bottom = 90.888885
+theme_override_colors/font_color = Color(0.8862745, 0.7019608, 0.84313726, 1)
+theme_override_fonts/font = ExtResource("1_poi87")
+theme_override_font_sizes/font_size = 25
+text = "I"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TickL" type="ColorRect" parent="HudModule/SnapMiniDial" unique_id=1870993093]
+visible = false
+layout_mode = 0
+offset_left = 6.0
+offset_top = 32.0
+offset_right = 8.0
+offset_bottom = 42.0
+rotation = -0.7
+color = Color(0.8862745, 0.7019608, 0.84313726, 1)
+
+[node name="TickR" type="ColorRect" parent="HudModule/SnapMiniDial" unique_id=193224068]
+visible = false
+layout_mode = 0
+offset_left = 50.0
+offset_top = 32.0
+offset_right = 52.0
+offset_bottom = 42.0
+rotation = 0.7
+color = Color(0.8862745, 0.7019608, 0.84313726, 1)
+
+[node name="DistanceValue" type="Label" parent="." unique_id=391903978]
+layout_mode = 1
+offset_left = 24.0
+offset_top = 22.0
+offset_right = 260.0
+offset_bottom = 58.0
+theme_override_colors/font_color = Color(0.4509804, 0.5529412, 0.8156863, 1)
+theme_override_fonts/font = ExtResource("1_poi87")
+theme_override_font_sizes/font_size = 28
+text = "DIST 0000m"
+vertical_alignment = 1

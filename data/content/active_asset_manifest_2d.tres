@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ActiveAssetManifest2D" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/active_asset_manifest_2d.gd" id="1_manifest"]
+
+[resource]
+script = ExtResource("1_manifest")
+background_assets = PackedStringArray("res://assets/background/bg_star.png", "res://assets/background/Cloud1Bit/DarkClouds.png", "res://assets/background/Cloud1Bit/LightClouds.png")
+entity_assets = PackedStringArray("res://assets/spritesheets/player/base/player_base_idle.tres", "res://assets/spritesheets/player/base/player_base_up.tres", "res://assets/spritesheets/player/base/player_base_up_return.tres", "res://assets/spritesheets/player/base/player_base_down.tres", "res://assets/spritesheets/player/base/player_base_down_return.tres", "res://assets/kenney/space_shooter/boost_gate.png", "res://assets/kenney/space_shooter/time_shard.png", "res://assets/kenney/space_shooter_raw/PNG/Enemies/enemyBlue1.png", "res://assets/kenney/space_shooter_raw/PNG/Enemies/enemyBlue2.png", "res://assets/kenney/space_shooter_raw/PNG/Enemies/enemyBlue4.png", "res://assets/kenney/space_shooter_raw/PNG/Enemies/enemyBlue5.png", "res://assets/kenney/space_shooter_raw/PNG/Enemies/enemyGreen1.png", "res://assets/kenney/space_shooter_raw/PNG/Enemies/enemyRed1.png", "res://assets/kenney/space_shooter_raw/PNG/Enemies/enemyRed2.png", "res://assets/kenney/space_shooter_raw/PNG/Enemies/enemyRed3.png", "res://assets/kenney/space_shooter_raw/PNG/Enemies/enemyRed4.png", "res://assets/kenney/space_shooter_raw/PNG/Enemies/enemyRed5.png")
+effect_assets = PackedStringArray("res://assets/effects/telegraphs/left_spawn_warning_exclamation.svg")
+audio_assets = PackedStringArray("res://assets/kenney/space_shooter/sfx_collect.ogg", "res://assets/kenney/space_shooter/sfx_hit.ogg")
+ui_assets = PackedStringArray("res://assets/ui/fonts/de_line.ttf", "res://assets/ui/hud/vi_dial_arc.svg", "res://assets/ui/hud/vi_dial_threshold_arc.svg", "res://assets/ui/hud/vi_mini_dial_frame.svg", "res://assets/ui/hud/vi_node_dot.svg")
+vendor_roots = PackedStringArray("res://assets/kenney", "res://assets/background/ocean-and-clouds-free-pixel-art-backgrounds", "res://assets/background/sky", "res://assets/background/sky2")
+source_roots = PackedStringArray("res://assets/spritesheets/_incoming", "res://assets/spritesheets/_atlases")

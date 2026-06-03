@@ -17,6 +17,8 @@ uniform vec4 shadow_tint : source_color = vec4(0.08, 0.10, 0.16, 1.0);
 uniform float edge_strength : hint_range(0.0, 1.0) = 0.22;
 uniform float edge_threshold : hint_range(0.01, 0.4) = 0.12;
 uniform float edge_sample_px : hint_range(1.0, 4.0) = 1.0;
+uniform float transparent_luma_cutoff : hint_range(0.0, 0.1) = 0.0;
+uniform float transparent_luma_softness : hint_range(0.0001, 0.1) = 0.01;
 
 float luma(vec3 color) {
 	return dot(color, vec3(0.299, 0.587, 0.114));
@@ -89,5 +91,15 @@ void fragment() {
 	);
 	color *= mix(1.0 - pixel_grid_strength, 1.0, grid);
 
-	COLOR = vec4(mix(original.rgb, color, enabled_amount), original.a);
+	float output_alpha = original.a;
+	if (transparent_luma_cutoff > 0.0) {
+		float source_presence = luma(original.rgb);
+		output_alpha *= smoothstep(
+			transparent_luma_cutoff,
+			transparent_luma_cutoff + max(transparent_luma_softness, 0.0001),
+			source_presence
+		);
+	}
+
+	COLOR = vec4(mix(original.rgb, color, enabled_amount), output_alpha);
 }

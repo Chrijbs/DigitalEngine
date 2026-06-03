@@ -7,17 +7,18 @@ const PREPARATION_SCREEN_PATH := "res://scenes/ui/preparation_screen_2d.tscn"
 @export var config: Resource
 @export var catalog: Resource
 
-@onready var player: Node = $World/Player
-@onready var entity_container: Node2D = $World/EntityContainer
+@onready var world_pixel_layer: Node = $WorldPixelLayer
+@onready var player: Node = $WorldPixelLayer/SubViewport/World/Player
+@onready var entity_container: Node2D = $WorldPixelLayer/SubViewport/World/EntityContainer
 @onready var run_loop: Node = $Systems/RunLoop
 @onready var run_state: Node = $Systems/RunState
 @onready var input_controller: Node = $Systems/InputController
 @onready var world_background: Node = $WorldBackground
-@onready var visual_canvas: Node = $VisualCanvas
+@onready var visual_canvas: Node = $WorldPixelLayer/SubViewport/VisualCanvas
 @onready var time_mode: Node = $Systems/TimeModeController
 @onready var reward: Node = $Systems/RewardSystem
 @onready var spawn: Node = $Systems/SpawnSystem
-@onready var spawn_telegraph: Node = $SpawnTelegraphSystem
+@onready var spawn_telegraph: Node = $WorldPixelLayer/SubViewport/SpawnTelegraphSystem
 @onready var interaction: Node = $Systems/InteractionSystem
 @onready var time_skill: Node = $Systems/TimeSkillSystem
 @onready var timeline_rewind: Node = $Systems/TimelineRewindSystem
@@ -26,7 +27,7 @@ const PREPARATION_SCREEN_PATH := "res://scenes/ui/preparation_screen_2d.tscn"
 @onready var progression: Node = get_node_or_null("Systems/ProgressionRepository")
 @onready var tutorial_system: Node = $Systems/TutorialSystem
 @onready var mission_system: Node = $Systems/MissionSystem
-@onready var feedback: Node = $FeedbackSystem
+@onready var feedback: Node = $WorldPixelLayer/SubViewport/FeedbackSystem
 @onready var screen_effects: Node = $ScreenEffects
 @onready var audio: Node = $Systems/AudioSystem
 @onready var hud: Node = $HUD
@@ -70,6 +71,12 @@ func _ready() -> void:
 		"spawn": spawn,
 		"upgrade_system": upgrade_system,
 	})
+	if world_pixel_layer != null and world_pixel_layer.has_method("configure"):
+		world_pixel_layer.configure(config.feedback_visual_config if config != null else null, config)
+	if screen_effects != null and screen_effects.has_method("configure"):
+		screen_effects.configure(config.feedback_visual_config if config != null else null, config, {
+			"time_mode": time_mode,
+		})
 	visual_canvas.bind(config, {
 		"run_state": run_state,
 		"time_mode": time_mode,

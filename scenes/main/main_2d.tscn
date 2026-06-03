@@ -4,6 +4,7 @@
 [ext_resource type="Resource" uid="uid://bxsqd6okdin3g" path="res://data/config/game_config_2d.tres" id="2_config"]
 [ext_resource type="Resource" uid="uid://cbvjdabl8twb5" path="res://data/content/content_catalog_2d.tres" id="3_catalog"]
 [ext_resource type="PackedScene" uid="uid://m1wsugbij01u" path="res://scenes/entities/player_actor_2d.tscn" id="4_player"]
+[ext_resource type="Script" path="res://scripts/systems/world_pixel_layer_2d.gd" id="5_rrtd7"]
 [ext_resource type="Script" uid="uid://dq84lp8kvymoi" path="res://scripts/systems/run_loop_2d.gd" id="5_run_loop"]
 [ext_resource type="Script" uid="uid://ctqoewwv4mod8" path="res://scripts/systems/run_state_2d.gd" id="6_run_state"]
 [ext_resource type="Script" uid="uid://wo1b8h7otf6w" path="res://scripts/systems/input_controller_2d.gd" id="7_input"]
@@ -12,6 +13,7 @@
 [ext_resource type="Script" uid="uid://bh2up4luom28y" path="res://scripts/systems/time_mode_controller_2d.gd" id="8_time"]
 [ext_resource type="Script" uid="uid://cqenn6tm2bf7f" path="res://scripts/systems/reward_system_2d.gd" id="9_reward"]
 [ext_resource type="Script" uid="uid://dq65r8o6ofnxh" path="res://scripts/systems/spawn_system_2d.gd" id="10_spawn"]
+[ext_resource type="PackedScene" path="res://scenes/ui/world_pixelize_effect_2d.tscn" id="11_dsfvg"]
 [ext_resource type="Script" uid="uid://b3de84g24j434" path="res://scripts/systems/interaction_system_2d.gd" id="11_interaction"]
 [ext_resource type="Script" uid="uid://baerk4wsdwpgh" path="res://scripts/systems/audio_system_2d.gd" id="13_audio"]
 [ext_resource type="Script" uid="uid://bgxpw8umro17o" path="res://scripts/systems/cheat_api_2d.gd" id="14_cheat_api"]
@@ -63,15 +65,39 @@ position = Vector2(960, 540)
 [node name="WorldBackground" type="Node2D" parent="." unique_id=1442617496]
 script = ExtResource("7_world_background")
 
-[node name="VisualCanvas" type="Node2D" parent="." unique_id=840921898]
+[node name="WorldPixelLayer" type="SubViewportContainer" parent="." unique_id=1170138206]
+mouse_filter = 2
+stretch = false
+script = ExtResource("5_rrtd7")
+
+[node name="SubViewport" type="SubViewport" parent="WorldPixelLayer" unique_id=2138167292]
+transparent_bg = true
+render_target_update_mode = 4
+
+[node name="VisualCanvas" type="Node2D" parent="WorldPixelLayer/SubViewport" unique_id=840921898]
 script = ExtResource("7_visual")
 
-[node name="World" type="Node2D" parent="." unique_id=1258018485]
+[node name="World" type="Node2D" parent="WorldPixelLayer/SubViewport" unique_id=1258018485]
 texture_filter = 1
 
-[node name="EntityContainer" type="Node2D" parent="World" unique_id=1279167816]
+[node name="EntityContainer" type="Node2D" parent="WorldPixelLayer/SubViewport/World" unique_id=1279167816]
 
-[node name="Player" parent="World" unique_id=2075202169 instance=ExtResource("4_player")]
+[node name="Player" parent="WorldPixelLayer/SubViewport/World" unique_id=2075202169 instance=ExtResource("4_player")]
+
+[node name="FeedbackSystem" type="Node2D" parent="WorldPixelLayer/SubViewport" unique_id=2092273013]
+script = ExtResource("15_feedback")
+
+[node name="SpawnTelegraphSystem" type="Node2D" parent="WorldPixelLayer/SubViewport" unique_id=671130241]
+script = ExtResource("34_1wv50")
+
+[node name="WorldPixelizeEffect" parent="WorldPixelLayer/SubViewport" unique_id=198881405 instance=ExtResource("11_dsfvg")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 
 [node name="Systems" type="Node" parent="." unique_id=1827424662]
 
@@ -126,10 +152,8 @@ script = ExtResource("22_fmecs")
 [node name="MissionSystem" type="Node" parent="Systems" unique_id=44530780]
 script = ExtResource("33_mission_system")
 
-[node name="FeedbackSystem" type="Node2D" parent="." unique_id=2092273013]
-script = ExtResource("15_feedback")
-
 [node name="ScreenEffects" parent="." unique_id=558164399 instance=ExtResource("21_screen_effects")]
+allow_pixelize = false
 snap_material = SubResource("SnapMaterial")
 backlash_material = SubResource("BacklashMaterial")
 
@@ -142,6 +166,3 @@ backlash_material = SubResource("BacklashMaterial")
 [node name="RunSummary" parent="." unique_id=563628313 instance=ExtResource("19_summary")]
 
 [node name="TutorialOverlay" parent="." unique_id=1827471764 instance=ExtResource("32_1wv50")]
-
-[node name="SpawnTelegraphSystem" type="Node2D" parent="." unique_id=671130241]
-script = ExtResource("34_1wv50")

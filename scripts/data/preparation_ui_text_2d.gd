@@ -1,6 +1,28 @@
 class_name PreparationUIText2D
 extends Resource
 
+@export_group("Static Screen Text")
+@export var screen_title := ""
+@export var back_button_text := ""
+@export var ship_panel_title := ""
+@export var ship_panel_hint := ""
+@export var tree_panel_title := ""
+@export var tree_panel_hint := ""
+@export var empty_text := ""
+@export var loadout_panel_title := ""
+@export var base_card_title := ""
+@export var hub_button_text := ""
+@export var shop_button_text := ""
+@export var start_button_text := ""
+@export var shop_tab_ship_text := ""
+@export var shop_tab_tree_text := ""
+@export var shop_tab_permanent_text := ""
+@export var close_button_text := ""
+@export var hub_overview_title := ""
+@export var facility_section_title := ""
+@export var goal_section_title := ""
+
+@export_group("Dynamic Formats")
 @export var currency_format := ""
 @export var selected_prefix := ""
 @export var selected_ship_format := ""

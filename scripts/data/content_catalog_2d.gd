@@ -2,6 +2,7 @@ class_name ContentCatalog2D
 extends Resource
 
 @export var audio: Resource
+@export var asset_manifest: Resource
 @export var enemies: Array[Resource] = []
 @export var pickups: Array[Resource] = []
 @export var waves: Array[Resource] = []

@@ -6,6 +6,7 @@ extends Resource
 @export var coins_format := ""
 @export var new_record_label := ""
 @export var best_record_label := ""
+@export var distance_format := "DIST %04dm"
 @export_multiline var settlement_format := ""
 @export_multiline var settlement_with_meta_format := ""
 @export var reason_player_dead := ""

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://mgvsnbx8x6xe" path="res://scripts/data/content_catalog_2d.gd" id="1_catalog"]
 [ext_resource type="Resource" path="res://data/content/audio_catalog_2d.tres" id="2_audio"]
+[ext_resource type="Resource" path="res://data/content/active_asset_manifest_2d.tres" id="2_manifest"]
 [ext_resource type="Resource" uid="uid://djwkdjavtt0tr" path="res://data/player/player_entity.tres" id="3_player"]
 [ext_resource type="Resource" uid="uid://entk0gtnota5" path="res://data/enemies/grunt.tres" id="4_grunt"]
 [ext_resource type="Resource" uid="uid://b2ty4r65480jb" path="res://data/enemies/sine.tres" id="5_sine"]
@@ -60,16 +61,16 @@
 [ext_resource type="Resource" uid="uid://bcqvipvu550j6" path="res://data/upgrades/time_absorb_window.tres" id="68_up_time_window"]
 [ext_resource type="Resource" uid="uid://cgndgeqyrasgm" path="res://data/upgrades/time_chain_recovery.tres" id="69_up_time_chain"]
 [ext_resource type="Resource" uid="uid://b5w6ae7g6rg5k" path="res://data/upgrades/time_low_assist.tres" id="70_up_time_low"]
-[ext_resource type="Resource" path="res://data/waves/wave_06_burst_wall.tres" id="70_wpqer"]
-[ext_resource type="Resource" path="res://data/waves/wave_07_snap_compression.tres" id="71_ptbbi"]
+[ext_resource type="Resource" uid="uid://dc6k6t80q6nx3" path="res://data/waves/wave_06_burst_wall.tres" id="70_wpqer"]
+[ext_resource type="Resource" uid="uid://bcw5o8bknv2ik" path="res://data/waves/wave_07_snap_compression.tres" id="71_ptbbi"]
 [ext_resource type="Resource" uid="uid://cjuahi3byb6nt" path="res://data/upgrades/time_overflow.tres" id="71_up_time_overflow"]
-[ext_resource type="Resource" path="res://data/waves/wave_08_deathwall_resupply.tres" id="72_sgr6u"]
+[ext_resource type="Resource" uid="uid://uyx5imesa04" path="res://data/waves/wave_08_deathwall_resupply.tres" id="72_sgr6u"]
 [ext_resource type="Resource" uid="uid://v008fcdv3hvp" path="res://data/upgrades/magnet_range.tres" id="72_up_magnet_range"]
-[ext_resource type="Resource" path="res://data/waves/wave_09_boost_chain.tres" id="73_dhwj6"]
+[ext_resource type="Resource" uid="uid://b6kcdwdh8yxqh" path="res://data/waves/wave_09_boost_chain.tres" id="73_dhwj6"]
 [ext_resource type="Resource" uid="uid://2fdchwv8sw2i" path="res://data/upgrades/magnet_more_coins.tres" id="73_up_magnet_more"]
-[ext_resource type="Resource" path="res://data/waves/wave_10_coin_rain_greed.tres" id="74_sujig"]
+[ext_resource type="Resource" uid="uid://dy5jh5hr5jyau" path="res://data/waves/wave_10_coin_rain_greed.tres" id="74_sujig"]
 [ext_resource type="Resource" uid="uid://b4x5oe1hp4v5s" path="res://data/upgrades/magnet_graze_coin.tres" id="74_up_magnet_graze"]
-[ext_resource type="Resource" path="res://data/waves/wave_11_final_mix.tres" id="75_h6kxg"]
+[ext_resource type="Resource" uid="uid://pgyie48olhd2" path="res://data/waves/wave_11_final_mix.tres" id="75_h6kxg"]
 [ext_resource type="Resource" uid="uid://clq2k8xlesw6x" path="res://data/upgrades/magnet_coin_value.tres" id="75_up_magnet_value"]
 [ext_resource type="Resource" uid="uid://ccg2byuv71qi6" path="res://data/upgrades/boost_gate_shield.tres" id="76_up_gate_shield"]
 [ext_resource type="Resource" uid="uid://bllpyihxrvcit" path="res://data/upgrades/boost_gate_cluster.tres" id="77_up_gate_cluster"]
@@ -79,6 +80,7 @@
 [resource]
 script = ExtResource("1_catalog")
 audio = ExtResource("2_audio")
+asset_manifest = ExtResource("2_manifest")
 enemies = Array[Resource]([ExtResource("3_player"), ExtResource("4_grunt"), ExtResource("5_sine"), ExtResource("6_rusher"), ExtResource("7_missile"), ExtResource("9_gravity"), ExtResource("10_meteor"), ExtResource("11_anchor"), ExtResource("11_unstable"), ExtResource("11_blocker"), ExtResource("11_back_tracker"), ExtResource("11_mirror")])
 pickups = Array[Resource]([ExtResource("12_coin"), ExtResource("13_shard"), ExtResource("13_heart"), ExtResource("14_boost")])
 waves = Array[Resource]([ExtResource("15_wave0"), ExtResource("16_wave1"), ExtResource("17_wave2"), ExtResource("18_wave3"), ExtResource("19_wave4"), ExtResource("20_wave5"), ExtResource("70_wpqer"), ExtResource("71_ptbbi"), ExtResource("72_sgr6u"), ExtResource("73_dhwj6"), ExtResource("74_sujig"), ExtResource("75_h6kxg")])

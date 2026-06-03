@@ -9,6 +9,33 @@ extends Control
 @export_file("*.tscn") var main_scene_path := "res://scenes/main/main_2d.tscn"
 @export_file("*.tscn") var title_scene_path := "res://scenes/ui/title_screen_2d.tscn"
 
+const TEXT_BINDINGS := [
+	["SafeArea/Panel/Root/VBox/Header/Title", "screen_title"],
+	["SafeArea/Panel/Root/VBox/Header/BackButton", "back_button_text"],
+	["SafeArea/Panel/Root/VBox/Body/ShipPanel/Margin/VBox/Title", "ship_panel_title"],
+	["SafeArea/Panel/Root/VBox/Body/ShipPanel/Margin/VBox/Hint", "ship_panel_hint"],
+	["SafeArea/Panel/Root/VBox/Body/ShipPanel/Margin/VBox/ShipScroll/ShipList/EmptyLabel", "empty_text"],
+	["SafeArea/Panel/Root/VBox/Body/TreePanel/Margin/VBox/Title", "tree_panel_title"],
+	["SafeArea/Panel/Root/VBox/Body/TreePanel/Margin/VBox/Hint", "tree_panel_hint"],
+	["SafeArea/Panel/Root/VBox/Body/TreePanel/Margin/VBox/TreeScroll/TreeList/EmptyLabel", "empty_text"],
+	["SafeArea/Panel/Root/VBox/Body/ActionPanel/Margin/VBox/Title", "loadout_panel_title"],
+	["SafeArea/Panel/Root/VBox/Body/ActionPanel/Margin/VBox/StateCard/Margin/VBox/StateTitle", "base_card_title"],
+	["SafeArea/Panel/Root/VBox/Body/ActionPanel/Margin/VBox/HubButton", "hub_button_text"],
+	["SafeArea/Panel/Root/VBox/Body/ActionPanel/Margin/VBox/ShopButton", "shop_button_text"],
+	["SafeArea/Panel/Root/VBox/Body/ActionPanel/Margin/VBox/StartButton", "start_button_text"],
+	["ShopOverlay/Center/Panel/Margin/VBox/TabRow/ShipTab", "shop_tab_ship_text"],
+	["ShopOverlay/Center/Panel/Margin/VBox/TabRow/TreeTab", "shop_tab_tree_text"],
+	["ShopOverlay/Center/Panel/Margin/VBox/TabRow/PermanentTab", "shop_tab_permanent_text"],
+	["ShopOverlay/Center/Panel/Margin/VBox/ShopScroll/ShopList/EmptyLabel", "empty_text"],
+	["ShopOverlay/Center/Panel/Margin/VBox/ButtonRow/CloseButton", "close_button_text"],
+	["HubOverlay/Center/Panel/Margin/VBox/Title", "hub_overview_title"],
+	["HubOverlay/Center/Panel/Margin/VBox/FacilityTitle", "facility_section_title"],
+	["HubOverlay/Center/Panel/Margin/VBox/FacilityScroll/FacilityList/EmptyLabel", "empty_text"],
+	["HubOverlay/Center/Panel/Margin/VBox/GoalTitle", "goal_section_title"],
+	["HubOverlay/Center/Panel/Margin/VBox/GoalScroll/GoalList/EmptyLabel", "empty_text"],
+	["HubOverlay/Center/Panel/Margin/VBox/ButtonRow/CloseButton", "close_button_text"],
+]
+
 @onready var progression: Node = $ProgressionRepository
 @onready var coin_label: Label = $SafeArea/Panel/Root/VBox/Header/CoinLabel
 @onready var selected_ship_label: Label = $SafeArea/Panel/Root/VBox/Body/ActionPanel/Margin/VBox/SelectedShipLabel
@@ -46,6 +73,7 @@ var _goal_rows: Array[Button] = []
 
 
 func _ready() -> void:
+	_apply_static_texts()
 	progression.configure(catalog)
 	_equipped_tree_ids = progression.get_equipped_skill_tree_ids()
 	back_button.pressed.connect(_go_back)
@@ -557,3 +585,13 @@ func _ui(property: StringName) -> String:
 		return ""
 	var value = ui_text.get(property)
 	return "" if value == null else String(value)
+
+
+func _apply_static_texts() -> void:
+	for binding in TEXT_BINDINGS:
+		var node := get_node_or_null(NodePath(String(binding[0])))
+		if node == null:
+			continue
+		var text := _ui(StringName(String(binding[1])))
+		if text != "" and "text" in node:
+			node.text = text

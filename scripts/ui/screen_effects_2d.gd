@@ -4,17 +4,21 @@ extends CanvasLayer
 signal run_end_sequence_finished()
 
 @export var camera_path: NodePath = ^"../ScreenCamera"
+@export var allow_pixelize := true
 @export var pixelize_material: ShaderMaterial
 @export var snap_material: ShaderMaterial
 @export var backlash_material: ShaderMaterial
 
 @onready var camera: Camera2D = get_node_or_null(camera_path) as Camera2D
+@onready var time_mode_overlay_rect: ColorRect = $TimeModeOverlayLayer
+@onready var run_end_desaturate_rect: ColorRect = $RunEndDesaturateLayer
 @onready var pixelize_rect: ColorRect = $PixelizeLayer
 @onready var snap_rect: ColorRect = $SnapLayer
 @onready var backlash_rect: ColorRect = $BacklashLayer
 
 var visual_config: Resource
 var game_config: Resource
+var time_mode: Node
 var shake_timer := 0.0
 var shake_duration := 0.0
 var shake_amplitude := 0.0
@@ -29,6 +33,8 @@ var slow_motion_time_scale := 1.0
 var run_end_timer := 0.0
 var run_end_duration := 0.0
 var run_end_time_scale := 1.0
+var run_end_desaturate_target := 0.0
+var run_end_desaturate_material: ShaderMaterial
 var _last_ticks_msec := 0.0
 var _rng := RandomNumberGenerator.new()
 var _noise := FastNoiseLite.new()
@@ -42,15 +48,18 @@ func _ready() -> void:
 	_noise.frequency = 0.5
 	_noise.fractal_octaves = 2
 	_last_ticks_msec = float(Time.get_ticks_msec())
+	_prepare_run_end_desaturate_material()
 	_assign_materials()
 	_apply_fullscreen_layout()
 	if camera != null:
 		camera.make_current()
 
 
-func configure(p_visual_config: Resource, p_game_config: Resource = null) -> void:
+func configure(p_visual_config: Resource, p_game_config: Resource = null, refs := {}) -> void:
 	visual_config = p_visual_config
 	game_config = p_game_config
+	if refs is Dictionary:
+		time_mode = refs.get("time_mode", time_mode)
 	_apply_visual_config()
 	_apply_effect_layout()
 
@@ -81,11 +90,14 @@ func request_slow_motion_bonus(duration: float, time_scale: float, max_duration:
 	_apply_time_scale()
 
 
-func request_run_end_sequence(duration: float, time_scale: float, _target_saturation: float) -> void:
+func request_run_end_sequence(duration: float, time_scale: float, target_saturation: float) -> void:
 	run_end_duration = maxf(0.0, duration)
 	run_end_timer = run_end_duration
 	run_end_time_scale = clampf(time_scale, 0.01, 1.0)
+	run_end_desaturate_target = 1.0 - clampf(target_saturation, 0.0, 1.0)
+	_set_run_end_desaturate(0.0)
 	if run_end_duration <= 0.0:
+		_set_run_end_desaturate(run_end_desaturate_target)
 		run_end_sequence_finished.emit()
 		return
 	_apply_time_scale()
@@ -95,6 +107,8 @@ func reset_run_end_sequence() -> void:
 	run_end_timer = 0.0
 	run_end_duration = 0.0
 	run_end_time_scale = 1.0
+	run_end_desaturate_target = 0.0
+	_set_run_end_desaturate(0.0)
 	_apply_time_scale()
 
 
@@ -117,6 +131,7 @@ func set_overdrive_pressure(value: float) -> void:
 func _process(_delta: float) -> void:
 	var real_delta := _real_delta()
 	_apply_effect_layout()
+	_update_time_mode_overlay()
 	_update_hit_stop(real_delta)
 	_update_run_end_sequence(real_delta)
 	_update_camera(real_delta)
@@ -126,15 +141,31 @@ func _process(_delta: float) -> void:
 func _assign_materials() -> void:
 	if pixelize_rect != null and pixelize_material != null:
 		pixelize_rect.material = pixelize_material
+	if run_end_desaturate_rect != null and run_end_desaturate_material != null:
+		run_end_desaturate_rect.material = run_end_desaturate_material
 	if snap_rect != null and snap_material != null:
 		snap_rect.material = snap_material
 	if backlash_rect != null and backlash_material != null:
 		backlash_rect.material = backlash_material
 
 
+func _prepare_run_end_desaturate_material() -> void:
+	if run_end_desaturate_rect == null:
+		return
+	var source_material := run_end_desaturate_rect.material as ShaderMaterial
+	if source_material == null:
+		return
+	run_end_desaturate_material = source_material.duplicate() as ShaderMaterial
+	run_end_desaturate_rect.material = run_end_desaturate_material
+
+
 func _apply_visual_config() -> void:
+	if time_mode_overlay_rect != null:
+		time_mode_overlay_rect.visible = false
+	if run_end_desaturate_rect != null and run_end_timer <= 0.0 and run_end_desaturate_target <= 0.0:
+		run_end_desaturate_rect.visible = false
 	if pixelize_rect != null:
-		pixelize_rect.visible = _visual_bool(&"pixelize_enabled", true)
+		pixelize_rect.visible = allow_pixelize and _visual_bool(&"pixelize_enabled", true)
 	if pixelize_material != null:
 		_set_shader_float(pixelize_material, &"enabled_amount", _visual_float(&"pixelize_amount", 0.92))
 		_set_shader_vector2(pixelize_material, &"virtual_resolution", _visual_vector2(&"pixel_virtual_resolution", Vector2(480.0, 270.0)))
@@ -156,7 +187,7 @@ func _apply_fullscreen_layout() -> void:
 
 func _apply_effect_layout() -> void:
 	var effect_rect := _effect_rect()
-	for rect in [pixelize_rect, snap_rect, backlash_rect]:
+	for rect in [time_mode_overlay_rect, run_end_desaturate_rect, pixelize_rect, snap_rect, backlash_rect]:
 		if rect != null:
 			rect.set_anchors_preset(Control.PRESET_TOP_LEFT)
 			rect.position = effect_rect.position
@@ -193,6 +224,30 @@ func _update_camera(real_delta: float) -> void:
 	camera.offset = camera_offset
 
 
+func _update_time_mode_overlay() -> void:
+	if time_mode_overlay_rect == null:
+		return
+	if run_end_timer > 0.0 or run_end_desaturate_target > 0.0:
+		time_mode_overlay_rect.visible = false
+		return
+	var throttle := 0.0
+	if time_mode != null and "time_throttle" in time_mode:
+		throttle = float(time_mode.time_throttle)
+	if throttle > 0.02:
+		var fast_color := _visual_color(&"fast_overlay_color", Color(1.0, 0.42, 0.08, 1.0))
+		var fast_alpha := _visual_float(&"fast_overlay_alpha", 0.12) * throttle
+		time_mode_overlay_rect.color = Color(fast_color.r, fast_color.g, fast_color.b, clampf(fast_alpha, 0.0, 0.5))
+		time_mode_overlay_rect.visible = time_mode_overlay_rect.color.a > 0.0
+	elif throttle < -0.02:
+		var slow := -throttle
+		var slow_color := _visual_color(&"slow_overlay_color", Color(0.08, 0.42, 1.0, 1.0))
+		var slow_alpha := _visual_float(&"slow_overlay_alpha", 0.13) * slow
+		time_mode_overlay_rect.color = Color(slow_color.r, slow_color.g, slow_color.b, clampf(slow_alpha, 0.0, 0.5))
+		time_mode_overlay_rect.visible = time_mode_overlay_rect.color.a > 0.0
+	else:
+		time_mode_overlay_rect.visible = false
+
+
 func _update_hit_stop(real_delta: float) -> void:
 	var time_scale_changed := false
 	if hit_stop_timer > 0.0:
@@ -215,8 +270,11 @@ func _update_run_end_sequence(real_delta: float) -> void:
 	if run_end_timer <= 0.0:
 		return
 	run_end_timer = maxf(0.0, run_end_timer - real_delta)
+	var progress := 1.0 - (run_end_timer / maxf(0.01, run_end_duration))
+	_set_run_end_desaturate(lerpf(0.0, run_end_desaturate_target, clampf(progress, 0.0, 1.0)))
 	if run_end_timer <= 0.0:
 		run_end_time_scale = 1.0
+		_set_run_end_desaturate(run_end_desaturate_target)
 		_apply_time_scale()
 		run_end_sequence_finished.emit()
 
@@ -269,6 +327,13 @@ func _set_shader_vector2(material: ShaderMaterial, parameter: StringName, value:
 func _set_shader_color(material: ShaderMaterial, parameter: StringName, value: Color) -> void:
 	if material != null:
 		material.set_shader_parameter(parameter, value)
+
+
+func _set_run_end_desaturate(value: float) -> void:
+	var amount := clampf(value, 0.0, 1.0)
+	_set_shader_float(run_end_desaturate_material, &"desaturation", amount)
+	if run_end_desaturate_rect != null:
+		run_end_desaturate_rect.visible = amount > 0.0
 
 
 func _visual_bool(property: StringName, fallback: bool) -> bool:

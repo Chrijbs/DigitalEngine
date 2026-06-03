@@ -273,6 +273,9 @@ func _process(delta: float) -> void:
 	run_state.update(delta, timer_rate)
 	if _run_end_sequence_active:
 		return
+	var normal_speed: float = _spawn_float(&"base_scroll_speed", 360.0)
+	if run_state != null and run_state.has_method("advance_distance") and run_state.is_time_advancing() and timer_rate > 0.0:
+		run_state.advance_distance(delta * normal_speed * world_scale / _distance_pixels_per_meter())
 	if timer_rate > 0.0 and reward != null and reward.has_method("register_timer_drain"):
 		reward.register_timer_drain(delta * timer_rate, time_mode.speed_mode)
 	reward.update(delta, time_mode.time_throttle, time_mode.speed_mode, world_scale)
@@ -296,7 +299,6 @@ func _process(delta: float) -> void:
 			death_wall.reset(_play_rect())
 		else:
 			death_wall.update_wall(delta, _play_rect(), time_mode.speed_mode, time_mode.time_throttle, _difficulty_level(), _player_left_edge(), player.position, god_mode)
-	var normal_speed: float = _spawn_float(&"base_scroll_speed", 360.0)
 	var scroll_speed: float = normal_speed * world_scale
 	var tutorial_stage: int = tutorial_system.get_tutorial_stage() if tutorial_active and tutorial_system != null and tutorial_system.has_method("get_tutorial_stage") else -1
 	if not tutorial_active or _tutorial_spawns_enabled():
@@ -427,7 +429,7 @@ func _begin_run_end_sequence(summary: Dictionary) -> void:
 		screen_effects.request_run_end_sequence(
 			_visual_float(&"run_end_sequence_duration", 2.0),
 			_visual_float(&"run_end_time_scale", 0.22),
-			0.0
+			_visual_float(&"run_end_target_saturation", 0.0)
 		)
 	else:
 		_update_run_end_fallback_timer()
@@ -632,6 +634,7 @@ func _build_run_summary(reason: StringName) -> Dictionary:
 		"settlement_coins": _settlement_coins(),
 		"wallet": progression.currency if progression != null and "currency" in progression else 0,
 		"survival_time": run_state.survival_time if run_state != null else 0.0,
+		"distance_meters": run_state.distance_meters if run_state != null and "distance_meters" in run_state else 0.0,
 		"time_left": run_state.time_left if run_state != null else 0.0,
 		"upgrade_level": upgrade_system.level if upgrade_system != null and "level" in upgrade_system else 0,
 		"upgrade_count": upgrade_system.acquired_ids.size() if upgrade_system != null and "acquired_ids" in upgrade_system else 0,
@@ -738,6 +741,10 @@ func _reward_float(property: StringName, fallback: float) -> float:
 
 func _spawn_float(property: StringName, fallback: float) -> float:
 	return float(_resource_property(spawn_config, property, fallback))
+
+
+func _distance_pixels_per_meter() -> float:
+	return maxf(1.0, _run_float(&"distance_pixels_per_meter", 100.0))
 
 
 func _visual_float(property: StringName, fallback: float) -> float:

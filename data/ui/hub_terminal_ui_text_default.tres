@@ -4,6 +4,32 @@
 
 [resource]
 script = ExtResource("1_hub_terminal_text")
+hangar_title = "机库"
+skill_terminal_title = "技能终端"
+workshop_title = "改装间"
+mission_board_title = "任务板"
+list_title = "清单"
+facility_button_text = "升级设施"
+secondary_button_text = "扩展槽位"
+pilot_context_format = "驾驶员 Lv{level}  经验 {xp}/{next_xp}"
+loadout_context_format = "装配：{ship_name}  /  技能树 {tree_count}/{slot_count}"
+hangar_focus_body_template = "当前飞船
+{ship_name}
+熟练度 {ship_mastery}
+{ship_description}"
+skill_terminal_focus_body_template = "已携带技能树
+{tree_names}
+槽位 {tree_count}/{slot_count}
+熟练度合计 {tree_mastery}"
+workshop_focus_body_template = "永久加成
+等级合计 {level_total}/{max_total}"
+mission_board_focus_body_template = "任务与目标
+阶段 {stage_done}/{stage_total}
+挑战 {challenge_done}/{challenge_total}"
+next_goal_template = "下一目标
+[{category}] {title}
+{description}
+进度 {progress}/{target}"
 currency_format = "金币 %05d"
 close_button_text = "关闭"
 empty_text = "暂无内容"

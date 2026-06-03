@@ -10,6 +10,7 @@ score_format = "分数 %06d"
 coins_format = "金币 +%05d"
 new_record_label = "新纪录"
 best_record_label = "历史最高"
+distance_format = "DIST %04dm"
 settlement_format = "%s %06d
 存活 %s
 剩余时间 %02d

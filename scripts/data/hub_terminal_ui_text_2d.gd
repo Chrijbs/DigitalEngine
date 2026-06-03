@@ -1,6 +1,23 @@
 class_name HubTerminalUIText2D
 extends Resource
 
+@export_group("Static Screen Text")
+@export var hangar_title := ""
+@export var skill_terminal_title := ""
+@export var workshop_title := ""
+@export var mission_board_title := ""
+@export var list_title := ""
+@export var facility_button_text := ""
+@export var secondary_button_text := ""
+@export var pilot_context_format := ""
+@export var loadout_context_format := ""
+@export var hangar_focus_body_template := ""
+@export var skill_terminal_focus_body_template := ""
+@export var workshop_focus_body_template := ""
+@export var mission_board_focus_body_template := ""
+@export var next_goal_template := ""
+
+@export_group("Dynamic Formats")
 @export var currency_format := ""
 @export var close_button_text := ""
 @export var empty_text := ""

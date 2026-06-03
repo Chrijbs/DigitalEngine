@@ -4,5 +4,16 @@
 
 [resource]
 script = ExtResource("1_settings_text")
+screen_title = "设置"
+status_text = "立即生效"
+audio_title = "音量"
+master_volume_label = "主音量"
+music_volume_label = "音乐"
+sfx_volume_label = "音效"
+display_title = "显示"
+fullscreen_text = "全屏"
+vsync_text = "垂直同步"
+reset_button_text = "恢复默认"
+back_button_text = "返回"
 unavailable_bus_text = "未接入"
-percent_format = "%d"
+percent_format = "%d%%"

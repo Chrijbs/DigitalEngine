@@ -13,6 +13,9 @@ extends Resource
 @export var play_min_size := Vector2(480.0, 270.0)
 @export var lane_count := 6
 
+@export_group("Route Distance")
+@export var distance_pixels_per_meter := 100.0
+
 @export_group("Run Difficulty")
 @export var difficulty_stage_seconds := 45.0
 @export var timer_rate_difficulty_max_multiplier := 3.0

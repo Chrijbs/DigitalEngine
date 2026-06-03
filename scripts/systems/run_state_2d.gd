@@ -3,6 +3,7 @@ extends Node
 
 signal phase_changed(phase: int)
 signal time_changed(time_left: float, max_time: float)
+signal distance_changed(distance_meters: float)
 signal run_finished(reason: StringName)
 
 enum Phase { PREPARATION, TUTORIAL, PLAYING, PAUSED, BOSS, GAME_OVER }
@@ -14,6 +15,10 @@ var phase := Phase.PREPARATION:
 		phase = value
 		phase_changed.emit(phase)
 var survival_time := 0.0
+var distance_meters := 0.0:
+	set(value):
+		distance_meters = maxf(0.0, value)
+		distance_changed.emit(distance_meters)
 var start_time := 60.0
 var time_left := 60.0:
 	set(value):
@@ -30,6 +35,7 @@ var phase_before_pause := Phase.PLAYING
 
 func reset(config: Resource, show_tutorial: bool, modifiers := {}) -> void:
 	survival_time = 0.0
+	distance_meters = 0.0
 	_apply_time_config(config, modifiers)
 	boss_active = false
 	phase_before_pause = Phase.TUTORIAL if show_tutorial else Phase.PLAYING
@@ -39,6 +45,7 @@ func reset(config: Resource, show_tutorial: bool, modifiers := {}) -> void:
 
 func start_playing_from_tutorial(config: Resource, modifiers := {}) -> void:
 	survival_time = 0.0
+	distance_meters = 0.0
 	_apply_time_config(config, modifiers)
 	boss_active = false
 	phase_before_pause = Phase.PLAYING
@@ -71,6 +78,10 @@ func is_time_advancing() -> bool:
 
 func add_time(seconds: float) -> void:
 	time_left = minf(time_left + maxf(0.0, seconds), max_time)
+
+
+func advance_distance(meters: float) -> void:
+	distance_meters += maxf(0.0, meters)
 
 
 func set_paused(paused: bool) -> void:

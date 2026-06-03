@@ -95,8 +95,10 @@ extends Resource
 
 @export_group("Time Overlays")
 @export var fast_overlay_color := Color(1.0, 0.42, 0.08, 1.0)
+@export_range(0.0, 0.5, 0.01) var fast_overlay_alpha := 0.12
 @export var fast_line_color := Color(1.0, 0.66, 0.2, 1.0)
 @export var slow_overlay_color := Color(0.08, 0.42, 1.0, 1.0)
+@export_range(0.0, 0.5, 0.01) var slow_overlay_alpha := 0.13
 @export var slow_border_color := Color(0.28, 0.75, 1.0, 1.0)
 @export var fever_overlay_alpha := 0.22
 @export var fever_border_alpha := 0.45
@@ -179,7 +181,12 @@ extends Resource
 @export_group("Run End")
 @export var run_end_sequence_duration := 2.0
 @export_range(0.01, 1.0, 0.01) var run_end_time_scale := 0.22
+@export_range(0.0, 1.0, 0.01) var run_end_target_saturation := 0.0
 
 @export_group("Screen Shader Feedback")
 @export var snap_freeze_decay_rate := 4.0
 @export var backlash_decay_rate := 4.0
+
+@export_group("World Pixelize")
+@export_range(0.0, 0.1, 0.001) var world_pixel_transparent_luma_cutoff := 0.012
+@export_range(0.0001, 0.1, 0.001) var world_pixel_transparent_luma_softness := 0.01

@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="HudUIText2D" format=3 uid="uid://po7dlpyt1l8f"]
+
+[ext_resource type="Script" uid="uid://bsdwrlmlxltgr" path="res://scripts/data/hud_ui_text_2d.gd" id="1_hud_text"]
+
+[resource]
+script = ExtResource("1_hud_text")
+score_label = "SCORE"
+coin_label = "COIN"
+reserve_empty_text = "--"
+pause_title = "PAUSED"
+pause_subtitle = "RUN STATE HOLD"
+pause_score_label = "SCORE"
+pause_time_label = "TIME"
+pause_coin_label = "COIN"
+pause_level_label = "LV"
+mission_title = "任务"
+mission_empty_text = "--"
+mission_format = "[%s] %s  %d/%d  +%d"
+resume_button_text = "RESUME"
+restart_button_text = "RESTART RUN"
+title_button_text = "TITLE SCREEN"
+settings_button_text = "设置"
+quit_button_text = "SHUTDOWN"
+settings_title = "设置"
+audio_title = "声音"
+master_volume_label = "主音量"
+music_volume_label = "音乐"
+sfx_volume_label = "音效"
+display_title = "显示"
+fullscreen_text = "全屏"
+vsync_text = "垂直同步"
+reset_button_text = "恢复默认"
+back_button_text = "返回暂停"
+game_over_label = "SIGNAL LOST"

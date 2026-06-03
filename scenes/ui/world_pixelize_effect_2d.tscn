@@ -1,0 +1,43 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/world_pixelize_effect_2d.gd" id="1_world_pixelize"]
+[ext_resource type="Shader" path="res://scenes/ui/shaders/orthographic_pixelize.gdshader" id="2_pixelize"]
+
+[sub_resource type="ShaderMaterial" id="PixelizeMaterial"]
+shader = ExtResource("2_pixelize")
+shader_parameter/enabled_amount = 0.92
+shader_parameter/virtual_resolution = Vector2(480, 270)
+shader_parameter/pixel_grid_strength = 0.08
+shader_parameter/posterize_strength = 0.42
+shader_parameter/color_steps = 24.0
+shader_parameter/dither_strength = 0.16
+shader_parameter/contrast = 1.08
+shader_parameter/saturation = 1.08
+shader_parameter/shadow_tint = Color(0.08, 0.1, 0.16, 1)
+shader_parameter/edge_strength = 0.22
+shader_parameter/edge_threshold = 0.12
+shader_parameter/edge_sample_px = 1.0
+shader_parameter/transparent_luma_cutoff = 0.012
+shader_parameter/transparent_luma_softness = 0.01
+
+[node name="WorldPixelizeEffect" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_world_pixelize")
+pixelize_material = SubResource("PixelizeMaterial")
+
+[node name="PixelizeLayer" type="ColorRect" parent="."]
+layout_mode = 0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 1, 1, 1)
+material = SubResource("PixelizeMaterial")

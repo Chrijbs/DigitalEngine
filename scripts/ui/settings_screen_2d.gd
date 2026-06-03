@@ -4,6 +4,20 @@ extends Control
 @export_file("*.tscn") var title_scene_path := "res://scenes/ui/title_screen_2d.tscn"
 @export var ui_text: Resource = preload("res://data/ui/settings_ui_text_default.tres")
 
+const TEXT_BINDINGS := [
+	["SafeArea/Center/Panel/Margin/VBox/Title", "screen_title"],
+	["SafeArea/Center/Panel/Margin/VBox/Subtitle", "status_text"],
+	["SafeArea/Center/Panel/Margin/VBox/AudioPanel/Margin/VBox/Title", "audio_title"],
+	["SafeArea/Center/Panel/Margin/VBox/AudioPanel/Margin/VBox/MasterRow/Label", "master_volume_label"],
+	["SafeArea/Center/Panel/Margin/VBox/AudioPanel/Margin/VBox/MusicRow/Label", "music_volume_label"],
+	["SafeArea/Center/Panel/Margin/VBox/AudioPanel/Margin/VBox/SfxRow/Label", "sfx_volume_label"],
+	["SafeArea/Center/Panel/Margin/VBox/DisplayPanel/Margin/VBox/Title", "display_title"],
+	["SafeArea/Center/Panel/Margin/VBox/DisplayPanel/Margin/VBox/FullscreenToggle", "fullscreen_text"],
+	["SafeArea/Center/Panel/Margin/VBox/DisplayPanel/Margin/VBox/VsyncToggle", "vsync_text"],
+	["SafeArea/Center/Panel/Margin/VBox/ButtonRow/ResetButton", "reset_button_text"],
+	["SafeArea/Center/Panel/Margin/VBox/ButtonRow/BackButton", "back_button_text"],
+]
+
 @onready var settings: SettingsRepository2D = $SettingsRepository
 @onready var master_slider: HSlider = $SafeArea/Center/Panel/Margin/VBox/AudioPanel/Margin/VBox/MasterRow/MasterSlider
 @onready var master_value: Label = $SafeArea/Center/Panel/Margin/VBox/AudioPanel/Margin/VBox/MasterRow/MasterValue
@@ -18,6 +32,7 @@ extends Control
 
 
 func _ready() -> void:
+	_apply_static_texts()
 	settings.load_state()
 	settings.apply()
 	_sync_controls()
@@ -77,3 +92,13 @@ func _ui(property: StringName) -> String:
 		return ""
 	var value = ui_text.get(property)
 	return "" if value == null else String(value)
+
+
+func _apply_static_texts() -> void:
+	for binding in TEXT_BINDINGS:
+		var node := get_node_or_null(NodePath(String(binding[0])))
+		if node == null:
+			continue
+		var text := _ui(StringName(String(binding[1])))
+		if text != "" and "text" in node:
+			node.text = text

@@ -6,6 +6,7 @@ extends Resource
 @export_enum("player", "hazard", "coin", "time_shard", "heart", "boost_gate", "boss", "boss_bullet") var kind := "hazard"
 @export var scene: PackedScene
 @export var texture: Texture2D
+@export_enum("auto", "sprite", "coin_diamond", "time_shard_diamond", "heart", "boost_gate", "gravity_hole", "enemy_triangle", "boss_bullet_diamond", "debug_rect") var visual_shape := "auto"
 @export var visual_size := Vector2(64.0, 48.0)
 @export var tint := Color.WHITE
 @export var collision: Resource

@@ -4,5 +4,12 @@
 
 [resource]
 script = ExtResource("1_title_text")
+project_label = "数字引擎 // 时间节流"
+version_label = "2D 核心模式"
+title_text = "时间油门"
+subtitle_text = "加速 / 减速 / 擦边 / 回溯"
+menu_title = "主菜单"
 start_button_text = "开始新存档"
 continue_button_text = "继续游戏"
+settings_button_text = "设置"
+quit_button_text = "退出游戏"

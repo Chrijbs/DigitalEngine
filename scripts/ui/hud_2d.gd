@@ -8,8 +8,38 @@ signal pause_quit_requested()
 
 @export var needle_min_rotation: float = -1.15
 @export var needle_max_rotation: float = 1.15
+@export var ui_text: Resource = preload("res://data/ui/hud_ui_text_default.tres")
+
+const TEXT_BINDINGS := [
+	["GameplayRoot/ScoreTitle", "score_label"],
+	["GameplayRoot/CoinCluster/CoinTitle", "coin_label"],
+	["PauseScreen/PauseCenter/PausePanel/Margin/VBox/Title", "pause_title"],
+	["PauseScreen/PauseCenter/PausePanel/Margin/VBox/Subtitle", "pause_subtitle"],
+	["PauseScreen/PauseCenter/PausePanel/Margin/VBox/StatsGrid/ScoreTitle", "pause_score_label"],
+	["PauseScreen/PauseCenter/PausePanel/Margin/VBox/StatsGrid/TimeTitle", "pause_time_label"],
+	["PauseScreen/PauseCenter/PausePanel/Margin/VBox/StatsGrid/CoinTitle", "pause_coin_label"],
+	["PauseScreen/PauseCenter/PausePanel/Margin/VBox/StatsGrid/LevelTitle", "pause_level_label"],
+	["PauseScreen/PauseCenter/PausePanel/Margin/VBox/MissionPanel/MissionMargin/MissionVBox/MissionTitle", "mission_title"],
+	["PauseScreen/PauseCenter/PausePanel/Margin/VBox/ButtonRowTop/ResumeButton", "resume_button_text"],
+	["PauseScreen/PauseCenter/PausePanel/Margin/VBox/ButtonRowTop/RestartButton", "restart_button_text"],
+	["PauseScreen/PauseCenter/PausePanel/Margin/VBox/ButtonRowBottom/TitleButton", "title_button_text"],
+	["PauseScreen/PauseCenter/PausePanel/Margin/VBox/ButtonRowBottom/SettingsButton", "settings_button_text"],
+	["PauseScreen/PauseCenter/PausePanel/Margin/VBox/ButtonRowBottom/QuitButton", "quit_button_text"],
+	["PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel/SettingsTitle", "settings_title"],
+	["PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel/AudioTitle", "audio_title"],
+	["PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel/MasterRow/MasterLabel", "master_volume_label"],
+	["PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel/MusicRow/MusicLabel", "music_volume_label"],
+	["PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel/SfxRow/SfxLabel", "sfx_volume_label"],
+	["PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel/DisplayTitle", "display_title"],
+	["PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel/FullscreenToggle", "fullscreen_text"],
+	["PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel/VsyncToggle", "vsync_text"],
+	["PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel/SettingsButtonRow/ResetButton", "reset_button_text"],
+	["PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel/SettingsButtonRow/BackButton", "back_button_text"],
+	["GameOverScreen/Label", "game_over_label"],
+]
 
 @onready var gameplay_root: Control = get_node_or_null("GameplayRoot") as Control
+@onready var distance_value: Label = get_node_or_null("GameplayRoot/DistanceValue") as Label
 @onready var score_value: Label = get_node_or_null("GameplayRoot/ScoreValue") as Label
 @onready var heart_1_empty: TextureRect = get_node_or_null("GameplayRoot/HudModule/LifeRow/Heart1/Empty") as TextureRect
 @onready var heart_1_full: TextureRect = get_node_or_null("GameplayRoot/HudModule/LifeRow/Heart1/Full") as TextureRect
@@ -66,6 +96,7 @@ var _pause_visible_last_frame := false
 
 func _ready() -> void:
 	_sync_gameplay_root_pivot()
+	_apply_static_texts()
 	var viewport := get_viewport()
 	if viewport != null and not viewport.size_changed.is_connected(_sync_gameplay_root_pivot):
 		viewport.size_changed.connect(_sync_gameplay_root_pivot)
@@ -108,6 +139,7 @@ func _sync_gameplay_root_pivot() -> void:
 func update_state(state: Dictionary) -> void:
 	var score := float(state.get("score", 0.0))
 	var time_left := float(state.get("time_left", 0.0))
+	var distance_meters := float(state.get("distance_meters", 0.0))
 	var coins := int(state.get("coins", 0))
 	var lives := int(state.get("lives", 0))
 	var max_lives := maxi(1, int(state.get("max_lives", 1)))
@@ -119,6 +151,7 @@ func update_state(state: Dictionary) -> void:
 	var slow_ratio := clampf(-throttle, 0.0, 1.0)
 
 	_set_label(score_value, "%06d" % int(round(score)))
+	_set_label(distance_value, _ui(&"distance_format", "DIST %04dm") % int(round(maxf(distance_meters, 0.0))))
 	_set_label(time_value, "%03d" % int(ceil(maxf(time_left, 0.0))))
 	_set_label(reserve_value, _format_reserve_value(lives, max_lives))
 	_set_label(fast_value, "%02d" % int(round(fast_ratio * 99.0)))
@@ -191,7 +224,7 @@ func _update_pause_missions(missions_value) -> void:
 		if label == null:
 			continue
 		if i >= missions.size():
-			label.text = "--"
+			label.text = _ui(&"mission_empty_text", "--")
 			continue
 		label.text = _format_mission(missions[i])
 
@@ -201,7 +234,7 @@ func _format_mission(value) -> String:
 	var progress := float(mission.get("progress", 0.0))
 	var target := maxf(1.0, float(mission.get("target", 1.0)))
 	var reward := int(mission.get("reward_coins", 0))
-	return "[%s] %s  %d/%d  +%d" % [
+	return _ui(&"mission_format", "[%s] %s  %d/%d  +%d") % [
 		String(mission.get("difficulty_label", "I")),
 		String(mission.get("title", "")),
 		int(floor(progress)),
@@ -313,7 +346,7 @@ func _sync_settings_controls() -> void:
 
 func _set_percent_text(label: Label, value: float) -> void:
 	if label != null:
-		label.text = "%d%%" % int(round(clampf(value, 0.0, 1.0) * 100.0))
+		label.text = _ui(&"percent_format", "%d%%") % int(round(clampf(value, 0.0, 1.0) * 100.0))
 
 
 func _set_progress(progress: ProgressBar, value: float) -> void:
@@ -347,6 +380,24 @@ func _ratio(value: float, max_value: float) -> float:
 func _cooldown_ready_ratio(state: Dictionary, prefix: String) -> float:
 	var total := maxf(0.01, float(state.get(prefix + "_total", 1.0)))
 	return 1.0 - clampf(float(state.get(prefix + "_cd", 0.0)) / total, 0.0, 1.0)
+
+
+func _apply_static_texts() -> void:
+	for binding in TEXT_BINDINGS:
+		var node := get_node_or_null(NodePath(String(binding[0])))
+		if node == null:
+			continue
+		var text := _ui(StringName(String(binding[1])), "")
+		if text != "" and "text" in node:
+			node.text = text
+
+
+func _ui(property: StringName, fallback := "") -> String:
+	if ui_text != null:
+		var value = ui_text.get(property)
+		if value != null and String(value) != "":
+			return String(value)
+	return fallback
 
 
 func _fever_remaining(state: Dictionary) -> float:

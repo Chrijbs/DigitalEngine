@@ -59,6 +59,7 @@ func _format_settlement(summary: Dictionary) -> String:
 	var best_score := int(summary.get("best_score", score))
 	var record_label := _ui(&"new_record_label") if bool(summary.get("new_best_score", false)) else _ui(&"best_record_label")
 	var survival_time := float(summary.get("survival_time", 0.0))
+	var distance_meters := float(summary.get("distance_meters", 0.0))
 	var time_left := float(summary.get("time_left", 0.0))
 	var upgrade_level := int(summary.get("upgrade_level", 0))
 	var upgrade_count := int(summary.get("upgrade_count", 0))
@@ -77,6 +78,9 @@ func _format_settlement(summary: Dictionary) -> String:
 		wallet,
 		_reason_label(reason),
 	]
+	var distance_format := _ui(&"distance_format")
+	if distance_format != "":
+		base = "%s\n%s" % [base, distance_format % int(round(maxf(distance_meters, 0.0)))]
 	return _ui(&"settlement_with_meta_format") % [base, meta_line] if meta_line != "" else base
 
 

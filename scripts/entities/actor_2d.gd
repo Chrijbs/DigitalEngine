@@ -254,37 +254,80 @@ func _draw() -> void:
 		return
 	var size: Vector2 = data.visual_size if data != null else Vector2(64.0, 40.0)
 	_draw_missile_warning()
-	if data.kind == "coin":
-		draw_colored_polygon(PackedVector2Array([Vector2(0, -15), Vector2(15, 0), Vector2(0, 15), Vector2(-15, 0)]), _visual_color("coin_outer_color", Color(1.0, 0.81, 0.24)))
-		draw_colored_polygon(PackedVector2Array([Vector2(0, -8), Vector2(8, 0), Vector2(0, 8), Vector2(-8, 0)]), _visual_color("coin_inner_color", Color(1.0, 0.95, 0.66)))
-	elif data.kind == "time_shard" and data.texture == null:
-		var shard_color := _visual_color("time_shard_color", Color(0.25, 0.95, 1.0, 1.0))
-		draw_colored_polygon(PackedVector2Array([Vector2(0, -17), Vector2(17, 0), Vector2(0, 17), Vector2(-17, 0)]), shard_color)
-		draw_circle(Vector2.ZERO, 6.0, Color(0.9, 1.0, 1.0))
-	elif data.kind == "heart" and data.texture == null:
-		var outer := _visual_color("heart_outer_color", Color(1.0, 0.16, 0.24, 1.0))
-		var inner := _visual_color("heart_inner_color", Color(1.0, 0.66, 0.72, 1.0))
-		var points := PackedVector2Array([
-			Vector2(0, 15), Vector2(-16, 1), Vector2(-13, -12), Vector2(-4, -15),
-			Vector2(0, -8), Vector2(4, -15), Vector2(13, -12), Vector2(16, 1),
-		])
-		draw_colored_polygon(points, outer)
-		draw_circle(Vector2(-6, -5), 6.5, inner)
-		draw_circle(Vector2(6, -5), 6.5, inner)
-	elif data.kind == "boost_gate":
-		var half := Vector2(54.0, 74.0) * 0.5
-		var color := _visual_color("boost_gate_color", Color(1.0, 0.72, 0.18, 0.9))
-		draw_line(Vector2(-half.x, -half.y), Vector2(half.x, -half.y), color, 4.0)
-		draw_line(Vector2(-half.x, -half.y), Vector2(-half.x, half.y), color, 4.0)
-		draw_line(Vector2(half.x, -half.y), Vector2(half.x, half.y), color, 4.0)
-	elif data.id == &"gravity_hole" and data.texture == null:
-		draw_colored_polygon(PackedVector2Array([Vector2(0, -82), Vector2(40, -70), Vector2(70, -40), Vector2(82, 0), Vector2(70, 40), Vector2(40, 70), Vector2(0, 82), Vector2(-40, 70), Vector2(-70, 40), Vector2(-82, 0), Vector2(-70, -40), Vector2(-40, -70)]), _visual_color("gravity_outer_color", Color(0.388, 0.188, 1.0, 0.227)))
-		draw_colored_polygon(PackedVector2Array([Vector2(0, -36), Vector2(25, -25), Vector2(36, 0), Vector2(25, 25), Vector2(0, 36), Vector2(-25, 25), Vector2(-36, 0), Vector2(-25, -25)]), _visual_color("gravity_core_color", Color(0.086, 0.035, 0.122, 1.0)))
-		draw_colored_polygon(PackedVector2Array([Vector2(0, -14), Vector2(10, -10), Vector2(14, 0), Vector2(10, 10), Vector2(0, 14), Vector2(-10, 10), Vector2(-14, 0), Vector2(-10, -10)]), _visual_color("gravity_dot_color", Color(0.847, 0.765, 1.0, 1.0)))
-	elif _uses_enemy_solid_tint() and data.texture == null:
-		_draw_enemy_solid_fallback(size)
-	elif data.texture == null:
-		draw_rect(Rect2(-size * 0.5, size), debug_fallback_color)
+	match _visual_shape():
+		"coin_diamond":
+			_draw_coin_diamond()
+		"time_shard_diamond":
+			_draw_time_shard_diamond()
+		"heart":
+			_draw_heart_shape()
+		"boost_gate":
+			_draw_boost_gate_shape()
+		"gravity_hole":
+			_draw_gravity_hole_shape()
+		"enemy_triangle":
+			_draw_enemy_solid_fallback(size)
+		"boss_bullet_diamond":
+			_draw_boss_bullet_diamond(size)
+		"debug_rect":
+			draw_rect(Rect2(-size * 0.5, size), debug_fallback_color)
+
+
+func _visual_shape() -> String:
+	var configured := String(data.get(&"visual_shape")) if data != null and data.get(&"visual_shape") != null else "auto"
+	if configured != "" and configured != "auto":
+		return configured
+	match data.kind:
+		"coin":
+			return "coin_diamond"
+		"time_shard":
+			return "sprite" if data.texture != null else "time_shard_diamond"
+		"heart":
+			return "sprite" if data.texture != null else "heart"
+		"boost_gate":
+			return "boost_gate"
+	if data.id == &"gravity_hole" and data.texture == null:
+		return "gravity_hole"
+	if _uses_enemy_solid_tint() and data.texture == null:
+		return "boss_bullet_diamond" if data.kind == "boss_bullet" else "enemy_triangle"
+	return "sprite" if data.texture != null else "debug_rect"
+
+
+func _draw_coin_diamond() -> void:
+	draw_colored_polygon(PackedVector2Array([Vector2(0, -15), Vector2(15, 0), Vector2(0, 15), Vector2(-15, 0)]), _visual_color("coin_outer_color", Color(1.0, 0.81, 0.24)))
+	draw_colored_polygon(PackedVector2Array([Vector2(0, -8), Vector2(8, 0), Vector2(0, 8), Vector2(-8, 0)]), _visual_color("coin_inner_color", Color(1.0, 0.95, 0.66)))
+
+
+func _draw_time_shard_diamond() -> void:
+	var shard_color := _visual_color("time_shard_color", Color(0.25, 0.95, 1.0, 1.0))
+	draw_colored_polygon(PackedVector2Array([Vector2(0, -17), Vector2(17, 0), Vector2(0, 17), Vector2(-17, 0)]), shard_color)
+	draw_circle(Vector2.ZERO, 6.0, Color(0.9, 1.0, 1.0))
+
+
+func _draw_heart_shape() -> void:
+	var outer := _visual_color("heart_outer_color", Color(1.0, 0.16, 0.24, 1.0))
+	var inner := _visual_color("heart_inner_color", Color(1.0, 0.66, 0.72, 1.0))
+	var points := PackedVector2Array([
+		Vector2(0, 15), Vector2(-16, 1), Vector2(-13, -12), Vector2(-4, -15),
+		Vector2(0, -8), Vector2(4, -15), Vector2(13, -12), Vector2(16, 1),
+	])
+	draw_colored_polygon(points, outer)
+	draw_circle(Vector2(-6, -5), 6.5, inner)
+	draw_circle(Vector2(6, -5), 6.5, inner)
+
+
+func _draw_boost_gate_shape() -> void:
+	var half := Vector2(54.0, 74.0) * 0.5
+	var color := _visual_color("boost_gate_color", Color(1.0, 0.72, 0.18, 0.9))
+	draw_line(Vector2(-half.x, -half.y), Vector2(half.x, -half.y), color, 4.0)
+	draw_line(Vector2(-half.x, -half.y), Vector2(-half.x, half.y), color, 4.0)
+	draw_line(Vector2(half.x, -half.y), Vector2(half.x, half.y), color, 4.0)
+
+
+func _draw_gravity_hole_shape() -> void:
+	draw_colored_polygon(PackedVector2Array([Vector2(0, -82), Vector2(40, -70), Vector2(70, -40), Vector2(82, 0), Vector2(70, 40), Vector2(40, 70), Vector2(0, 82), Vector2(-40, 70), Vector2(-70, 40), Vector2(-82, 0), Vector2(-70, -40), Vector2(-40, -70)]), _visual_color("gravity_outer_color", Color(0.388, 0.188, 1.0, 0.227)))
+	draw_colored_polygon(PackedVector2Array([Vector2(0, -36), Vector2(25, -25), Vector2(36, 0), Vector2(25, 25), Vector2(0, 36), Vector2(-25, 25), Vector2(-36, 0), Vector2(-25, -25)]), _visual_color("gravity_core_color", Color(0.086, 0.035, 0.122, 1.0)))
+	draw_colored_polygon(PackedVector2Array([Vector2(0, -14), Vector2(10, -10), Vector2(14, 0), Vector2(10, 10), Vector2(0, 14), Vector2(-10, 10), Vector2(-14, 0), Vector2(-10, -10)]), _visual_color("gravity_dot_color", Color(0.847, 0.765, 1.0, 1.0)))
 
 
 func _apply_sprite_solid_tint() -> void:
@@ -315,9 +358,14 @@ func _draw_enemy_solid_fallback(size: Vector2) -> void:
 	var half := size * 0.5
 	var tint := _enemy_solid_tint()
 	if data != null and data.kind == "boss_bullet":
-		draw_colored_polygon(PackedVector2Array([Vector2(0.0, -half.y), Vector2(half.x, 0.0), Vector2(0.0, half.y), Vector2(-half.x, 0.0)]), tint)
+		_draw_boss_bullet_diamond(size)
 		return
 	draw_colored_polygon(PackedVector2Array([Vector2(-half.x, -half.y), Vector2(half.x, 0.0), Vector2(-half.x, half.y)]), tint)
+
+
+func _draw_boss_bullet_diamond(size: Vector2) -> void:
+	var half := size * 0.5
+	draw_colored_polygon(PackedVector2Array([Vector2(0.0, -half.y), Vector2(half.x, 0.0), Vector2(0.0, half.y), Vector2(-half.x, 0.0)]), _enemy_solid_tint())
 
 
 func _enemy_solid_tint() -> Color:

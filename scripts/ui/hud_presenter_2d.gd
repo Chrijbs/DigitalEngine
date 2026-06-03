@@ -50,6 +50,7 @@ func _process(_delta: float) -> void:
 	hud.update_state({
 		"score": reward.score if reward != null else 0.0,
 		"time_left": run_state.time_left if run_state != null else 0.0,
+		"distance_meters": run_state.distance_meters if run_state != null and "distance_meters" in run_state else 0.0,
 		"start_time": run_state.start_time if run_state != null and "start_time" in run_state else 60.0,
 		"mode": mode,
 		"speed_mode": time_mode.speed_mode if time_mode != null else 1,
