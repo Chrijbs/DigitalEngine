@@ -1,6 +1,8 @@
 class_name PlayerActor2D
 extends Area2D
 
+const SOLID_TINT_SHADER := preload("res://scenes/ui/shaders/solid_sprite_tint_2d.gdshader")
+
 signal health_changed(lives: int, max_lives: int)
 signal died()
 signal grazed(actor)
@@ -57,6 +59,7 @@ var _sprite_input_axis := 0
 var _sprite_press_timer := 0.0
 var _sprite_return_from_axis := 0
 var _sprite_return_timer := 0.0
+var _solid_tint_material: ShaderMaterial
 
 @onready var sprite: Sprite2D = $VisualRoot/Sprite2D
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
@@ -372,6 +375,7 @@ func _apply_visual() -> void:
 		return
 	sprite.rotation = PI / 2.0
 	sprite.region_enabled = false
+	_apply_sprite_solid_tint()
 	_set_sprite_texture(_idle_texture())
 	_update_sprite_invulnerability_feedback()
 
@@ -427,6 +431,20 @@ func _set_sprite_texture(frame_texture: Texture2D) -> void:
 		return
 	sprite.scale = Vector2(visual_size.x / frame_size.x, visual_size.y / frame_size.y) * sprite_base_scale
 	_apply_sprite_scale()
+
+
+func _apply_sprite_solid_tint() -> void:
+	if sprite == null:
+		return
+	if not _visual_bool(&"player_solid_tint_enabled", true):
+		sprite.material = null
+		return
+	if _solid_tint_material == null:
+		_solid_tint_material = ShaderMaterial.new()
+		_solid_tint_material.shader = SOLID_TINT_SHADER
+	var tint := _visual_color(&"player_solid_tint_color", Color(0.75, 0.97, 0.0, 1.0))
+	_solid_tint_material.set_shader_parameter("tint_color", tint)
+	sprite.material = _solid_tint_material
 
 
 func _hold_texture(axis: int) -> Texture2D:
@@ -763,6 +781,14 @@ func _visual_float(property: StringName, fallback: float) -> float:
 		var value = visual_config.get(property)
 		if value != null:
 			return float(value)
+	return fallback
+
+
+func _visual_bool(property: StringName, fallback: bool) -> bool:
+	if visual_config != null:
+		var value = visual_config.get(property)
+		if value != null:
+			return bool(value)
 	return fallback
 
 

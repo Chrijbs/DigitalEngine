@@ -427,7 +427,7 @@ func _begin_run_end_sequence(summary: Dictionary) -> void:
 		screen_effects.request_run_end_sequence(
 			_visual_float(&"run_end_sequence_duration", 2.0),
 			_visual_float(&"run_end_time_scale", 0.22),
-			_visual_float(&"run_end_target_saturation", 0.0)
+			0.0
 		)
 	else:
 		_update_run_end_fallback_timer()

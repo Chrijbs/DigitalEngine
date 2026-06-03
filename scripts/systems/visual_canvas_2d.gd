@@ -31,6 +31,7 @@ func _draw() -> void:
 	var throttle: float = time_mode.time_throttle if time_mode != null else 0.0
 	var fever_active: bool = reward.fever_active if reward != null else false
 	_draw_time_overlay(fever_active, throttle, survival_time)
+	_draw_player_tracker_lines()
 	_draw_death_wall()
 
 
@@ -108,6 +109,21 @@ func _draw_death_wall() -> void:
 	draw_rect(Rect2(bar_pos, Vector2(bar_width, bar_height)), contact_outline, false, 1.0)
 
 
+func _draw_player_tracker_lines() -> void:
+	if player == null or not ("position" in player):
+		return
+	if not _visual_bool(&"player_tracker_line_enabled", true):
+		return
+	var bounds := _play_rect() if _visual_bool(&"player_tracker_line_use_play_rect", false) else Rect2(Vector2.ZERO, get_viewport_rect().size)
+	var player_position: Vector2 = player.position
+	var x := clampf(player_position.x, bounds.position.x, bounds.end.x)
+	var y := clampf(player_position.y, bounds.position.y, bounds.end.y)
+	var color := _visual_color(&"player_tracker_line_color", Color(1.0, 0.0, 0.86, 1.0))
+	var width := maxf(0.5, _visual_float(&"player_tracker_line_width", 4.0))
+	draw_line(Vector2(x, bounds.position.y), Vector2(x, bounds.end.y), color, width)
+	draw_line(Vector2(bounds.position.x, y), Vector2(bounds.end.x, y), color, width)
+
+
 func _visual_color(property: StringName, fallback: Color) -> Color:
 	if visual_config != null:
 		var value = visual_config.get(property)
@@ -121,4 +137,12 @@ func _visual_float(property: StringName, fallback: float) -> float:
 		var value = visual_config.get(property)
 		if value != null:
 			return float(value)
+	return fallback
+
+
+func _visual_bool(property: StringName, fallback: bool) -> bool:
+	if visual_config != null:
+		var value = visual_config.get(property)
+		if value != null:
+			return bool(value)
 	return fallback

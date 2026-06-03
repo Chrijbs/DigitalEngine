@@ -6,7 +6,7 @@ const SaveSlotManager2D := preload("res://scripts/meta/save_slot_manager_2d.gd")
 @export var catalog: Resource = preload("res://data/content/content_catalog_2d.tres")
 @export var ui_text: Resource = preload("res://data/ui/save_slot_ui_text_default.tres")
 @export_file("*.tscn") var tutorial_scene_path := "res://scenes/main/main_2d.tscn"
-@export_file("*.tscn") var base_hub_scene_path := "res://scenes/meta/base_hub_2d.tscn"
+@export_file("*.tscn") var preparation_scene_path := "res://scenes/ui/preparation_screen_2d.tscn"
 @export_file("*.tscn") var title_scene_path := "res://scenes/ui/title_screen_2d.tscn"
 
 @onready var progression: ProgressionRepository2D = $ProgressionRepository
@@ -73,7 +73,7 @@ func _start_new_slot(slot_index: int) -> void:
 func _continue_slot(slot_index: int, summary: Dictionary) -> void:
 	SaveSlotManager2D.set_active_slot(slot_index)
 	if bool(summary.get("tutorial_completed", false)):
-		get_tree().change_scene_to_file(base_hub_scene_path)
+		get_tree().change_scene_to_file(preparation_scene_path)
 	else:
 		get_tree().change_scene_to_file(tutorial_scene_path)
 

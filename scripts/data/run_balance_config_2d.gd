@@ -9,7 +9,7 @@ extends Resource
 @export var play_margin_left := 0.0
 @export var play_margin_right := 0.0
 @export var play_margin_top := 0.0
-@export var play_margin_bottom := 344.0
+@export var play_margin_bottom := 0.0
 @export var play_min_size := Vector2(480.0, 270.0)
 @export var lane_count := 6
 

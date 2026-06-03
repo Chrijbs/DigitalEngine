@@ -1,31 +1,27 @@
 [gd_resource type="Resource" script_class="WorldBackgroundConfig2D" format=3 uid="uid://dsx0hdvc2hvrs"]
 
 [ext_resource type="Script" uid="uid://dham7hd1lgkvq" path="res://scripts/data/world_background_config_2d.gd" id="1_config"]
-[ext_resource type="Script" uid="uid://by64vdmi32ulj" path="res://scripts/data/world_background_layer_config_2d.gd" id="2_layer"]
-[ext_resource type="Texture2D" uid="uid://moxq5vot5cbk" path="res://assets/background/sky2/parallax/moon/moon_sky.png" id="3_back_texture"]
-[ext_resource type="Texture2D" uid="uid://c7sywikmjqxxo" path="res://assets/background/sky2/parallax/moon/moon_mid.png" id="4_mid_texture"]
-[ext_resource type="Texture2D" uid="uid://dgl8gjatd7qui" path="res://assets/background/sky2/parallax/moon/moon_front.png" id="5_front_texture"]
-
-[sub_resource type="Resource" id="WorldBackgroundBackLayer"]
-script = ExtResource("2_layer")
-id = &"back"
-texture = ExtResource("3_back_texture")
-scroll_speed = 45.0
-
-[sub_resource type="Resource" id="WorldBackgroundMidLayer"]
-script = ExtResource("2_layer")
-id = &"mid"
-texture = ExtResource("4_mid_texture")
-draw_order = 10
-scroll_speed = 110.0
-
-[sub_resource type="Resource" id="WorldBackgroundFrontLayer"]
-script = ExtResource("2_layer")
-id = &"front"
-texture = ExtResource("5_front_texture")
-draw_order = 20
-scroll_speed = 220.0
+[ext_resource type="Texture2D" uid="uid://ym8txrrv0l3h" path="res://assets/background/bg_star.png" id="6_bg_star"]
+[ext_resource type="Texture2D" uid="uid://bmfnjcqxk358x" path="res://assets/background/Cloud1Bit/DarkClouds.png" id="7_dark_clouds"]
+[ext_resource type="Texture2D" uid="uid://b34xbr8oc7hth" path="res://assets/background/Cloud1Bit/LightClouds.png" id="8_light_clouds"]
 
 [resource]
 script = ExtResource("1_config")
-layers = Array[Resource]([SubResource("WorldBackgroundBackLayer"), SubResource("WorldBackgroundMidLayer"), SubResource("WorldBackgroundFrontLayer")])
+background_fill_color = Color(0, 0, 0, 1)
+draw_reserved_ui_bands = false
+starfield_texture = ExtResource("6_bg_star")
+starfield_scroll_speed = 6.0
+cloud_band_enabled = true
+cloud_dark_texture = ExtResource("7_dark_clouds")
+cloud_light_texture = ExtResource("8_light_clouds")
+cloud_source_rects = Array[Rect2]([Rect2(140, 560, 940, 280), Rect2(1180, 620, 360, 220), Rect2(1580, 540, 660, 300), Rect2(80, 880, 720, 240), Rect2(760, 900, 680, 210), Rect2(1520, 900, 520, 190)])
+cloud_patch_count = 16
+cloud_spacing = 265.0
+cloud_scroll_speed = 38.0
+cloud_dark_scroll_speed = 26.0
+cloud_bottom_offset = -16.0
+cloud_dark_tint = Color(1, 1, 1, 1)
+cloud_light_tint = Color(1, 1, 1, 1)
+cloud_light_opacity = 1.0
+cloud_light_scale_offset = -0.03
+draw_play_area_guides = false

@@ -24,6 +24,7 @@ display_name = "回追敌人"
 scene = ExtResource("5_scene")
 texture = ExtResource("4_texture")
 visual_size = Vector2(62, 34)
+tint = Color(0.16470589, 0.654902, 0.84313726, 1)
 collision = SubResource("collision")
 movement = SubResource("move")
 score_value = 180.0

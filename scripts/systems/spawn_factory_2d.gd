@@ -28,9 +28,9 @@ func create_actor(entity_id: StringName, spawn_position: Vector2):
 		actor = Area2D.new()
 		actor.name = "Actor_%s" % String(entity_id)
 		_add_default_nodes(actor)
-	actor.configure(data)
 	if "visual_config" in actor and config != null:
 		actor.visual_config = config.feedback_visual_config
+	actor.configure(data)
 	if "offscreen_padding" in actor and config != null and config.rewind_config != null:
 		var rewind_config: Resource = config.rewind_config
 		var base_scroll_speed := float(_resource_property(spawn_config, &"base_scroll_speed", 360.0))

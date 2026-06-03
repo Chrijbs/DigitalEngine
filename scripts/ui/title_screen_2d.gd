@@ -3,7 +3,7 @@ extends Control
 
 const SaveSlotManager2D := preload("res://scripts/meta/save_slot_manager_2d.gd")
 
-@export_file("*.tscn") var main_scene_path := "res://scenes/meta/base_hub_2d.tscn"
+@export_file("*.tscn") var main_scene_path := "res://scenes/ui/preparation_screen_2d.tscn"
 @export_file("*.tscn") var save_slot_scene_path := "res://scenes/ui/save_slot_screen_2d.tscn"
 @export_file("*.tscn") var settings_scene_path := "res://scenes/ui/settings_screen_2d.tscn"
 
@@ -24,8 +24,6 @@ func _ready() -> void:
 	if settings_repository != null:
 		settings_repository.load_state()
 		settings_repository.apply()
-	start_button.text = "开始新存档"
-	continue_button.text = "继续游戏"
 	continue_button.disabled = not SaveSlotManager2D.any_slot_exists()
 	start_button.pressed.connect(_start_new_save)
 	continue_button.pressed.connect(_continue_game)

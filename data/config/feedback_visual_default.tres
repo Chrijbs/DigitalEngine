@@ -4,6 +4,6 @@
 
 [resource]
 script = ExtResource("1_visual")
-invulnerable_blink_interval = 0.09
-invulnerable_blink_low_alpha = 0.32
-invulnerable_blink_high_alpha = 0.78
+gravity_outer_color = Color(0.22352941, 0.3372549, 0.7529412, 0.36078432)
+gravity_core_color = Color(0.02745098, 0.07450981, 0.19607843, 1)
+gravity_dot_color = Color(0.5568628, 0.79607844, 1, 1)

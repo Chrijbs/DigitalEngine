@@ -1,6 +1,8 @@
 class_name Actor2D
 extends Area2D
 
+const SOLID_TINT_SHADER := preload("res://scenes/ui/shaders/solid_sprite_tint_2d.gdshader")
+
 signal despawn_requested(actor)
 
 @export var data: Resource
@@ -39,6 +41,7 @@ var _lock_timer := 0.0
 var _locked_y := 0.0
 var _life_timer := -1.0
 var _sweep_dir := 0.0
+var _solid_tint_material: ShaderMaterial
 
 
 func _ready() -> void:
@@ -83,9 +86,10 @@ func _setup_from_data() -> void:
 	health = maxf(1.0, data.max_health)
 	if sprite != null:
 		sprite.texture = data.texture
-		sprite.modulate = data.tint
+		sprite.modulate = Color(1.0, 1.0, 1.0, data.tint.a)
 		sprite.visible = true
 		sprite.rotation = PI / 2.0 if data.kind == "hazard" or data.kind == "boss" or data.kind == "boss_bullet" else 0.0
+		_apply_sprite_solid_tint()
 		if data.texture != null:
 			var texture_size: Vector2 = data.texture.get_size()
 			if texture_size.x > 0.0 and texture_size.y > 0.0:
@@ -277,8 +281,53 @@ func _draw() -> void:
 		draw_colored_polygon(PackedVector2Array([Vector2(0, -82), Vector2(40, -70), Vector2(70, -40), Vector2(82, 0), Vector2(70, 40), Vector2(40, 70), Vector2(0, 82), Vector2(-40, 70), Vector2(-70, 40), Vector2(-82, 0), Vector2(-70, -40), Vector2(-40, -70)]), _visual_color("gravity_outer_color", Color(0.388, 0.188, 1.0, 0.227)))
 		draw_colored_polygon(PackedVector2Array([Vector2(0, -36), Vector2(25, -25), Vector2(36, 0), Vector2(25, 25), Vector2(0, 36), Vector2(-25, 25), Vector2(-36, 0), Vector2(-25, -25)]), _visual_color("gravity_core_color", Color(0.086, 0.035, 0.122, 1.0)))
 		draw_colored_polygon(PackedVector2Array([Vector2(0, -14), Vector2(10, -10), Vector2(14, 0), Vector2(10, 10), Vector2(0, 14), Vector2(-10, 10), Vector2(-14, 0), Vector2(-10, -10)]), _visual_color("gravity_dot_color", Color(0.847, 0.765, 1.0, 1.0)))
+	elif _uses_enemy_solid_tint() and data.texture == null:
+		_draw_enemy_solid_fallback(size)
 	elif data.texture == null:
 		draw_rect(Rect2(-size * 0.5, size), debug_fallback_color)
+
+
+func _apply_sprite_solid_tint() -> void:
+	if sprite == null:
+		return
+	if not _uses_enemy_solid_tint():
+		sprite.material = null
+		if data != null:
+			sprite.modulate = data.tint
+		return
+	if _solid_tint_material == null:
+		_solid_tint_material = ShaderMaterial.new()
+		_solid_tint_material.shader = SOLID_TINT_SHADER
+	var tint := _enemy_solid_tint()
+	_solid_tint_material.set_shader_parameter("tint_color", tint)
+	sprite.material = _solid_tint_material
+
+
+func _uses_enemy_solid_tint() -> bool:
+	if data == null:
+		return false
+	if not _visual_bool(&"enemy_solid_tint_enabled", true):
+		return false
+	return data.kind == "hazard" or data.kind == "boss" or data.kind == "boss_bullet"
+
+
+func _draw_enemy_solid_fallback(size: Vector2) -> void:
+	var half := size * 0.5
+	var tint := _enemy_solid_tint()
+	if data != null and data.kind == "boss_bullet":
+		draw_colored_polygon(PackedVector2Array([Vector2(0.0, -half.y), Vector2(half.x, 0.0), Vector2(0.0, half.y), Vector2(-half.x, 0.0)]), tint)
+		return
+	draw_colored_polygon(PackedVector2Array([Vector2(-half.x, -half.y), Vector2(half.x, 0.0), Vector2(-half.x, half.y)]), tint)
+
+
+func _enemy_solid_tint() -> Color:
+	var fallback := _visual_color(&"enemy_solid_tint_color", Color(0.58, 0.66, 0.82, 1.0))
+	if data == null:
+		return fallback
+	var tint: Color = data.tint
+	if is_equal_approx(tint.r, 1.0) and is_equal_approx(tint.g, 1.0) and is_equal_approx(tint.b, 1.0):
+		return fallback
+	return tint
 
 
 func _draw_missile_warning() -> void:
@@ -316,4 +365,12 @@ func _visual_float(property: StringName, fallback: float) -> float:
 		var value = visual_config.get(property)
 		if value != null:
 			return float(value)
+	return fallback
+
+
+func _visual_bool(property: StringName, fallback: bool) -> bool:
+	if visual_config != null:
+		var value = visual_config.get(property)
+		if value != null:
+			return bool(value)
 	return fallback

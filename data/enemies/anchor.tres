@@ -23,6 +23,7 @@ display_name = "锚定敌人"
 scene = ExtResource("5_scene")
 texture = ExtResource("4_texture")
 visual_size = Vector2(60, 60)
+tint = Color(0.48235294, 0.6156863, 1, 1)
 collision = SubResource("collision")
 movement = SubResource("move")
 score_value = 250.0

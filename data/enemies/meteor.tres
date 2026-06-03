@@ -22,6 +22,7 @@ display_name = "陨石"
 scene = ExtResource("5_scene")
 texture = ExtResource("4_texture")
 visual_size = Vector2(84, 52)
+tint = Color(0.2784314, 0.43529412, 0.6117647, 1)
 collision = SubResource("collision")
 movement = SubResource("move")
 score_value = 160.0

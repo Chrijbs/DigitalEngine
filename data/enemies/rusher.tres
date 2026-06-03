@@ -23,6 +23,7 @@ display_name = "突进敌人"
 scene = ExtResource("5_scene")
 texture = ExtResource("4_texture")
 visual_size = Vector2(50, 30)
+tint = Color(0.12156863, 0.37254903, 0.7137255, 1)
 collision = SubResource("collision")
 movement = SubResource("move")
 score_value = 200.0

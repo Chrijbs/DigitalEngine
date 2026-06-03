@@ -9,6 +9,9 @@ var spawn: Node
 var upgrade_system: Node
 var _layer_offsets := {}
 var _guide_offset := 0.0
+var _starfield_offset := 0.0
+var _cloud_dark_offset := 0.0
+var _cloud_light_offset := 0.0
 
 
 func bind(p_config: Resource, refs: Dictionary) -> void:
@@ -24,6 +27,9 @@ func bind(p_config: Resource, refs: Dictionary) -> void:
 func reset_scroll() -> void:
 	_layer_offsets.clear()
 	_guide_offset = 0.0
+	_starfield_offset = 0.0
+	_cloud_dark_offset = 0.0
+	_cloud_light_offset = 0.0
 
 
 func _process(delta: float) -> void:
@@ -36,7 +42,9 @@ func _draw() -> void:
 		return
 	var size := get_viewport_rect().size
 	_draw_fallback(size)
+	_draw_starfield(size)
 	_draw_layers(size)
+	_draw_cloud_band(size)
 	_draw_reserved_ui_bands(size)
 	if _background_bool(&"draw_play_area_guides", true):
 		_draw_play_area_guides()
@@ -77,6 +85,10 @@ func _update_scroll_offsets(delta: float) -> void:
 	var guide_speed := _background_float(&"background_streak_speed", 120.0)
 	var spacing := maxf(1.0, _background_float(&"background_streak_spacing", 180.0))
 	_guide_offset = fposmod(_guide_offset + delta * world_scale * guide_speed, spacing)
+	_starfield_offset += delta * world_scale * _background_float(&"starfield_scroll_speed", 12.0)
+	var fallback_cloud_speed := _background_float(&"cloud_scroll_speed", 44.0)
+	_cloud_dark_offset += delta * world_scale * _background_float(&"cloud_dark_scroll_speed", fallback_cloud_speed * 0.72)
+	_cloud_light_offset += delta * world_scale * _background_float(&"cloud_light_scroll_speed", fallback_cloud_speed * 1.12)
 	for layer in _background_layers():
 		if layer == null:
 			continue
@@ -90,6 +102,105 @@ func _draw_layers(size: Vector2) -> void:
 		return
 	for layer in _background_layers():
 		_draw_layer(layer, size)
+
+
+func _draw_starfield(size: Vector2) -> void:
+	var texture: Texture2D = _background_property(&"starfield_texture", null) as Texture2D
+	if texture == null:
+		return
+	var texture_size := texture.get_size()
+	if texture_size.x <= 0.0 or texture_size.y <= 0.0:
+		return
+	var configured_scale := _background_vector2(&"starfield_scale", Vector2.ONE)
+	var layer_scale := Vector2(maxf(0.001, configured_scale.x), maxf(0.001, configured_scale.y))
+	var draw_size := texture_size * layer_scale
+	if _background_bool(&"starfield_fit_height_to_viewport", true):
+		var fit := size.y / texture_size.y
+		draw_size = Vector2(texture_size.x * fit * layer_scale.x, size.y * layer_scale.y)
+	if draw_size.x <= 0.0 or draw_size.y <= 0.0:
+		return
+	var tint := _background_color(&"starfield_tint", Color.WHITE)
+	var opacity := _background_float(&"starfield_opacity", 1.0)
+	var color := Color(tint.r, tint.g, tint.b, tint.a * opacity)
+	var offset := fposmod(_starfield_offset, draw_size.x)
+	var y := (size.y - draw_size.y) * 0.5
+	var x := -offset
+	while x > -draw_size.x:
+		x -= draw_size.x
+	while x < size.x + draw_size.x:
+		draw_texture_rect(texture, Rect2(Vector2(x, y), draw_size), false, color)
+		x += draw_size.x
+
+
+func _draw_cloud_band(size: Vector2) -> void:
+	if not _background_bool(&"cloud_band_enabled", false):
+		return
+	var rects := _cloud_source_rects()
+	if rects.is_empty():
+		return
+	var dark_scroll := _cloud_dark_offset + _background_float(&"cloud_dark_phase_offset", 0.0)
+	var light_scroll := _cloud_light_offset + _background_float(&"cloud_light_phase_offset", 0.0)
+	var dark_seed_offset := int(_background_float(&"cloud_dark_seed_offset", 0.0))
+	var light_seed_offset := int(_background_float(&"cloud_light_seed_offset", 0.0))
+	var dark_patches := _cloud_patches(size, rects, dark_scroll, dark_seed_offset)
+	var light_patches := _cloud_patches(size, rects, light_scroll, light_seed_offset)
+	_draw_cloud_layer(_background_property(&"cloud_dark_texture", null) as Texture2D, dark_patches, false)
+	_draw_cloud_layer(_background_property(&"cloud_light_texture", null) as Texture2D, light_patches, true)
+
+
+func _cloud_source_rects() -> Array[Rect2]:
+	var value = _background_property(&"cloud_source_rects", [])
+	var rects: Array[Rect2] = []
+	if value is Array:
+		for item in value:
+			if item is Rect2 and item.size.x > 0.0 and item.size.y > 0.0:
+				rects.append(item)
+	return rects
+
+
+func _cloud_patches(size: Vector2, rects: Array[Rect2], scroll_offset: float, seed_offset: int) -> Array[Dictionary]:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(_background_float(&"cloud_seed", 4817.0)) + seed_offset
+	var patch_count := maxi(1, int(_background_float(&"cloud_patch_count", 14.0)))
+	var spacing := maxf(16.0, _background_float(&"cloud_spacing", 260.0))
+	var x_jitter := maxf(0.0, _background_float(&"cloud_x_jitter", 92.0))
+	var y_jitter := maxf(0.0, _background_float(&"cloud_y_jitter", 34.0))
+	var scale_range := _background_vector2(&"cloud_scale_range", Vector2(0.72, 1.05))
+	var min_scale := maxf(0.01, minf(scale_range.x, scale_range.y))
+	var max_scale := maxf(min_scale, maxf(scale_range.x, scale_range.y))
+	var total_width := maxf(size.x + spacing * 2.0, spacing * float(patch_count))
+	var patches: Array[Dictionary] = []
+	for i in range(patch_count):
+		var src := rects[rng.randi_range(0, rects.size() - 1)]
+		var scale := rng.randf_range(min_scale, max_scale)
+		var draw_size := src.size * scale
+		var raw_x := float(i) * spacing + rng.randf_range(-x_jitter, x_jitter)
+		var x := fposmod(raw_x - scroll_offset, total_width) - draw_size.x * 0.55
+		var y := size.y - draw_size.y + _background_float(&"cloud_bottom_offset", -18.0) + rng.randf_range(-y_jitter, y_jitter)
+		patches.append({
+			"src": src,
+			"position": Vector2(x, y),
+			"scale": scale,
+		})
+	return patches
+
+
+func _draw_cloud_layer(texture: Texture2D, patches: Array[Dictionary], is_light: bool) -> void:
+	if texture == null:
+		return
+	var tint_property := &"cloud_light_tint" if is_light else &"cloud_dark_tint"
+	var opacity_property := &"cloud_light_opacity" if is_light else &"cloud_dark_opacity"
+	var tint := _background_color(tint_property, Color.WHITE)
+	var opacity := _background_float(opacity_property, 1.0)
+	var y_offset := _background_float(&"cloud_light_vertical_offset", -16.0) if is_light else _background_float(&"cloud_dark_vertical_offset", 0.0)
+	var scale_offset := _background_float(&"cloud_light_scale_offset", -0.02) if is_light else _background_float(&"cloud_dark_scale_offset", 0.0)
+	var color := Color(tint.r, tint.g, tint.b, tint.a * opacity)
+	for patch in patches:
+		var src: Rect2 = patch["src"]
+		var position: Vector2 = patch["position"]
+		var scale := maxf(0.01, float(patch["scale"]) + scale_offset)
+		var draw_size := src.size * scale
+		draw_texture_rect_region(texture, Rect2(position + Vector2(0.0, y_offset), draw_size), src, color)
 
 
 func _draw_layer(layer: Resource, size: Vector2) -> void:
@@ -222,4 +333,20 @@ func _background_bool(property: StringName, fallback: bool) -> bool:
 		var value = background_config.get(property)
 		if value != null:
 			return bool(value)
+	return fallback
+
+
+func _background_vector2(property: StringName, fallback: Vector2) -> Vector2:
+	if background_config != null:
+		var value = background_config.get(property)
+		if value is Vector2:
+			return value
+	return fallback
+
+
+func _background_property(property: StringName, fallback: Variant = null) -> Variant:
+	if background_config != null:
+		var value = background_config.get(property)
+		if value != null:
+			return value
 	return fallback

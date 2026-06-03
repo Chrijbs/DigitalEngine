@@ -20,5 +20,6 @@ display_name = "基础敌人"
 scene = ExtResource("5_scene")
 texture = ExtResource("4_texture")
 visual_size = Vector2(66, 36)
+tint = Color(0.43529412, 0.72156864, 1, 1)
 collision = SubResource("collision")
 movement = SubResource("move")

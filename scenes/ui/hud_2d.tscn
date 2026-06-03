@@ -5,26 +5,24 @@
 [ext_resource type="Material" uid="uid://dmh2eevjr65qp" path="res://scenes/ui/materials/backlash_material.tres" id="3_backlash"]
 [ext_resource type="StyleBox" uid="uid://bp24ehvgwkhyh" path="res://scenes/ui/styles/vi_screen_panel.tres" id="4_043hr"]
 [ext_resource type="FontFile" uid="uid://hgcln18v8acu" path="res://assets/ui/fonts/de_line.ttf" id="4_xe4wv"]
-[ext_resource type="Texture2D" uid="uid://dntgdv4dojsby" path="res://assets/ui/hud/heart_full.svg" id="5_heart_full"]
 [ext_resource type="Texture2D" uid="uid://bri3j56o2encf" path="res://assets/ui/hud/vi_node_dot.svg" id="6_57l5x"]
-[ext_resource type="Texture2D" uid="uid://14ybirl71ggc" path="res://assets/ui/hud/heart_empty.svg" id="6_heart_empty"]
 [ext_resource type="StyleBox" uid="uid://ykqm8hi6auih" path="res://scenes/ui/styles/vi_panel_box.tres" id="6_q2rfj"]
 [ext_resource type="StyleBox" uid="uid://bn418vc6bwbpl" path="res://scenes/ui/styles/vi_screen_button_primary.tres" id="6_vortn"]
 [ext_resource type="StyleBox" uid="uid://bro4v3blpjstl" path="res://scenes/ui/styles/vi_screen_button.tres" id="7_tqm50"]
 [ext_resource type="StyleBox" uid="uid://d0o2r1hoowelc" path="res://scenes/ui/styles/vi_screen_warning_panel.tres" id="8_6aiva"]
-[ext_resource type="StyleBox" uid="uid://c0sosieqnjnvn" path="res://scenes/ui/styles/vi_bar_bg.tres" id="8_yh1t6"]
-[ext_resource type="StyleBox" uid="uid://b5ow4kmhn4af" path="res://scenes/ui/styles/vi_bar_fill_blue.tres" id="9_6xpwt"]
-[ext_resource type="StyleBox" uid="uid://c45w8yijfg8mc" path="res://scenes/ui/styles/vi_bar_fill_green.tres" id="10_57l5x"]
 [ext_resource type="Texture2D" uid="uid://ct0glkijxjvwn" path="res://assets/ui/hud/vi_dial_arc.svg" id="10_juhd2"]
+[ext_resource type="StyleBox" uid="uid://ctjk1ipy5utpp" path="res://scenes/ui/styles/vi_hud_energy_bar_bg.tres" id="11_6xpwt"]
 [ext_resource type="Texture2D" uid="uid://bg8ucvkrublgu" path="res://assets/ui/hud/vi_dial_threshold_arc.svg" id="11_57l5x"]
-[ext_resource type="StyleBox" uid="uid://cgle5tbqn8huy" path="res://scenes/ui/styles/vi_bar_fill_red.tres" id="11_cnlnt"]
-[ext_resource type="StyleBox" uid="uid://2th367k1vopm" path="res://scenes/ui/styles/vi_status_strip_panel.tres" id="14_cnlnt"]
+[ext_resource type="StyleBox" uid="uid://c2am7acu8ir72" path="res://scenes/ui/styles/vi_hud_energy_bar_fill.tres" id="12_57l5x"]
+[ext_resource type="Texture2D" uid="uid://cqacqixacqjon" path="res://assets/ui/hud/vi_mini_dial_frame.svg" id="15_cnlnt"]
 [ext_resource type="Script" uid="uid://by0aiwdax0bw6" path="res://scripts/meta/settings_repository_2d.gd" id="21_settings"]
 
 [node name="HUD" type="CanvasLayer" unique_id=302391129]
 script = ExtResource("1_hud")
+metadata/_edit_vertical_guides_ = [960.0, 632.0, 1920.0, 658.0, 1262.0]
+metadata/_edit_horizontal_guides_ = [138.0, 227.0]
 
-[node name="SettingsRepository" type="Node" parent="."]
+[node name="SettingsRepository" type="Node" parent="." unique_id=1072600895]
 script = ExtResource("21_settings")
 
 [node name="NearDeathOverlay" type="ColorRect" parent="." unique_id=266233609]
@@ -171,48 +169,48 @@ theme_override_font_sizes/font_size = 24
 text = "00"
 horizontal_alignment = 2
 
-[node name="MissionPanel" type="PanelContainer" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox"]
+[node name="MissionPanel" type="PanelContainer" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox" unique_id=2012412857]
 custom_minimum_size = Vector2(0, 150)
 layout_mode = 2
 theme_override_styles/panel = ExtResource("6_q2rfj")
 
-[node name="MissionMargin" type="MarginContainer" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/MissionPanel"]
+[node name="MissionMargin" type="MarginContainer" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/MissionPanel" unique_id=1608270700]
 layout_mode = 2
 theme_override_constants/margin_left = 16
 theme_override_constants/margin_top = 12
 theme_override_constants/margin_right = 16
 theme_override_constants/margin_bottom = 12
 
-[node name="MissionVBox" type="VBoxContainer" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/MissionPanel/MissionMargin"]
+[node name="MissionVBox" type="VBoxContainer" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/MissionPanel/MissionMargin" unique_id=1936071759]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="MissionTitle" type="Label" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/MissionPanel/MissionMargin/MissionVBox"]
+[node name="MissionTitle" type="Label" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/MissionPanel/MissionMargin/MissionVBox" unique_id=239042025]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.9098039, 0.36078432, 1)
 theme_override_fonts/font = ExtResource("4_xe4wv")
 theme_override_font_sizes/font_size = 20
 text = "任务"
 
-[node name="MissionList" type="VBoxContainer" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/MissionPanel/MissionMargin/MissionVBox"]
+[node name="MissionList" type="VBoxContainer" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/MissionPanel/MissionMargin/MissionVBox" unique_id=16613486]
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="Mission0" type="Label" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/MissionPanel/MissionMargin/MissionVBox/MissionList"]
+[node name="Mission0" type="Label" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/MissionPanel/MissionMargin/MissionVBox/MissionList" unique_id=1307279023]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.99607843, 1, 1, 1)
 theme_override_fonts/font = ExtResource("4_xe4wv")
 theme_override_font_sizes/font_size = 18
 text = "--"
 
-[node name="Mission1" type="Label" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/MissionPanel/MissionMargin/MissionVBox/MissionList"]
+[node name="Mission1" type="Label" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/MissionPanel/MissionMargin/MissionVBox/MissionList" unique_id=1209938944]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.99607843, 1, 1, 1)
 theme_override_fonts/font = ExtResource("4_xe4wv")
 theme_override_font_sizes/font_size = 18
 text = "--"
 
-[node name="Mission2" type="Label" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/MissionPanel/MissionMargin/MissionVBox/MissionList"]
+[node name="Mission2" type="Label" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/MissionPanel/MissionMargin/MissionVBox/MissionList" unique_id=2059146081]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.99607843, 1, 1, 1)
 theme_override_fonts/font = ExtResource("4_xe4wv")
@@ -259,7 +257,7 @@ theme_override_styles/pressed = ExtResource("7_tqm50")
 theme_override_styles/hover = ExtResource("7_tqm50")
 text = "TITLE SCREEN"
 
-[node name="SettingsButton" type="Button" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/ButtonRowBottom"]
+[node name="SettingsButton" type="Button" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/ButtonRowBottom" unique_id=262421363]
 custom_minimum_size = Vector2(160, 44)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("4_xe4wv")
@@ -279,12 +277,12 @@ theme_override_styles/pressed = ExtResource("8_6aiva")
 theme_override_styles/hover = ExtResource("8_6aiva")
 text = "SHUTDOWN"
 
-[node name="SettingsPanel" type="VBoxContainer" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox"]
+[node name="SettingsPanel" type="VBoxContainer" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox" unique_id=2042613502]
 visible = false
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="SettingsTitle" type="Label" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel"]
+[node name="SettingsTitle" type="Label" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel" unique_id=1886443079]
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 0.92941177, 0.58431375, 1)
 theme_override_fonts/font = ExtResource("4_xe4wv")
@@ -292,18 +290,18 @@ theme_override_font_sizes/font_size = 28
 text = "设置"
 horizontal_alignment = 1
 
-[node name="AudioTitle" type="Label" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel"]
+[node name="AudioTitle" type="Label" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel" unique_id=732749871]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.20392157, 0.4862745, 0.99607843, 1)
 theme_override_fonts/font = ExtResource("4_xe4wv")
 theme_override_font_sizes/font_size = 18
 text = "声音"
 
-[node name="MasterRow" type="HBoxContainer" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel"]
+[node name="MasterRow" type="HBoxContainer" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel" unique_id=705960377]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="MasterLabel" type="Label" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel/MasterRow"]
+[node name="MasterLabel" type="Label" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel/MasterRow" unique_id=1066656099]
 custom_minimum_size = Vector2(130, 32)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.99607843, 1, 1, 1)
@@ -312,7 +310,7 @@ theme_override_font_sizes/font_size = 18
 text = "主音量"
 vertical_alignment = 1
 
-[node name="MasterSlider" type="HSlider" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel/MasterRow"]
+[node name="MasterSlider" type="HSlider" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel/MasterRow" unique_id=275056042]
 custom_minimum_size = Vector2(360, 32)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -320,7 +318,7 @@ max_value = 1.0
 step = 0.01
 value = 1.0
 
-[node name="MasterValue" type="Label" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel/MasterRow"]
+[node name="MasterValue" type="Label" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel/MasterRow" unique_id=1976721028]
 custom_minimum_size = Vector2(70, 32)
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 0.92941177, 0.58431375, 1)
@@ -330,11 +328,11 @@ text = "100%"
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="MusicRow" type="HBoxContainer" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel"]
+[node name="MusicRow" type="HBoxContainer" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel" unique_id=1973813769]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="MusicLabel" type="Label" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel/MusicRow"]
+[node name="MusicLabel" type="Label" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel/MusicRow" unique_id=742657674]
 custom_minimum_size = Vector2(130, 32)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.99607843, 1, 1, 1)
@@ -343,7 +341,7 @@ theme_override_font_sizes/font_size = 18
 text = "音乐"
 vertical_alignment = 1
 
-[node name="MusicSlider" type="HSlider" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel/MusicRow"]
+[node name="MusicSlider" type="HSlider" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel/MusicRow" unique_id=1441108595]
 custom_minimum_size = Vector2(360, 32)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -351,7 +349,7 @@ max_value = 1.0
 step = 0.01
 value = 1.0
 
-[node name="MusicValue" type="Label" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel/MusicRow"]
+[node name="MusicValue" type="Label" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel/MusicRow" unique_id=975319317]
 custom_minimum_size = Vector2(70, 32)
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 0.92941177, 0.58431375, 1)
@@ -361,11 +359,11 @@ text = "100%"
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="SfxRow" type="HBoxContainer" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel"]
+[node name="SfxRow" type="HBoxContainer" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel" unique_id=791336641]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="SfxLabel" type="Label" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel/SfxRow"]
+[node name="SfxLabel" type="Label" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel/SfxRow" unique_id=1033983460]
 custom_minimum_size = Vector2(130, 32)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.99607843, 1, 1, 1)
@@ -374,7 +372,7 @@ theme_override_font_sizes/font_size = 18
 text = "音效"
 vertical_alignment = 1
 
-[node name="SfxSlider" type="HSlider" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel/SfxRow"]
+[node name="SfxSlider" type="HSlider" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel/SfxRow" unique_id=1046444346]
 custom_minimum_size = Vector2(360, 32)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -382,7 +380,7 @@ max_value = 1.0
 step = 0.01
 value = 1.0
 
-[node name="SfxValue" type="Label" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel/SfxRow"]
+[node name="SfxValue" type="Label" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel/SfxRow" unique_id=921952282]
 custom_minimum_size = Vector2(70, 32)
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 0.92941177, 0.58431375, 1)
@@ -392,33 +390,33 @@ text = "100%"
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="DisplayTitle" type="Label" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel"]
+[node name="DisplayTitle" type="Label" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel" unique_id=164846761]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.20392157, 0.4862745, 0.99607843, 1)
 theme_override_fonts/font = ExtResource("4_xe4wv")
 theme_override_font_sizes/font_size = 18
 text = "显示"
 
-[node name="FullscreenToggle" type="CheckButton" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel"]
+[node name="FullscreenToggle" type="CheckButton" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel" unique_id=575897410]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.99607843, 1, 1, 1)
 theme_override_fonts/font = ExtResource("4_xe4wv")
 theme_override_font_sizes/font_size = 18
 text = "全屏"
 
-[node name="VsyncToggle" type="CheckButton" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel"]
+[node name="VsyncToggle" type="CheckButton" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel" unique_id=72346964]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.99607843, 1, 1, 1)
 theme_override_fonts/font = ExtResource("4_xe4wv")
 theme_override_font_sizes/font_size = 18
 text = "垂直同步"
 
-[node name="SettingsButtonRow" type="HBoxContainer" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel"]
+[node name="SettingsButtonRow" type="HBoxContainer" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel" unique_id=830165679]
 layout_mode = 2
 theme_override_constants/separation = 14
 alignment = 1
 
-[node name="ResetButton" type="Button" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel/SettingsButtonRow"]
+[node name="ResetButton" type="Button" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel/SettingsButtonRow" unique_id=912339588]
 custom_minimum_size = Vector2(180, 44)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("4_xe4wv")
@@ -428,7 +426,7 @@ theme_override_styles/pressed = ExtResource("7_tqm50")
 theme_override_styles/hover = ExtResource("7_tqm50")
 text = "恢复默认"
 
-[node name="BackButton" type="Button" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel/SettingsButtonRow"]
+[node name="BackButton" type="Button" parent="PauseScreen/PauseCenter/PausePanel/Margin/VBox/SettingsPanel/SettingsButtonRow" unique_id=1092725777]
 custom_minimum_size = Vector2(180, 44)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("4_xe4wv")
@@ -481,797 +479,651 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+scale = Vector2(0.75, 0.75)
+pivot_offset = Vector2(960, 0)
 
 [node name="ScoreValue" type="Label" parent="GameplayRoot" unique_id=343339388]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -170.0
-offset_top = 113.0
-offset_right = 170.0
-offset_bottom = 153.0
+offset_left = 74.00012
+offset_top = 233.0
+offset_right = 270.00012
+offset_bottom = 275.0
 grow_horizontal = 2
-theme_override_colors/font_color = Color(0.95686275, 0.9411765, 0.9372549, 1)
+scale = Vector2(0.72, 1.05)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("4_xe4wv")
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 36
 text = "000000"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="BottomPanel" type="Panel" parent="GameplayRoot" unique_id=201452802]
-layout_mode = 0
+[node name="ScoreTitle" type="Label" parent="GameplayRoot" unique_id=120544880]
+layout_mode = 1
+anchors_preset = 5
 anchor_left = 0.5
-anchor_top = 1.0
 anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -900.0
-offset_top = -320.0
-offset_right = 900.0
-offset_bottom = -24.0
-mouse_filter = 2
-theme_override_styles/panel = ExtResource("6_q2rfj")
-
-[node name="SepLeftCenter" type="ColorRect" parent="GameplayRoot/BottomPanel" unique_id=2099546918]
-visible = false
-layout_mode = 0
-offset_left = 530.0
-offset_top = 18.0
-offset_right = 532.0
-offset_bottom = 258.0
-mouse_filter = 2
-color = Color(0.60784316, 0.36078432, 1, 0.8)
-
-[node name="SepCenterRight" type="ColorRect" parent="GameplayRoot/BottomPanel" unique_id=992695781]
-visible = false
-layout_mode = 0
-offset_left = 1280.0
-offset_top = 18.0
-offset_right = 1282.0
-offset_bottom = 258.0
-mouse_filter = 2
-color = Color(0.60784316, 0.36078432, 1, 0.8)
-
-[node name="SurvivalSection" type="Control" parent="GameplayRoot/BottomPanel" unique_id=756709769]
-anchors_preset = 0
-offset_left = 680.0
-offset_top = 28.0
-offset_right = 1120.0
-offset_bottom = 206.0
-mouse_filter = 2
-
-[node name="LivesValue" type="Label" parent="GameplayRoot/BottomPanel/SurvivalSection" unique_id=687449922]
-layout_mode = 0
-offset_left = 15.56
-offset_top = 8.0
-offset_right = 155.56
-offset_bottom = 66.0
-theme_override_colors/font_color = Color(0.37254903, 0.5176471, 1, 1)
+offset_left = 17.0
+offset_top = 238.0
+offset_right = 119.0
+offset_bottom = 274.0
+grow_horizontal = 2
+scale = Vector2(0.72, 1.05)
+theme_override_colors/font_color = Color(0.4509804, 0.5529412, 0.8156863, 1)
 theme_override_fonts/font = ExtResource("4_xe4wv")
-theme_override_font_sizes/font_size = 42
-text = "3 /3"
-vertical_alignment = 1
-
-[node name="TimeValue" type="Label" parent="GameplayRoot/BottomPanel/SurvivalSection" unique_id=1326197851]
-layout_mode = 0
-offset_left = 141.16
-offset_top = -59.4
-offset_right = 343.16006
-offset_bottom = 189.59988
-theme_override_colors/font_color = Color(0.84705883, 0.8235294, 1, 1)
-theme_override_fonts/font = ExtResource("4_xe4wv")
-theme_override_font_sizes/font_size = 118
-text = "120"
+theme_override_font_sizes/font_size = 28
+text = "SCORE"
 horizontal_alignment = 1
 vertical_alignment = 1
-
-[node name="TimeReserveMark" type="Label" parent="GameplayRoot/BottomPanel/SurvivalSection" unique_id=775640154]
-layout_mode = 0
-offset_left = 360.0
-offset_top = 28.0
-offset_right = 476.0
-offset_bottom = 104.0
-theme_override_colors/font_color = Color(0, 0.9019608, 0.60784316, 1)
-theme_override_fonts/font = ExtResource("4_xe4wv")
-theme_override_font_sizes/font_size = 48
-text = "100%"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="BrakeProgress" type="ProgressBar" parent="GameplayRoot/BottomPanel/SurvivalSection" unique_id=795440738]
-visible = false
-layout_mode = 0
-offset_left = 372.0
-offset_top = 160.0
-offset_right = 468.0
-offset_bottom = 187.0
-theme_override_styles/background = ExtResource("8_yh1t6")
-theme_override_styles/fill = ExtResource("10_57l5x")
-show_percentage = false
-
-[node name="HeartRow" type="Control" parent="GameplayRoot/BottomPanel/SurvivalSection" unique_id=2080155769]
-anchors_preset = 0
-offset_left = 20.0
-offset_top = 78.0
-offset_right = 152.0
-offset_bottom = 98.0
-mouse_filter = 2
-
-[node name="Heart1" type="Control" parent="GameplayRoot/BottomPanel/SurvivalSection/HeartRow" unique_id=6475917]
-anchors_preset = 0
-offset_right = 20.0
-offset_bottom = 20.0
-mouse_filter = 2
-
-[node name="Empty" type="TextureRect" parent="GameplayRoot/BottomPanel/SurvivalSection/HeartRow/Heart1" unique_id=467566862]
-layout_mode = 0
-offset_right = 20.0
-offset_bottom = 20.0
-texture = ExtResource("6_heart_empty")
-expand_mode = 1
-
-[node name="Full" type="TextureRect" parent="GameplayRoot/BottomPanel/SurvivalSection/HeartRow/Heart1" unique_id=1603748919]
-layout_mode = 0
-offset_right = 20.0
-offset_bottom = 20.0
-texture = ExtResource("5_heart_full")
-expand_mode = 1
-
-[node name="Heart2" type="Control" parent="GameplayRoot/BottomPanel/SurvivalSection/HeartRow" unique_id=1544595493]
-anchors_preset = 0
-offset_left = 28.0
-offset_right = 48.0
-offset_bottom = 20.0
-mouse_filter = 2
-
-[node name="Empty" type="TextureRect" parent="GameplayRoot/BottomPanel/SurvivalSection/HeartRow/Heart2" unique_id=1428119274]
-layout_mode = 0
-offset_right = 20.0
-offset_bottom = 20.0
-texture = ExtResource("6_heart_empty")
-expand_mode = 1
-
-[node name="Full" type="TextureRect" parent="GameplayRoot/BottomPanel/SurvivalSection/HeartRow/Heart2" unique_id=1261409559]
-layout_mode = 0
-offset_right = 20.0
-offset_bottom = 20.0
-texture = ExtResource("5_heart_full")
-expand_mode = 1
-
-[node name="Heart3" type="Control" parent="GameplayRoot/BottomPanel/SurvivalSection/HeartRow" unique_id=2134281046]
-anchors_preset = 0
-offset_left = 56.0
-offset_right = 76.0
-offset_bottom = 20.0
-mouse_filter = 2
-
-[node name="Empty" type="TextureRect" parent="GameplayRoot/BottomPanel/SurvivalSection/HeartRow/Heart3" unique_id=1482107384]
-layout_mode = 0
-offset_right = 20.0
-offset_bottom = 20.0
-texture = ExtResource("6_heart_empty")
-expand_mode = 1
-
-[node name="Full" type="TextureRect" parent="GameplayRoot/BottomPanel/SurvivalSection/HeartRow/Heart3" unique_id=1609515031]
-layout_mode = 0
-offset_right = 20.0
-offset_bottom = 20.0
-texture = ExtResource("5_heart_full")
-expand_mode = 1
-
-[node name="CoreSection" type="Control" parent="GameplayRoot/BottomPanel" unique_id=701894298]
-anchors_preset = 0
-offset_left = 68.0
-offset_top = 24.0
-offset_right = 1732.0
-offset_bottom = 234.0
-mouse_filter = 2
-
-[node name="Dial1" type="Control" parent="GameplayRoot/BottomPanel/CoreSection" unique_id=2133443293]
-anchors_preset = 0
-offset_top = 2.0
-offset_right = 165.0
-offset_bottom = 226.0
-mouse_filter = 2
-
-[node name="ColorRect" type="ColorRect" parent="GameplayRoot/BottomPanel/CoreSection/Dial1" unique_id=1443567328]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.497
-anchor_top = 0.071
-anchor_right = 0.497
-anchor_bottom = 0.071
-offset_left = -0.63500214
-offset_top = -9.404
-offset_right = 3.3649979
-offset_bottom = 7.5959997
-color = Color(0.40392157, 0.3254902, 0.49019608, 1)
-
-[node name="Arc" type="TextureRect" parent="GameplayRoot/BottomPanel/CoreSection/Dial1" unique_id=476673926]
-modulate = Color(0.40392157, 0.3254902, 0.49019608, 1)
-layout_mode = 0
-offset_left = 8.0
-offset_right = 158.0
-offset_bottom = 96.0
-texture = ExtResource("10_juhd2")
-
-[node name="HotArc" type="TextureRect" parent="GameplayRoot/BottomPanel/CoreSection/Dial1" unique_id=745522359]
-modulate = Color(1, 0.23921569, 0.44705883, 1)
-layout_mode = 0
-offset_left = -18.0
-offset_top = 23.0
-offset_right = 141.0
-offset_bottom = 107.0
-rotation = -0.08726646
-texture = ExtResource("11_57l5x")
-
-[node name="Index" type="Label" parent="GameplayRoot/BottomPanel/CoreSection/Dial1" unique_id=2049008129]
-layout_mode = 0
-offset_left = 65.78
-offset_top = 23.0
-offset_right = 115.779976
-offset_bottom = 73.0
-theme_override_colors/font_color = Color(0.40392157, 0.3254902, 0.49019608, 1)
-theme_override_fonts/font = ExtResource("4_xe4wv")
-theme_override_font_sizes/font_size = 48
-text = "1"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="SpeedNeedle" type="Control" parent="GameplayRoot/BottomPanel/CoreSection/Dial1" unique_id=567239376]
-anchors_preset = 0
-offset_left = 84.0
-offset_top = 82.0
-offset_right = 84.0
-offset_bottom = 82.0
-rotation = -0.8
-mouse_filter = 2
-
-[node name="Needle" type="ColorRect" parent="GameplayRoot/BottomPanel/CoreSection/Dial1/SpeedNeedle" unique_id=1588196442]
-layout_mode = 0
-offset_left = -3.0
-offset_top = -74.0
-offset_right = 3.0
-mouse_filter = 2
-color = Color(0.96862745, 0.9607843, 1, 1)
-
-[node name="Hub" type="TextureRect" parent="GameplayRoot/BottomPanel/CoreSection/Dial1" unique_id=343166368]
-modulate = Color(0.96862745, 0.9607843, 1, 1)
-layout_mode = 0
-offset_left = 72.0
-offset_top = 70.0
-offset_right = 96.0
-offset_bottom = 94.0
-texture = ExtResource("6_57l5x")
-
-[node name="LOR" type="Label" parent="GameplayRoot/BottomPanel/CoreSection/Dial1" unique_id=1911604990]
-layout_mode = 0
-offset_left = 22.0
-offset_top = 106.0
-offset_right = 144.0
-offset_bottom = 140.0
-theme_override_colors/font_color = Color(0.54509807, 0.5294118, 0.6117647, 1)
-theme_override_fonts/font = ExtResource("4_xe4wv")
-theme_override_font_sizes/font_size = 31
-text = "FAST"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="SpeedValue" type="Label" parent="GameplayRoot/BottomPanel/CoreSection/Dial1" unique_id=2051006079]
-layout_mode = 0
-offset_top = 142.0
-offset_right = 165.0
-offset_bottom = 224.0
-theme_override_colors/font_color = Color(0.37254903, 0.5176471, 1, 1)
-theme_override_fonts/font = ExtResource("4_xe4wv")
-theme_override_font_sizes/font_size = 76
-text = "00"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Dial2" type="Control" parent="GameplayRoot/BottomPanel/CoreSection" unique_id=791280058]
-anchors_preset = 0
-offset_left = 188.0
-offset_top = 2.0
-offset_right = 353.0
-offset_bottom = 226.0
-mouse_filter = 2
-
-[node name="ColorRect2" type="ColorRect" parent="GameplayRoot/BottomPanel/CoreSection/Dial2" unique_id=302509770]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.497
-anchor_top = 0.071
-anchor_right = 0.497
-anchor_bottom = 0.071
-offset_left = -0.005004883
-offset_top = -9.404
-offset_right = 3.994995
-offset_bottom = 7.5959997
-color = Color(0.40392157, 0.3254902, 0.49019608, 1)
-
-[node name="Arc" type="TextureRect" parent="GameplayRoot/BottomPanel/CoreSection/Dial2" unique_id=2004647057]
-modulate = Color(0.40392157, 0.3254902, 0.49019608, 1)
-layout_mode = 0
-offset_left = 8.0
-offset_right = 158.0
-offset_bottom = 96.0
-texture = ExtResource("10_juhd2")
-
-[node name="HotArc3" type="TextureRect" parent="GameplayRoot/BottomPanel/CoreSection/Dial2" unique_id=1642597393]
-modulate = Color(1, 0.23921569, 0.44705883, 1)
-layout_mode = 0
-offset_left = -19.0
-offset_top = 23.0
-offset_right = 140.0
-offset_bottom = 107.0
-rotation = -0.08726646
-texture = ExtResource("11_57l5x")
-
-[node name="Index" type="Label" parent="GameplayRoot/BottomPanel/CoreSection/Dial2" unique_id=638125254]
-layout_mode = 0
-offset_left = 58.0
-offset_top = 23.0
-offset_right = 108.0
-offset_bottom = 71.0
-theme_override_colors/font_color = Color(0.40392157, 0.3254902, 0.49019608, 1)
-theme_override_fonts/font = ExtResource("4_xe4wv")
-theme_override_font_sizes/font_size = 48
-text = "2"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="SnapNeedle" type="Control" parent="GameplayRoot/BottomPanel/CoreSection/Dial2" unique_id=791222571]
-anchors_preset = 0
-offset_left = 84.0
-offset_top = 82.0
-offset_right = 84.0
-offset_bottom = 82.0
-mouse_filter = 2
-
-[node name="Needle" type="ColorRect" parent="GameplayRoot/BottomPanel/CoreSection/Dial2/SnapNeedle" unique_id=1994402669]
-layout_mode = 0
-offset_left = -3.0
-offset_top = -74.0
-offset_right = 3.0
-mouse_filter = 2
-color = Color(0.96862745, 0.9607843, 1, 1)
-
-[node name="Hub" type="TextureRect" parent="GameplayRoot/BottomPanel/CoreSection/Dial2" unique_id=536618890]
-modulate = Color(0.96862745, 0.9607843, 1, 1)
-layout_mode = 0
-offset_left = 72.0
-offset_top = 70.0
-offset_right = 96.0
-offset_bottom = 94.0
-texture = ExtResource("6_57l5x")
-
-[node name="LOR" type="Label" parent="GameplayRoot/BottomPanel/CoreSection/Dial2" unique_id=2136220078]
-layout_mode = 0
-offset_left = 22.0
-offset_top = 106.0
-offset_right = 144.0
-offset_bottom = 140.0
-theme_override_colors/font_color = Color(0.54509807, 0.5294118, 0.6117647, 1)
-theme_override_fonts/font = ExtResource("4_xe4wv")
-theme_override_font_sizes/font_size = 31
-text = "SLOW"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="SnapValue" type="Label" parent="GameplayRoot/BottomPanel/CoreSection/Dial2" unique_id=112359141]
-layout_mode = 0
-offset_top = 142.0
-offset_right = 165.0
-offset_bottom = 224.0
-theme_override_colors/font_color = Color(0, 0.9019608, 0.60784316, 1)
-theme_override_fonts/font = ExtResource("4_xe4wv")
-theme_override_font_sizes/font_size = 76
-text = "99"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Dial3" type="Control" parent="GameplayRoot/BottomPanel/CoreSection" unique_id=1076123787]
-anchors_preset = 0
-offset_left = 1308.0
-offset_top = 2.0
-offset_right = 1473.0
-offset_bottom = 226.0
-mouse_filter = 2
-
-[node name="ColorRect3" type="ColorRect" parent="GameplayRoot/BottomPanel/CoreSection/Dial3" unique_id=514662042]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.497
-anchor_top = 0.071
-anchor_right = 0.497
-anchor_bottom = 0.071
-offset_left = -1.8750076
-offset_top = -9.404
-offset_right = 2.1249924
-offset_bottom = 7.5959997
-color = Color(0.40392157, 0.3254902, 0.49019608, 1)
-
-[node name="Arc" type="TextureRect" parent="GameplayRoot/BottomPanel/CoreSection/Dial3" unique_id=227483915]
-modulate = Color(0.40392157, 0.3254902, 0.49019608, 1)
-layout_mode = 0
-offset_left = 8.0
-offset_right = 158.0
-offset_bottom = 96.0
-texture = ExtResource("10_juhd2")
-
-[node name="HotArc4" type="TextureRect" parent="GameplayRoot/BottomPanel/CoreSection/Dial3" unique_id=608963978]
-modulate = Color(1, 0.23921569, 0.44705883, 1)
-layout_mode = 0
-offset_left = -19.0
-offset_top = 23.0
-offset_right = 140.0
-offset_bottom = 107.0
-rotation = -0.08726646
-texture = ExtResource("11_57l5x")
-
-[node name="Index" type="Label" parent="GameplayRoot/BottomPanel/CoreSection/Dial3" unique_id=1822843071]
-layout_mode = 0
-offset_left = 58.0
-offset_top = 23.0
-offset_right = 108.0
-offset_bottom = 71.0
-theme_override_colors/font_color = Color(0.40392157, 0.3254902, 0.49019608, 1)
-theme_override_fonts/font = ExtResource("4_xe4wv")
-theme_override_font_sizes/font_size = 48
-text = "3"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="OverdriveNeedle" type="Control" parent="GameplayRoot/BottomPanel/CoreSection/Dial3" unique_id=626162977]
-anchors_preset = 0
-offset_left = 84.0
-offset_top = 82.0
-offset_right = 84.0
-offset_bottom = 82.0
-rotation = 0.35
-mouse_filter = 2
-
-[node name="Needle" type="ColorRect" parent="GameplayRoot/BottomPanel/CoreSection/Dial3/OverdriveNeedle" unique_id=839857972]
-layout_mode = 0
-offset_left = -3.0
-offset_top = -74.0
-offset_right = 3.0
-mouse_filter = 2
-color = Color(0.96862745, 0.9607843, 1, 1)
-
-[node name="Hub" type="TextureRect" parent="GameplayRoot/BottomPanel/CoreSection/Dial3" unique_id=1185677063]
-modulate = Color(0.96862745, 0.9607843, 1, 1)
-layout_mode = 0
-offset_left = 72.0
-offset_top = 70.0
-offset_right = 96.0
-offset_bottom = 94.0
-texture = ExtResource("6_57l5x")
-
-[node name="LOR" type="Label" parent="GameplayRoot/BottomPanel/CoreSection/Dial3" unique_id=1894522457]
-layout_mode = 0
-offset_left = 22.0
-offset_top = 106.0
-offset_right = 144.0
-offset_bottom = 140.0
-theme_override_colors/font_color = Color(0.54509807, 0.5294118, 0.6117647, 1)
-theme_override_fonts/font = ExtResource("4_xe4wv")
-theme_override_font_sizes/font_size = 31
-text = "OVER"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="OverdriveValue" type="Label" parent="GameplayRoot/BottomPanel/CoreSection/Dial3" unique_id=1593104930]
-layout_mode = 0
-offset_top = 142.0
-offset_right = 165.0
-offset_bottom = 224.0
-theme_override_colors/font_color = Color(1, 0.23921569, 0.44705883, 1)
-theme_override_fonts/font = ExtResource("4_xe4wv")
-theme_override_font_sizes/font_size = 76
-text = "00"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Dial4" type="Control" parent="GameplayRoot/BottomPanel/CoreSection" unique_id=1578064656]
-anchors_preset = 0
-offset_left = 1496.0
-offset_top = 2.0
-offset_right = 1661.0
-offset_bottom = 226.0
-mouse_filter = 2
-
-[node name="ColorRect4" type="ColorRect" parent="GameplayRoot/BottomPanel/CoreSection/Dial4" unique_id=1236282243]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.497
-anchor_top = 0.071
-anchor_right = 0.497
-anchor_bottom = 0.071
-offset_left = -2.2450027
-offset_top = -9.404
-offset_right = 1.7549973
-offset_bottom = 7.5959997
-color = Color(0.40392157, 0.3254902, 0.49019608, 1)
-
-[node name="Arc" type="TextureRect" parent="GameplayRoot/BottomPanel/CoreSection/Dial4" unique_id=77003478]
-modulate = Color(0.40392157, 0.3254902, 0.49019608, 1)
-layout_mode = 0
-offset_left = 8.0
-offset_right = 158.0
-offset_bottom = 96.0
-texture = ExtResource("10_juhd2")
-
-[node name="HotArc5" type="TextureRect" parent="GameplayRoot/BottomPanel/CoreSection/Dial4" unique_id=364709369]
-modulate = Color(1, 0.23921569, 0.44705883, 1)
-layout_mode = 0
-offset_left = -19.0
-offset_top = 23.0
-offset_right = 140.0
-offset_bottom = 107.0
-rotation = -0.08726646
-texture = ExtResource("11_57l5x")
-
-[node name="Index" type="Label" parent="GameplayRoot/BottomPanel/CoreSection/Dial4" unique_id=785788959]
-layout_mode = 0
-offset_left = 58.0
-offset_top = 23.0
-offset_right = 108.0
-offset_bottom = 71.0
-theme_override_colors/font_color = Color(0.40392157, 0.3254902, 0.49019608, 1)
-theme_override_fonts/font = ExtResource("4_xe4wv")
-theme_override_font_sizes/font_size = 48
-text = "4"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="BrakeNeedle" type="Control" parent="GameplayRoot/BottomPanel/CoreSection/Dial4" unique_id=874654805]
-anchors_preset = 0
-offset_left = 84.0
-offset_top = 82.0
-offset_right = 84.0
-offset_bottom = 82.0
-rotation = 1.0
-mouse_filter = 2
-
-[node name="Needle" type="ColorRect" parent="GameplayRoot/BottomPanel/CoreSection/Dial4/BrakeNeedle" unique_id=67063361]
-layout_mode = 0
-offset_left = -3.0
-offset_top = -74.0
-offset_right = 3.0
-mouse_filter = 2
-color = Color(1, 0.23921569, 0.44705883, 1)
-
-[node name="Hub" type="TextureRect" parent="GameplayRoot/BottomPanel/CoreSection/Dial4" unique_id=1564007606]
-modulate = Color(1, 0.23921569, 0.44705883, 1)
-layout_mode = 0
-offset_left = 72.0
-offset_top = 70.0
-offset_right = 96.0
-offset_bottom = 94.0
-texture = ExtResource("6_57l5x")
-
-[node name="LOR" type="Label" parent="GameplayRoot/BottomPanel/CoreSection/Dial4" unique_id=1292406480]
-layout_mode = 0
-offset_left = 22.0
-offset_top = 106.0
-offset_right = 144.0
-offset_bottom = 140.0
-theme_override_colors/font_color = Color(0.54509807, 0.5294118, 0.6117647, 1)
-theme_override_fonts/font = ExtResource("4_xe4wv")
-theme_override_font_sizes/font_size = 31
-text = "FEVER"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="BrakeDialValue" type="Label" parent="GameplayRoot/BottomPanel/CoreSection/Dial4" unique_id=1409298608]
-layout_mode = 0
-offset_top = 142.0
-offset_right = 165.0
-offset_bottom = 224.0
-theme_override_colors/font_color = Color(0.96862745, 0.9607843, 1, 1)
-theme_override_fonts/font = ExtResource("4_xe4wv")
-theme_override_font_sizes/font_size = 76
-text = "00"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="StatusStrip" type="Panel" parent="GameplayRoot/BottomPanel" unique_id=662355438]
-layout_mode = 0
-offset_left = 28.0
-offset_top = 246.0
-offset_right = 1772.0
-offset_bottom = 294.0
-mouse_filter = 2
-theme_override_styles/panel = ExtResource("14_cnlnt")
-
-[node name="ComboTitle" type="Label" parent="GameplayRoot/BottomPanel/StatusStrip" unique_id=1665853924]
-layout_mode = 0
-offset_left = 60.0
-offset_top = 4.0
-offset_right = 144.0
-offset_bottom = 27.0
-theme_override_colors/font_color = Color(0.60784316, 0.36078432, 1, 1)
-theme_override_fonts/font = ExtResource("4_xe4wv")
-theme_override_font_sizes/font_size = 20
-text = "COMBO"
-
-[node name="ComboValue" type="Label" parent="GameplayRoot/BottomPanel/StatusStrip" unique_id=655296030]
-layout_mode = 0
-offset_left = 160.0
-offset_right = 230.0
-offset_bottom = 36.0
-theme_override_colors/font_color = Color(0, 0.9019608, 0.6901961, 1)
-theme_override_fonts/font = ExtResource("4_xe4wv")
-theme_override_font_sizes/font_size = 40
-text = "00"
-
-[node name="ComboProgress" type="ProgressBar" parent="GameplayRoot/BottomPanel/StatusStrip" unique_id=1057011998]
-layout_mode = 0
-offset_left = 250.0
-offset_top = 30.0
-offset_right = 460.0
-offset_bottom = 40.0
-theme_override_styles/background = ExtResource("8_yh1t6")
-theme_override_styles/fill = ExtResource("10_57l5x")
-show_percentage = false
-
-[node name="BurstTitle" type="Label" parent="GameplayRoot/BottomPanel/StatusStrip" unique_id=1897996742]
-layout_mode = 0
-offset_left = 495.0
-offset_top = 4.0
-offset_right = 573.0
-offset_bottom = 27.0
-theme_override_colors/font_color = Color(1, 0.23921569, 0.44705883, 1)
-theme_override_fonts/font = ExtResource("4_xe4wv")
-theme_override_font_sizes/font_size = 20
-text = "BURST"
-
-[node name="BurstValue" type="Label" parent="GameplayRoot/BottomPanel/StatusStrip" unique_id=1761566089]
-layout_mode = 0
-offset_left = 595.0
-offset_right = 665.0
-offset_bottom = 36.0
-theme_override_colors/font_color = Color(1, 0.23921569, 0.44705883, 1)
-theme_override_fonts/font = ExtResource("4_xe4wv")
-theme_override_font_sizes/font_size = 40
-text = "00"
-
-[node name="BurstProgress" type="ProgressBar" parent="GameplayRoot/BottomPanel/StatusStrip" unique_id=431270607]
-layout_mode = 0
-offset_left = 685.0
-offset_top = 30.0
-offset_right = 895.0
-offset_bottom = 40.0
-theme_override_styles/background = ExtResource("8_yh1t6")
-theme_override_styles/fill = ExtResource("11_cnlnt")
-show_percentage = false
-
-[node name="SnapTitle" type="Label" parent="GameplayRoot/BottomPanel/StatusStrip" unique_id=1057797963]
-layout_mode = 0
-offset_left = 930.0
-offset_top = 4.0
-offset_right = 1000.0
-offset_bottom = 27.0
-theme_override_colors/font_color = Color(0.37254903, 0.5176471, 1, 1)
-theme_override_fonts/font = ExtResource("4_xe4wv")
-theme_override_font_sizes/font_size = 20
-text = "SNAP"
-
-[node name="SnapValue" type="Label" parent="GameplayRoot/BottomPanel/StatusStrip" unique_id=5771654]
-layout_mode = 0
-offset_left = 1030.0
-offset_right = 1100.0
-offset_bottom = 36.0
-theme_override_colors/font_color = Color(0.37254903, 0.5176471, 1, 1)
-theme_override_fonts/font = ExtResource("4_xe4wv")
-theme_override_font_sizes/font_size = 40
-text = "99"
-
-[node name="SnapProgress" type="ProgressBar" parent="GameplayRoot/BottomPanel/StatusStrip" unique_id=702704973]
-layout_mode = 0
-offset_left = 1120.0
-offset_top = 30.0
-offset_right = 1330.0
-offset_bottom = 40.0
-theme_override_styles/background = ExtResource("8_yh1t6")
-theme_override_styles/fill = ExtResource("9_6xpwt")
-value = 100.0
-show_percentage = false
-
-[node name="UpgradeTitle" type="Label" parent="GameplayRoot/BottomPanel/StatusStrip" unique_id=452008587]
-layout_mode = 0
-offset_left = 1365.0
-offset_top = 4.0
-offset_right = 1473.0
-offset_bottom = 27.0
-theme_override_colors/font_color = Color(0.37254903, 0.5176471, 1, 1)
-theme_override_fonts/font = ExtResource("4_xe4wv")
-theme_override_font_sizes/font_size = 20
-text = "UPGRADE"
-
-[node name="UpgradeValue" type="Label" parent="GameplayRoot/BottomPanel/StatusStrip" unique_id=1365622352]
-layout_mode = 0
-offset_left = 1492.0
-offset_right = 1562.0
-offset_bottom = 36.0
-theme_override_colors/font_color = Color(0.37254903, 0.5176471, 1, 1)
-theme_override_fonts/font = ExtResource("4_xe4wv")
-theme_override_font_sizes/font_size = 40
-text = "00"
-
-[node name="UpgradeProgress" type="ProgressBar" parent="GameplayRoot/BottomPanel/StatusStrip" unique_id=458475209]
-layout_mode = 0
-offset_left = 1580.0
-offset_top = 30.0
-offset_right = 1718.0
-offset_bottom = 40.0
-theme_override_styles/background = ExtResource("8_yh1t6")
-theme_override_styles/fill = ExtResource("9_6xpwt")
-show_percentage = false
 
 [node name="CoinCluster" type="Control" parent="GameplayRoot" unique_id=1543040360]
-anchors_preset = 0
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -308.0
-offset_top = 28.0
-offset_right = -40.0
-offset_bottom = 92.0
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -207.0
+offset_top = 237.0
+offset_right = 18.0
+offset_bottom = 275.0
+grow_horizontal = 2
 mouse_filter = 2
 
 [node name="CoinTitle" type="Label" parent="GameplayRoot/CoinCluster" unique_id=337530904]
 layout_mode = 0
-offset_left = -752.0
-offset_top = 54.0
-offset_right = -668.0
-offset_bottom = 78.0
-theme_override_colors/font_color = Color(1, 0.9098039, 0.36078432, 1)
+offset_left = 55.000008
+offset_top = 5.0
+offset_right = 129.0
+offset_bottom = 37.0
+scale = Vector2(0.72, 1.05)
+theme_override_colors/font_color = Color(0.61960787, 0.6862745, 0.27450982, 1)
 theme_override_fonts/font = ExtResource("4_xe4wv")
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 28
 text = "COIN"
 
 [node name="CoinValue" type="Label" parent="GameplayRoot/CoinCluster" unique_id=1092271908]
 layout_mode = 1
 anchors_preset = -1
-anchor_left = -2.8160002
-anchor_top = 0.67200005
-anchor_right = -2.8160002
-anchor_bottom = 0.67200005
-offset_left = 55.68805
-offset_top = 3.9919968
-offset_right = 275.68805
-offset_bottom = 45.991997
-theme_override_colors/font_color = Color(1, 0.9098039, 0.36078432, 1)
+offset_left = 110.0
+offset_top = 2.0000002
+offset_right = 254.0
+offset_bottom = 40.0
+scale = Vector2(0.72, 1.05)
+theme_override_colors/font_color = Color(0.61960787, 0.6862745, 0.27450982, 1)
 theme_override_fonts/font = ExtResource("4_xe4wv")
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 32
 text = "00000"
 
 [node name="TopEnergy" type="Control" parent="GameplayRoot" unique_id=1584705621]
-anchors_preset = 0
-offset_left = 720.0
-offset_top = 24.0
-offset_right = 1240.0
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -260.0
+offset_top = 52.0
+offset_right = 246.0
 offset_bottom = 68.0
+grow_horizontal = 2
 mouse_filter = 2
-
-[node name="EnergyTitle" type="Label" parent="GameplayRoot/TopEnergy" unique_id=935480853]
-layout_mode = 0
-offset_left = 180.0
-offset_top = 880.0
-offset_right = 322.0
-offset_bottom = 922.0
-theme_override_colors/font_color = Color(0, 0.9019608, 0.60784316, 1)
-theme_override_fonts/font = ExtResource("4_xe4wv")
-theme_override_font_sizes/font_size = 40
-text = "ENERGY"
 
 [node name="EnergyProgress" type="ProgressBar" parent="GameplayRoot/TopEnergy" unique_id=122765598]
 layout_mode = 0
-offset_top = 925.0
-offset_right = 520.0
-offset_bottom = 942.0
-theme_override_styles/background = ExtResource("8_yh1t6")
-theme_override_styles/fill = ExtResource("10_57l5x")
+offset_right = 506.0
+offset_bottom = 14.0
+theme_override_styles/background = ExtResource("11_6xpwt")
+theme_override_styles/fill = ExtResource("12_57l5x")
 show_percentage = false
+
+[node name="HudModule" type="Control" parent="GameplayRoot" unique_id=767114642]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -432.0
+offset_right = 432.0
+offset_bottom = 250.0
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="FastDial" type="Control" parent="GameplayRoot/HudModule" unique_id=938964297]
+anchors_preset = 0
+offset_left = 14.0
+offset_right = 184.0
+offset_bottom = 235.0
+mouse_filter = 2
+
+[node name="Arc" type="TextureRect" parent="GameplayRoot/HudModule/FastDial" unique_id=1678204102]
+layout_mode = 0
+offset_left = 3.0
+offset_top = 24.0
+offset_right = 173.0
+offset_bottom = 126.0
+texture = ExtResource("10_juhd2")
+
+[node name="Arc2" type="TextureRect" parent="GameplayRoot/HudModule/FastDial/Arc" unique_id=1422554417]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.44700003
+anchor_top = 0.5
+anchor_right = 0.44700003
+anchor_bottom = 0.5
+offset_left = -45.989998
+offset_top = -16.0
+offset_right = 74.009995
+offset_bottom = 56.0
+rotation = -0.088753074
+texture = ExtResource("11_57l5x")
+expand_mode = 1
+
+[node name="ColorRect" type="ColorRect" parent="GameplayRoot/HudModule/FastDial/Arc" unique_id=1645223111]
+layout_mode = 0
+offset_left = 85.0
+offset_top = 5.0
+offset_right = 89.0
+offset_bottom = 24.0
+
+[node name="SpeedNeedle" type="Control" parent="GameplayRoot/HudModule/FastDial" unique_id=674988753]
+anchors_preset = 0
+offset_left = 85.0
+offset_top = 91.0
+offset_right = 85.0
+offset_bottom = 91.0
+rotation = -0.8
+mouse_filter = 2
+
+[node name="Needle" type="ColorRect" parent="GameplayRoot/HudModule/FastDial/SpeedNeedle" unique_id=983495184]
+layout_mode = 0
+offset_left = -2.0
+offset_top = -68.68402
+offset_right = 2.0
+mouse_filter = 2
+
+[node name="Hub" type="TextureRect" parent="GameplayRoot/HudModule/FastDial" unique_id=1895492656]
+layout_mode = 0
+offset_left = 76.0
+offset_top = 82.0
+offset_right = 100.0
+offset_bottom = 106.0
+texture = ExtResource("6_57l5x")
+
+[node name="SpeedValue" type="Label" parent="GameplayRoot/HudModule/FastDial" unique_id=142299131]
+layout_mode = 0
+offset_left = 28.666666
+offset_top = 96.0
+offset_right = 204.66667
+offset_bottom = 236.0
+scale = Vector2(0.72, 1.12)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("4_xe4wv")
+theme_override_font_sizes/font_size = 118
+text = "00"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ModeValue2" type="Label" parent="GameplayRoot/HudModule/FastDial" unique_id=1071829318]
+layout_mode = 0
+offset_left = 731.0
+offset_top = 43.0
+offset_right = 767.0
+offset_bottom = 92.0
+scale = Vector2(0.82, 1.08)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("4_xe4wv")
+theme_override_font_sizes/font_size = 45
+text = "2"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SlowDial" type="Control" parent="GameplayRoot/HudModule" unique_id=1215561818]
+anchors_preset = 0
+offset_left = 679.0
+offset_right = 849.0
+offset_bottom = 235.0
+mouse_filter = 2
+
+[node name="Arc" type="TextureRect" parent="GameplayRoot/HudModule/SlowDial" unique_id=1461496460]
+layout_mode = 0
+offset_left = -6.0
+offset_top = 25.0
+offset_right = 164.0
+offset_bottom = 126.0
+texture = ExtResource("10_juhd2")
+
+[node name="Arc3" type="TextureRect" parent="GameplayRoot/HudModule/SlowDial" unique_id=1432441380]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.44700003
+anchor_top = 0.5
+anchor_right = 0.44700003
+anchor_bottom = 0.5
+offset_left = -52.989883
+offset_top = -58.5
+offset_right = 67.01012
+offset_bottom = 13.5
+rotation = -0.088753074
+texture = ExtResource("11_57l5x")
+expand_mode = 1
+
+[node name="ColorRect2" type="ColorRect" parent="GameplayRoot/HudModule/SlowDial" unique_id=674302017]
+layout_mode = 0
+offset_left = 77.0
+offset_top = 29.0
+offset_right = 81.0
+offset_bottom = 48.0
+
+[node name="SnapNeedle" type="Control" parent="GameplayRoot/HudModule/SlowDial" unique_id=1622082050]
+anchors_preset = 0
+offset_left = 75.0
+offset_top = 91.0
+offset_right = 75.0
+offset_bottom = 91.0
+rotation = 0.8
+mouse_filter = 2
+
+[node name="Needle" type="ColorRect" parent="GameplayRoot/HudModule/SlowDial/SnapNeedle" unique_id=246156289]
+layout_mode = 0
+offset_left = -2.0
+offset_top = -76.34357
+offset_right = 2.0
+mouse_filter = 2
+
+[node name="Hub" type="TextureRect" parent="GameplayRoot/HudModule/SlowDial" unique_id=1598250314]
+layout_mode = 0
+offset_left = 66.0
+offset_top = 82.0
+offset_right = 90.0
+offset_bottom = 106.0
+texture = ExtResource("6_57l5x")
+
+[node name="SnapValue" type="Label" parent="GameplayRoot/HudModule/SlowDial" unique_id=228110920]
+layout_mode = 0
+offset_left = 12.999999
+offset_top = 96.0
+offset_right = 203.0
+offset_bottom = 236.0
+scale = Vector2(0.72, 1.12)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("4_xe4wv")
+theme_override_font_sizes/font_size = 118
+text = "00"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ModeValue" type="Label" parent="GameplayRoot/HudModule/SlowDial" unique_id=386854217]
+layout_mode = 0
+offset_left = -585.0
+offset_top = 44.000004
+offset_right = -549.0
+offset_bottom = 93.0
+scale = Vector2(0.82, 1.08)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("4_xe4wv")
+theme_override_font_sizes/font_size = 45
+text = "1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ReserveValue" type="Label" parent="GameplayRoot/HudModule" unique_id=642610599]
+layout_mode = 0
+offset_left = 186.66666
+offset_top = 33.333332
+offset_right = 267.66666
+offset_bottom = 86.33333
+scale = Vector2(0.78, 1.08)
+theme_override_colors/font_color = Color(0.4509804, 0.5529412, 0.8156863, 1)
+theme_override_font_sizes/font_size = 38
+text = "1\\8"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="LifeRow" type="Control" parent="GameplayRoot/HudModule" unique_id=522506861]
+anchors_preset = 0
+offset_left = 204.0
+offset_top = 129.0
+offset_right = 340.0
+offset_bottom = 174.0
+mouse_filter = 2
+
+[node name="Heart1" type="Control" parent="GameplayRoot/HudModule/LifeRow" unique_id=292126235]
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+mouse_filter = 2
+
+[node name="Empty" type="TextureRect" parent="GameplayRoot/HudModule/LifeRow/Heart1" unique_id=1196836020]
+visible = false
+modulate = Color(0.1882353, 0.1882353, 0.1882353, 1)
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+texture = ExtResource("6_57l5x")
+
+[node name="Full" type="TextureRect" parent="GameplayRoot/HudModule/LifeRow/Heart1" unique_id=163807114]
+modulate = Color(0.61960787, 0.6862745, 0.27450982, 1)
+layout_mode = 0
+offset_left = -10.666667
+offset_top = -47.666668
+offset_right = 44.333332
+offset_bottom = 6.333332
+texture = ExtResource("6_57l5x")
+
+[node name="Heart2" type="Control" parent="GameplayRoot/HudModule/LifeRow" unique_id=284070946]
+anchors_preset = 0
+offset_left = 46.0
+offset_right = 86.0
+offset_bottom = 40.0
+mouse_filter = 2
+
+[node name="Empty" type="TextureRect" parent="GameplayRoot/HudModule/LifeRow/Heart2" unique_id=2019619470]
+visible = false
+modulate = Color(0.1882353, 0.1882353, 0.1882353, 1)
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+texture = ExtResource("6_57l5x")
+
+[node name="Full" type="TextureRect" parent="GameplayRoot/HudModule/LifeRow/Heart2" unique_id=405892923]
+modulate = Color(0.61960787, 0.6862745, 0.27450982, 1)
+layout_mode = 0
+offset_left = -56.666664
+offset_top = -0.66666794
+offset_right = -2.6666641
+offset_bottom = 53.333332
+texture = ExtResource("6_57l5x")
+
+[node name="Heart3" type="Control" parent="GameplayRoot/HudModule/LifeRow" unique_id=69067070]
+anchors_preset = 0
+offset_left = 92.0
+offset_right = 132.0
+offset_bottom = 40.0
+mouse_filter = 2
+
+[node name="Empty" type="TextureRect" parent="GameplayRoot/HudModule/LifeRow/Heart3" unique_id=493781459]
+visible = false
+modulate = Color(0.1882353, 0.1882353, 0.1882353, 1)
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+texture = ExtResource("6_57l5x")
+
+[node name="Full" type="TextureRect" parent="GameplayRoot/HudModule/LifeRow/Heart3" unique_id=2118127716]
+modulate = Color(0.61960787, 0.6862745, 0.27450982, 1)
+layout_mode = 0
+offset_left = -102.66667
+offset_top = 47.333332
+offset_right = -48.66667
+offset_bottom = 101.33333
+texture = ExtResource("6_57l5x")
+
+[node name="TimeValue" type="Label" parent="GameplayRoot/HudModule" unique_id=1903213343]
+layout_mode = 0
+offset_left = 322.66666
+offset_top = 78.666664
+offset_right = 619.6666
+offset_bottom = 240.66666
+scale = Vector2(0.78, 1.05)
+theme_override_colors/font_color = Color(0.9607843, 0.4509804, 0.18039216, 1)
+theme_override_fonts/font = ExtResource("4_xe4wv")
+theme_override_font_sizes/font_size = 148
+text = "004"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BurstMiniDial" type="Control" parent="GameplayRoot/HudModule" unique_id=147508059]
+anchors_preset = 0
+offset_left = 604.0
+offset_top = 63.333332
+offset_right = 664.0
+offset_bottom = 123.33333
+scale = Vector2(0.72, 0.72)
+mouse_filter = 2
+
+[node name="Arc" type="TextureRect" parent="GameplayRoot/HudModule/BurstMiniDial" unique_id=1765968035]
+layout_mode = 0
+offset_right = 80.0
+offset_bottom = 80.0
+texture = ExtResource("15_cnlnt")
+
+[node name="BurstNeedle" type="Control" parent="GameplayRoot/HudModule/BurstMiniDial" unique_id=1025674006]
+anchors_preset = 0
+offset_left = 40.0
+offset_top = 42.0
+offset_right = 40.0
+offset_bottom = 42.0
+rotation = -0.4
+mouse_filter = 2
+
+[node name="Needle" type="ColorRect" parent="GameplayRoot/HudModule/BurstMiniDial/BurstNeedle" unique_id=806822795]
+layout_mode = 0
+offset_left = -1.0
+offset_top = -12.787354
+offset_right = 1.0
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="GameplayRoot/HudModule/BurstMiniDial" unique_id=1912118022]
+visible = false
+layout_mode = 0
+offset_left = 38.0
+offset_top = -8.0
+offset_right = 70.0
+offset_bottom = 18.0
+theme_override_colors/font_color = Color(0.4509804, 0.5529412, 0.8156863, 1)
+theme_override_fonts/font = ExtResource("4_xe4wv")
+theme_override_font_sizes/font_size = 20
+text = "B"
+horizontal_alignment = 1
+
+[node name="BurstValue" type="Label" parent="GameplayRoot/HudModule/BurstMiniDial" unique_id=1622459380]
+visible = false
+layout_mode = 0
+offset_left = 44.0
+offset_top = 22.0
+offset_right = 76.0
+offset_bottom = 50.0
+theme_override_colors/font_color = Color(0.4509804, 0.5529412, 0.8156863, 1)
+theme_override_fonts/font = ExtResource("4_xe4wv")
+theme_override_font_sizes/font_size = 26
+text = "99"
+horizontal_alignment = 1
+
+[node name="ScaleTopValue" type="Label" parent="GameplayRoot/HudModule/BurstMiniDial" unique_id=338294549]
+layout_mode = 0
+offset_left = 4.166665
+offset_top = -13.888885
+offset_right = 28.166664
+offset_bottom = 13.111115
+theme_override_colors/font_color = Color(0.4509804, 0.5529412, 0.8156863, 1)
+theme_override_fonts/font = ExtResource("4_xe4wv")
+theme_override_font_sizes/font_size = 25
+text = "2"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ScaleTopUnit" type="Label" parent="GameplayRoot/HudModule/BurstMiniDial" unique_id=1384013858]
+layout_mode = 0
+offset_left = 52.166676
+offset_top = -12.888885
+offset_right = 74.16667
+offset_bottom = 14.111115
+theme_override_colors/font_color = Color(0.4509804, 0.5529412, 0.8156863, 1)
+theme_override_fonts/font = ExtResource("4_xe4wv")
+theme_override_font_sizes/font_size = 25
+text = "M"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ScaleLowValue" type="Label" parent="GameplayRoot/HudModule/BurstMiniDial" unique_id=198074932]
+layout_mode = 0
+offset_left = 2.777785
+offset_top = 61.11111
+offset_right = 24.777784
+offset_bottom = 88.111115
+theme_override_colors/font_color = Color(0.8862745, 0.7019608, 0.84313726, 1)
+theme_override_fonts/font = ExtResource("4_xe4wv")
+theme_override_font_sizes/font_size = 25
+text = "0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ScaleLowUnit" type="Label" parent="GameplayRoot/HudModule/BurstMiniDial" unique_id=1593550699]
+layout_mode = 0
+offset_left = 62.777786
+offset_top = 61.11111
+offset_right = 82.77779
+offset_bottom = 88.111115
+theme_override_colors/font_color = Color(0.8862745, 0.7019608, 0.84313726, 1)
+theme_override_fonts/font = ExtResource("4_xe4wv")
+theme_override_font_sizes/font_size = 25
+text = "I"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TickL" type="ColorRect" parent="GameplayRoot/HudModule/BurstMiniDial" unique_id=2132631815]
+visible = false
+layout_mode = 0
+offset_left = 6.0
+offset_top = 32.0
+offset_right = 8.0
+offset_bottom = 42.0
+rotation = -0.7
+color = Color(0.8862745, 0.7019608, 0.84313726, 1)
+
+[node name="TickR" type="ColorRect" parent="GameplayRoot/HudModule/BurstMiniDial" unique_id=625929492]
+visible = false
+layout_mode = 0
+offset_left = 50.0
+offset_top = 32.0
+offset_right = 52.0
+offset_bottom = 42.0
+rotation = 0.7
+color = Color(0.8862745, 0.7019608, 0.84313726, 1)
+
+[node name="SnapMiniDial" type="Control" parent="GameplayRoot/HudModule" unique_id=1791501878]
+anchors_preset = 0
+offset_left = 604.0
+offset_top = 142.0
+offset_right = 664.0
+offset_bottom = 202.0
+scale = Vector2(0.72, 0.72)
+mouse_filter = 2
+
+[node name="Arc" type="TextureRect" parent="GameplayRoot/HudModule/SnapMiniDial" unique_id=1475587271]
+layout_mode = 0
+offset_right = 80.0
+offset_bottom = 80.0
+texture = ExtResource("15_cnlnt")
+
+[node name="SnapStatusNeedle" type="Control" parent="GameplayRoot/HudModule/SnapMiniDial" unique_id=909997556]
+anchors_preset = 0
+offset_left = 40.0
+offset_top = 42.0
+offset_right = 40.0
+offset_bottom = 42.0
+rotation = 0.4
+mouse_filter = 2
+
+[node name="Needle" type="ColorRect" parent="GameplayRoot/HudModule/SnapMiniDial/SnapStatusNeedle" unique_id=895657948]
+layout_mode = 0
+offset_left = -1.0
+offset_top = -12.7873535
+offset_right = 1.0
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="GameplayRoot/HudModule/SnapMiniDial" unique_id=743119145]
+visible = false
+layout_mode = 0
+offset_left = 38.0
+offset_top = -8.0
+offset_right = 70.0
+offset_bottom = 18.0
+theme_override_colors/font_color = Color(0.4509804, 0.5529412, 0.8156863, 1)
+theme_override_fonts/font = ExtResource("4_xe4wv")
+theme_override_font_sizes/font_size = 20
+text = "S"
+horizontal_alignment = 1
+
+[node name="SnapValue" type="Label" parent="GameplayRoot/HudModule/SnapMiniDial" unique_id=1079263504]
+visible = false
+layout_mode = 0
+offset_left = 44.0
+offset_top = 22.0
+offset_right = 76.0
+offset_bottom = 50.0
+theme_override_colors/font_color = Color(0.4509804, 0.5529412, 0.8156863, 1)
+theme_override_fonts/font = ExtResource("4_xe4wv")
+theme_override_font_sizes/font_size = 26
+text = "99"
+horizontal_alignment = 1
+
+[node name="ScaleTopValue" type="Label" parent="GameplayRoot/HudModule/SnapMiniDial" unique_id=948733219]
+layout_mode = 0
+offset_left = 6.9444447
+offset_top = -12.499997
+offset_right = 30.944445
+offset_bottom = 14.500003
+theme_override_colors/font_color = Color(0.4509804, 0.5529412, 0.8156863, 1)
+theme_override_fonts/font = ExtResource("4_xe4wv")
+theme_override_font_sizes/font_size = 25
+text = "2"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ScaleTopUnit" type="Label" parent="GameplayRoot/HudModule/SnapMiniDial" unique_id=2140642771]
+layout_mode = 0
+offset_left = 54.944443
+offset_top = -11.499997
+offset_right = 76.94444
+offset_bottom = 15.500003
+theme_override_colors/font_color = Color(0.4509804, 0.5529412, 0.8156863, 1)
+theme_override_fonts/font = ExtResource("4_xe4wv")
+theme_override_font_sizes/font_size = 25
+text = "M"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ScaleLowValue" type="Label" parent="GameplayRoot/HudModule/SnapMiniDial" unique_id=1538127111]
+layout_mode = 0
+offset_left = 2.7777848
+offset_top = 63.88889
+offset_right = 24.777784
+offset_bottom = 90.888885
+theme_override_colors/font_color = Color(0.8862745, 0.7019608, 0.84313726, 1)
+theme_override_fonts/font = ExtResource("4_xe4wv")
+theme_override_font_sizes/font_size = 25
+text = "0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ScaleLowUnit" type="Label" parent="GameplayRoot/HudModule/SnapMiniDial" unique_id=23015340]
+layout_mode = 0
+offset_left = 62.777786
+offset_top = 63.88889
+offset_right = 82.77779
+offset_bottom = 90.888885
+theme_override_colors/font_color = Color(0.8862745, 0.7019608, 0.84313726, 1)
+theme_override_fonts/font = ExtResource("4_xe4wv")
+theme_override_font_sizes/font_size = 25
+text = "I"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TickL" type="ColorRect" parent="GameplayRoot/HudModule/SnapMiniDial" unique_id=1610790021]
+visible = false
+layout_mode = 0
+offset_left = 6.0
+offset_top = 32.0
+offset_right = 8.0
+offset_bottom = 42.0
+rotation = -0.7
+color = Color(0.8862745, 0.7019608, 0.84313726, 1)
+
+[node name="TickR" type="ColorRect" parent="GameplayRoot/HudModule/SnapMiniDial" unique_id=850310788]
+visible = false
+layout_mode = 0
+offset_left = 50.0
+offset_top = 32.0
+offset_right = 52.0
+offset_bottom = 42.0
+rotation = 0.7
+color = Color(0.8862745, 0.7019608, 0.84313726, 1)

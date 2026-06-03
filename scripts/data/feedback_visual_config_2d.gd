@@ -81,6 +81,18 @@ extends Resource
 @export_range(0.0, 1.0, 0.01) var invulnerable_blink_low_alpha := 0.32
 @export_range(0.0, 1.0, 0.01) var invulnerable_blink_high_alpha := 0.78
 
+@export_group("Solid Sprite Tint")
+@export var player_solid_tint_enabled := true
+@export var player_solid_tint_color := Color(0.7490196, 0.96862745, 0.0, 1.0)
+@export var enemy_solid_tint_enabled := true
+@export var enemy_solid_tint_color := Color(0.6862745, 0.7490196, 0.8745098, 1.0)
+
+@export_group("Player Tracker Lines")
+@export var player_tracker_line_enabled := true
+@export var player_tracker_line_color := Color(1.0, 0.0, 0.7529412, 1.0)
+@export var player_tracker_line_width := 4.0
+@export var player_tracker_line_use_play_rect := false
+
 @export_group("Time Overlays")
 @export var fast_overlay_color := Color(1.0, 0.42, 0.08, 1.0)
 @export var fast_line_color := Color(1.0, 0.66, 0.2, 1.0)
@@ -143,21 +155,6 @@ extends Resource
 @export var shockwave_speed := 2400.0
 @export var shockwave_max_radius := 1200.0
 
-@export_group("Screen Post Process")
-@export var pixelize_enabled := true
-@export_range(0.0, 1.0, 0.01) var pixelize_amount := 0.92
-@export var pixel_virtual_resolution := Vector2(480.0, 270.0)
-@export_range(0.0, 1.0, 0.01) var pixel_grid_strength := 0.08
-@export_range(0.0, 1.0, 0.01) var pixel_posterize_strength := 0.42
-@export_range(4.0, 64.0, 1.0) var pixel_color_steps := 24.0
-@export_range(0.0, 1.0, 0.01) var pixel_dither_strength := 0.16
-@export_range(0.5, 1.8, 0.01) var pixel_contrast := 1.08
-@export_range(0.0, 1.6, 0.01) var pixel_saturation := 1.08
-@export var pixel_shadow_tint := Color(0.08, 0.10, 0.16, 1.0)
-@export_range(0.0, 1.0, 0.01) var pixel_edge_strength := 0.22
-@export_range(0.01, 0.4, 0.01) var pixel_edge_threshold := 0.12
-@export_range(1.0, 4.0, 0.25) var pixel_edge_sample_px := 1.0
-
 @export_group("Screen Shake")
 @export var hit_shake_duration := 0.16
 @export var hit_shake_amplitude := 12.0
@@ -182,8 +179,6 @@ extends Resource
 @export_group("Run End")
 @export var run_end_sequence_duration := 2.0
 @export_range(0.01, 1.0, 0.01) var run_end_time_scale := 0.22
-@export_range(0.0, 1.0, 0.01) var run_end_post_process_amount := 1.0
-@export_range(0.0, 1.6, 0.01) var run_end_target_saturation := 0.0
 
 @export_group("Screen Shader Feedback")
 @export var snap_freeze_decay_rate := 4.0

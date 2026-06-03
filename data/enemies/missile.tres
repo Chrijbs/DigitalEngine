@@ -26,6 +26,7 @@ display_name = "导弹敌人"
 scene = ExtResource("5_scene")
 texture = ExtResource("4_texture")
 visual_size = Vector2(45, 20)
+tint = Color(0.61960787, 0.84705883, 1, 1)
 collision = SubResource("collision")
 movement = SubResource("move")
 score_value = 120.0

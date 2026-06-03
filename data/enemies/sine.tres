@@ -23,6 +23,7 @@ display_name = "波形敌人"
 scene = ExtResource("5_scene")
 texture = ExtResource("4_texture")
 visual_size = Vector2(50, 40)
+tint = Color(0.24705882, 0.49411765, 0.9098039, 1)
 collision = SubResource("collision")
 movement = SubResource("move")
 score_value = 180.0

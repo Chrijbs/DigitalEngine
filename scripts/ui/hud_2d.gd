@@ -11,32 +11,22 @@ signal pause_quit_requested()
 
 @onready var gameplay_root: Control = get_node_or_null("GameplayRoot") as Control
 @onready var score_value: Label = get_node_or_null("GameplayRoot/ScoreValue") as Label
-@onready var lives_value: Label = get_node_or_null("GameplayRoot/BottomPanel/SurvivalSection/LivesValue") as Label
-@onready var heart_1_empty: TextureRect = get_node_or_null("GameplayRoot/BottomPanel/SurvivalSection/HeartRow/Heart1/Empty") as TextureRect
-@onready var heart_1_full: TextureRect = get_node_or_null("GameplayRoot/BottomPanel/SurvivalSection/HeartRow/Heart1/Full") as TextureRect
-@onready var heart_2_empty: TextureRect = get_node_or_null("GameplayRoot/BottomPanel/SurvivalSection/HeartRow/Heart2/Empty") as TextureRect
-@onready var heart_2_full: TextureRect = get_node_or_null("GameplayRoot/BottomPanel/SurvivalSection/HeartRow/Heart2/Full") as TextureRect
-@onready var heart_3_empty: TextureRect = get_node_or_null("GameplayRoot/BottomPanel/SurvivalSection/HeartRow/Heart3/Empty") as TextureRect
-@onready var heart_3_full: TextureRect = get_node_or_null("GameplayRoot/BottomPanel/SurvivalSection/HeartRow/Heart3/Full") as TextureRect
-@onready var time_reserve_mark: Label = get_node_or_null("GameplayRoot/BottomPanel/SurvivalSection/TimeReserveMark") as Label
-@onready var brake_progress: ProgressBar = get_node_or_null("GameplayRoot/BottomPanel/SurvivalSection/BrakeProgress") as ProgressBar
-@onready var time_value: Label = get_node_or_null("GameplayRoot/BottomPanel/SurvivalSection/TimeValue") as Label
-@onready var fast_value: Label = get_node_or_null("GameplayRoot/BottomPanel/CoreSection/Dial1/SpeedValue") as Label
-@onready var fast_needle: Control = get_node_or_null("GameplayRoot/BottomPanel/CoreSection/Dial1/SpeedNeedle") as Control
-@onready var slow_value: Label = get_node_or_null("GameplayRoot/BottomPanel/CoreSection/Dial2/SnapValue") as Label
-@onready var slow_needle: Control = get_node_or_null("GameplayRoot/BottomPanel/CoreSection/Dial2/SnapNeedle") as Control
-@onready var overdrive_value: Label = get_node_or_null("GameplayRoot/BottomPanel/CoreSection/Dial3/OverdriveValue") as Label
-@onready var overdrive_needle: Control = get_node_or_null("GameplayRoot/BottomPanel/CoreSection/Dial3/OverdriveNeedle") as Control
-@onready var fever_value: Label = get_node_or_null("GameplayRoot/BottomPanel/CoreSection/Dial4/BrakeDialValue") as Label
-@onready var fever_needle: Control = get_node_or_null("GameplayRoot/BottomPanel/CoreSection/Dial4/BrakeNeedle") as Control
-@onready var combo_value: Label = get_node_or_null("GameplayRoot/BottomPanel/StatusStrip/ComboValue") as Label
-@onready var combo_progress: ProgressBar = get_node_or_null("GameplayRoot/BottomPanel/StatusStrip/ComboProgress") as ProgressBar
-@onready var burst_value: Label = get_node_or_null("GameplayRoot/BottomPanel/StatusStrip/BurstValue") as Label
-@onready var burst_progress: ProgressBar = get_node_or_null("GameplayRoot/BottomPanel/StatusStrip/BurstProgress") as ProgressBar
-@onready var snap_status_value: Label = get_node_or_null("GameplayRoot/BottomPanel/StatusStrip/SnapValue") as Label
-@onready var snap_status_progress: ProgressBar = get_node_or_null("GameplayRoot/BottomPanel/StatusStrip/SnapProgress") as ProgressBar
-@onready var upgrade_value: Label = get_node_or_null("GameplayRoot/BottomPanel/StatusStrip/UpgradeValue") as Label
-@onready var upgrade_progress: ProgressBar = get_node_or_null("GameplayRoot/BottomPanel/StatusStrip/UpgradeProgress") as ProgressBar
+@onready var heart_1_empty: TextureRect = get_node_or_null("GameplayRoot/HudModule/LifeRow/Heart1/Empty") as TextureRect
+@onready var heart_1_full: TextureRect = get_node_or_null("GameplayRoot/HudModule/LifeRow/Heart1/Full") as TextureRect
+@onready var heart_2_empty: TextureRect = get_node_or_null("GameplayRoot/HudModule/LifeRow/Heart2/Empty") as TextureRect
+@onready var heart_2_full: TextureRect = get_node_or_null("GameplayRoot/HudModule/LifeRow/Heart2/Full") as TextureRect
+@onready var heart_3_empty: TextureRect = get_node_or_null("GameplayRoot/HudModule/LifeRow/Heart3/Empty") as TextureRect
+@onready var heart_3_full: TextureRect = get_node_or_null("GameplayRoot/HudModule/LifeRow/Heart3/Full") as TextureRect
+@onready var time_value: Label = get_node_or_null("GameplayRoot/HudModule/TimeValue") as Label
+@onready var reserve_value: Label = get_node_or_null("GameplayRoot/HudModule/ReserveValue") as Label
+@onready var fast_value: Label = get_node_or_null("GameplayRoot/HudModule/FastDial/SpeedValue") as Label
+@onready var fast_needle: Control = get_node_or_null("GameplayRoot/HudModule/FastDial/SpeedNeedle") as Control
+@onready var slow_value: Label = get_node_or_null("GameplayRoot/HudModule/SlowDial/SnapValue") as Label
+@onready var slow_needle: Control = get_node_or_null("GameplayRoot/HudModule/SlowDial/SnapNeedle") as Control
+@onready var burst_value: Label = get_node_or_null("GameplayRoot/HudModule/BurstMiniDial/BurstValue") as Label
+@onready var burst_needle: Control = get_node_or_null("GameplayRoot/HudModule/BurstMiniDial/BurstNeedle") as Control
+@onready var snap_status_value: Label = get_node_or_null("GameplayRoot/HudModule/SnapMiniDial/SnapValue") as Label
+@onready var snap_status_needle: Control = get_node_or_null("GameplayRoot/HudModule/SnapMiniDial/SnapStatusNeedle") as Control
 @onready var energy_progress: ProgressBar = get_node_or_null("GameplayRoot/TopEnergy/EnergyProgress") as ProgressBar
 @onready var coin_value: Label = get_node_or_null("GameplayRoot/CoinCluster/CoinValue") as Label
 @onready var near_death_overlay: ColorRect = get_node_or_null("NearDeathOverlay") as ColorRect
@@ -75,6 +65,10 @@ var _pause_visible_last_frame := false
 
 
 func _ready() -> void:
+	_sync_gameplay_root_pivot()
+	var viewport := get_viewport()
+	if viewport != null and not viewport.size_changed.is_connected(_sync_gameplay_root_pivot):
+		viewport.size_changed.connect(_sync_gameplay_root_pivot)
 	if near_death_overlay != null:
 		near_death_overlay.hide()
 	if backlash_overlay != null:
@@ -102,57 +96,48 @@ func _ready() -> void:
 	_connect_pause_settings_controls()
 
 
+func _sync_gameplay_root_pivot() -> void:
+	if gameplay_root == null:
+		return
+	var viewport := get_viewport()
+	if viewport == null:
+		return
+	gameplay_root.pivot_offset = Vector2(viewport.get_visible_rect().size.x * 0.5, 0.0)
+
+
 func update_state(state: Dictionary) -> void:
 	var score := float(state.get("score", 0.0))
 	var time_left := float(state.get("time_left", 0.0))
 	var coins := int(state.get("coins", 0))
-	var combo := int(state.get("combo", 0))
-	var max_combo := int(state.get("max_combo", 1))
 	var lives := int(state.get("lives", 0))
 	var max_lives := maxi(1, int(state.get("max_lives", 1)))
 	var throttle := float(state.get("time_throttle", 0.0))
-	var start_time := maxf(1.0, float(state.get("start_time", 1.0)))
 	var snap_ready := _cooldown_ready_ratio(state, "snap")
 	var burst_ready := _cooldown_ready_ratio(state, "burst")
 	var upgrade := _dictionary(state.get("upgrade", {}))
 	var fast_ratio := clampf(throttle, 0.0, 1.0)
 	var slow_ratio := clampf(-throttle, 0.0, 1.0)
-	var time_reserve_percent := int(round(time_left / start_time * 100.0))
-	var overdrive := float(state.get("overdrive_pressure", 0.0))
-	var fever_remaining := _fever_remaining(state)
-	var fever_ratio := _fever_ratio(state)
 
 	_set_label(score_value, "%06d" % int(round(score)))
-	_set_label(lives_value, "%d /%d" % [lives, max_lives])
-	_set_label(time_value, "%02d" % int(ceil(maxf(time_left, 0.0))))
+	_set_label(time_value, "%03d" % int(ceil(maxf(time_left, 0.0))))
+	_set_label(reserve_value, _format_reserve_value(lives, max_lives))
 	_set_label(fast_value, "%02d" % int(round(fast_ratio * 99.0)))
 	_set_label(slow_value, "%02d" % int(round(slow_ratio * 99.0)))
-	_set_label(overdrive_value, "%02d" % int(round(overdrive * 99.0)))
-	_set_label(fever_value, "%02d" % int(ceil(fever_remaining)))
-	_set_label(combo_value, "%02d" % combo)
 	_set_label(burst_value, "%02d" % int(round(burst_ready * 99.0)))
 	_set_label(snap_status_value, "%02d" % int(round(snap_ready * 99.0)))
 	_set_label(coin_value, "%05d" % coins)
-	_set_label(upgrade_value, "%02d" % int(upgrade.get("level", 0)))
-	_set_label(time_reserve_mark, "%03d%%" % time_reserve_percent)
 	_set_label(pause_score_value, "%06d" % int(round(score)))
-	_set_label(pause_time_value, "%02d" % int(ceil(maxf(time_left, 0.0))))
+	_set_label(pause_time_value, "%03d" % int(ceil(maxf(time_left, 0.0))))
 	_set_label(pause_coin_value, "%05d" % coins)
 	_set_label(pause_level_value, "%02d" % int(upgrade.get("level", 0)))
 	_update_pause_missions(state.get("missions", []))
 
 	_set_hearts(lives, max_lives)
-	if brake_progress != null:
-		brake_progress.visible = false
 	_set_progress(energy_progress, _ratio(float(state.get("energy", 0.0)), float(state.get("max_energy", 1.0))) * 100.0)
-	_set_progress(combo_progress, _ratio(float(combo), float(maxi(1, max_combo))) * 100.0)
-	_set_progress(burst_progress, burst_ready * 100.0)
-	_set_progress(snap_status_progress, snap_ready * 100.0)
-	_set_progress(upgrade_progress, clampf(float(upgrade.get("progress", 0.0)), 0.0, 1.0) * 100.0)
 	_set_needle(fast_needle, fast_ratio)
 	_set_needle(slow_needle, slow_ratio)
-	_set_needle(overdrive_needle, overdrive)
-	_set_needle(fever_needle, fever_ratio)
+	_set_needle(burst_needle, burst_ready)
+	_set_needle(snap_status_needle, snap_ready)
 	show_message(String(state.get("message", "")))
 
 
@@ -190,6 +175,10 @@ func show_message(text: String) -> void:
 func _set_label(label: Label, text: String) -> void:
 	if label != null:
 		label.text = text
+
+
+func _format_reserve_value(lives: int, max_lives: int) -> String:
+	return "%d/%d" % [maxi(0, lives), maxi(1, max_lives)]
 
 
 func _update_pause_missions(missions_value) -> void:
