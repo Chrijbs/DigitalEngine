@@ -78,6 +78,8 @@ func _process(_delta: float) -> void:
 		"upgrade": _upgrade_progress(),
 		"missions": mission_system.get_mission_states() if mission_system != null and mission_system.has_method("get_mission_states") else [],
 		"brake_pressure": _brake_pressure(),
+		"near_death_pressure": _near_death_pressure(),
+		"near_death_desaturation_max": _visual_float(&"near_death_desaturation_max", 0.78),
 		"message": message,
 	})
 
@@ -109,3 +111,24 @@ func _brake_pressure() -> Dictionary:
 
 func _run_end_sequence_active() -> bool:
 	return run_loop != null and run_loop.has_method("is_run_end_sequence_active") and run_loop.is_run_end_sequence_active()
+
+
+func _near_death_pressure() -> float:
+	if run_state == null:
+		return 0.0
+	var start_time := maxf(1.0, float(run_state.start_time if "start_time" in run_state else 60.0))
+	var threshold := maxf(
+		_visual_float(&"near_death_threshold_seconds", 24.0),
+		start_time * _visual_float(&"near_death_threshold_ratio", 0.2)
+	)
+	return 1.0 - clampf(float(run_state.time_left) / maxf(1.0, threshold), 0.0, 1.0)
+
+
+func _visual_float(property: StringName, fallback: float) -> float:
+	var root_config: Resource = run_loop.config if run_loop != null and "config" in run_loop else null
+	var visual_config: Resource = root_config.feedback_visual_config if root_config != null and "feedback_visual_config" in root_config else null
+	if visual_config != null:
+		var value = visual_config.get(property)
+		if value != null:
+			return float(value)
+	return fallback

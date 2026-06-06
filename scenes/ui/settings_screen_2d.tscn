@@ -8,6 +8,7 @@
 [ext_resource type="StyleBox" uid="uid://wllcknbqhr2b" path="res://scenes/ui/styles/operator_button.tres" id="6_ubpjl"]
 [ext_resource type="StyleBox" uid="uid://djqypnmukmm8h" path="res://scenes/ui/styles/operator_button_primary.tres" id="7_8wgis"]
 [ext_resource type="StyleBox" uid="uid://d0jjk16wray3l" path="res://scenes/ui/styles/operator_button_disabled.tres" id="8_pj2ky"]
+[ext_resource type="StyleBox" path="res://scenes/ui/styles/operator_button_hover.tres" id="operator_hover"]
 
 [node name="SettingsScreen2D" type="Control" unique_id=1784729367]
 layout_mode = 3
@@ -218,7 +219,7 @@ theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
 theme_override_colors/font_disabled_color = Color(0.46, 0.55, 0.62, 1)
 theme_override_styles/normal = ExtResource("6_ubpjl")
 theme_override_styles/pressed = ExtResource("7_8wgis")
-theme_override_styles/hover = ExtResource("6_ubpjl")
+theme_override_styles/hover = ExtResource("operator_hover")
 theme_override_styles/disabled = ExtResource("8_pj2ky")
 theme_override_styles/focus = ExtResource("7_8wgis")
 text = "恢复默认"
@@ -236,7 +237,7 @@ theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
 theme_override_colors/font_disabled_color = Color(0.46, 0.55, 0.62, 1)
 theme_override_styles/normal = ExtResource("6_ubpjl")
 theme_override_styles/pressed = ExtResource("7_8wgis")
-theme_override_styles/hover = ExtResource("6_ubpjl")
+theme_override_styles/hover = ExtResource("operator_hover")
 theme_override_styles/disabled = ExtResource("8_pj2ky")
 theme_override_styles/focus = ExtResource("7_8wgis")
 text = "返回"

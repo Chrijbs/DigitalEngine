@@ -62,7 +62,6 @@ body = "时间是生命线。时间碎片需要在减速状态下稳定吸收，
 goal_text = "目标：收集 3 个时间碎片"
 completion_key = &"collect_time_shard"
 target_value = 3.0
-start_time_left = 24.0
 
 [sub_resource type="Resource" id="StepSnap"]
 script = ExtResource("2_step")
@@ -98,4 +97,4 @@ grant_score_delay = 5.0
 [resource]
 script = ExtResource("1_config")
 steps = Array[Resource]([SubResource("StepIntro"), SubResource("StepCollect"), SubResource("StepFast"), SubResource("StepSlow"), SubResource("StepGraze"), SubResource("StepShard"), SubResource("StepSnap"), SubResource("StepBurst"), SubResource("StepUpgrade")])
-completion_body = "核心操作已经完成。现在进入第一局正式游戏。"
+completion_body = "核心操作已经完成。现在进入第一局正式游戏；本局结束后会继续引导你熟悉基地和出发准备。"

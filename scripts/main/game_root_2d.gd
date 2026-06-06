@@ -3,6 +3,7 @@ extends Node2D
 
 const TITLE_SCREEN_PATH := "res://scenes/ui/title_screen_2d.tscn"
 const PREPARATION_SCREEN_PATH := "res://scenes/ui/preparation_screen_2d.tscn"
+const BASE_HUB_SCENE_PATH := "res://scenes/meta/base_hub_2d.tscn"
 
 @export var config: Resource
 @export var catalog: Resource
@@ -123,7 +124,7 @@ func _ready() -> void:
 	run_loop.run_summary_requested.connect(summary.open)
 	summary.restart_requested.connect(_restart_run_from_ui)
 	summary.preparation_requested.connect(_return_to_preparation)
-	summary.title_requested.connect(_return_to_title)
+	summary.base_requested.connect(_return_to_base_hub)
 	if tutorial_system != null and tutorial_system.has_signal("completed"):
 		tutorial_system.completed.connect(_on_tutorial_completed)
 	if mission_system != null and mission_system.has_signal("run_started"):
@@ -184,6 +185,10 @@ func _return_to_title() -> void:
 
 func _return_to_preparation() -> void:
 	get_tree().change_scene_to_file(PREPARATION_SCREEN_PATH)
+
+
+func _return_to_base_hub() -> void:
+	get_tree().change_scene_to_file(BASE_HUB_SCENE_PATH)
 
 
 func _quit_game() -> void:

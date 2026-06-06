@@ -1,12 +1,13 @@
 [gd_scene format=3 uid="uid://v4e5forraxyb"]
 
 [ext_resource type="Script" uid="uid://b6xyy8ya42i3j" path="res://scripts/ui/run_summary_2d.gd" id="1_hjtim"]
-[ext_resource type="Theme" path="res://scenes/ui/styles/operator_theme.tres" id="2_27bkb"]
+[ext_resource type="Theme" uid="uid://dw5t5310w2e71" path="res://scenes/ui/styles/operator_theme.tres" id="2_27bkb"]
 [ext_resource type="StyleBox" uid="uid://dmh10qvfy4nte" path="res://scenes/ui/styles/operator_panel.tres" id="3_642di"]
 [ext_resource type="StyleBox" uid="uid://clssw8oq7ps2v" path="res://scenes/ui/styles/operator_strip.tres" id="4_li7xd"]
 [ext_resource type="StyleBox" uid="uid://djqypnmukmm8h" path="res://scenes/ui/styles/operator_button_primary.tres" id="5_cj4ay"]
 [ext_resource type="StyleBox" uid="uid://d0jjk16wray3l" path="res://scenes/ui/styles/operator_button_disabled.tres" id="6_w6h48"]
 [ext_resource type="StyleBox" uid="uid://wllcknbqhr2b" path="res://scenes/ui/styles/operator_button.tres" id="7_mjiht"]
+[ext_resource type="StyleBox" path="res://scenes/ui/styles/operator_button_hover.tres" id="operator_hover"]
 
 [node name="RunSummary" type="CanvasLayer" unique_id=673895924]
 script = ExtResource("1_hjtim")
@@ -97,105 +98,105 @@ theme_override_colors/font_color = Color(0.46, 0.55, 0.62, 1)
 theme_override_font_sizes/font_size = 13
 autowrap_mode = 3
 
-[node name="SummarySections" type="HBoxContainer" parent="Root/Center/Panel/Margin/VBox"]
+[node name="SummarySections" type="HBoxContainer" parent="Root/Center/Panel/Margin/VBox" unique_id=1502294717]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 10
 
-[node name="OutcomePanel" type="PanelContainer" parent="Root/Center/Panel/Margin/VBox/SummarySections"]
+[node name="OutcomePanel" type="PanelContainer" parent="Root/Center/Panel/Margin/VBox/SummarySections" unique_id=1085755091]
 custom_minimum_size = Vector2(0, 132)
 layout_mode = 2
 size_flags_horizontal = 3
 theme = ExtResource("2_27bkb")
 theme_override_styles/panel = ExtResource("4_li7xd")
 
-[node name="Margin" type="MarginContainer" parent="Root/Center/Panel/Margin/VBox/SummarySections/OutcomePanel"]
+[node name="Margin" type="MarginContainer" parent="Root/Center/Panel/Margin/VBox/SummarySections/OutcomePanel" unique_id=638252460]
 layout_mode = 2
 theme_override_constants/margin_left = 12
 theme_override_constants/margin_top = 10
 theme_override_constants/margin_right = 12
 theme_override_constants/margin_bottom = 10
 
-[node name="VBox" type="VBoxContainer" parent="Root/Center/Panel/Margin/VBox/SummarySections/OutcomePanel/Margin"]
+[node name="VBox" type="VBoxContainer" parent="Root/Center/Panel/Margin/VBox/SummarySections/OutcomePanel/Margin" unique_id=824623278]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="Title" type="Label" parent="Root/Center/Panel/Margin/VBox/SummarySections/OutcomePanel/Margin/VBox"]
+[node name="Title" type="Label" parent="Root/Center/Panel/Margin/VBox/SummarySections/OutcomePanel/Margin/VBox" unique_id=1719730669]
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 0.86, 0.62, 1)
 theme_override_font_sizes/font_size = 14
 text = "结果"
 
-[node name="Value" type="Label" parent="Root/Center/Panel/Margin/VBox/SummarySections/OutcomePanel/Margin/VBox"]
+[node name="Value" type="Label" parent="Root/Center/Panel/Margin/VBox/SummarySections/OutcomePanel/Margin/VBox" unique_id=1220138501]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
 theme_override_font_sizes/font_size = 13
 autowrap_mode = 3
 
-[node name="ResourcePanel" type="PanelContainer" parent="Root/Center/Panel/Margin/VBox/SummarySections"]
+[node name="ResourcePanel" type="PanelContainer" parent="Root/Center/Panel/Margin/VBox/SummarySections" unique_id=1644537031]
 custom_minimum_size = Vector2(0, 132)
 layout_mode = 2
 size_flags_horizontal = 3
 theme = ExtResource("2_27bkb")
 theme_override_styles/panel = ExtResource("4_li7xd")
 
-[node name="Margin" type="MarginContainer" parent="Root/Center/Panel/Margin/VBox/SummarySections/ResourcePanel"]
+[node name="Margin" type="MarginContainer" parent="Root/Center/Panel/Margin/VBox/SummarySections/ResourcePanel" unique_id=1518761947]
 layout_mode = 2
 theme_override_constants/margin_left = 12
 theme_override_constants/margin_top = 10
 theme_override_constants/margin_right = 12
 theme_override_constants/margin_bottom = 10
 
-[node name="VBox" type="VBoxContainer" parent="Root/Center/Panel/Margin/VBox/SummarySections/ResourcePanel/Margin"]
+[node name="VBox" type="VBoxContainer" parent="Root/Center/Panel/Margin/VBox/SummarySections/ResourcePanel/Margin" unique_id=595132842]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="Title" type="Label" parent="Root/Center/Panel/Margin/VBox/SummarySections/ResourcePanel/Margin/VBox"]
+[node name="Title" type="Label" parent="Root/Center/Panel/Margin/VBox/SummarySections/ResourcePanel/Margin/VBox" unique_id=886202157]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.8, 0.22, 1)
 theme_override_font_sizes/font_size = 14
 text = "资源"
 
-[node name="Value" type="Label" parent="Root/Center/Panel/Margin/VBox/SummarySections/ResourcePanel/Margin/VBox"]
+[node name="Value" type="Label" parent="Root/Center/Panel/Margin/VBox/SummarySections/ResourcePanel/Margin/VBox" unique_id=1519937148]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
 theme_override_font_sizes/font_size = 13
 autowrap_mode = 3
 
-[node name="ProgressPanel" type="PanelContainer" parent="Root/Center/Panel/Margin/VBox/SummarySections"]
+[node name="ProgressPanel" type="PanelContainer" parent="Root/Center/Panel/Margin/VBox/SummarySections" unique_id=2074118004]
 custom_minimum_size = Vector2(0, 132)
 layout_mode = 2
 size_flags_horizontal = 3
 theme = ExtResource("2_27bkb")
 theme_override_styles/panel = ExtResource("4_li7xd")
 
-[node name="Margin" type="MarginContainer" parent="Root/Center/Panel/Margin/VBox/SummarySections/ProgressPanel"]
+[node name="Margin" type="MarginContainer" parent="Root/Center/Panel/Margin/VBox/SummarySections/ProgressPanel" unique_id=2088527242]
 layout_mode = 2
 theme_override_constants/margin_left = 12
 theme_override_constants/margin_top = 10
 theme_override_constants/margin_right = 12
 theme_override_constants/margin_bottom = 10
 
-[node name="VBox" type="VBoxContainer" parent="Root/Center/Panel/Margin/VBox/SummarySections/ProgressPanel/Margin"]
+[node name="VBox" type="VBoxContainer" parent="Root/Center/Panel/Margin/VBox/SummarySections/ProgressPanel/Margin" unique_id=1984272446]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="Title" type="Label" parent="Root/Center/Panel/Margin/VBox/SummarySections/ProgressPanel/Margin/VBox"]
+[node name="Title" type="Label" parent="Root/Center/Panel/Margin/VBox/SummarySections/ProgressPanel/Margin/VBox" unique_id=1206882718]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.52, 0.64, 0.94, 1)
 theme_override_font_sizes/font_size = 14
 text = "成长"
 
-[node name="Value" type="Label" parent="Root/Center/Panel/Margin/VBox/SummarySections/ProgressPanel/Margin/VBox"]
+[node name="Value" type="Label" parent="Root/Center/Panel/Margin/VBox/SummarySections/ProgressPanel/Margin/VBox" unique_id=476191410]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
 theme_override_font_sizes/font_size = 13
 autowrap_mode = 3
 
-[node name="NextActionLabel" type="Label" parent="Root/Center/Panel/Margin/VBox"]
+[node name="NextActionLabel" type="Label" parent="Root/Center/Panel/Margin/VBox" unique_id=1955334393]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.46, 0.55, 0.62, 1)
@@ -215,7 +216,7 @@ theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
 theme_override_colors/font_disabled_color = Color(0.46, 0.55, 0.62, 1)
 theme_override_styles/normal = ExtResource("5_cj4ay")
 theme_override_styles/pressed = ExtResource("5_cj4ay")
-theme_override_styles/hover = ExtResource("5_cj4ay")
+theme_override_styles/hover = ExtResource("operator_hover")
 theme_override_styles/disabled = ExtResource("6_w6h48")
 theme_override_styles/focus = ExtResource("5_cj4ay")
 text = "再来一局"
@@ -228,12 +229,12 @@ theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
 theme_override_colors/font_disabled_color = Color(0.46, 0.55, 0.62, 1)
 theme_override_styles/normal = ExtResource("7_mjiht")
 theme_override_styles/pressed = ExtResource("5_cj4ay")
-theme_override_styles/hover = ExtResource("7_mjiht")
+theme_override_styles/hover = ExtResource("operator_hover")
 theme_override_styles/disabled = ExtResource("6_w6h48")
 theme_override_styles/focus = ExtResource("5_cj4ay")
 text = "出发准备"
 
-[node name="TitleButton" type="Button" parent="Root/Center/Panel/Margin/VBox/ButtonRow" unique_id=1376850742]
+[node name="BaseButton" type="Button" parent="Root/Center/Panel/Margin/VBox/ButtonRow" unique_id=1376850742]
 custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -241,10 +242,10 @@ theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
 theme_override_colors/font_disabled_color = Color(0.46, 0.55, 0.62, 1)
 theme_override_styles/normal = ExtResource("7_mjiht")
 theme_override_styles/pressed = ExtResource("5_cj4ay")
-theme_override_styles/hover = ExtResource("7_mjiht")
+theme_override_styles/hover = ExtResource("operator_hover")
 theme_override_styles/disabled = ExtResource("6_w6h48")
 theme_override_styles/focus = ExtResource("5_cj4ay")
-text = "标题"
+text = "返回基地"
 
 [node name="DetailsButton" type="Button" parent="Root/Center/Panel/Margin/VBox/ButtonRow" unique_id=1793217302]
 custom_minimum_size = Vector2(0, 40)
@@ -254,7 +255,7 @@ theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
 theme_override_colors/font_disabled_color = Color(0.46, 0.55, 0.62, 1)
 theme_override_styles/normal = ExtResource("7_mjiht")
 theme_override_styles/pressed = ExtResource("5_cj4ay")
-theme_override_styles/hover = ExtResource("7_mjiht")
+theme_override_styles/hover = ExtResource("operator_hover")
 theme_override_styles/disabled = ExtResource("6_w6h48")
 theme_override_styles/focus = ExtResource("5_cj4ay")
 text = "详细信息"

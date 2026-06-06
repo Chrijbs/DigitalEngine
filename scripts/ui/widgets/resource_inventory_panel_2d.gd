@@ -25,17 +25,17 @@ func set_inventory(materials: Array, inventory: Dictionary) -> void:
 		list.remove_child(child)
 		child.queue_free()
 	var count := 0
-	for material in materials:
-		if material == null:
+	for material_resource in materials:
+		if material_resource == null:
 			continue
 		var row := row_scene.instantiate()
 		if row == null:
 			continue
 		list.add_child(row)
-		var id := _resource_id(material)
+		var id := _resource_id(material_resource)
 		var amount := int(inventory.get(String(id), 0))
 		if row.has_method("set_resource"):
-			row.set_resource(material, amount)
+			row.set_resource(material_resource, amount)
 		count += 1
 	if count == 0 and empty_text != "":
 		var label := Label.new()

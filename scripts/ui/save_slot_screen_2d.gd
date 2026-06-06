@@ -1,8 +1,6 @@
 class_name SaveSlotScreen2D
 extends Control
 
-const SaveSlotManager2D := preload("res://scripts/meta/save_slot_manager_2d.gd")
-
 @export var catalog: Resource = preload("res://data/content/content_catalog_2d.tres")
 @export var ui_text: Resource = preload("res://data/ui/save_slot_ui_text_default.tres")
 @export_file("*.tscn") var tutorial_scene_path := "res://scenes/main/main_2d.tscn"
@@ -34,7 +32,7 @@ func _ready() -> void:
 	confirm_button.pressed.connect(_confirm_new_slot)
 	confirm_overlay.hide()
 	_refresh()
-	_focus_first_available()
+	_release_default_focus()
 
 
 func _refresh() -> void:
@@ -86,13 +84,13 @@ func _open_confirm(slot_index: int, summary: Dictionary) -> void:
 		int(summary.get("currency", 0)),
 	]
 	confirm_overlay.show()
-	confirm_cancel_button.grab_focus()
+	call_deferred("_release_ui_focus")
 
 
 func _close_confirm() -> void:
 	_pending_new_slot = 0
 	confirm_overlay.hide()
-	_focus_first_available()
+	_release_default_focus()
 
 
 func _confirm_new_slot() -> void:
@@ -124,12 +122,8 @@ func _format_slot_button(summary: Dictionary, new_mode: bool) -> String:
 	]
 
 
-func _focus_first_available() -> void:
-	for button in slot_buttons:
-		if not button.disabled:
-			button.grab_focus()
-			return
-	back_button.grab_focus()
+func _release_default_focus() -> void:
+	call_deferred("_release_ui_focus")
 
 
 func _format_updated_at(unix_time: int) -> String:
@@ -160,3 +154,7 @@ func _ui(property: StringName) -> String:
 		return ""
 	var value = ui_text.get(property)
 	return "" if value == null else String(value)
+
+
+func _release_ui_focus() -> void:
+	get_viewport().gui_release_focus()

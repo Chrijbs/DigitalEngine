@@ -202,7 +202,7 @@ func _collect(actor) -> void:
 		audio.play_collect()
 	if feedback != null:
 		if feedback.has_method("spawn_collect"):
-			feedback.spawn_collect(actor.position)
+			feedback.spawn_collect(actor.position, StringName(actor.data.kind))
 	pickup_collected.emit(actor)
 	_remove_actor(actor)
 

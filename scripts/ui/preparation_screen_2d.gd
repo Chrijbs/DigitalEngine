@@ -76,7 +76,7 @@ func _ready() -> void:
 	_build_tree_buttons()
 	shop_overlay.hide()
 	_refresh()
-	start_button.grab_focus()
+	call_deferred("_release_ui_focus")
 
 
 func _refresh() -> void:
@@ -376,6 +376,10 @@ func _format_meta_hub_summary() -> String:
 	var mastery_format := _ui(&"mastery_summary_format")
 	var facility_state_format := _ui(&"facility_state_format")
 	var facility_summary_format := _ui(&"facility_summary_format")
+	if progression.has_method("is_onboarding_hub_guidance_pending") and progression.is_onboarding_hub_guidance_pending():
+		var onboarding_note := _ui(&"onboarding_base_note")
+		if onboarding_note != "":
+			return onboarding_note
 	var pilot_text := pilot_format % [
 		int(pilot.get("level", 1)),
 		int(pilot.get("xp", 0)),
@@ -465,6 +469,10 @@ func _ui(property: StringName) -> String:
 		return ""
 	var value = ui_text.get(property)
 	return "" if value == null else String(value)
+
+
+func _release_ui_focus() -> void:
+	get_viewport().gui_release_focus()
 
 
 func _apply_static_texts() -> void:

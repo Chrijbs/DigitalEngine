@@ -8,6 +8,7 @@
 [ext_resource type="StyleBox" uid="uid://djqypnmukmm8h" path="res://scenes/ui/styles/operator_button_primary.tres" id="6_xsuym"]
 [ext_resource type="StyleBox" uid="uid://d0jjk16wray3l" path="res://scenes/ui/styles/operator_button_disabled.tres" id="7_y6bgg"]
 [ext_resource type="StyleBox" uid="uid://dnoq7m4apisw6" path="res://scenes/ui/styles/operator_button_warning.tres" id="8_7rd60"]
+[ext_resource type="StyleBox" path="res://scenes/ui/styles/operator_button_hover.tres" id="operator_hover"]
 
 [node name="SaveSlotScreen2D" type="Control" unique_id=1397048164]
 layout_mode = 3
@@ -88,7 +89,7 @@ theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
 theme_override_colors/font_disabled_color = Color(0.46, 0.55, 0.62, 1)
 theme_override_styles/normal = ExtResource("5_ebrqd")
 theme_override_styles/pressed = ExtResource("6_xsuym")
-theme_override_styles/hover = ExtResource("5_ebrqd")
+theme_override_styles/hover = ExtResource("operator_hover")
 theme_override_styles/disabled = ExtResource("7_y6bgg")
 theme_override_styles/focus = ExtResource("6_xsuym")
 text = "槽位 1"
@@ -101,7 +102,7 @@ theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
 theme_override_colors/font_disabled_color = Color(0.46, 0.55, 0.62, 1)
 theme_override_styles/normal = ExtResource("5_ebrqd")
 theme_override_styles/pressed = ExtResource("6_xsuym")
-theme_override_styles/hover = ExtResource("5_ebrqd")
+theme_override_styles/hover = ExtResource("operator_hover")
 theme_override_styles/disabled = ExtResource("7_y6bgg")
 theme_override_styles/focus = ExtResource("6_xsuym")
 text = "槽位 2"
@@ -114,7 +115,7 @@ theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
 theme_override_colors/font_disabled_color = Color(0.46, 0.55, 0.62, 1)
 theme_override_styles/normal = ExtResource("5_ebrqd")
 theme_override_styles/pressed = ExtResource("6_xsuym")
-theme_override_styles/hover = ExtResource("5_ebrqd")
+theme_override_styles/hover = ExtResource("operator_hover")
 theme_override_styles/disabled = ExtResource("7_y6bgg")
 theme_override_styles/focus = ExtResource("6_xsuym")
 text = "槽位 3"
@@ -136,7 +137,7 @@ theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
 theme_override_colors/font_disabled_color = Color(0.46, 0.55, 0.62, 1)
 theme_override_styles/normal = ExtResource("5_ebrqd")
 theme_override_styles/pressed = ExtResource("6_xsuym")
-theme_override_styles/hover = ExtResource("5_ebrqd")
+theme_override_styles/hover = ExtResource("operator_hover")
 theme_override_styles/disabled = ExtResource("7_y6bgg")
 theme_override_styles/focus = ExtResource("6_xsuym")
 text = "返回"
@@ -209,7 +210,7 @@ theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
 theme_override_colors/font_disabled_color = Color(0.46, 0.55, 0.62, 1)
 theme_override_styles/normal = ExtResource("5_ebrqd")
 theme_override_styles/pressed = ExtResource("6_xsuym")
-theme_override_styles/hover = ExtResource("5_ebrqd")
+theme_override_styles/hover = ExtResource("operator_hover")
 theme_override_styles/disabled = ExtResource("7_y6bgg")
 theme_override_styles/focus = ExtResource("6_xsuym")
 text = "取消"
@@ -222,7 +223,7 @@ theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
 theme_override_colors/font_disabled_color = Color(0.46, 0.55, 0.62, 1)
 theme_override_styles/normal = ExtResource("8_7rd60")
 theme_override_styles/pressed = ExtResource("6_xsuym")
-theme_override_styles/hover = ExtResource("5_ebrqd")
+theme_override_styles/hover = ExtResource("operator_hover")
 theme_override_styles/disabled = ExtResource("7_y6bgg")
 theme_override_styles/focus = ExtResource("6_xsuym")
 text = "确认覆盖"

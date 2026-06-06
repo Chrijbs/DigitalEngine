@@ -175,14 +175,14 @@ func _refresh_wallet_chips() -> void:
 	if progression == null or not progression.has_method("get_resource_inventory"):
 		return
 	var inventory: Dictionary = progression.get_resource_inventory()
-	for material in _catalog_materials():
-		var id := _resource_id(material)
+	for material_resource in _catalog_materials():
+		var id := _resource_id(material_resource)
 		var amount := int(inventory.get(String(id), 0))
 		if amount <= 0:
 			continue
 		var chip = _add_resource_chip(wallet_chips)
 		if chip != null and chip.has_method("set_resource_amount"):
-			chip.set_resource_amount(material, amount)
+			chip.set_resource_amount(material_resource, amount)
 	for id in inventory.keys():
 		if _catalog_has_material_id(String(id)):
 			continue
@@ -510,6 +510,7 @@ func _select_item(index: int) -> void:
 		return
 	_selected_item_id = _resource_id(_items[index])
 	_selected_detail_kind = "item"
+	_refresh_row_selection_styles()
 	_refresh_selected_detail()
 
 
@@ -518,6 +519,7 @@ func _select_goal(index: int) -> void:
 		return
 	_selected_goal_id = StringName(String(_goal_states[index].get("id", "")))
 	_selected_detail_kind = "goal"
+	_refresh_row_selection_styles()
 	_refresh_selected_detail()
 
 
@@ -542,6 +544,7 @@ func _configure_item_row(button: Button, item: Resource) -> void:
 		button.text = _item_text(item)
 		return
 	var data := _item_row_data(item)
+	var active_selected := _selected_detail_kind == "item" and _resource_id(item) == _selected_item_id
 	button.set_row(
 		String(data.get("title", "")),
 		String(data.get("body", "")),
@@ -549,7 +552,8 @@ func _configure_item_row(button: Button, item: Resource) -> void:
 		String(data.get("cost", "")),
 		bool(data.get("selected", false)),
 		bool(data.get("locked", false)),
-		bool(data.get("warning", false))
+		bool(data.get("warning", false)),
+		active_selected
 	)
 
 
@@ -568,7 +572,24 @@ func _configure_goal_row(button: Button, state: Dictionary) -> void:
 	var status := _ui(&"row_status_complete") if completed else _ui(&"row_status_locked") if locked else _ui(&"row_status_active")
 	if not completed and not locked:
 		status = _ui(&"meta_goal_progress_status_format") % [float(state.get("progress", 0.0)), float(state.get("target", 1.0))]
-	button.set_row(title, body, status, "", completed, locked, false)
+	var active_selected := _selected_detail_kind == "goal" and StringName(String(state.get("id", ""))) == _selected_goal_id
+	button.set_row(title, body, status, "", completed, locked, false, active_selected)
+
+
+func _refresh_row_selection_styles() -> void:
+	if list == null:
+		return
+	match _selected_detail_kind:
+		"item":
+			for i in range(_items.size()):
+				var button := list.get_node_or_null("Item%d" % i) as Button
+				if button != null:
+					_configure_item_row(button, _items[i])
+		"goal":
+			for i in range(_goal_states.size()):
+				var button := list.get_node_or_null("Goal%d" % i) as Button
+				if button != null:
+					_configure_goal_row(button, _goal_states[i])
 
 
 func _item_row_data(item: Resource) -> Dictionary:
@@ -1023,9 +1044,9 @@ func _detail_field_text(title: String, body: String) -> String:
 func _format_meta_goal_requirements(state: Dictionary) -> String:
 	var names: Array = state.get("required_goal_names", []) if state.get("required_goal_names", []) is Array else []
 	var parts: Array[String] = []
-	for name in names:
-		if String(name) != "":
-			parts.append(_ui(&"unlock_goal_format") % String(name))
+	for goal_name in names:
+		if String(goal_name) != "":
+			parts.append(_ui(&"unlock_goal_format") % String(goal_name))
 	return _ui(&"unlock_requirements_joiner").join(parts) if not parts.is_empty() else _ui(&"selected_detail_no_requirements_text")
 
 
@@ -1218,11 +1239,11 @@ func _resource_inventory_text() -> String:
 		return _ui(&"resource_inventory_empty_text", "none")
 	var inventory: Dictionary = progression.get_resource_inventory()
 	var parts: Array[String] = []
-	for material in _catalog_materials():
-		var id := _resource_id(material)
+	for material_resource in _catalog_materials():
+		var id := _resource_id(material_resource)
 		var amount := int(inventory.get(String(id), 0))
 		if amount > 0:
-			parts.append(_ui(&"resource_inventory_item_format", "%s x%d") % [_display_name(material), amount])
+			parts.append(_ui(&"resource_inventory_item_format", "%s x%d") % [_display_name(material_resource), amount])
 	for id in inventory.keys():
 		if _inventory_id_already_listed(String(id), parts):
 			continue
@@ -1235,15 +1256,15 @@ func _resource_inventory_text() -> String:
 
 
 func _inventory_id_already_listed(id: String, _parts: Array[String]) -> bool:
-	for material in _catalog_materials():
-		if String(_resource_id(material)) == id:
+	for material_resource in _catalog_materials():
+		if String(_resource_id(material_resource)) == id:
 			return true
 	return false
 
 
 func _catalog_has_material_id(id: String) -> bool:
-	for material in _catalog_materials():
-		if String(_resource_id(material)) == id:
+	for material_resource in _catalog_materials():
+		if String(_resource_id(material_resource)) == id:
 			return true
 	return false
 

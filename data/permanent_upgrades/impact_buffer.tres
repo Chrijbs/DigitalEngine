@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cf702acgc1o4p" path="res://scripts/data/permanent_upgrade_data_2d.gd" id="1_cr0r2"]
 [ext_resource type="Resource" path="res://data/materials/scrap.tres" id="1_e0h7y"]
-[ext_resource type="Script" path="res://scripts/data/resource_cost_data_2d.gd" id="2_f3h4f"]
+[ext_resource type="Script" uid="uid://cshoh4qwrjwff" path="res://scripts/data/resource_cost_data_2d.gd" id="2_f3h4f"]
 [ext_resource type="Resource" path="res://data/meta/unlock_conditions/pilot_level_2.tres" id="2_pilot2"]
 [ext_resource type="Resource" path="res://data/materials/alloy.tres" id="3_k3ptw"]
 [ext_resource type="Resource" path="res://data/meta/unlock_conditions/standard_mastery_35.tres" id="3_standard35"]

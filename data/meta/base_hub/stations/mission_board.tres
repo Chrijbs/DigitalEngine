@@ -1,14 +1,17 @@
-[gd_resource type="Resource" script_class="BaseHubStationData2D" format=3]
+[gd_resource type="Resource" script_class="BaseHubStationData2D" format=3 uid="uid://b2he4wfedcxw2"]
 
-[ext_resource type="Texture2D" path="res://data/meta/base_hub/icons/mission_board_icon.tres" id="1_q4uak"]
-[ext_resource type="Script" path="res://scripts/data/base_hub_station_data_2d.gd" id="2_3xt2s"]
+[ext_resource type="Texture2D" path="res://assets/meta/base_hub/placeholders/kenney_industrial/stations/mission_board_sign.png" id="1_q4uak"]
+[ext_resource type="Script" uid="uid://btckg02ywd0k2" path="res://scripts/data/base_hub_station_data_2d.gd" id="2_3xt2s"]
 
 [resource]
 script = ExtResource("2_3xt2s")
 id = &"mission_board"
 display_name = "任务板"
-description = "查看阶段目标和挑战目标。"
+description = "查看阶段目标、挑战目标，以及第二局开始后的局内任务。"
 prompt = "查看任务板"
 action = "mission_board"
 icon_texture = ExtResource("1_q4uak")
+tint_icon = false
 accent_color = Color(1, 0.82, 0.2, 1)
+camera_zoom = Vector2(2.75, 2.75)
+camera_offset = Vector2(0, -24)

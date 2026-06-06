@@ -1,14 +1,17 @@
-[gd_resource type="Resource" script_class="BaseHubStationData2D" format=3]
+[gd_resource type="Resource" script_class="BaseHubStationData2D" format=3 uid="uid://yitqw0qfwub2"]
 
-[ext_resource type="Texture2D" path="res://data/meta/base_hub/icons/workshop_icon.tres" id="1_jgcuu"]
-[ext_resource type="Script" path="res://scripts/data/base_hub_station_data_2d.gd" id="2_p1gwg"]
+[ext_resource type="Texture2D" path="res://assets/meta/base_hub/placeholders/kenney_industrial/stations/workshop_machine.png" id="1_jgcuu"]
+[ext_resource type="Script" uid="uid://btckg02ywd0k2" path="res://scripts/data/base_hub_station_data_2d.gd" id="2_p1gwg"]
 
 [resource]
 script = ExtResource("2_p1gwg")
 id = &"workshop"
 display_name = "改装间"
-description = "购买永久加成，强化基础性能。"
+description = "消耗金币和材料购买永久加成，强化基础性能。"
 prompt = "进入改装间"
 action = "workshop"
 icon_texture = ExtResource("1_jgcuu")
+tint_icon = false
 accent_color = Color(0.75, 0.45, 1, 1)
+camera_zoom = Vector2(2.75, 2.75)
+camera_offset = Vector2(0, -24)

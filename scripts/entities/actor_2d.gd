@@ -252,7 +252,7 @@ func _update_pressure_push(delta: float) -> void:
 func _draw() -> void:
 	if data == null:
 		return
-	var size: Vector2 = data.visual_size if data != null else Vector2(64.0, 40.0)
+	var visual_size: Vector2 = data.visual_size if data != null else Vector2(64.0, 40.0)
 	_draw_missile_warning()
 	match _visual_shape():
 		"coin_diamond":
@@ -266,11 +266,11 @@ func _draw() -> void:
 		"gravity_hole":
 			_draw_gravity_hole_shape()
 		"enemy_triangle":
-			_draw_enemy_solid_fallback(size)
+			_draw_enemy_solid_fallback(visual_size)
 		"boss_bullet_diamond":
-			_draw_boss_bullet_diamond(size)
+			_draw_boss_bullet_diamond(visual_size)
 		"debug_rect":
-			draw_rect(Rect2(-size * 0.5, size), debug_fallback_color)
+			draw_rect(Rect2(-visual_size * 0.5, visual_size), debug_fallback_color)
 
 
 func _visual_shape() -> String:

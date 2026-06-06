@@ -11,9 +11,16 @@ signal focus_exited(interactable: BaseHubInteractable2D)
 @onready var icon: Sprite2D = get_node_or_null(icon_path) as Sprite2D
 @onready var label: Label = get_node_or_null(label_path) as Label
 
+var _base_icon_scale := Vector2.ONE
+var _base_label_scale := Vector2.ONE
+
 
 func _ready() -> void:
 	add_to_group("base_hub_interactable")
+	if icon != null:
+		_base_icon_scale = icon.scale
+	if label != null:
+		_base_label_scale = label.scale
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 	_refresh_visuals()
@@ -32,12 +39,40 @@ func prompt() -> String:
 	return value if value != "" else display_name()
 
 
+func input_label() -> String:
+	return String(_resource_property(station, &"input_label", ""))
+
+
 func action() -> String:
 	return String(_resource_property(station, &"action", "preparation"))
 
 
 func target_scene_path() -> String:
 	return String(_resource_property(station, &"target_scene_path", ""))
+
+
+func focus_camera_position() -> Vector2:
+	return global_position + _resource_vector2(&"camera_offset", Vector2.ZERO)
+
+
+func focus_camera_zoom(default_zoom: Vector2) -> Vector2:
+	var zoom := _resource_vector2(&"camera_zoom", Vector2.ZERO)
+	return default_zoom if zoom == Vector2.ZERO else zoom
+
+
+func panel_screen_offset() -> Vector2:
+	return _resource_vector2(&"panel_screen_offset", Vector2.ZERO)
+
+
+func panel_size() -> Vector2:
+	return _resource_vector2(&"panel_size", Vector2(900.0, 520.0))
+
+
+func set_focus_active(active: bool) -> void:
+	if icon != null:
+		icon.scale = _base_icon_scale * (1.16 if active else 1.0)
+	if label != null:
+		label.scale = _base_label_scale * (1.06 if active else 1.0)
 
 
 func _refresh_visuals() -> void:
@@ -49,7 +84,7 @@ func _refresh_visuals() -> void:
 		var texture := _resource_property(station, &"icon_texture", null) as Texture2D
 		if texture != null:
 			icon.texture = texture
-		icon.modulate = accent
+		icon.modulate = accent if bool(_resource_property(station, &"tint_icon", true)) else Color.WHITE
 
 
 func _on_body_entered(body: Node) -> void:
@@ -67,3 +102,8 @@ func _resource_property(resource: Resource, property: StringName, fallback: Vari
 		return fallback
 	var value = resource.get(property)
 	return fallback if value == null else value
+
+
+func _resource_vector2(property: StringName, fallback: Vector2) -> Vector2:
+	var value = _resource_property(station, property, fallback)
+	return value if value is Vector2 else fallback

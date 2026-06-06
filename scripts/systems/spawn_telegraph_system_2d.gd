@@ -8,7 +8,7 @@ func configure(game_config: Resource) -> void:
 	config = _resource_property(game_config, &"spawn_telegraph_config", null) as Resource
 
 
-func show_warning(position: Vector2, context := {}) -> void:
+func show_warning(warning_position: Vector2, context := {}) -> void:
 	if config == null or not bool(_resource_property(config, &"enabled", true)):
 		return
 	var marker_scene := _resource_property(config, &"marker_scene", null) as PackedScene
@@ -19,7 +19,7 @@ func show_warning(position: Vector2, context := {}) -> void:
 		marker.queue_free()
 		return
 	add_child(marker)
-	marker.position = position
+	marker.position = warning_position
 	if marker.has_method("configure"):
 		marker.configure(config, context)
 

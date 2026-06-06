@@ -57,10 +57,6 @@ func get_tutorial_stage() -> int:
 	return int(step.get(&"tutorial_stage") if step.get(&"tutorial_stage") != null else -1)
 
 
-func pauses_timer() -> bool:
-	return active and bool(_resource_property(config, &"pause_timer", true))
-
-
 func disables_death_wall() -> bool:
 	return active and bool(_resource_property(config, &"disable_death_wall", true))
 
@@ -119,11 +115,6 @@ func _advance_step() -> void:
 			upgrade_score_timer = maxf(0.0, _step_float(step, &"grant_score_delay", 0.0))
 			if is_zero_approx(upgrade_score_timer):
 				_grant_upgrade_score_once()
-	if run_state != null:
-		var start_time_left := _step_float(step, &"start_time_left", -1.0)
-		if start_time_left >= 0.0 and "time_left" in run_state:
-			run_state.time_left = start_time_left
-
 
 func _finish_tutorial() -> void:
 	if overlay != null and overlay.has_method("show_completion"):

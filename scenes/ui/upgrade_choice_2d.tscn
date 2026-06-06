@@ -6,6 +6,7 @@
 [ext_resource type="StyleBox" uid="uid://wllcknbqhr2b" path="res://scenes/ui/styles/operator_button.tres" id="4_70viw"]
 [ext_resource type="StyleBox" uid="uid://djqypnmukmm8h" path="res://scenes/ui/styles/operator_button_primary.tres" id="5_usu4l"]
 [ext_resource type="StyleBox" uid="uid://d0jjk16wray3l" path="res://scenes/ui/styles/operator_button_disabled.tres" id="6_pecfn"]
+[ext_resource type="StyleBox" path="res://scenes/ui/styles/operator_button_hover.tres" id="operator_hover"]
 
 [node name="UpgradeChoice2D" type="CanvasLayer" unique_id=1637533213]
 script = ExtResource("1_1symu")
@@ -81,7 +82,7 @@ theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
 theme_override_colors/font_disabled_color = Color(0.46, 0.55, 0.62, 1)
 theme_override_styles/normal = ExtResource("4_70viw")
 theme_override_styles/pressed = ExtResource("5_usu4l")
-theme_override_styles/hover = ExtResource("4_70viw")
+theme_override_styles/hover = ExtResource("operator_hover")
 theme_override_styles/disabled = ExtResource("6_pecfn")
 theme_override_styles/focus = ExtResource("5_usu4l")
 
@@ -93,7 +94,7 @@ theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
 theme_override_colors/font_disabled_color = Color(0.46, 0.55, 0.62, 1)
 theme_override_styles/normal = ExtResource("4_70viw")
 theme_override_styles/pressed = ExtResource("5_usu4l")
-theme_override_styles/hover = ExtResource("4_70viw")
+theme_override_styles/hover = ExtResource("operator_hover")
 theme_override_styles/disabled = ExtResource("6_pecfn")
 theme_override_styles/focus = ExtResource("5_usu4l")
 
@@ -105,6 +106,6 @@ theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
 theme_override_colors/font_disabled_color = Color(0.46, 0.55, 0.62, 1)
 theme_override_styles/normal = ExtResource("4_70viw")
 theme_override_styles/pressed = ExtResource("5_usu4l")
-theme_override_styles/hover = ExtResource("4_70viw")
+theme_override_styles/hover = ExtResource("operator_hover")
 theme_override_styles/disabled = ExtResource("6_pecfn")
 theme_override_styles/focus = ExtResource("5_usu4l")

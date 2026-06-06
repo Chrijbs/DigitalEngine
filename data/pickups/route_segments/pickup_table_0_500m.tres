@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="SegmentPickupTableData2D" format=3 uid="uid://ddiv0kk7ortfu"]
 
-[ext_resource type="Script" path="res://scripts/data/segment_pickup_rule_data_2d.gd" id="1_ahvvc"]
-[ext_resource type="Script" path="res://scripts/data/segment_pickup_table_data_2d.gd" id="2_ak8qg"]
+[ext_resource type="Script" uid="uid://00cs5sacnxu1" path="res://scripts/data/segment_pickup_rule_data_2d.gd" id="1_ahvvc"]
+[ext_resource type="Script" uid="uid://gm8ydvka7diu" path="res://scripts/data/segment_pickup_table_data_2d.gd" id="2_ak8qg"]
 
 [sub_resource type="Resource" id="Resource_soiax"]
 script = ExtResource("1_ahvvc")

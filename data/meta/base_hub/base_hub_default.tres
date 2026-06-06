@@ -3,9 +3,12 @@
 [ext_resource type="Texture2D" uid="uid://d1sagpdu8jbpf" path="res://assets/spritesheets/player/base/player_base_idle.tres" id="1_dn5iu"]
 [ext_resource type="Script" uid="uid://b2dxj27vmxlpg" path="res://scripts/data/base_hub_config_2d.gd" id="2_q75gh"]
 [ext_resource type="TileSet" uid="uid://cjtjb3g7p7fnp" path="res://data/meta/base_hub/base_hub_tileset.tres" id="3_3pn71"]
+[ext_resource type="StyleBox" path="res://scenes/ui/styles/operator_transparent_panel.tres" id="4_overlay"]
+[ext_resource type="Resource" uid="uid://dbvt10ofawmco" path="res://data/meta/base_hub/hub_visual_pack_default.tres" id="5_visual_pack"]
 
 [resource]
 script = ExtResource("2_q75gh")
+visual_pack = ExtResource("5_visual_pack")
 tile_set = ExtResource("3_3pn71")
 map_size = Vector2i(48, 18)
 player_start_position = Vector2(160, 384)
@@ -20,9 +23,27 @@ camera_follow_offset = Vector2(0, -56)
 camera_follow_speed = 4.0
 camera_limits_enabled = true
 prompt_prefix = "E / Enter"
+idle_prompt_key = "A / D"
+idle_prompt_title = "移动"
 status_format = "金币 %05d   最高分 %06d"
-idle_prompt = "A / D 或方向键左右移动
-W / ↑ 跳跃
-靠近终端后按 E / Enter 交互"
+status_coin_format = "金币 %05d"
+status_material_format = "材料 x%d"
+status_empty_material_text = "材料 --"
+status_best_format = "最高分 %06d"
+collector_ready_text = "按住 Space 回收"
+collector_empty_text = "收集器待机"
+core_level_format = "核心 Lv%d"
+core_progress_format = "%d/%d"
+local_terminal_side_margin = 52.0
+local_terminal_top_margin = 70.0
+local_terminal_bottom_margin = 42.0
+local_terminal_center_gap_min = 260.0
+local_terminal_right_width = 470.0
+local_terminal_detail_height = 220.0
+local_terminal_slide_offset = 112.0
+local_terminal_overlay_panel_style = ExtResource("4_overlay")
+idle_prompt = "靠近设施查看操作。"
 facility_prompt_format = "%s  %s
 %s"
+onboarding_status_suffix = "引导：熟悉基地设施后，从出发平台开始第二局"
+onboarding_idle_prompt = "查看机库、技能终端、任务板、改装间；最后从出发平台出发。"

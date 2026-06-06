@@ -29,6 +29,7 @@ completed_meta_goal_format = "%s"
 next_action_with_resources = "回到基地，在 Workshop 查看材料和可升级项。"
 next_action_with_goals = "查看任务板，确认已完成目标和下一目标。"
 next_action_default = "调整装配后再次出发。"
+next_action_onboarding_hub = "回到基地，先熟悉机库、技能终端、任务板和改装间；第二局开始后任务系统会正式开启。"
 settlement_format = "%s %06d
 存活 %s
 剩余时间 %02d

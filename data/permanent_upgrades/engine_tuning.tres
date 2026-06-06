@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://cf702acgc1o4p" path="res://scripts/data/permanent_upgrade_data_2d.gd" id="1_8m7jj"]
 [ext_resource type="Resource" path="res://data/materials/alloy.tres" id="1_htqep"]
 [ext_resource type="Resource" path="res://data/meta/unlock_conditions/goal_stage_first_flight.tres" id="2_goal_flight"]
-[ext_resource type="Script" path="res://scripts/data/resource_cost_data_2d.gd" id="2_pi8n8"]
+[ext_resource type="Script" uid="uid://cshoh4qwrjwff" path="res://scripts/data/resource_cost_data_2d.gd" id="2_pi8n8"]
 
 [sub_resource type="Resource" id="Resource_257j0"]
 script = ExtResource("2_pi8n8")

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="BaseHubStationData2D" format=3 uid="uid://b7o1m0bwrvgdu"]
+
+[ext_resource type="Texture2D" path="res://assets/meta/base_hub/placeholders/kenney_industrial/stations/collector_tank.png" id="1_h7wdl"]
+[ext_resource type="Script" uid="uid://btckg02ywd0k2" path="res://scripts/data/base_hub_station_data_2d.gd" id="2_script"]
+
+[resource]
+script = ExtResource("2_script")
+id = &"collector"
+display_name = "收集器"
+description = "长按回收上一局带回的金币、材料和数据。"
+prompt = "回收物资"
+input_label = "Space"
+action = "collector"
+icon_texture = ExtResource("1_h7wdl")
+tint_icon = false
+accent_color = Color(0, 0.95, 0.58, 1)
+camera_zoom = Vector2(2.7, 2.7)
+camera_offset = Vector2(0, -68)
+panel_screen_offset = Vector2(24, -220)
+panel_size = Vector2(720, 360)

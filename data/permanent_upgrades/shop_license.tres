@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://cf702acgc1o4p" path="res://scripts/data/permanent_upgrade_data_2d.gd" id="1_0rdwd"]
 [ext_resource type="Resource" path="res://data/materials/blueprint_fragment.tres" id="1_xkyyv"]
 [ext_resource type="Resource" path="res://data/meta/unlock_conditions/pilot_level_3.tres" id="2_pilot3"]
-[ext_resource type="Script" path="res://scripts/data/resource_cost_data_2d.gd" id="2_q2tc6"]
+[ext_resource type="Script" uid="uid://cshoh4qwrjwff" path="res://scripts/data/resource_cost_data_2d.gd" id="2_q2tc6"]
 [ext_resource type="Resource" path="res://data/meta/unlock_conditions/magnet_economy_mastery_50.tres" id="3_magnet50"]
 [ext_resource type="Resource" path="res://data/meta/unlock_conditions/goal_challenge_score_300k.tres" id="4_goal_score300"]
 

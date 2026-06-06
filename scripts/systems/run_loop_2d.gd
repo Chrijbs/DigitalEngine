@@ -3,9 +3,6 @@ extends Node
 
 signal run_summary_requested(summary: Dictionary)
 
-const RunTelemetryDebugRepository2D := preload("res://scripts/meta/run_telemetry_debug_repository_2d.gd")
-const RunSummaryBuilder2D := preload("res://scripts/systems/run_summary_builder_2d.gd")
-
 @export var config: Resource
 @export var catalog: Resource
 
@@ -208,6 +205,7 @@ func start_run(show_tutorial := false) -> void:
 	_run_end_sequence_active = false
 	_run_end_pending_summary.clear()
 	_run_end_fallback_timer = 0.0
+	var should_complete_onboarding_guidance := _should_complete_onboarding_hub_guidance(show_tutorial)
 	if run_telemetry_debug != null:
 		run_telemetry_debug.reset_run()
 	if screen_effects != null and screen_effects.has_method("reset_run_end_sequence"):
@@ -245,6 +243,8 @@ func start_run(show_tutorial := false) -> void:
 			mission_system.stop()
 		elif mission_system.has_method("start_run"):
 			mission_system.start_run()
+	if should_complete_onboarding_guidance:
+		progression.complete_onboarding_hub_guidance()
 	input.gameplay_input_enabled = true
 	player.reset(Vector2(_play_rect().position.x + _player_float(&"player_home_x", 180.0), _play_rect().get_center().y))
 
@@ -303,8 +303,6 @@ func _process(delta: float) -> void:
 	if input.slow_pressed and not input.fast_pressed and previous_throttle > 0.08 and player != null and "brake_drift_velocity" in player:
 		player.brake_drift_velocity = maxf(player.brake_drift_velocity, _player_float(&"brake_forward_drift_speed", 400.0) * clampf(previous_throttle, 0.0, 1.0))
 	var timer_rate: float = time_mode.get_timer_rate() * _timer_difficulty_multiplier()
-	if tutorial_active and _tutorial_pauses_timer():
-		timer_rate = 0.0
 	run_state.update(delta, timer_rate)
 	if _run_end_sequence_active:
 		return
@@ -422,6 +420,7 @@ func _on_run_finished(reason: StringName) -> void:
 	if upgrade_choice != null and upgrade_choice.has_method("close"):
 		upgrade_choice.close()
 	_upgrade_choice_open = false
+	var should_queue_onboarding_guidance := _should_queue_onboarding_hub_guidance()
 	if mission_system != null:
 		if mission_system.has_method("finish_run"):
 			mission_system.finish_run()
@@ -442,9 +441,35 @@ func _on_run_finished(reason: StringName) -> void:
 			summary["wallet"] = progression.currency
 		if progression.has_method("get_pilot_level_state"):
 			summary["pilot"] = progression.get_pilot_level_state()
+		if should_queue_onboarding_guidance and progression.has_method("mark_onboarding_hub_guidance_pending"):
+			progression.mark_onboarding_hub_guidance_pending()
+		if progression.has_method("is_onboarding_hub_guidance_pending"):
+			summary["onboarding_hub_guidance_pending"] = progression.is_onboarding_hub_guidance_pending()
 	if run_telemetry_debug != null:
 		run_telemetry_debug.record_run(summary, _run_telemetry_context())
 	_begin_run_end_sequence(summary)
+
+
+func _should_queue_onboarding_hub_guidance() -> bool:
+	if progression == null or not ("tutorial_completed" in progression) or not progression.tutorial_completed:
+		return false
+	if progression.has_method("is_onboarding_hub_guidance_pending") and progression.is_onboarding_hub_guidance_pending():
+		return false
+	if progression.has_method("get_active_mission_ids") and not progression.get_active_mission_ids().is_empty():
+		return false
+	if mission_system != null and mission_system.has_method("get_mission_states") and not mission_system.get_mission_states().is_empty():
+		return false
+	return true
+
+
+func _should_complete_onboarding_hub_guidance(show_tutorial: bool) -> bool:
+	if show_tutorial or progression == null or not progression.has_method("is_onboarding_hub_guidance_pending"):
+		return false
+	if not progression.is_onboarding_hub_guidance_pending():
+		return false
+	if progression.has_method("get_active_mission_ids"):
+		return not progression.get_active_mission_ids().is_empty()
+	return true
 
 
 func is_run_end_sequence_active() -> bool:
@@ -601,10 +626,10 @@ func _on_death_wall_particle(pos: Vector2, vel: Vector2, color: Color, life: flo
 
 
 func _play_rect() -> Rect2:
-	var size := get_viewport().get_visible_rect().size
+	var viewport_size := get_viewport().get_visible_rect().size
 	if config != null and config.has_method("get_play_rect"):
-		return config.get_play_rect(size)
-	return Rect2(Vector2.ZERO, size)
+		return config.get_play_rect(viewport_size)
+	return Rect2(Vector2.ZERO, viewport_size)
 
 
 func _player_data() -> Resource:
@@ -736,10 +761,6 @@ func _spawn_float(property: StringName, fallback: float) -> float:
 func _visual_float(property: StringName, fallback: float) -> float:
 	var visual_config := _resource_property(config, &"feedback_visual_config", null) as Resource
 	return float(_resource_property(visual_config, property, fallback))
-
-
-func _tutorial_pauses_timer() -> bool:
-	return tutorial_system != null and tutorial_system.has_method("pauses_timer") and tutorial_system.pauses_timer()
 
 
 func _tutorial_disables_death_wall() -> bool:

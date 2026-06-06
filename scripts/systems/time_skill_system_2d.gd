@@ -26,6 +26,7 @@ func try_snap() -> bool:
 	if config == null or reward == null or time_mode == null:
 		return false
 	if not time_mode.try_snap(reward.energy, reward.max_energy):
+		_skill_denied()
 		return false
 	var cost: float = floor(reward.energy * config.time_snap_energy_cost_ratio)
 	reward.energy -= cost
@@ -52,8 +53,10 @@ func trigger_burst(force := false) -> bool:
 		return false
 	if not force:
 		if time_mode != null and time_mode.burst_cooldown_remaining > 0.0:
+			_skill_denied()
 			return false
 		if reward.energy < reward.max_energy:
+			_skill_denied()
 			return false
 	reward.energy = 0.0
 	if config.time_burst_restore_full_health and player != null and player.has_method("restore_full_health"):
@@ -76,6 +79,11 @@ func trigger_burst(force := false) -> bool:
 
 func _has_upgrade(upgrade_id: StringName) -> bool:
 	return upgrade_system != null and upgrade_system.has_method("has_upgrade") and upgrade_system.has_upgrade(upgrade_id)
+
+
+func _skill_denied() -> void:
+	if feedback != null and feedback.has_method("skill_denied") and player != null and "position" in player:
+		feedback.skill_denied(player.position)
 
 
 func _resource_property(resource: Resource, property: StringName, fallback: Variant = null) -> Variant:

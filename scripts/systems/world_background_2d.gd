@@ -51,12 +51,12 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if config == null:
 		return
-	var size := get_viewport_rect().size
-	_draw_fallback(size)
-	_draw_starfield(size)
-	_draw_layers(size)
-	_draw_cloud_band(size)
-	_draw_reserved_ui_bands(size)
+	var viewport_size := get_viewport_rect().size
+	_draw_fallback(viewport_size)
+	_draw_starfield(viewport_size)
+	_draw_layers(viewport_size)
+	_draw_cloud_band(viewport_size)
+	_draw_reserved_ui_bands(viewport_size)
 	if _background_bool(&"draw_play_area_guides", true):
 		_draw_play_area_guides()
 	_draw_formation_preview()
@@ -183,15 +183,15 @@ func _cloud_patches(size: Vector2, rects: Array[Rect2], scroll_offset: float, se
 	var patches: Array[Dictionary] = []
 	for i in range(patch_count):
 		var src := rects[rng.randi_range(0, rects.size() - 1)]
-		var scale := rng.randf_range(min_scale, max_scale)
-		var draw_size := src.size * scale
+		var patch_scale := rng.randf_range(min_scale, max_scale)
+		var draw_size := src.size * patch_scale
 		var raw_x := float(i) * spacing + rng.randf_range(-x_jitter, x_jitter)
 		var x := fposmod(raw_x - scroll_offset, total_width) - draw_size.x * 0.55
 		var y := size.y - draw_size.y + _background_float(&"cloud_bottom_offset", -18.0) + rng.randf_range(-y_jitter, y_jitter)
 		patches.append({
 			"src": src,
 			"position": Vector2(x, y),
-			"scale": scale,
+			"scale": patch_scale,
 		})
 	return patches
 
@@ -208,10 +208,10 @@ func _draw_cloud_layer(texture: Texture2D, patches: Array[Dictionary], is_light:
 	var color := Color(tint.r, tint.g, tint.b, tint.a * opacity)
 	for patch in patches:
 		var src: Rect2 = patch["src"]
-		var position: Vector2 = patch["position"]
-		var scale := maxf(0.01, float(patch["scale"]) + scale_offset)
-		var draw_size := src.size * scale
-		draw_texture_rect_region(texture, Rect2(position + Vector2(0.0, y_offset), draw_size), src, color)
+		var patch_position: Vector2 = patch["position"]
+		var patch_scale := maxf(0.01, float(patch["scale"]) + scale_offset)
+		var draw_size := src.size * patch_scale
+		draw_texture_rect_region(texture, Rect2(patch_position + Vector2(0.0, y_offset), draw_size), src, color)
 
 
 func _draw_layer(layer: Resource, size: Vector2) -> void:
@@ -248,12 +248,12 @@ func _draw_layer(layer: Resource, size: Vector2) -> void:
 
 
 func _draw_play_area_guides() -> void:
-	var size := get_viewport_rect().size
+	var viewport_size := get_viewport_rect().size
 	var play := _play_rect()
 	var spacing := maxf(1.0, _background_float(&"background_streak_spacing", 180.0))
 	var count := int(_background_float(&"background_streak_count", 10.0))
 	for i in range(count):
-		var x := size.x - fmod(_guide_offset + float(i) * spacing, size.x + 260.0)
+		var x := viewport_size.x - fmod(_guide_offset + float(i) * spacing, viewport_size.x + 260.0)
 		var streak_color := _background_color(&"background_streak_color", Color(0.18, 0.28, 0.38, 0.3))
 		draw_line(Vector2(x, play.position.y - 22.0), Vector2(x - 90.0, play.position.y - 22.0), streak_color, 2.0)
 		draw_line(Vector2(x + 40.0, play.end.y + 22.0), Vector2(x - 50.0, play.end.y + 22.0), streak_color, 2.0)
@@ -290,10 +290,10 @@ func _draw_formation_preview() -> void:
 
 
 func _play_rect() -> Rect2:
-	var size := get_viewport_rect().size
+	var viewport_size := get_viewport_rect().size
 	if config != null and config.has_method("get_play_rect"):
-		return config.get_play_rect(size)
-	return Rect2(Vector2.ZERO, size)
+		return config.get_play_rect(viewport_size)
+	return Rect2(Vector2.ZERO, viewport_size)
 
 
 func _background_layers() -> Array:

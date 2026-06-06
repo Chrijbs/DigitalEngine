@@ -62,9 +62,9 @@ func find_permanent_upgrade(id: StringName) -> Resource:
 
 
 func find_material(id: StringName) -> Resource:
-	for material in materials:
-		if _resource_id(material) == id:
-			return material
+	for material_resource in materials:
+		if _resource_id(material_resource) == id:
+			return material_resource
 	return null
 
 

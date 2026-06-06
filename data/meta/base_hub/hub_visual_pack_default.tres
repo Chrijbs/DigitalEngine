@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="HubVisualPack2D" format=3 uid="uid://dbvt10ofawmco"]
+
+[ext_resource type="Script" path="res://scripts/data/hub_visual_pack_2d.gd" id="1_wkker"]
+[ext_resource type="TileSet" uid="uid://cjtjb3g7p7fnp" path="res://data/meta/base_hub/base_hub_tileset.tres" id="2_vgqwf"]
+
+[resource]
+script = ExtResource("1_wkker")
+tile_set = ExtResource("2_vgqwf")
+collector_token_count = 20
+collector_token_burst_radius = 104.0
+mission_token_count = 14

@@ -46,6 +46,7 @@ extends Resource
 @export var facility_state_format := ""
 @export var facility_summary_format := ""
 @export var base_management_note := ""
+@export_multiline var onboarding_base_note := ""
 @export var locked_shop_item_format := ""
 @export var unlock_pilot_level_format := ""
 @export var unlock_mastery_format := ""

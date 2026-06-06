@@ -1,8 +1,6 @@
 class_name TitleScreen2D
 extends Control
 
-const SaveSlotManager2D := preload("res://scripts/meta/save_slot_manager_2d.gd")
-
 @export_file("*.tscn") var main_scene_path := "res://scenes/ui/preparation_screen_2d.tscn"
 @export_file("*.tscn") var save_slot_scene_path := "res://scenes/ui/save_slot_screen_2d.tscn"
 @export_file("*.tscn") var settings_scene_path := "res://scenes/ui/settings_screen_2d.tscn"
@@ -43,7 +41,7 @@ func _ready() -> void:
 	continue_button.pressed.connect(_continue_game)
 	settings_button.pressed.connect(_open_settings)
 	quit_button.pressed.connect(func(): get_tree().quit())
-	start_button.grab_focus()
+	call_deferred("_release_ui_focus")
 
 
 func _start_new_save() -> void:
@@ -75,3 +73,7 @@ func _ui(property: StringName) -> String:
 		return ""
 	var value = ui_text.get(property)
 	return "" if value == null else String(value)
+
+
+func _release_ui_focus() -> void:
+	get_viewport().gui_release_focus()

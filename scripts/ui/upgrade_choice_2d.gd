@@ -36,8 +36,7 @@ func open(options: Array) -> void:
 		button.disabled = not has_option
 		if has_option:
 			button.text = _format_option(_options[i])
-	if buttons.size() > 0 and buttons[0].visible:
-		buttons[0].grab_focus()
+	call_deferred("_release_ui_focus")
 
 
 func close() -> void:
@@ -72,3 +71,7 @@ func _ui(property: StringName) -> String:
 		return ""
 	var value = ui_text.get(property)
 	return "" if value == null else String(value)
+
+
+func _release_ui_focus() -> void:
+	get_viewport().gui_release_focus()

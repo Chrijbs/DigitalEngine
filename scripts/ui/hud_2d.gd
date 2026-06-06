@@ -174,6 +174,10 @@ func update_state(state: Dictionary) -> void:
 	_set_needle(slow_needle, slow_ratio)
 	_set_needle(burst_needle, burst_ready)
 	_set_needle(snap_status_needle, snap_ready)
+	_update_near_death_overlay(
+		float(state.get("near_death_pressure", 0.0)),
+		float(state.get("near_death_desaturation_max", 0.78))
+	)
 	show_message(String(state.get("message", "")))
 
 
@@ -191,6 +195,22 @@ func update_backlash(intensity: float) -> void:
 		backlash_overlay.hide()
 
 
+func _update_near_death_overlay(pressure: float, max_desaturation: float) -> void:
+	if near_death_overlay == null:
+		return
+	var safe_pressure := clampf(pressure, 0.0, 1.0)
+	if safe_pressure <= 0.01:
+		near_death_overlay.hide()
+		var inactive_material := near_death_overlay.material as ShaderMaterial
+		if inactive_material != null:
+			inactive_material.set_shader_parameter("desaturation", 0.0)
+		return
+	near_death_overlay.show()
+	var material := near_death_overlay.material as ShaderMaterial
+	if material != null:
+		material.set_shader_parameter("desaturation", safe_pressure * clampf(max_desaturation, 0.0, 1.0))
+
+
 func show_message(text: String) -> void:
 	var is_paused := text == "PAUSED"
 	var is_game_over := text == "GAME OVER"
@@ -199,8 +219,6 @@ func show_message(text: String) -> void:
 		pause_screen.visible = is_paused
 		if is_paused and not _pause_visible_last_frame:
 			_show_pause_main(false)
-			if pause_resume_button != null:
-				pause_resume_button.grab_focus()
 	_pause_visible_last_frame = is_paused
 	if game_over_screen != null:
 		game_over_screen.visible = is_game_over
@@ -281,22 +299,20 @@ func _open_pause_settings() -> void:
 	_sync_settings_controls()
 	_set_pause_main_visible(false)
 	pause_settings_panel.show()
-	if pause_back_settings_button != null:
-		pause_back_settings_button.grab_focus()
+	call_deferred("_release_ui_focus")
 
 
 func _show_pause_main(grab := true) -> void:
 	_set_pause_main_visible(true)
 	if pause_settings_panel != null:
 		pause_settings_panel.hide()
-	if grab and pause_resume_button != null:
-		pause_resume_button.grab_focus()
+	call_deferred("_release_ui_focus")
 
 
-func _set_pause_main_visible(is_visible: bool) -> void:
+func _set_pause_main_visible(visible_flag: bool) -> void:
 	for node in [pause_subtitle, pause_stats_grid, pause_mission_panel, pause_button_row_top, pause_button_row_bottom]:
 		if node != null:
-			node.visible = is_visible
+			node.visible = visible_flag
 
 
 func _set_master_volume(value: float) -> void:
@@ -413,6 +429,10 @@ func _ui(property: StringName, fallback := "") -> String:
 		if value != null and String(value) != "":
 			return String(value)
 	return fallback
+
+
+func _release_ui_focus() -> void:
+	get_viewport().gui_release_focus()
 
 
 func _fever_remaining(state: Dictionary) -> float:

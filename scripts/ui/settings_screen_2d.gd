@@ -43,7 +43,7 @@ func _ready() -> void:
 	vsync_toggle.toggled.connect(settings.set_vsync_enabled)
 	reset_button.pressed.connect(_reset_to_defaults)
 	back_button.pressed.connect(func(): get_tree().change_scene_to_file(title_scene_path))
-	back_button.grab_focus()
+	call_deferred("_release_ui_focus")
 
 
 func _set_master_volume(value: float) -> void:
@@ -92,6 +92,10 @@ func _ui(property: StringName) -> String:
 		return ""
 	var value = ui_text.get(property)
 	return "" if value == null else String(value)
+
+
+func _release_ui_focus() -> void:
+	get_viewport().gui_release_focus()
 
 
 func _apply_static_texts() -> void:

@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cg1uxljxq3wq4" path="res://scripts/data/meta_facility_data_2d.gd" id="1_lv7mt"]
 [ext_resource type="Resource" path="res://data/materials/data_core.tres" id="1_nc8la"]
-[ext_resource type="Script" path="res://scripts/data/resource_cost_data_2d.gd" id="2_5w87l"]
+[ext_resource type="Script" uid="uid://cshoh4qwrjwff" path="res://scripts/data/resource_cost_data_2d.gd" id="2_5w87l"]
 
 [sub_resource type="Resource" id="Resource_m08oi"]
 script = ExtResource("2_5w87l")

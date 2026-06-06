@@ -92,8 +92,8 @@ func update(delta: float, survival_time: float, play_rect: Rect2, fever_active: 
 		_update_pickup_timers(delta, survival_time, play_rect)
 
 
-func spawn_entity(entity_id: StringName, position: Vector2):
-	var actor = factory.create_actor(entity_id, position)
+func spawn_entity(entity_id: StringName, spawn_position: Vector2):
+	var actor = factory.create_actor(entity_id, spawn_position)
 	if actor != null:
 		actor_spawned.emit(actor)
 	return actor
@@ -158,8 +158,8 @@ func _spawn_pending(entry: Dictionary, play_rect: Rect2) -> void:
 	var entity_id := StringName(entry.get("entity_id", &""))
 	if entity_id == &"":
 		return
-	var position := entry.get("position", Vector2(play_rect.end.x + 32.0, play_rect.get_center().y)) as Vector2
-	spawn_entity(entity_id, position)
+	var spawn_position := entry.get("position", Vector2(play_rect.end.x + 32.0, play_rect.get_center().y)) as Vector2
+	spawn_entity(entity_id, spawn_position)
 
 
 func _try_start_spawn_telegraph(entry: Dictionary, play_rect: Rect2) -> bool:
@@ -279,10 +279,10 @@ func _spawn_heart(play_rect: Rect2) -> void:
 	spawn_entity(&"heart", Vector2(play_rect.end.x + spawn_x_offset, y))
 
 
-func _spawn_pickup_in_play_rect(entity_id: StringName, position: Vector2, play_rect: Rect2) -> void:
+func _spawn_pickup_in_play_rect(entity_id: StringName, pickup_position: Vector2, play_rect: Rect2) -> void:
 	var padding: float = pickup_spawn_config.pickup_edge_padding if pickup_spawn_config != null else 28.0
-	position.y = clampf(position.y, play_rect.position.y + padding, play_rect.end.y - padding)
-	spawn_entity(entity_id, position)
+	pickup_position.y = clampf(pickup_position.y, play_rect.position.y + padding, play_rect.end.y - padding)
+	spawn_entity(entity_id, pickup_position)
 
 
 func _spawn_coin_pattern(play_rect: Rect2) -> void:
@@ -399,9 +399,9 @@ func _apply_boost_gate_concentration(requests: Array, play_rect: Rect2) -> void:
 			var extra_request: Dictionary = request.duplicate()
 			extra_request["lane"] = new_lane
 			extra_request["delay"] = maxf(0.0, float(request.get("delay", 0.0)) + delay_step * float(i + 1) + rng.randf_range(-delay_jitter, delay_jitter))
-			var position: Vector2 = request.get("position", Vector2.ZERO)
+			var request_position: Vector2 = request.get("position", Vector2.ZERO)
 			var lane_height: float = play_rect.size.y / float(maxi(1, lane_count))
-			extra_request["position"] = position + Vector2(
+			extra_request["position"] = request_position + Vector2(
 				x_step * float(i + 1) + rng.randf_range(-x_jitter, x_jitter),
 				float(new_lane - lane) * lane_height + rng.randf_range(-y_jitter, y_jitter)
 			)

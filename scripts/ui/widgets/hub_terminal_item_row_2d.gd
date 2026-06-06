@@ -19,12 +19,16 @@ extends Button
 
 func _ready() -> void:
 	text = ""
+	toggle_mode = true
+	button_pressed = false
 
 
-func set_row(title: String, body: String, status: String, cost_text := "", selected := false, locked := false, warning := false) -> void:
+func set_row(title: String, body: String, status: String, cost_text := "", selected := false, locked := false, warning := false, active_selected := false) -> void:
 	text = ""
-	var title_color := selected_color if selected else muted_color if locked else normal_color
-	var status_color := warning_color if warning else selected_color if selected else muted_color if locked else normal_color
+	button_pressed = active_selected
+	var highlighted := selected or active_selected
+	var title_color := selected_color if highlighted else muted_color if locked else normal_color
+	var status_color := warning_color if warning else selected_color if highlighted else muted_color if locked else normal_color
 	if title_label != null:
 		title_label.text = title
 		title_label.add_theme_color_override("font_color", title_color)
@@ -39,3 +43,7 @@ func set_row(title: String, body: String, status: String, cost_text := "", selec
 		cost_label.text = cost_text
 		cost_label.visible = cost_text != ""
 		cost_label.add_theme_color_override("font_color", warning_color if warning else cost_color)
+
+
+func set_active_selected(active_selected: bool) -> void:
+	button_pressed = active_selected

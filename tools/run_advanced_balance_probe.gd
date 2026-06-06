@@ -234,6 +234,29 @@ func _simulate_run(packed_scene: PackedScene, profile: Dictionary, seed: int) ->
 	await process_frame
 
 	var refs := _refs(game)
+	if not _missing_required_refs(refs).is_empty():
+		root.remove_child(game)
+		game.queue_free()
+		await process_frame
+		return {
+			"profile": String(profile.get("id", "")),
+			"profile_name": String(profile.get("name", "")),
+			"seed": seed,
+			"survival_time": 0.0,
+			"finished": true,
+			"reason": "probe_missing_refs",
+			"score": 0.0,
+			"coins": 0,
+			"time_left": 0.0,
+			"upgrade_count": 0,
+			"spawned": {},
+			"pickups_spawned": 0,
+			"pickups_collected": 0.0,
+			"hazards_spawned": 0,
+			"stats": {},
+			"fever_entries": 0,
+			"bot_behavior": {},
+		}
 	_seed_runtime(refs, seed)
 	_disable_runtime_process(refs)
 	_connect_probe_signals(refs)
@@ -253,7 +276,8 @@ func _simulate_run(packed_scene: PackedScene, profile: Dictionary, seed: int) ->
 		if step_count % _flush_every_steps == 0:
 			await process_frame
 
-	var summary := _build_summary(profile, seed, refs)
+	_flush_pilot_memory(pilot_memory)
+	var summary := _build_summary(profile, seed, refs, pilot_memory)
 	root.remove_child(game)
 	game.queue_free()
 	await process_frame
@@ -273,7 +297,7 @@ func _prepare_progression(game: Node) -> void:
 
 
 func _refs(game: Node) -> Dictionary:
-	return {
+	var refs := {
 		"game": game,
 		"run_loop": game.get_node("Systems/RunLoop"),
 		"run_state": game.get_node("Systems/RunState"),
@@ -285,9 +309,39 @@ func _refs(game: Node) -> Dictionary:
 		"spawn": game.get_node("Systems/SpawnSystem"),
 		"interaction": game.get_node("Systems/InteractionSystem"),
 		"time_skill": game.get_node("Systems/TimeSkillSystem"),
-		"player": game.get_node("World/Player"),
-		"entity_container": game.get_node("World/EntityContainer"),
+		"player": _node_from_property_or_path(game, &"player", [
+			"WorldPixelLayer/SubViewport/World/Player",
+			"World/Player",
+		]),
+		"entity_container": _node_from_property_or_path(game, &"entity_container", [
+			"WorldPixelLayer/SubViewport/World/EntityContainer",
+			"World/EntityContainer",
+		]),
 	}
+	var missing := _missing_required_refs(refs)
+	if not missing.is_empty():
+		push_error("Advanced balance probe missing required refs: %s" % ", ".join(missing))
+		quit(1)
+	return refs
+
+
+func _node_from_property_or_path(root_node: Node, property: StringName, paths: Array[String]) -> Node:
+	var direct = root_node.get(property)
+	if direct is Node:
+		return direct
+	for path in paths:
+		var node := root_node.get_node_or_null(path)
+		if node != null:
+			return node
+	return null
+
+
+func _missing_required_refs(refs: Dictionary) -> Array[String]:
+	var missing: Array[String] = []
+	for key in ["run_loop", "run_state", "reward", "upgrade_system", "hud_presenter", "input", "time_mode", "spawn", "interaction", "time_skill", "player", "entity_container"]:
+		if refs.get(key) == null:
+			missing.append(key)
+	return missing
 
 
 func _seed_runtime(refs: Dictionary, seed: int) -> void:
@@ -331,6 +385,11 @@ func _new_pilot_memory() -> Dictionary:
 		"fast_rest_timer": 0.0,
 		"burst_check": 0.0,
 		"snap_check": 0.0,
+		"fast_was_pressed": false,
+		"fast_segment_count": 0,
+		"fast_release_count": 0,
+		"fast_current_segment": 0.0,
+		"fast_segment_seconds": 0.0,
 	}
 
 
@@ -381,7 +440,29 @@ func _drive_pilot(profile: Dictionary, refs: Dictionary, memory: Dictionary, rng
 	input.vertical_axis = axis
 	input.slow_pressed = _should_slow(profile, refs, decision, memory)
 	input.fast_pressed = _should_fast(profile, refs, decision, memory, rng, delta)
+	_record_fast_segment(memory, input.fast_pressed, delta)
 	_try_tools(profile, refs, decision, memory, rng, delta)
+
+
+func _record_fast_segment(memory: Dictionary, fast_pressed: bool, delta: float) -> void:
+	var was_pressed := bool(memory.get("fast_was_pressed", false))
+	if fast_pressed:
+		if not was_pressed:
+			memory["fast_segment_count"] = int(memory.get("fast_segment_count", 0)) + 1
+		memory["fast_current_segment"] = float(memory.get("fast_current_segment", 0.0)) + delta
+	elif was_pressed:
+		memory["fast_release_count"] = int(memory.get("fast_release_count", 0)) + 1
+		memory["fast_segment_seconds"] = float(memory.get("fast_segment_seconds", 0.0)) + float(memory.get("fast_current_segment", 0.0))
+		memory["fast_current_segment"] = 0.0
+	memory["fast_was_pressed"] = fast_pressed
+
+
+func _flush_pilot_memory(memory: Dictionary) -> void:
+	if not bool(memory.get("fast_was_pressed", false)):
+		return
+	memory["fast_segment_seconds"] = float(memory.get("fast_segment_seconds", 0.0)) + float(memory.get("fast_current_segment", 0.0))
+	memory["fast_current_segment"] = 0.0
+	memory["fast_was_pressed"] = false
 
 
 func _choose_target(profile: Dictionary, refs: Dictionary, memory: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
@@ -668,7 +749,7 @@ func _update_velocity_memory(refs: Dictionary, memory: Dictionary) -> void:
 	memory["velocities"] = velocities
 
 
-func _build_summary(profile: Dictionary, seed: int, refs: Dictionary) -> Dictionary:
+func _build_summary(profile: Dictionary, seed: int, refs: Dictionary, memory: Dictionary) -> Dictionary:
 	var stats: Dictionary = refs.reward.get_run_stats()
 	var spawned: Dictionary = _active_metrics.get("spawned", {})
 	var pickups_spawned := 0
@@ -693,6 +774,18 @@ func _build_summary(profile: Dictionary, seed: int, refs: Dictionary) -> Diction
 		"hazards_spawned": int(spawned.get("hazard", 0)),
 		"stats": stats,
 		"fever_entries": int(_active_metrics.get("fever_entries", 0)),
+		"bot_behavior": _bot_behavior_summary(memory),
+	}
+
+
+func _bot_behavior_summary(memory: Dictionary) -> Dictionary:
+	var fast_segments := int(memory.get("fast_segment_count", 0))
+	var fast_segment_seconds := float(memory.get("fast_segment_seconds", 0.0))
+	return {
+		"fast_segments": fast_segments,
+		"fast_releases": int(memory.get("fast_release_count", 0)),
+		"fast_segment_seconds": fast_segment_seconds,
+		"avg_fast_segment_seconds": _ratio(fast_segment_seconds, float(fast_segments)),
 	}
 
 
@@ -737,6 +830,7 @@ func _jsonl_record(profile: Dictionary, run_index: int, summary: Dictionary) -> 
 			"pickups_collected": float(summary.get("pickups_collected", 0.0)),
 			"hazards_spawned": int(summary.get("hazards_spawned", 0)),
 			"fever_entries": int(summary.get("fever_entries", 0)),
+			"bot_behavior": summary.get("bot_behavior", {}),
 		},
 		"derived": {
 			"first_time_control_at": -1.0,
@@ -769,6 +863,7 @@ func _aggregate_profile(profile: Dictionary, runs: Array) -> Dictionary:
 		"hit_run_count": 0,
 		"fever_run_count": 0,
 		"rewind_run_count": 0,
+		"bot_behavior": {},
 	}
 	for run in runs:
 		aggregate.survival_sum += float(run.get("survival_time", 0.0))
@@ -788,6 +883,7 @@ func _aggregate_profile(profile: Dictionary, runs: Array) -> Dictionary:
 		aggregate.fever_entries += int(run.get("fever_entries", 0))
 		_merge_counts(aggregate.spawned, run.get("spawned", {}))
 		_merge_float_counts(aggregate.stats, stats)
+		_merge_float_counts(aggregate.bot_behavior, run.get("bot_behavior", {}))
 	return aggregate
 
 
@@ -873,6 +969,16 @@ func _print_profile_report(aggregate: Dictionary) -> void:
 			float(stats.get("grazes_total", 0.0)) / count,
 			float(stats.get("burst_uses", 0.0)) / count,
 			float(stats.get("snap_uses", 0.0)) / count,
+		]
+	)
+	var bot_behavior: Dictionary = aggregate.bot_behavior
+	var fast_segments := float(bot_behavior.get("fast_segments", 0.0))
+	print(
+		"模拟输入: fast按下/run=%.1f fast松开/run=%.1f 平均每段fast=%.2fs"
+		% [
+			fast_segments / count,
+			float(bot_behavior.get("fast_releases", 0.0)) / count,
+			_ratio(float(bot_behavior.get("fast_segment_seconds", 0.0)), fast_segments),
 		]
 	)
 

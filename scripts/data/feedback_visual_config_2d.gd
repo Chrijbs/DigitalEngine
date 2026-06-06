@@ -140,6 +140,20 @@ extends Resource
 @export var boost_gate_text_color := Color(1.0, 0.72, 0.18)
 @export var coin_text_color := Color(1.0, 0.86, 0.24)
 
+@export_group("Skill Denied")
+@export var skill_denied_color := Color(1.0, 0.18, 0.25, 0.74)
+@export var skill_denied_ring_start_radius := 18.0
+@export var skill_denied_ring_end_radius := 72.0
+@export var skill_denied_ring_duration := 0.18
+@export var skill_denied_ring_width := 3.0
+@export var skill_denied_shake_duration := 0.06
+@export var skill_denied_shake_amplitude := 2.2
+
+@export_group("Low Time")
+@export var near_death_threshold_ratio := 0.2
+@export var near_death_threshold_seconds := 24.0
+@export_range(0.0, 1.0, 0.01) var near_death_desaturation_max := 0.78
+
 @export_group("Effects")
 @export var hit_flash_color := Color(1.0, 0.15, 0.1, 0.55)
 @export var burst_flash_color := Color(0.2, 0.95, 1.0, 0.45)

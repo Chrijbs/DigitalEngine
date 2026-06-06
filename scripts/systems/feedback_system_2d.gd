@@ -101,6 +101,19 @@ func snap() -> void:
 	_add_screen_sweep(Color(0.4, 0.75, 1.0, 0.45), 0.28, -10.0)
 
 
+func skill_denied(pos: Vector2) -> void:
+	var color := _visual_color(&"skill_denied_color", Color(1.0, 0.18, 0.25, 0.74))
+	_add_vignette_ring(
+		pos,
+		color,
+		_visual_float(&"skill_denied_ring_start_radius", 18.0),
+		_visual_float(&"skill_denied_ring_end_radius", 72.0),
+		_visual_float(&"skill_denied_ring_duration", 0.18),
+		_visual_float(&"skill_denied_ring_width", 3.0)
+	)
+	_request_screen_shake(_visual_float(&"skill_denied_shake_duration", 0.06), _visual_float(&"skill_denied_shake_amplitude", 2.2))
+
+
 func fever() -> void:
 	_flash(_visual_color(&"fever_flash_color", Color(1.0, 0.9, 0.2, 0.25)), _visual_float(&"fever_flash_duration", 0.25))
 	_request_screen_shake(_visual_float(&"fever_shake_duration", 0.24), _visual_float(&"fever_shake_amplitude", 4.0))
@@ -162,14 +175,18 @@ func spawn_burst_shatter(pos: Vector2) -> void:
 	_add_radial_streaks(pos, Color(0.55, 0.95, 1.0, 0.58), 14, 78.0, 0.26)
 
 
-func spawn_collect(pos: Vector2) -> void:
+func spawn_collect(pos: Vector2, kind: StringName = &"") -> void:
 	if particles_collect_scene == null or effect_root == null:
 		return
 	var particles := particles_collect_scene.instantiate() as CPUParticles2D
 	particles.position = pos
+	var color := _collect_feedback_color(kind)
+	particles.color = color
 	effect_root.add_child(particles)
-	_add_vignette_ring(pos, Color(1.0, 0.82, 0.24, 0.62), 10.0, 64.0, 0.2, 3.0)
-	_add_radial_streaks(pos, Color(1.0, 0.9, 0.35, 0.48), 6, 30.0, 0.18)
+	_add_vignette_ring(pos, Color(color.r, color.g, color.b, 0.62), 10.0, 64.0, 0.2, 3.0)
+	_add_radial_streaks(pos, Color(color.r, color.g, color.b, 0.48), 6, 30.0, 0.18)
+	if kind == &"boost_gate":
+		_add_directional_streak(pos, Color(color.r, color.g, color.b, 0.72), Vector2.RIGHT, 130.0, 0.22)
 
 
 func spawn_graze(pos: Vector2, is_slow: bool) -> void:
@@ -287,11 +304,28 @@ func _add_screen_sweep(color: Color, duration: float, angle_degrees: float) -> v
 		_add_directional_streak(start, color, dir, play.size.x * randf_range(0.28, 0.52), duration)
 
 
+func _collect_feedback_color(kind: StringName) -> Color:
+	match kind:
+		&"time_shard":
+			return _with_alpha(_visual_color(&"time_shard_text_color", Color(0.25, 0.95, 1.0)), 1.0)
+		&"heart":
+			return _with_alpha(_visual_color(&"heart_outer_color", Color(1.0, 0.16, 0.24, 1.0)), 1.0)
+		&"boost_gate":
+			return _with_alpha(_visual_color(&"boost_gate_text_color", Color(1.0, 0.72, 0.18)), 1.0)
+		&"coin":
+			return _with_alpha(_visual_color(&"coin_text_color", Color(1.0, 0.86, 0.24)), 1.0)
+	return _with_alpha(_visual_color(&"coin_text_color", Color(1.0, 0.86, 0.24)), 1.0)
+
+
+func _with_alpha(color: Color, alpha: float) -> Color:
+	return Color(color.r, color.g, color.b, alpha)
+
+
 func _play_rect() -> Rect2:
-	var size := get_viewport_rect().size
+	var viewport_size := get_viewport_rect().size
 	if config != null and config.has_method("get_play_rect"):
-		return config.get_play_rect(size)
-	return Rect2(Vector2.ZERO, size)
+		return config.get_play_rect(viewport_size)
+	return Rect2(Vector2.ZERO, viewport_size)
 
 
 func _update_rings(delta: float) -> void:

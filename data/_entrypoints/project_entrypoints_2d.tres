@@ -1,0 +1,166 @@
+[gd_resource type="Resource" script_class="ProjectEntrypoints2D" format=3 uid="uid://cb1tudlyuumjd"]
+
+[ext_resource type="Script" uid="uid://bpklkw4vp0txd" path="res://scripts/data/project_entrypoints_2d.gd" id="1_entrypoints"]
+[ext_resource type="PackedScene" uid="uid://bhg808akcytif" path="res://scenes/ui/title_screen_2d.tscn" id="2_title"]
+[ext_resource type="PackedScene" uid="uid://di87k55xchvdd" path="res://scenes/ui/save_slot_screen_2d.tscn" id="3_save_slot"]
+[ext_resource type="PackedScene" path="res://scenes/ui/preparation_screen_2d.tscn" id="4_preparation"]
+[ext_resource type="PackedScene" path="res://scenes/meta/base_hub_2d.tscn" id="5_base_hub_scene"]
+[ext_resource type="PackedScene" uid="uid://dvosh3gpdpm5t" path="res://scenes/main/main_2d.tscn" id="6_gameplay"]
+[ext_resource type="PackedScene" uid="uid://cyp2dgn1ysyuo" path="res://scenes/ui/settings_screen_2d.tscn" id="7_settings"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud_2d.tscn" id="8_hud"]
+[ext_resource type="PackedScene" uid="uid://bsahdujr6ap4o" path="res://scenes/ui/hud_pause_screen_2d.tscn" id="9_pause"]
+[ext_resource type="PackedScene" uid="uid://v4e5forraxyb" path="res://scenes/ui/run_summary_2d.tscn" id="10_summary"]
+[ext_resource type="PackedScene" uid="uid://dyup0q873i1sk" path="res://scenes/ui/upgrade_choice_2d.tscn" id="11_upgrade_choice"]
+[ext_resource type="PackedScene" path="res://scenes/ui/tutorial_overlay_2d.tscn" id="12_tutorial_overlay"]
+[ext_resource type="PackedScene" uid="uid://4vtll2i0ctuv" path="res://scenes/ui/cheat_panel_2d.tscn" id="13_cheat"]
+[ext_resource type="PackedScene" uid="uid://dvcrqjb1g1ntx" path="res://scenes/ui/hub_hangar_screen_2d.tscn" id="14_hub_hangar"]
+[ext_resource type="PackedScene" uid="uid://ch1w2y43d3iau" path="res://scenes/ui/hub_skill_terminal_screen_2d.tscn" id="15_hub_skill"]
+[ext_resource type="PackedScene" uid="uid://wcddkpmlt5j8" path="res://scenes/ui/hub_mission_board_screen_2d.tscn" id="16_hub_mission"]
+[ext_resource type="PackedScene" uid="uid://bbf8pm3nn3vy4" path="res://scenes/ui/hub_workshop_screen_2d.tscn" id="17_hub_workshop"]
+[ext_resource type="PackedScene" uid="uid://h3es7lt4g3w5" path="res://scenes/effects/left_spawn_telegraph_2d.tscn" id="18_effect_spawn_telegraph"]
+[ext_resource type="PackedScene" uid="uid://bctp7hliq286a" path="res://scenes/effects/particles_collect.tscn" id="19_effect_collect"]
+[ext_resource type="PackedScene" uid="uid://dk2qs0mwo6y8o" path="res://scenes/effects/particles_explosion.tscn" id="20_effect_explosion"]
+[ext_resource type="PackedScene" uid="uid://b6ymr4ke3k0hs" path="res://scenes/effects/particles_graze.tscn" id="21_effect_graze"]
+[ext_resource type="Resource" uid="uid://bxsqd6okdin3g" path="res://data/config/game_config_2d.tres" id="22_game_config"]
+[ext_resource type="Resource" uid="uid://cbvjdabl8twb5" path="res://data/content/content_catalog_2d.tres" id="23_content_catalog"]
+[ext_resource type="Resource" uid="uid://1nhk326fotqd" path="res://data/routes/default_route_map.tres" id="24_route_map"]
+[ext_resource type="Resource" uid="uid://pfq13rjhaafp" path="res://data/config/mission_default.tres" id="25_mission"]
+[ext_resource type="Resource" uid="uid://b3r18mj2pdoxv" path="res://data/meta/meta_hub_default.tres" id="26_meta_hub"]
+[ext_resource type="Resource" uid="uid://5rtun4k06fm7" path="res://data/meta/base_hub/base_hub_default.tres" id="27_base_hub"]
+[ext_resource type="Resource" uid="uid://bspf1mdl8j8ok" path="res://data/config/meta_progression_default.tres" id="28_meta_progression"]
+[ext_resource type="Resource" uid="uid://dmqr255xe3ilp" path="res://data/config/run_balance_default.tres" id="30_run_balance"]
+[ext_resource type="Resource" path="res://data/config/player_tuning_default.tres" id="31_player_tuning"]
+[ext_resource type="Resource" uid="uid://uyr8mgag25f1" path="res://data/config/time_mode_default.tres" id="32_time_mode"]
+[ext_resource type="Resource" uid="uid://dxgob4vsnad71" path="res://data/config/reward_default.tres" id="33_reward"]
+[ext_resource type="Resource" path="res://data/config/spawn_tuning_default.tres" id="34_spawn_tuning"]
+[ext_resource type="Resource" uid="uid://cyvb38hxvhv7f" path="res://data/config/spawn_telegraph_default.tres" id="35_spawn_telegraph"]
+[ext_resource type="Resource" uid="uid://3r6fq368or5n" path="res://data/config/pickup_spawn_default.tres" id="36_pickup_spawn"]
+[ext_resource type="Resource" uid="uid://dxkbnyxuoyjyq" path="res://data/config/death_wall_default.tres" id="37_death_wall"]
+[ext_resource type="Resource" uid="uid://rmxlu7bqjlja" path="res://data/config/fever_rewind_default.tres" id="38_fever_rewind"]
+[ext_resource type="Resource" uid="uid://d23urmwpt7et" path="res://data/config/run_telemetry_debug_default.tres" id="39_run_telemetry"]
+[ext_resource type="Resource" uid="uid://capysku1vktl8" path="res://data/config/feedback_visual_default.tres" id="40_feedback_visual"]
+[ext_resource type="Resource" uid="uid://dsx0hdvc2hvrs" path="res://data/config/world_background_default.tres" id="41_world_background"]
+[ext_resource type="Resource" uid="uid://cl5l1qgxdi0d4" path="res://data/backgrounds/route_segments/world_background_500_1200m.tres" id="42_bg_500_1200"]
+[ext_resource type="Resource" uid="uid://b0qd3hkjkt6q0" path="res://data/backgrounds/route_segments/world_background_1200m_plus.tres" id="43_bg_1200_plus"]
+[ext_resource type="Resource" path="res://data/content/audio_catalog_2d.tres" id="44_audio"]
+[ext_resource type="Resource" uid="uid://d1re8n8vyayri" path="res://data/content/active_asset_manifest_2d.tres" id="45_asset_manifest"]
+[ext_resource type="Theme" path="res://scenes/ui/styles/operator_theme.tres" id="46_theme"]
+[ext_resource type="StyleBox" uid="uid://dmh10qvfy4nte" path="res://scenes/ui/styles/operator_panel.tres" id="47_style_operator_panel"]
+[ext_resource type="StyleBox" uid="uid://wllcknbqhr2b" path="res://scenes/ui/styles/operator_button.tres" id="48_style_operator_button"]
+[ext_resource type="StyleBox" uid="uid://djqypnmukmm8h" path="res://scenes/ui/styles/operator_button_primary.tres" id="49_style_operator_primary"]
+[ext_resource type="StyleBox" uid="uid://cv05ht6750sqg" path="res://scenes/ui/styles/operator_card.tres" id="50_style_operator_card"]
+[ext_resource type="StyleBox" uid="uid://clssw8oq7ps2v" path="res://scenes/ui/styles/operator_strip.tres" id="51_style_operator_strip"]
+[ext_resource type="StyleBox" uid="uid://bp24ehvgwkhyh" path="res://scenes/ui/styles/vi_screen_panel.tres" id="52_style_vi_screen_panel"]
+[ext_resource type="StyleBox" uid="uid://bro4v3blpjstl" path="res://scenes/ui/styles/vi_screen_button.tres" id="53_style_vi_button"]
+[ext_resource type="StyleBox" uid="uid://bn418vc6bwbpl" path="res://scenes/ui/styles/vi_screen_button_primary.tres" id="54_style_vi_primary"]
+[ext_resource type="StyleBox" uid="uid://ykqm8hi6auih" path="res://scenes/ui/styles/vi_panel_box.tres" id="55_style_vi_panel_box"]
+[ext_resource type="Resource" uid="uid://cuib1y4ey7n0f" path="res://data/ui/title_screen_ui_text_default.tres" id="60_ui_title"]
+[ext_resource type="Resource" path="res://data/ui/save_slot_ui_text_default.tres" id="61_ui_save"]
+[ext_resource type="Resource" uid="uid://xnfkkojn3avx" path="res://data/ui/preparation_ui_text_default.tres" id="62_ui_preparation"]
+[ext_resource type="Resource" path="res://data/ui/settings_ui_text_default.tres" id="63_ui_settings"]
+[ext_resource type="Resource" uid="uid://po7dlpyt1l8f" path="res://data/ui/hud_ui_text_default.tres" id="64_ui_hud"]
+[ext_resource type="Resource" uid="uid://cfth3nr7vghxl" path="res://data/ui/run_summary_ui_text_default.tres" id="65_ui_summary"]
+[ext_resource type="Resource" path="res://data/ui/tutorial_overlay_ui_text_default.tres" id="66_ui_tutorial"]
+[ext_resource type="Resource" path="res://data/ui/upgrade_choice_ui_text_default.tres" id="67_ui_upgrade_choice"]
+[ext_resource type="Resource" uid="uid://cu64p7b3bdckv" path="res://data/ui/hub_terminal_ui_text_default.tres" id="68_ui_hub_terminal"]
+[ext_resource type="Resource" path="res://data/route_segments/segment_00_0_500m.tres" id="70_segment_0"]
+[ext_resource type="Resource" path="res://data/route_segments/segment_01_500_1200m.tres" id="71_segment_1"]
+[ext_resource type="Resource" path="res://data/route_segments/segment_02_1200m_plus.tres" id="72_segment_2"]
+[ext_resource type="Resource" uid="uid://dn7tlqd2roy3f" path="res://data/loot_tables/route_segments/loot_table_0_500m.tres" id="73_loot_0"]
+[ext_resource type="Resource" uid="uid://d0cu38be24hbq" path="res://data/loot_tables/route_segments/loot_table_500_1200m.tres" id="74_loot_1"]
+[ext_resource type="Resource" uid="uid://r252jhai8oqo" path="res://data/loot_tables/route_segments/loot_table_1200m_plus.tres" id="75_loot_2"]
+[ext_resource type="Resource" uid="uid://ddiv0kk7ortfu" path="res://data/pickups/route_segments/pickup_table_0_500m.tres" id="76_pickup_0"]
+[ext_resource type="Resource" uid="uid://dpr0t3vckigyr" path="res://data/pickups/route_segments/pickup_table_500_1200m.tres" id="77_pickup_1"]
+[ext_resource type="Resource" uid="uid://bv5j1mvfg8xpl" path="res://data/pickups/route_segments/pickup_table_1200m_plus.tres" id="78_pickup_2"]
+[ext_resource type="TileSet" uid="uid://cjtjb3g7p7fnp" path="res://data/meta/base_hub/base_hub_tileset.tres" id="79_hub_tileset"]
+[ext_resource type="Resource" uid="uid://dbvt10ofawmco" path="res://data/meta/base_hub/hub_visual_pack_default.tres" id="79_hub_visual_pack"]
+[ext_resource type="Resource" uid="uid://d0j4l7ten2fe1" path="res://data/meta/base_hub/stations/launch.tres" id="80_station_launch"]
+[ext_resource type="Resource" path="res://data/meta/base_hub/stations/hangar.tres" id="81_station_hangar"]
+[ext_resource type="Resource" path="res://data/meta/base_hub/stations/skill_terminal.tres" id="82_station_skill"]
+[ext_resource type="Resource" path="res://data/meta/base_hub/stations/mission_board.tres" id="83_station_mission"]
+[ext_resource type="Resource" path="res://data/meta/base_hub/stations/workshop.tres" id="84_station_workshop"]
+[ext_resource type="Resource" uid="uid://b7o1m0bwrvgdu" path="res://data/meta/base_hub/stations/collector.tres" id="84_station_collector"]
+[ext_resource type="Resource" uid="uid://cvh2ww5pnov4d" path="res://data/meta/facilities/hangar.tres" id="85_facility_hangar"]
+[ext_resource type="Resource" uid="uid://d1arxrv0i1fva" path="res://data/meta/facilities/skill_terminal.tres" id="86_facility_skill"]
+[ext_resource type="Resource" uid="uid://cd0pi5ejsu78b" path="res://data/meta/facilities/mission_board.tres" id="87_facility_mission"]
+[ext_resource type="Resource" uid="uid://bgw34cxxx5pr8" path="res://data/meta/facilities/workshop.tres" id="88_facility_workshop"]
+[ext_resource type="Resource" path="res://data/meta/goals/stage_first_flight.tres" id="90_goal_stage_first_flight"]
+[ext_resource type="Resource" uid="uid://cvtf8m6mj7nor" path="res://data/meta/goals/stage_reach_500m.tres" id="91_goal_stage_reach_500"]
+[ext_resource type="Resource" path="res://data/meta/goals/stage_first_skills.tres" id="92_goal_stage_first_skills"]
+[ext_resource type="Resource" path="res://data/meta/goals/stage_first_missions.tres" id="93_goal_stage_first_missions"]
+[ext_resource type="Resource" path="res://data/meta/goals/stage_score_120k.tres" id="94_goal_stage_score"]
+[ext_resource type="Resource" path="res://data/meta/goals/challenge_survive_5min.tres" id="95_goal_challenge_survive"]
+[ext_resource type="Resource" uid="uid://demrfjyqhfug3" path="res://data/meta/goals/challenge_reach_1200m.tres" id="96_goal_challenge_reach"]
+[ext_resource type="Resource" path="res://data/meta/goals/challenge_score_300k.tres" id="97_goal_challenge_score"]
+[ext_resource type="Resource" path="res://data/meta/goals/challenge_snap_20.tres" id="98_goal_challenge_snap"]
+[ext_resource type="Resource" path="res://data/meta/goals/challenge_burst_clear_120.tres" id="99_goal_challenge_burst"]
+[ext_resource type="Resource" path="res://data/meta/unlock_conditions/pilot_level_2.tres" id="100_unlock_pilot_2"]
+[ext_resource type="Resource" path="res://data/meta/unlock_conditions/pilot_level_3.tres" id="101_unlock_pilot_3"]
+[ext_resource type="Resource" path="res://data/meta/unlock_conditions/pilot_level_4.tres" id="102_unlock_pilot_4"]
+[ext_resource type="Resource" path="res://data/meta/unlock_conditions/standard_mastery_35.tres" id="103_unlock_standard"]
+[ext_resource type="Resource" path="res://data/meta/unlock_conditions/needle_mastery_45.tres" id="104_unlock_needle"]
+[ext_resource type="Resource" path="res://data/meta/unlock_conditions/slow_mastery_40.tres" id="105_unlock_slow"]
+[ext_resource type="Resource" path="res://data/meta/unlock_conditions/burst_mastery_40.tres" id="106_unlock_burst"]
+[ext_resource type="Resource" path="res://data/meta/unlock_conditions/time_recovery_mastery_50.tres" id="107_unlock_time"]
+[ext_resource type="Resource" path="res://data/meta/unlock_conditions/magnet_economy_mastery_50.tres" id="108_unlock_magnet"]
+[ext_resource type="Resource" path="res://data/meta/unlock_conditions/goal_stage_first_flight.tres" id="109_unlock_goal_flight"]
+[ext_resource type="Resource" path="res://data/meta/unlock_conditions/goal_stage_first_skills.tres" id="110_unlock_goal_skills"]
+[ext_resource type="Resource" path="res://data/meta/unlock_conditions/goal_stage_first_missions.tres" id="111_unlock_goal_missions"]
+[ext_resource type="Resource" path="res://data/meta/unlock_conditions/goal_stage_score_120k.tres" id="112_unlock_goal_score"]
+[ext_resource type="Resource" path="res://data/meta/unlock_conditions/goal_challenge_survive_5min.tres" id="113_unlock_goal_survive"]
+[ext_resource type="Resource" path="res://data/meta/unlock_conditions/goal_challenge_score_300k.tres" id="114_unlock_goal_challenge_score"]
+[ext_resource type="Resource" uid="uid://eg0af8v4cn02" path="res://data/boss/boss_stage0.tres" id="120_boss_stage0"]
+
+[resource]
+script = ExtResource("1_entrypoints")
+notes = "Navigation-only index for the main editable scenes and resources. Do not tune gameplay here; open the referenced resources."
+title_screen_scene = ExtResource("2_title")
+save_slot_scene = ExtResource("3_save_slot")
+preparation_scene = ExtResource("4_preparation")
+base_hub_scene = ExtResource("5_base_hub_scene")
+gameplay_scene = ExtResource("6_gameplay")
+settings_scene = ExtResource("7_settings")
+hud_scene = ExtResource("8_hud")
+pause_screen_scene = ExtResource("9_pause")
+run_summary_scene = ExtResource("10_summary")
+upgrade_choice_scene = ExtResource("11_upgrade_choice")
+tutorial_overlay_scene = ExtResource("12_tutorial_overlay")
+cheat_panel_scene = ExtResource("13_cheat")
+hub_terminal_scenes = Array[PackedScene]([ExtResource("14_hub_hangar"), ExtResource("15_hub_skill"), ExtResource("16_hub_mission"), ExtResource("17_hub_workshop")])
+visual_effect_scenes = Array[PackedScene]([ExtResource("18_effect_spawn_telegraph"), ExtResource("19_effect_collect"), ExtResource("20_effect_explosion"), ExtResource("21_effect_graze")])
+game_config = ExtResource("22_game_config")
+content_catalog = ExtResource("23_content_catalog")
+route_map = ExtResource("24_route_map")
+mission_config = ExtResource("25_mission")
+meta_hub_config = ExtResource("26_meta_hub")
+base_hub_config = ExtResource("27_base_hub")
+meta_progression_config = ExtResource("28_meta_progression")
+run_balance_config = ExtResource("30_run_balance")
+player_tuning_config = ExtResource("31_player_tuning")
+time_mode_config = ExtResource("32_time_mode")
+reward_config = ExtResource("33_reward")
+spawn_tuning_config = ExtResource("34_spawn_tuning")
+spawn_telegraph_config = ExtResource("35_spawn_telegraph")
+pickup_spawn_config = ExtResource("36_pickup_spawn")
+death_wall_config = ExtResource("37_death_wall")
+fever_rewind_config = ExtResource("38_fever_rewind")
+run_telemetry_config = ExtResource("39_run_telemetry")
+feedback_visual_config = ExtResource("40_feedback_visual")
+world_background_default = ExtResource("41_world_background")
+route_backgrounds = Array[Resource]([ExtResource("42_bg_500_1200"), ExtResource("43_bg_1200_plus")])
+audio_catalog = ExtResource("44_audio")
+active_asset_manifest = ExtResource("45_asset_manifest")
+ui_theme = ExtResource("46_theme")
+ui_style_resources = Array[Resource]([ExtResource("47_style_operator_panel"), ExtResource("48_style_operator_button"), ExtResource("49_style_operator_primary"), ExtResource("50_style_operator_card"), ExtResource("51_style_operator_strip"), ExtResource("52_style_vi_screen_panel"), ExtResource("53_style_vi_button"), ExtResource("54_style_vi_primary"), ExtResource("55_style_vi_panel_box")])
+ui_text_resources = Array[Resource]([ExtResource("60_ui_title"), ExtResource("61_ui_save"), ExtResource("62_ui_preparation"), ExtResource("63_ui_settings"), ExtResource("64_ui_hud"), ExtResource("65_ui_summary"), ExtResource("66_ui_tutorial"), ExtResource("67_ui_upgrade_choice"), ExtResource("68_ui_hub_terminal")])
+route_segments = Array[Resource]([ExtResource("70_segment_0"), ExtResource("71_segment_1"), ExtResource("72_segment_2")])
+segment_loot_tables = Array[Resource]([ExtResource("73_loot_0"), ExtResource("74_loot_1"), ExtResource("75_loot_2")])
+segment_pickup_tables = Array[Resource]([ExtResource("76_pickup_0"), ExtResource("77_pickup_1"), ExtResource("78_pickup_2")])
+base_hub_visual_pack = ExtResource("79_hub_visual_pack")
+base_hub_map_assets = Array[Resource]([ExtResource("79_hub_tileset")])
+base_hub_stations = Array[Resource]([ExtResource("80_station_launch"), ExtResource("81_station_hangar"), ExtResource("82_station_skill"), ExtResource("83_station_mission"), ExtResource("84_station_workshop"), ExtResource("84_station_collector")])
+meta_facilities = Array[Resource]([ExtResource("85_facility_hangar"), ExtResource("86_facility_skill"), ExtResource("87_facility_mission"), ExtResource("88_facility_workshop")])
+stage_goals = Array[Resource]([ExtResource("90_goal_stage_first_flight"), ExtResource("91_goal_stage_reach_500"), ExtResource("92_goal_stage_first_skills"), ExtResource("93_goal_stage_first_missions"), ExtResource("94_goal_stage_score")])
+challenge_goals = Array[Resource]([ExtResource("95_goal_challenge_survive"), ExtResource("96_goal_challenge_reach"), ExtResource("97_goal_challenge_score"), ExtResource("98_goal_challenge_snap"), ExtResource("99_goal_challenge_burst")])
+unlock_conditions = Array[Resource]([ExtResource("100_unlock_pilot_2"), ExtResource("101_unlock_pilot_3"), ExtResource("102_unlock_pilot_4"), ExtResource("103_unlock_standard"), ExtResource("104_unlock_needle"), ExtResource("105_unlock_slow"), ExtResource("106_unlock_burst"), ExtResource("107_unlock_time"), ExtResource("108_unlock_magnet"), ExtResource("109_unlock_goal_flight"), ExtResource("110_unlock_goal_skills"), ExtResource("111_unlock_goal_missions"), ExtResource("112_unlock_goal_score"), ExtResource("113_unlock_goal_survive"), ExtResource("114_unlock_goal_challenge_score")])
+boss_stage_configs = Array[Resource]([ExtResource("120_boss_stage0")])

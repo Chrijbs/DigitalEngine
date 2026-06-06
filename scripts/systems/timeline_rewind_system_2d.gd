@@ -178,8 +178,8 @@ func _revive_missing_actors(previous_actors: Dictionary, next_actors: Dictionary
 		var entity_id := StringName(state.get("entity_id", &""))
 		if entity_id == &"":
 			continue
-		var position: Vector2 = state.get("position", Vector2.ZERO)
-		var actor = spawn_system.spawn_entity(entity_id, position)
+		var rewind_position: Vector2 = state.get("position", Vector2.ZERO)
+		var actor = spawn_system.spawn_entity(entity_id, rewind_position)
 		if actor == null:
 			continue
 		if "timeline_id" in actor:

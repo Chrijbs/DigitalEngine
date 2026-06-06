@@ -1,18 +1,19 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/widgets/hub_terminal_item_row_2d.gd" id="1_row"]
 [ext_resource type="Theme" path="res://scenes/ui/styles/operator_theme.tres" id="2_theme"]
 [ext_resource type="StyleBox" path="res://scenes/ui/styles/operator_card.tres" id="3_normal"]
 [ext_resource type="StyleBox" path="res://scenes/ui/styles/operator_button_primary.tres" id="4_pressed"]
 [ext_resource type="StyleBox" path="res://scenes/ui/styles/operator_button_disabled.tres" id="5_disabled"]
+[ext_resource type="StyleBox" path="res://scenes/ui/styles/operator_button_hover.tres" id="6_hover"]
 
 [node name="HubTerminalItemRow2D" type="Button"]
-custom_minimum_size = Vector2(420, 112)
+custom_minimum_size = Vector2(0, 112)
 size_flags_horizontal = 3
 theme = ExtResource("2_theme")
 theme_override_styles/normal = ExtResource("3_normal")
 theme_override_styles/pressed = ExtResource("4_pressed")
-theme_override_styles/hover = ExtResource("3_normal")
+theme_override_styles/hover = ExtResource("6_hover")
 theme_override_styles/disabled = ExtResource("5_disabled")
 theme_override_styles/focus = ExtResource("4_pressed")
 alignment = 0

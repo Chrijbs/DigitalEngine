@@ -36,10 +36,10 @@ func _draw() -> void:
 
 
 func _play_rect() -> Rect2:
-	var size := get_viewport_rect().size
+	var viewport_size := get_viewport_rect().size
 	if config != null and config.has_method("get_play_rect"):
-		return config.get_play_rect(size)
-	return Rect2(Vector2.ZERO, size)
+		return config.get_play_rect(viewport_size)
+	return Rect2(Vector2.ZERO, viewport_size)
 
 
 func _draw_time_overlay(fever_active: bool, time_throttle: float, survival_time: float) -> void:

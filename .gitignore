@@ -8,3 +8,6 @@ build/
 *.zip
 *.apk
 *.ipa
+
+# Classified hub assets live under assets/meta/base_hub/placeholders or references.
+assets/meta/base_hub/temporary/

@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://mgvsnbx8x6xe" path="res://scripts/data/content_catalog_2d.gd" id="1_catalog"]
 [ext_resource type="Resource" path="res://data/content/audio_catalog_2d.tres" id="2_audio"]
-[ext_resource type="Resource" path="res://data/content/active_asset_manifest_2d.tres" id="2_manifest"]
+[ext_resource type="Resource" uid="uid://d1re8n8vyayri" path="res://data/content/active_asset_manifest_2d.tres" id="2_manifest"]
 [ext_resource type="Resource" uid="uid://djwkdjavtt0tr" path="res://data/player/player_entity.tres" id="3_player"]
 [ext_resource type="Resource" uid="uid://entk0gtnota5" path="res://data/enemies/grunt.tres" id="4_grunt"]
 [ext_resource type="Resource" uid="uid://b2ty4r65480jb" path="res://data/enemies/sine.tres" id="5_sine"]

@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="MissionConfig2D" format=3]
+[gd_resource type="Resource" script_class="MissionConfig2D" format=3 uid="uid://pfq13rjhaafp"]
 
-[ext_resource type="Script" path="res://scripts/data/mission_config_2d.gd" id="1_config"]
+[ext_resource type="Script" uid="uid://4vpt2vwa3kkj" path="res://scripts/data/mission_config_2d.gd" id="1_config"]
 [ext_resource type="Resource" path="res://data/missions/collect_coins_i.tres" id="2_collect_coins"]
 [ext_resource type="Resource" path="res://data/missions/collect_boost_gates_i.tres" id="3_boost_gates"]
 [ext_resource type="Resource" path="res://data/missions/fast_seconds_i.tres" id="4_fast_seconds"]
@@ -13,5 +13,4 @@
 
 [resource]
 script = ExtResource("1_config")
-active_count = 3
 missions = Array[Resource]([ExtResource("2_collect_coins"), ExtResource("3_boost_gates"), ExtResource("4_fast_seconds"), ExtResource("5_graze"), ExtResource("6_shards"), ExtResource("7_destroy"), ExtResource("8_burst"), ExtResource("9_snap"), ExtResource("10_time_gain")])

@@ -3,6 +3,7 @@ extends CanvasLayer
 
 @export var ui_text: Resource = preload("res://data/ui/tutorial_overlay_ui_text_default.tres")
 
+@onready var root: Control = $Root
 @onready var panel: Control = $Root/Panel
 @onready var title_label: Label = $Root/Panel/Margin/VBox/Title
 @onready var body_label: Label = $Root/Panel/Margin/VBox/Body
@@ -13,6 +14,7 @@ var toast_timer := 0.0
 
 
 func _ready() -> void:
+	_set_mouse_passthrough(root)
 	hide_step()
 
 
@@ -114,3 +116,10 @@ func _ui_float(property: StringName) -> float:
 		return 0.0
 	var value = ui_text.get(property)
 	return 0.0 if value == null else float(value)
+
+
+func _set_mouse_passthrough(node: Node) -> void:
+	if node is Control:
+		(node as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for child in node.get_children():
+		_set_mouse_passthrough(child)

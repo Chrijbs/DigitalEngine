@@ -60,10 +60,10 @@ func _apply_effect_layout() -> void:
 
 
 func _effect_rect() -> Rect2:
-	var size := get_viewport().get_visible_rect().size
+	var viewport_size := get_viewport().get_visible_rect().size
 	if game_config != null and game_config.has_method("get_play_rect"):
-		return game_config.get_play_rect(size)
-	return Rect2(Vector2.ZERO, size)
+		return game_config.get_play_rect(viewport_size)
+	return Rect2(Vector2.ZERO, viewport_size)
 
 
 func _set_shader_float(parameter: StringName, value: float) -> void:

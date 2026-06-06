@@ -1,8 +1,6 @@
 class_name RunTelemetryDebugRepository2D
 extends RefCounted
 
-const SaveSlotManager2D := preload("res://scripts/meta/save_slot_manager_2d.gd")
-
 var telemetry_config: Resource
 var progression: Node
 var catalog: Resource

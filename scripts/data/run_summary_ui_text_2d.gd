@@ -21,6 +21,7 @@ extends Resource
 @export var next_action_with_resources := ""
 @export var next_action_with_goals := ""
 @export var next_action_default := ""
+@export var next_action_onboarding_hub := ""
 @export_multiline var settlement_format := ""
 @export_multiline var settlement_with_meta_format := ""
 @export var reason_player_dead := ""

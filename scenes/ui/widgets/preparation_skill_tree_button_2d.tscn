@@ -5,6 +5,7 @@
 [ext_resource type="StyleBox" path="res://scenes/ui/styles/operator_button_primary.tres" id="3_v178s"]
 [ext_resource type="StyleBox" path="res://scenes/ui/styles/operator_button.tres" id="4_l2ix6"]
 [ext_resource type="StyleBox" path="res://scenes/ui/styles/operator_button_disabled.tres" id="5_5m7i5"]
+[ext_resource type="StyleBox" path="res://scenes/ui/styles/operator_button_hover.tres" id="operator_hover"]
 
 [node name="PreparationSkillTreeButton" type="Button" unique_id=993219392]
 custom_minimum_size = Vector2(260, 112)
@@ -12,7 +13,7 @@ size_flags_horizontal = 3
 theme = ExtResource("1_y1xk6")
 theme_override_styles/normal = ExtResource("2_fqowq")
 theme_override_styles/pressed = ExtResource("3_v178s")
-theme_override_styles/hover = ExtResource("4_l2ix6")
+theme_override_styles/hover = ExtResource("operator_hover")
 theme_override_styles/disabled = ExtResource("5_5m7i5")
 theme_override_styles/focus = ExtResource("3_v178s")
 theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)

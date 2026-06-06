@@ -43,10 +43,7 @@ func reset(config: Resource, show_tutorial: bool, modifiers := {}) -> void:
 	phase = Phase.TUTORIAL if show_tutorial else Phase.PLAYING
 
 
-func start_playing_from_tutorial(config: Resource, modifiers := {}) -> void:
-	survival_time = 0.0
-	distance_meters = 0.0
-	_apply_time_config(config, modifiers)
+func start_playing_from_tutorial(_config: Resource = null, _modifiers := {}) -> void:
 	boss_active = false
 	phase_before_pause = Phase.PLAYING
 	run_active = true

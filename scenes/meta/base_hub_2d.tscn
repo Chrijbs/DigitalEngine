@@ -1,24 +1,33 @@
-[gd_scene format=4]
+[gd_scene format=4 uid="uid://nem4sg7t8wrm"]
 
-[ext_resource type="Script" path="res://scripts/meta/base_hub_side_2d.gd" id="1_lndau"]
-[ext_resource type="Resource" path="res://data/meta/base_hub/base_hub_default.tres" id="2_ayl7c"]
-[ext_resource type="Resource" path="res://data/content/content_catalog_2d.tres" id="3_0rhp8"]
-[ext_resource type="TileSet" path="res://data/meta/base_hub/base_hub_tileset.tres" id="4_ptt21"]
-[ext_resource type="Script" path="res://scripts/meta/base_hub_interactable_2d.gd" id="5_shvms"]
-[ext_resource type="Resource" path="res://data/meta/base_hub/stations/hangar.tres" id="6_75ml1"]
-[ext_resource type="Texture2D" path="res://data/meta/base_hub/icons/hangar_icon.tres" id="7_onsgy"]
-[ext_resource type="Resource" path="res://data/meta/base_hub/stations/mission_board.tres" id="8_kbfhn"]
-[ext_resource type="Texture2D" path="res://data/meta/base_hub/icons/mission_board_icon.tres" id="9_en3yo"]
-[ext_resource type="Resource" path="res://data/meta/base_hub/stations/launch.tres" id="10_tkxkb"]
-[ext_resource type="Texture2D" path="res://data/meta/base_hub/icons/launch_icon.tres" id="11_u5yyg"]
-[ext_resource type="Resource" path="res://data/meta/base_hub/stations/skill_terminal.tres" id="12_mdykl"]
-[ext_resource type="Texture2D" path="res://data/meta/base_hub/icons/skill_terminal_icon.tres" id="13_3fhma"]
-[ext_resource type="Resource" path="res://data/meta/base_hub/stations/workshop.tres" id="14_pwel6"]
-[ext_resource type="Texture2D" path="res://data/meta/base_hub/icons/workshop_icon.tres" id="15_nek2i"]
-[ext_resource type="Script" path="res://scripts/meta/base_hub_side_player_2d.gd" id="16_0ssco"]
-[ext_resource type="Script" path="res://scripts/meta/progression_repository_2d.gd" id="17_su4wc"]
-[ext_resource type="StyleBox" path="res://scenes/ui/styles/vi_screen_panel.tres" id="18_qwdt7"]
-[ext_resource type="FontFile" path="res://assets/ui/fonts/de_line.ttf" id="19_usfu3"]
+[ext_resource type="Script" uid="uid://dqref2yjoa00x" path="res://scripts/meta/base_hub_side_2d.gd" id="1_lndau"]
+[ext_resource type="Resource" uid="uid://5rtun4k06fm7" path="res://data/meta/base_hub/base_hub_default.tres" id="2_ayl7c"]
+[ext_resource type="Resource" uid="uid://cbvjdabl8twb5" path="res://data/content/content_catalog_2d.tres" id="3_0rhp8"]
+[ext_resource type="TileSet" uid="uid://cjtjb3g7p7fnp" path="res://data/meta/base_hub/base_hub_tileset.tres" id="4_ptt21"]
+[ext_resource type="Script" uid="uid://dqvkkvnk86hag" path="res://scripts/meta/base_hub_interactable_2d.gd" id="5_shvms"]
+[ext_resource type="Resource" uid="uid://comqigeh847x" path="res://data/meta/base_hub/stations/hangar.tres" id="6_75ml1"]
+[ext_resource type="Texture2D" uid="uid://bnm243teki5wi" path="res://assets/meta/base_hub/placeholders/kenney_industrial/stations/hangar_hook.png" id="7_onsgy"]
+[ext_resource type="Texture2D" uid="uid://cr1s75ddn15o1" path="res://assets/meta/base_hub/placeholders/kenney_industrial/stations/hangar_beam.png" id="8_en3yo"]
+[ext_resource type="Resource" uid="uid://b2he4wfedcxw2" path="res://data/meta/base_hub/stations/mission_board.tres" id="8_kbfhn"]
+[ext_resource type="Resource" uid="uid://d0j4l7ten2fe1" path="res://data/meta/base_hub/stations/launch.tres" id="10_tkxkb"]
+[ext_resource type="Texture2D" uid="uid://cjed306q47idc" path="res://assets/meta/base_hub/placeholders/kenney_industrial/stations/mission_board_sign.png" id="10_u5yyg"]
+[ext_resource type="Texture2D" uid="uid://balxsomhpe7wm" path="res://assets/meta/base_hub/placeholders/kenney_industrial/stations/launch_warning_panel.png" id="12_3fhma"]
+[ext_resource type="Resource" uid="uid://b523s7m7kd6er" path="res://data/meta/base_hub/stations/skill_terminal.tres" id="12_mdykl"]
+[ext_resource type="Texture2D" uid="uid://cctolrgu1kfla" path="res://assets/meta/base_hub/placeholders/kenney_industrial/stations/skill_terminal_screen.png" id="14_nek2i"]
+[ext_resource type="Resource" uid="uid://yitqw0qfwub2" path="res://data/meta/base_hub/stations/workshop.tres" id="14_pwel6"]
+[ext_resource type="Resource" uid="uid://b7o1m0bwrvgdu" path="res://data/meta/base_hub/stations/collector.tres" id="16_0rhp8"]
+[ext_resource type="Script" uid="uid://jjgq6u2left6" path="res://scripts/meta/base_hub_side_player_2d.gd" id="16_0ssco"]
+[ext_resource type="Texture2D" uid="uid://dnsfinw4f1eip" path="res://assets/meta/base_hub/placeholders/kenney_industrial/stations/workshop_machine.png" id="16_su4wc"]
+[ext_resource type="Shape2D" uid="uid://blm6ay6yys1qu" path="res://data/meta/base_hub/station_interaction_shape.tres" id="17_ptt21"]
+[ext_resource type="Script" uid="uid://b1t682kalw64w" path="res://scripts/meta/progression_repository_2d.gd" id="17_su4wc"]
+[ext_resource type="StyleBox" uid="uid://bp24ehvgwkhyh" path="res://scenes/ui/styles/vi_screen_panel.tres" id="18_qwdt7"]
+[ext_resource type="Texture2D" uid="uid://c5msgyunt6glc" path="res://assets/meta/base_hub/placeholders/kenney_industrial/stations/collector_tank.png" id="18_usfu3"]
+[ext_resource type="FontFile" uid="uid://hgcln18v8acu" path="res://assets/ui/fonts/de_line.ttf" id="19_usfu3"]
+[ext_resource type="Texture2D" uid="uid://ecwir2hx06a5" path="res://assets/meta/base_hub/placeholders/kenney_industrial/stations/collector_warning_panel.png" id="20_fni0p"]
+[ext_resource type="Texture2D" uid="uid://b1r4abcp48fuc" path="res://assets/meta/base_hub/placeholders/kenney_industrial/stations/core_screen.png" id="25_snlre"]
+[ext_resource type="Script" uid="uid://b7veksy1ptw8w" path="res://scripts/meta/base_hub_terminal_overlay_2d.gd" id="26_terminal_overlay"]
+[ext_resource type="Script" uid="uid://cd5qhi82phjad" path="res://scripts/meta/base_hub_world_feedback_2d.gd" id="27_world_feedback"]
+[ext_resource type="Script" path="res://scripts/ui/base_hub_status_ui_2d.gd" id="28_status_ui"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_fni0p"]
 size = Vector2(128, 112)
@@ -62,12 +71,12 @@ tile_set = ExtResource("4_ptt21")
 [node name="Interactables" type="Node2D" parent="." unique_id=200901497]
 
 [node name="Hangar" type="Area2D" parent="Interactables" unique_id=931377842]
-position = Vector2(256, 392)
+position = Vector2(1000, 392)
 script = ExtResource("5_shvms")
 station = ExtResource("6_75ml1")
 
 [node name="Icon" type="Sprite2D" parent="Interactables/Hangar" unique_id=590189270]
-modulate = Color(0.38, 0.56, 1, 1)
+scale = Vector2(3.5, 3.5)
 texture = ExtResource("7_onsgy")
 
 [node name="Collision" type="CollisionShape2D" parent="Interactables/Hangar" unique_id=505056273]
@@ -83,14 +92,56 @@ theme_override_colors/font_color = Color(0.38, 0.56, 1, 1)
 text = "机库"
 horizontal_alignment = 1
 
+[node name="HangarRig" type="Node2D" parent="Interactables/Hangar" unique_id=1420947645]
+position = Vector2(0, -60)
+
+[node name="Slots" type="Node2D" parent="Interactables/Hangar/HangarRig" unique_id=1517316034]
+
+[node name="SlotA" type="Marker2D" parent="Interactables/Hangar/HangarRig/Slots" unique_id=969890782]
+position = Vector2(-96, -56)
+
+[node name="SlotB" type="Marker2D" parent="Interactables/Hangar/HangarRig/Slots" unique_id=564443494]
+position = Vector2(0, -92)
+
+[node name="SlotC" type="Marker2D" parent="Interactables/Hangar/HangarRig/Slots" unique_id=1699581104]
+position = Vector2(96, -56)
+
+[node name="SlotD" type="Marker2D" parent="Interactables/Hangar/HangarRig/Slots" unique_id=784048224]
+position = Vector2(-48, 36)
+
+[node name="SlotE" type="Marker2D" parent="Interactables/Hangar/HangarRig/Slots" unique_id=1684393603]
+position = Vector2(48, 36)
+
+[node name="LiftTrack" type="Line2D" parent="Interactables/Hangar/HangarRig" unique_id=1166153952]
+points = PackedVector2Array(-124, -106, 124, -106, 124, 62, -124, 62, -124, -106)
+width = 2.0
+default_color = Color(0.38, 0.56, 1, 0.45)
+
+[node name="Platform" type="Node2D" parent="Interactables/Hangar/HangarRig" unique_id=844002628]
+
+[node name="PlatformBody" type="ColorRect" parent="Interactables/Hangar/HangarRig/Platform" unique_id=514742646]
+offset_left = -34.0
+offset_top = -8.0
+offset_right = 34.0
+offset_bottom = 8.0
+color = Color(0.18, 0.26, 0.46, 1)
+
+[node name="ShipPreview" type="Sprite2D" parent="Interactables/Hangar/HangarRig/Platform" unique_id=1954418517]
+scale = Vector2(2, 2)
+
+[node name="TempBeamSprite" type="Sprite2D" parent="Interactables/Hangar/HangarRig" unique_id=880575620]
+position = Vector2(0, -122)
+scale = Vector2(4.8, 2.4)
+texture = ExtResource("8_en3yo")
+
 [node name="MissionBoard" type="Area2D" parent="Interactables" unique_id=1787991431]
-position = Vector2(544, 392)
+position = Vector2(360, 392)
 script = ExtResource("5_shvms")
 station = ExtResource("8_kbfhn")
 
 [node name="Icon" type="Sprite2D" parent="Interactables/MissionBoard" unique_id=486180097]
-modulate = Color(1, 0.82, 0.2, 1)
-texture = ExtResource("9_en3yo")
+scale = Vector2(3.2, 3.2)
+texture = ExtResource("10_u5yyg")
 
 [node name="Collision" type="CollisionShape2D" parent="Interactables/MissionBoard" unique_id=1963977636]
 shape = SubResource("RectangleShape2D_snlre")
@@ -106,13 +157,13 @@ text = "任务板"
 horizontal_alignment = 1
 
 [node name="LaunchPad" type="Area2D" parent="Interactables" unique_id=1563667444]
-position = Vector2(768, 392)
+position = Vector2(1450, 392)
 script = ExtResource("5_shvms")
 station = ExtResource("10_tkxkb")
 
 [node name="Icon" type="Sprite2D" parent="Interactables/LaunchPad" unique_id=1187605080]
-modulate = Color(0, 0.95, 0.58, 1)
-texture = ExtResource("11_u5yyg")
+scale = Vector2(3.2, 3.2)
+texture = ExtResource("12_3fhma")
 
 [node name="Collision" type="CollisionShape2D" parent="Interactables/LaunchPad" unique_id=1110158341]
 shape = SubResource("RectangleShape2D_n287m")
@@ -128,13 +179,13 @@ text = "出发平台"
 horizontal_alignment = 1
 
 [node name="SkillTerminal" type="Area2D" parent="Interactables" unique_id=442484816]
-position = Vector2(1056, 392)
+position = Vector2(1230, 392)
 script = ExtResource("5_shvms")
 station = ExtResource("12_mdykl")
 
 [node name="Icon" type="Sprite2D" parent="Interactables/SkillTerminal" unique_id=1336466524]
-modulate = Color(1, 0.28, 0.42, 1)
-texture = ExtResource("13_3fhma")
+scale = Vector2(3.2, 3.2)
+texture = ExtResource("14_nek2i")
 
 [node name="Collision" type="CollisionShape2D" parent="Interactables/SkillTerminal" unique_id=2082527866]
 shape = SubResource("RectangleShape2D_vo1f3")
@@ -150,13 +201,13 @@ text = "技能终端"
 horizontal_alignment = 1
 
 [node name="Workshop" type="Area2D" parent="Interactables" unique_id=929702929]
-position = Vector2(1312, 392)
+position = Vector2(760, 392)
 script = ExtResource("5_shvms")
 station = ExtResource("14_pwel6")
 
 [node name="Icon" type="Sprite2D" parent="Interactables/Workshop" unique_id=1246043193]
-modulate = Color(0.75, 0.45, 1, 1)
-texture = ExtResource("15_nek2i")
+scale = Vector2(3.2, 3.2)
+texture = ExtResource("16_su4wc")
 
 [node name="Collision" type="CollisionShape2D" parent="Interactables/Workshop" unique_id=2032675368]
 shape = SubResource("RectangleShape2D_73f0p")
@@ -170,6 +221,53 @@ offset_bottom = 64.0
 theme_override_colors/font_color = Color(0.75, 0.45, 1, 1)
 text = "改装间"
 horizontal_alignment = 1
+
+[node name="Collector" type="Area2D" parent="Interactables" unique_id=833017593]
+position = Vector2(136, 392)
+script = ExtResource("5_shvms")
+station = ExtResource("16_0rhp8")
+
+[node name="Icon" type="Sprite2D" parent="Interactables/Collector" unique_id=1547845886]
+scale = Vector2(3.2, 3.2)
+texture = ExtResource("18_usfu3")
+
+[node name="Collision" type="CollisionShape2D" parent="Interactables/Collector" unique_id=680479485]
+shape = ExtResource("17_ptt21")
+
+[node name="Label" type="Label" parent="Interactables/Collector" unique_id=1703201079]
+custom_minimum_size = Vector2(128, 28)
+offset_left = -64.0
+offset_top = 64.0
+offset_right = 64.0
+offset_bottom = 92.0
+theme_override_colors/font_color = Color(0, 0.95, 0.58, 1)
+text = "收集器"
+horizontal_alignment = 1
+
+[node name="HoldBar" type="ProgressBar" parent="Interactables/Collector" unique_id=78855105]
+visible = false
+offset_left = -54.0
+offset_top = 42.0
+offset_right = 54.0
+offset_bottom = 69.0
+show_percentage = false
+
+[node name="StatusLabel" type="Label" parent="Interactables/Collector" unique_id=484947582]
+custom_minimum_size = Vector2(180, 24)
+offset_left = -90.0
+offset_top = 94.0
+offset_right = 90.0
+offset_bottom = 118.0
+theme_override_colors/font_color = Color(0.28, 0.34, 0.42, 1)
+theme_override_font_sizes/font_size = 12
+text = "收集器待机"
+horizontal_alignment = 1
+
+[node name="TempWarningPanel" type="Sprite2D" parent="Interactables/Collector" unique_id=1896781701]
+z_index = -1
+position = Vector2(34, -18)
+scale = Vector2(2.4, 2.4)
+texture = ExtResource("20_fni0p")
 
 [node name="Player" type="CharacterBody2D" parent="." unique_id=1773498927]
 position = Vector2(160, 384)
@@ -187,6 +285,15 @@ zoom = Vector2(2.15, 2.15)
 [node name="ProgressionRepository" type="Node" parent="." unique_id=1314291291]
 script = ExtResource("17_su4wc")
 
+[node name="TerminalOverlay" type="Node" parent="." unique_id=262679603]
+script = ExtResource("26_terminal_overlay")
+
+[node name="WorldFeedback" type="Node" parent="." unique_id=526916645]
+script = ExtResource("27_world_feedback")
+
+[node name="StatusUI" type="Node" parent="." unique_id=2132950005]
+script = ExtResource("28_status_ui")
+
 [node name="UI" type="CanvasLayer" parent="." unique_id=1796217582]
 
 [node name="Root" type="Control" parent="UI" unique_id=784433540]
@@ -194,8 +301,11 @@ layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 
 [node name="StatusPanel" type="PanelContainer" parent="UI/Root" unique_id=1746615672]
+visible = false
 custom_minimum_size = Vector2(420, 44)
 layout_mode = 0
 offset_left = 32.0
@@ -213,10 +323,11 @@ theme_override_constants/margin_bottom = 8
 
 [node name="StatusLabel" type="Label" parent="UI/Root/StatusPanel/Margin" unique_id=580697498]
 layout_mode = 2
-theme_override_fonts/font = ExtResource("19_usfu3")
 theme_override_colors/font_color = Color(0, 0.93, 0.58, 1)
+theme_override_fonts/font = ExtResource("19_usfu3")
 
 [node name="PromptPanel" type="PanelContainer" parent="UI/Root" unique_id=1852656831]
+visible = false
 custom_minimum_size = Vector2(560, 96)
 layout_mode = 0
 offset_left = 32.0
@@ -237,8 +348,8 @@ layout_mode = 2
 
 [node name="PromptLabel" type="Label" parent="UI/Root/PromptPanel/Margin/VBox" unique_id=1324906386]
 layout_mode = 2
-theme_override_fonts/font = ExtResource("19_usfu3")
 theme_override_colors/font_color = Color(0.9, 0.95, 1, 1)
+theme_override_fonts/font = ExtResource("19_usfu3")
 autowrap_mode = 3
 
 [node name="TerminalHost" type="Control" parent="UI/Root" unique_id=1349483942]
@@ -246,3 +357,196 @@ anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
+
+[node name="TopStatusBar" type="PanelContainer" parent="UI/Root" unique_id=909313269]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 22.0
+offset_right = 690.0
+offset_bottom = 68.0
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("18_qwdt7")
+
+[node name="Margin" type="MarginContainer" parent="UI/Root/TopStatusBar" unique_id=429841669]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 10
+
+[node name="HBox" type="HBoxContainer" parent="UI/Root/TopStatusBar/Margin" unique_id=1575540459]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="SectionLabel" type="Label" parent="UI/Root/TopStatusBar/Margin/HBox" unique_id=348843277]
+custom_minimum_size = Vector2(84, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.95, 0.58, 1)
+theme_override_fonts/font = ExtResource("19_usfu3")
+theme_override_font_sizes/font_size = 14
+text = "基地"
+vertical_alignment = 1
+
+[node name="CoinLabel" type="Label" parent="UI/Root/TopStatusBar/Margin/HBox" unique_id=824566156]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.82, 0.2, 1)
+theme_override_fonts/font = ExtResource("19_usfu3")
+theme_override_font_sizes/font_size = 13
+text = "金币 00000"
+vertical_alignment = 1
+
+[node name="MaterialLabel" type="Label" parent="UI/Root/TopStatusBar/Margin/HBox" unique_id=1151287146]
+custom_minimum_size = Vector2(105, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.52, 0.76, 1, 1)
+theme_override_fonts/font = ExtResource("19_usfu3")
+theme_override_font_sizes/font_size = 13
+text = "材料 --"
+vertical_alignment = 1
+
+[node name="BestLabel" type="Label" parent="UI/Root/TopStatusBar/Margin/HBox" unique_id=42253606]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.72, 0.84, 1)
+theme_override_fonts/font = ExtResource("19_usfu3")
+theme_override_font_sizes/font_size = 13
+text = "最高分 000000"
+vertical_alignment = 1
+
+[node name="Spacer" type="Control" parent="UI/Root/TopStatusBar/Margin/HBox" unique_id=993870299]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="GuidanceLabel" type="Label" parent="UI/Root/TopStatusBar/Margin/HBox" unique_id=289179274]
+visible = false
+custom_minimum_size = Vector2(210, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.28, 0.42, 1)
+theme_override_fonts/font = ExtResource("19_usfu3")
+theme_override_font_sizes/font_size = 12
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="CommandStrip" type="PanelContainer" parent="UI/Root" unique_id=1979953827]
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -430.0
+offset_top = -112.0
+offset_right = 430.0
+offset_bottom = -34.0
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("18_qwdt7")
+
+[node name="Margin" type="MarginContainer" parent="UI/Root/CommandStrip" unique_id=2083121454]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 12
+
+[node name="HBox" type="HBoxContainer" parent="UI/Root/CommandStrip/Margin" unique_id=590611639]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="KeyLabel" type="Label" parent="UI/Root/CommandStrip/Margin/HBox" unique_id=979115377]
+custom_minimum_size = Vector2(130, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.95, 0.58, 1)
+theme_override_fonts/font = ExtResource("19_usfu3")
+theme_override_font_sizes/font_size = 13
+text = "WASD"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Divider" type="ColorRect" parent="UI/Root/CommandStrip/Margin/HBox" unique_id=1699154523]
+custom_minimum_size = Vector2(1, 44)
+layout_mode = 2
+color = Color(0.38, 0.56, 1, 0.38)
+
+[node name="TextStack" type="VBoxContainer" parent="UI/Root/CommandStrip/Margin/HBox" unique_id=1898125551]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="ActionLabel" type="Label" parent="UI/Root/CommandStrip/Margin/HBox/TextStack" unique_id=1088999435]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.96, 1, 1)
+theme_override_fonts/font = ExtResource("19_usfu3")
+theme_override_font_sizes/font_size = 14
+text = "移动"
+
+[node name="DescriptionLabel" type="Label" parent="UI/Root/CommandStrip/Margin/HBox/TextStack" unique_id=177286074]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.52, 0.58, 0.7, 1)
+theme_override_fonts/font = ExtResource("19_usfu3")
+theme_override_font_sizes/font_size = 12
+text = "靠近设施查看操作。"
+autowrap_mode = 3
+
+[node name="FXLayer" type="Node2D" parent="." unique_id=1169966950]
+
+[node name="WorldDisplays" type="Node2D" parent="." unique_id=515445405]
+
+[node name="BaseCore" type="Node2D" parent="WorldDisplays" unique_id=1384628717]
+position = Vector2(560, 296)
+
+[node name="CoreBody" type="ColorRect" parent="WorldDisplays/BaseCore" unique_id=1308579824]
+offset_left = -72.0
+offset_top = -72.0
+offset_right = 72.0
+offset_bottom = 60.0
+color = Color(0.035, 0.045, 0.065, 1)
+
+[node name="LevelLabel" type="Label" parent="WorldDisplays/BaseCore" unique_id=62377834]
+custom_minimum_size = Vector2(180, 28)
+offset_left = -90.0
+offset_top = -60.0
+offset_right = 90.0
+offset_bottom = -32.0
+theme_override_colors/font_color = Color(0, 0.95, 0.58, 1)
+theme_override_font_sizes/font_size = 15
+text = "核心 Lv1"
+horizontal_alignment = 1
+
+[node name="CoreProgress" type="ProgressBar" parent="WorldDisplays/BaseCore" unique_id=1513878047]
+offset_left = -58.0
+offset_top = -14.0
+offset_right = 58.0
+offset_bottom = 13.0
+show_percentage = false
+
+[node name="StatusLabel" type="Label" parent="WorldDisplays/BaseCore" unique_id=1447959964]
+custom_minimum_size = Vector2(180, 24)
+offset_left = -90.0
+offset_top = 8.0
+offset_right = 90.0
+offset_bottom = 32.0
+theme_override_colors/font_color = Color(0.54, 0.68, 1, 1)
+theme_override_font_sizes/font_size = 12
+text = "0/1"
+horizontal_alignment = 1
+
+[node name="HangarLine" type="Line2D" parent="WorldDisplays/BaseCore" unique_id=371499992]
+points = PackedVector2Array(72, 0, 370, 78)
+width = 2.0
+default_color = Color(0, 0.95, 0.58, 0.55)
+
+[node name="WorkshopLine" type="Line2D" parent="WorldDisplays/BaseCore" unique_id=1909534812]
+points = PackedVector2Array(72, 10, 210, 82)
+width = 2.0
+default_color = Color(0.75, 0.45, 1, 0.45)
+
+[node name="MissionLine" type="Line2D" parent="WorldDisplays/BaseCore" unique_id=544894578]
+points = PackedVector2Array(-72, 8, -200, 84)
+width = 2.0
+default_color = Color(1, 0.82, 0.2, 0.45)
+
+[node name="TempCoreScreen" type="Sprite2D" parent="WorldDisplays/BaseCore" unique_id=1541391358]
+z_index = -1
+position = Vector2(0, -36)
+scale = Vector2(3, 3)
+texture = ExtResource("25_snlre")

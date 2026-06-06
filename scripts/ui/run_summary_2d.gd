@@ -3,7 +3,7 @@ extends CanvasLayer
 
 signal restart_requested()
 signal preparation_requested()
-signal title_requested()
+signal base_requested()
 
 @export var score_label_path: NodePath = ^"Root/Center/Panel/Margin/VBox/ResultStrip/Margin/HBox/ScoreValue"
 @export var coins_label_path: NodePath = ^"Root/Center/Panel/Margin/VBox/ResultStrip/Margin/HBox/CoinsValue"
@@ -20,7 +20,7 @@ signal title_requested()
 @export var details_button_path: NodePath = ^"Root/Center/Panel/Margin/VBox/ButtonRow/DetailsButton"
 @export var restart_button_path: NodePath = ^"Root/Center/Panel/Margin/VBox/ButtonRow/RestartButton"
 @export var preparation_button_path: NodePath = ^"Root/Center/Panel/Margin/VBox/ButtonRow/PreparationButton"
-@export var title_button_path: NodePath = ^"Root/Center/Panel/Margin/VBox/ButtonRow/TitleButton"
+@export var base_button_path: NodePath = ^"Root/Center/Panel/Margin/VBox/ButtonRow/BaseButton"
 @export var ui_text: Resource = preload("res://data/ui/run_summary_ui_text_default.tres")
 
 @onready var score_label: Label = get_node(score_label_path) as Label
@@ -38,7 +38,7 @@ signal title_requested()
 @onready var details_button: Button = get_node_or_null(details_button_path) as Button
 @onready var restart_button: Button = get_node(restart_button_path) as Button
 @onready var preparation_button: Button = get_node(preparation_button_path) as Button
-@onready var title_button: Button = get_node(title_button_path) as Button
+@onready var base_button: Button = get_node(base_button_path) as Button
 
 var _details_open := false
 var _current_summary := {}
@@ -50,7 +50,7 @@ func _ready() -> void:
 		details_button.pressed.connect(_toggle_details)
 	restart_button.pressed.connect(func(): restart_requested.emit())
 	preparation_button.pressed.connect(func(): preparation_requested.emit())
-	title_button.pressed.connect(func(): title_requested.emit())
+	base_button.pressed.connect(func(): base_requested.emit())
 
 
 func open(summary: Dictionary) -> void:
@@ -66,7 +66,7 @@ func open(summary: Dictionary) -> void:
 	_refresh_sections(summary)
 	_refresh_details()
 	show()
-	restart_button.grab_focus()
+	call_deferred("_release_ui_focus")
 
 
 func _format_top_settlement(summary: Dictionary) -> String:
@@ -183,6 +183,10 @@ func _completed_meta_goal_text(gains: Dictionary) -> String:
 
 
 func _next_action_text(summary: Dictionary) -> String:
+	if bool(summary.get("onboarding_hub_guidance_pending", false)):
+		var onboarding_text := _ui(&"next_action_onboarding_hub")
+		if onboarding_text != "":
+			return onboarding_text
 	var route_loot: Dictionary = summary.get("route_loot", {}) if summary.get("route_loot", {}) is Dictionary else {}
 	var items: Array = route_loot.get("items", []) if route_loot.get("items", []) is Array else []
 	if not items.is_empty():
@@ -365,3 +369,7 @@ func _ui(property: StringName) -> String:
 		return ""
 	var value = ui_text.get(property)
 	return "" if value == null else String(value)
+
+
+func _release_ui_focus() -> void:
+	get_viewport().gui_release_focus()
