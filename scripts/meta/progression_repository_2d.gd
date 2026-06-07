@@ -7,6 +7,7 @@ signal changed()
 @export_range(0, 3, 1) var save_slot_index := 0
 
 var catalog: Resource
+var mission_config: Resource
 var currency := 0
 var best_score := 0
 var tutorial_completed := false
@@ -29,12 +30,14 @@ var resource_inventory := {}
 var last_meta_gains := {}
 var pending_hub_returns := {}
 var onboarding_hub_guidance_pending := false
+var onboarding_hub_guidance_completed := false
 
 
 func configure(p_catalog: Resource, p_progression_config: Resource = null) -> void:
 	catalog = p_catalog
 	if p_progression_config != null:
 		progression_config = p_progression_config
+	mission_config = _mission_config()
 	if unlocked_skill_tree_slot_count <= 0:
 		unlocked_skill_tree_slot_count = _default_skill_tree_slots()
 	load_state()
@@ -89,6 +92,7 @@ func load_state() -> void:
 	if not (pending_hub_returns is Dictionary):
 		pending_hub_returns = {}
 	onboarding_hub_guidance_pending = bool(config_file.get_value("meta_hub", "onboarding_hub_guidance_pending", onboarding_hub_guidance_pending))
+	onboarding_hub_guidance_completed = bool(config_file.get_value("meta_hub", "onboarding_hub_guidance_completed", onboarding_hub_guidance_completed))
 
 
 func save_state() -> void:
@@ -115,6 +119,7 @@ func save_state() -> void:
 	config_file.set_value("meta_hub", "last_meta_gains", last_meta_gains)
 	config_file.set_value("meta_hub", "pending_hub_returns", pending_hub_returns)
 	config_file.set_value("meta_hub", "onboarding_hub_guidance_pending", onboarding_hub_guidance_pending)
+	config_file.set_value("meta_hub", "onboarding_hub_guidance_completed", onboarding_hub_guidance_completed)
 	config_file.set_value("meta", "updated_at_unix", Time.get_unix_time_from_system())
 	config_file.save(_save_path())
 	changed.emit()
@@ -143,6 +148,7 @@ func reset_to_new_save() -> void:
 	last_meta_gains = {}
 	pending_hub_returns = {}
 	onboarding_hub_guidance_pending = false
+	onboarding_hub_guidance_completed = false
 	_apply_catalog_defaults()
 	save_state()
 
@@ -165,11 +171,16 @@ func complete_onboarding_hub_guidance() -> void:
 	if not onboarding_hub_guidance_pending:
 		return
 	onboarding_hub_guidance_pending = false
+	onboarding_hub_guidance_completed = true
 	save_state()
 
 
 func is_onboarding_hub_guidance_pending() -> bool:
 	return onboarding_hub_guidance_pending
+
+
+func is_onboarding_hub_guidance_completed() -> bool:
+	return onboarding_hub_guidance_completed
 
 
 func record_run(score: int, coins: int, summary := {}) -> Dictionary:
@@ -184,9 +195,11 @@ func record_run(score: int, coins: int, summary := {}) -> Dictionary:
 	var goal_gains := _apply_meta_goal_progress(summary_data)
 	if not goal_gains.is_empty():
 		meta_gains["meta_goals_completed"] = goal_gains
-	var route_loot_gains := _apply_route_loot(summary_data)
+	var route_loot_gains := _route_loot_items(summary_data)
 	if not route_loot_gains.is_empty():
 		meta_gains["route_loot"] = route_loot_gains
+		meta_gains["loot_packs"] = _route_loot_pack_rows(route_loot_gains)
+		meta_gains["route_loot_applied"] = false
 	meta_gains["settlement_coins"] = adjusted_coins
 	meta_gains["score"] = score
 	meta_gains["missions_completed"] = int(summary_data.get("missions_completed", 0))
@@ -405,6 +418,16 @@ func get_mission_progress() -> Dictionary:
 	return mission_progress.duplicate(true)
 
 
+func get_active_mission_states() -> Array:
+	var result: Array = []
+	for id in active_mission_ids:
+		var mission := _mission_by_id(StringName(id))
+		if mission == null:
+			continue
+		result.append(_mission_state(mission, float(mission_progress.get(String(id), 0.0))))
+	return result
+
+
 func get_resource_inventory() -> Dictionary:
 	return resource_inventory.duplicate(true)
 
@@ -611,6 +634,7 @@ func get_hub_core_state() -> Dictionary:
 func get_pending_return_loot_state() -> Dictionary:
 	var gains := _pending_hub_return_source()
 	var route_items: Array = gains.get("route_loot", []) if gains.get("route_loot", []) is Array else []
+	var loot_packs: Array = gains.get("loot_packs", []) if gains.get("loot_packs", []) is Array else _route_loot_pack_rows(route_items)
 	var settlement_coins := int(gains.get("settlement_coins", 0))
 	var mission_reward_coins := int(gains.get("mission_reward_coins", 0))
 	var has_payload := settlement_coins > 0 or not route_items.is_empty()
@@ -619,22 +643,40 @@ func get_pending_return_loot_state() -> Dictionary:
 		"settlement_coins": settlement_coins,
 		"mission_reward_coins": mission_reward_coins,
 		"route_loot": route_items,
+		"loot_packs": loot_packs,
 		"score": int(gains.get("score", 0)),
 	}
 
 
 func mark_return_loot_claimed() -> void:
+	claim_return_loot()
+
+
+func claim_return_loot() -> Dictionary:
+	var reveal_payload := get_pending_return_loot_state()
+	if not bool(reveal_payload.get("claimable", false)):
+		reveal_payload["route_loot"] = []
+		reveal_payload["loot_packs"] = []
+		return reveal_payload
 	var had_pending := not pending_hub_returns.is_empty()
 	if not had_pending and (last_meta_gains.is_empty() or bool(last_meta_gains.get("return_loot_claimed", false))):
-		return
+		return reveal_payload
 	if had_pending:
+		if not bool(pending_hub_returns.get("route_loot_applied", true)):
+			_apply_route_loot_items(pending_hub_returns.get("route_loot", []))
+		pending_hub_returns["route_loot_applied"] = true
 		pending_hub_returns["settlement_coins"] = 0
 		pending_hub_returns["route_loot"] = []
+		pending_hub_returns["loot_packs"] = []
 		pending_hub_returns["return_loot_claimed"] = true
 		_clear_empty_pending_hub_returns()
 	if not last_meta_gains.is_empty():
+		if not had_pending and not bool(last_meta_gains.get("route_loot_applied", true)):
+			_apply_route_loot_items(last_meta_gains.get("route_loot", []))
+		last_meta_gains["route_loot_applied"] = true
 		last_meta_gains["return_loot_claimed"] = true
 	save_state()
+	return reveal_payload
 
 
 func get_pending_mission_reward_feedback_state() -> Dictionary:
@@ -678,6 +720,8 @@ func _append_pending_hub_return(gains: Dictionary) -> void:
 	var existing_route_items: Array = pending.get("route_loot", []) if pending.get("route_loot", []) is Array else []
 	pending["route_loot"] = _merged_route_loot_items(existing_route_items, route_items)
 	var pending_route_items: Array = pending.get("route_loot", []) if pending.get("route_loot", []) is Array else []
+	pending["loot_packs"] = _route_loot_pack_rows(pending_route_items)
+	pending["route_loot_applied"] = bool(pending.get("route_loot_applied", true)) and bool(gains.get("route_loot_applied", route_items.is_empty()))
 	pending["return_loot_claimed"] = not (int(pending.get("settlement_coins", 0)) > 0 or not pending_route_items.is_empty())
 	pending["mission_reward_feedback_claimed"] = int(pending.get("missions_completed", 0)) <= 0
 	pending_hub_returns = pending
@@ -865,7 +909,7 @@ func _apply_meta_goal_progress(summary: Dictionary) -> Array:
 	return completed
 
 
-func _apply_route_loot(summary: Dictionary) -> Array:
+func _route_loot_items(summary: Dictionary) -> Array:
 	var route_loot: Dictionary = summary.get("route_loot", {}) if summary.get("route_loot", {}) is Dictionary else {}
 	var items: Array = route_loot.get("items", []) if route_loot.get("items", []) is Array else []
 	var gains: Array[Dictionary] = []
@@ -876,9 +920,74 @@ func _apply_route_loot(summary: Dictionary) -> Array:
 		var amount := int(item.get("amount", 0))
 		if id == "" or amount <= 0:
 			continue
-		resource_inventory[id] = int(resource_inventory.get(id, 0)) + amount
 		gains.append(item.duplicate(true))
 	return gains
+
+
+func _apply_route_loot_items(items: Variant) -> void:
+	if not (items is Array):
+		return
+	for item in items:
+		if not (item is Dictionary):
+			continue
+		var id := String(_dictionary_value(item, &"id", ""))
+		var amount := int(item.get("amount", 0))
+		if id == "" or amount <= 0:
+			continue
+		resource_inventory[id] = int(resource_inventory.get(id, 0)) + amount
+
+
+func _route_loot_pack_rows(items: Array) -> Array:
+	var merged := {}
+	var order: Array[String] = []
+	for item in items:
+		if not (item is Dictionary):
+			continue
+		var amount := maxi(0, int(item.get("amount", 0)))
+		if amount <= 0:
+			continue
+		var pack: Dictionary = item.get("loot_pack", {}) if item.get("loot_pack", {}) is Dictionary else {}
+		var id := String(pack.get("id", ""))
+		if id == "":
+			id = "common_cargo"
+			pack = {
+				"id": StringName(id),
+				"display_name": "战利品",
+				"rarity_rank": _rarity_rank(String(item.get("rarity", "common"))),
+				"sort_order": 0,
+			}
+		if not merged.has(id):
+			var row := pack.duplicate(true)
+			row["amount"] = amount
+			merged[id] = row
+			order.append(id)
+		else:
+			var current: Dictionary = merged[id]
+			current["amount"] = int(current.get("amount", 0)) + amount
+			merged[id] = current
+	var result: Array = []
+	for id in order:
+		result.append(merged[id])
+	result.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var rank_a := int(a.get("rarity_rank", 0))
+		var rank_b := int(b.get("rarity_rank", 0))
+		if rank_a == rank_b:
+			return int(a.get("sort_order", 0)) < int(b.get("sort_order", 0))
+		return rank_a < rank_b
+	)
+	return result
+
+
+func _rarity_rank(rarity: String) -> int:
+	match rarity:
+		"uncommon":
+			return 1
+		"rare":
+			return 2
+		"epic":
+			return 3
+		_:
+			return 0
 
 
 func _meta_goal_run_value(goal: Resource, summary: Dictionary) -> float:
@@ -899,6 +1008,39 @@ func _add_progress(target: Dictionary, id: StringName, amount: float) -> void:
 
 func _meta_hub_config() -> Resource:
 	return _config_property(&"meta_hub_config", null) as Resource
+
+
+func _mission_config() -> Resource:
+	return _config_property(&"mission_config", null) as Resource
+
+
+func _mission_pool() -> Array:
+	if mission_config == null:
+		return []
+	var value = mission_config.get(&"missions")
+	return value if value is Array else []
+
+
+func _mission_by_id(id: StringName) -> Resource:
+	for mission in _mission_pool():
+		if mission != null and _resource_id(mission) == id:
+			return mission
+	return null
+
+
+func _mission_state(mission: Resource, progress: float) -> Dictionary:
+	var target := maxf(1.0, _resource_float(mission, &"target_value", 1.0))
+	var reward_coins := maxi(0, _resource_int(mission, &"reward_coins", 0))
+	return {
+		"id": _resource_id(mission),
+		"title": String(_resource_property(mission, &"title", "")),
+		"description": String(_resource_property(mission, &"description", "")),
+		"difficulty": _resource_int(mission, &"difficulty", 1),
+		"difficulty_label": String(_resource_property(mission, &"difficulty_label", "I")),
+		"progress": clampf(progress, 0.0, target),
+		"target": target,
+		"reward_coins": int(round(float(reward_coins) * get_mission_reward_multiplier())),
+	}
 
 
 func _facility_pool() -> Array:

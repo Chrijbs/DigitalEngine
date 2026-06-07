@@ -36,9 +36,9 @@ signal base_requested()
 @onready var details_scroll: Control = get_node_or_null(details_scroll_path) as Control
 @onready var details_label: Label = get_node_or_null(details_label_path) as Label
 @onready var details_button: Button = get_node_or_null(details_button_path) as Button
-@onready var restart_button: Button = get_node(restart_button_path) as Button
-@onready var preparation_button: Button = get_node(preparation_button_path) as Button
-@onready var base_button: Button = get_node(base_button_path) as Button
+@onready var restart_button: Button = get_node_or_null(restart_button_path) as Button
+@onready var preparation_button: Button = get_node_or_null(preparation_button_path) as Button
+@onready var base_button: Button = get_node_or_null(base_button_path) as Button
 
 var _details_open := false
 var _current_summary := {}
@@ -48,9 +48,12 @@ func _ready() -> void:
 	hide()
 	if details_button != null:
 		details_button.pressed.connect(_toggle_details)
-	restart_button.pressed.connect(func(): restart_requested.emit())
-	preparation_button.pressed.connect(func(): preparation_requested.emit())
-	base_button.pressed.connect(func(): base_requested.emit())
+	if restart_button != null:
+		restart_button.pressed.connect(func(): restart_requested.emit())
+	if preparation_button != null:
+		preparation_button.pressed.connect(func(): preparation_requested.emit())
+	if base_button != null:
+		base_button.pressed.connect(func(): base_requested.emit())
 
 
 func open(summary: Dictionary) -> void:
@@ -63,10 +66,11 @@ func open(summary: Dictionary) -> void:
 	coins_label.text = _ui(&"coins_format") % settlement_coins
 	if settlement_label != null:
 		settlement_label.text = _format_top_settlement(summary)
-	_refresh_sections(summary)
-	_refresh_details()
-	show()
-	call_deferred("_release_ui_focus")
+		_refresh_sections(summary)
+		_refresh_details()
+		_refresh_action_buttons(summary)
+		show()
+		call_deferred("_release_ui_focus")
 
 
 func _format_top_settlement(summary: Dictionary) -> String:
@@ -111,9 +115,6 @@ func _format_settlement(summary: Dictionary) -> String:
 	var route_segment_line := _format_route_segment(summary)
 	if route_segment_line != "":
 		base = "%s\n%s" % [base, route_segment_line]
-	var route_loot_line := _format_route_loot(summary)
-	if route_loot_line != "":
-		base = "%s\n%s" % [base, route_loot_line]
 	return _ui(&"settlement_with_meta_format") % [base, meta_line] if meta_line != "" else base
 
 
@@ -137,22 +138,22 @@ func _refresh_sections(summary: Dictionary) -> void:
 func _format_outcome_section(summary: Dictionary) -> String:
 	var route_segment: Dictionary = summary.get("route_segment", {}) if summary.get("route_segment", {}) is Dictionary else {}
 	var segment_name := String(route_segment.get("display_name", "-"))
-	return _ui(&"outcome_section_format") % [
+	var base := _ui(&"outcome_section_format") % [
 		int(round(maxf(float(summary.get("distance_meters", 0.0)), 0.0))),
 		segment_name if segment_name != "" else "-",
 		_format_time(float(summary.get("survival_time", 0.0))),
 		_reason_label(String(summary.get("reason", "unknown"))),
 	]
+	var highlight := _performance_highlight(summary)
+	if highlight != "":
+		base = "%s\n%s" % [base, highlight]
+	return base
 
 
 func _format_resource_section(summary: Dictionary) -> String:
-	var route_loot_text := _route_loot_items_text(summary)
-	if route_loot_text == "":
-		route_loot_text = "-"
 	return _ui(&"resource_section_format") % [
 		int(summary.get("settlement_coins", summary.get("coins", 0))),
 		int(summary.get("wallet", 0)),
-		route_loot_text,
 	]
 
 
@@ -190,7 +191,7 @@ func _next_action_text(summary: Dictionary) -> String:
 	var route_loot: Dictionary = summary.get("route_loot", {}) if summary.get("route_loot", {}) is Dictionary else {}
 	var items: Array = route_loot.get("items", []) if route_loot.get("items", []) is Array else []
 	if not items.is_empty():
-		return _ui(&"next_action_with_resources")
+		return _ui(&"next_action_default")
 	var gains: Dictionary = summary.get("meta_gains", {}) if summary.get("meta_gains", {}) is Dictionary else {}
 	var goals: Array = gains.get("meta_goals_completed", []) if gains.get("meta_goals_completed", []) is Array else []
 	if not goals.is_empty():
@@ -258,6 +259,16 @@ func _refresh_details() -> void:
 		details_button.text = _ui(&"details_button_open_text") if _details_open else _ui(&"details_button_closed_text")
 
 
+func _refresh_action_buttons(summary: Dictionary) -> void:
+	var force_base := bool(summary.get("onboarding_hub_guidance_pending", false))
+	if base_button != null:
+		base_button.visible = true
+		base_button.disabled = false
+	if preparation_button != null:
+		preparation_button.visible = not force_base
+		preparation_button.disabled = force_base
+
+
 func _format_details(summary: Dictionary) -> String:
 	var stats: Dictionary = summary.get("run_stats", {}) if summary.get("run_stats", {}) is Dictionary else {}
 	var upgrades: Array = summary.get("upgrades", []) if summary.get("upgrades", []) is Array else []
@@ -266,10 +277,10 @@ func _format_details(summary: Dictionary) -> String:
 	lines.append(_ui(&"details_score_fast_slow_format") % [_stat_int(stats, "score_fast_mode"), _stat_int(stats, "score_slow_mode")])
 	lines.append(_ui(&"details_score_normal_passive_format") % [_stat_int(stats, "score_normal_mode"), _stat_int(stats, "score_passive")])
 	lines.append(_ui(&"details_score_pickup_graze_format") % [
-		_stat_int(stats, "score_coin") + _stat_int(stats, "score_time_shard") + _stat_int(stats, "score_heart") + _stat_int(stats, "score_boost_gate"),
+		_stat_int(stats, "score_coin") + _stat_int(stats, "score_time_shard") + _stat_int(stats, "score_heart") + _stat_int(stats, "score_boost_gate") + _stat_int(stats, "score_cargo"),
 		_stat_int(stats, "score_graze"),
 	])
-	lines.append(_ui(&"details_score_destroy_near_miss_format") % [_stat_int(stats, "score_hazard_destroy"), _stat_int(stats, "score_near_miss")])
+	lines.append(_ui(&"details_score_destroy_format") % _stat_int(stats, "score_hazard_destroy"))
 	lines.append(_ui(&"details_score_penalty_format") % [_stat_int(stats, "score_hit_penalty") + _stat_int(stats, "score_rewind_penalty")])
 	lines.append("")
 	lines.append(_ui(&"details_actions_title"))
@@ -283,6 +294,15 @@ func _format_details(summary: Dictionary) -> String:
 		_stat_int(stats, "coins_collected"),
 		_stat_int(stats, "coin_value_collected"),
 		_stat_int(stats, "hearts_collected"),
+	])
+	lines.append(_ui(&"details_cargo_format") % [
+		_stat_int(stats, "cargo_collected"),
+		_stat_int(stats, "common_cargo_collected"),
+		_stat_int(stats, "rare_cargo_collected"),
+	])
+	lines.append(_ui(&"details_mission_format") % [
+		_stat_int(stats, "missions_completed"),
+		_stat_int(stats, "mission_reward_coins"),
 	])
 	lines.append(_ui(&"details_graze_format") % [
 		_stat_int(stats, "grazes_total"),
@@ -312,6 +332,39 @@ func _format_details(summary: Dictionary) -> String:
 		for upgrade in upgrades:
 			lines.append(_ui(&"details_upgrade_item_format") % String(upgrade))
 	return "\n".join(lines)
+
+
+func _performance_highlight(summary: Dictionary) -> String:
+	var stats: Dictionary = summary.get("run_stats", {}) if summary.get("run_stats", {}) is Dictionary else {}
+	var candidates: Array[Dictionary] = []
+	if bool(summary.get("new_best_score", false)):
+		candidates.append({"weight": 1000.0, "text": _ui(&"highlight_new_record_text")})
+	_add_highlight_candidate(candidates, float(stats.get("missions_completed", 0.0)) * 90.0, _highlight_text(&"highlight_mission_format", _stat_int(stats, "missions_completed")))
+	_add_highlight_candidate(candidates, float(stats.get("cargo_collected", 0.0)) * 80.0, _highlight_text(&"highlight_cargo_format", _stat_int(stats, "cargo_collected")))
+	_add_highlight_candidate(candidates, float(stats.get("burst_hazards_cleared", 0.0)) * 60.0, _highlight_text(&"highlight_burst_format", _stat_int(stats, "burst_hazards_cleared")))
+	_add_highlight_candidate(candidates, float(stats.get("grazes_total", 0.0)) * 50.0, _highlight_text(&"highlight_graze_format", _stat_int(stats, "grazes_total")))
+	_add_highlight_candidate(candidates, float(stats.get("time_shards_collected", 0.0)) * 40.0, _highlight_text(&"highlight_time_pickup_format", _stat_int(stats, "time_shards_collected")))
+	_add_highlight_candidate(candidates, float(stats.get("seconds_fast", 0.0)) * 4.0, _highlight_text(&"highlight_fast_format", _format_time_short(_stat_float(stats, "seconds_fast"))))
+	_add_highlight_candidate(candidates, float(summary.get("survival_time", 0.0)) * 2.0, _highlight_text(&"highlight_survival_format", _format_time(float(summary.get("survival_time", 0.0)))))
+	if candidates.is_empty():
+		return ""
+	candidates.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return float(a.get("weight", 0.0)) > float(b.get("weight", 0.0))
+	)
+	var text := String(candidates[0].get("text", ""))
+	var format := _ui(&"performance_highlight_format")
+	return format % text if format != "" and text != "" else text
+
+
+func _add_highlight_candidate(candidates: Array[Dictionary], weight: float, text: String) -> void:
+	if weight <= 0.0 or text == "":
+		return
+	candidates.append({"weight": weight, "text": text})
+
+
+func _highlight_text(property: StringName, value: Variant) -> String:
+	var format := _ui(property)
+	return format % value if format != "" else ""
 
 
 func _format_meta_gain(summary: Dictionary) -> String:

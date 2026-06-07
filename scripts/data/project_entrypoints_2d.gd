@@ -56,7 +56,14 @@ extends Resource
 @export var segment_pickup_tables: Array[Resource] = []
 
 @export_group("Meta Progression Content")
+@export var base_hub_map_config: Resource
+@export var base_hub_player_config: Resource
+@export var base_hub_camera_config: Resource
+@export var base_hub_navigation_config: Resource
+@export var base_hub_status_ui_config: Resource
+@export var base_hub_terminal_layout_config: Resource
 @export var base_hub_visual_pack: Resource
+@export var base_hub_feedback_config: Resource
 @export var base_hub_map_assets: Array[Resource] = []
 @export var base_hub_stations: Array[Resource] = []
 @export var meta_facilities: Array[Resource] = []

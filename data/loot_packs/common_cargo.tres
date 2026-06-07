@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="LootPackData2D" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/loot_pack_data_2d.gd" id="1_pack"]
+[ext_resource type="Texture2D" uid="uid://c5msgyunt6glc" path="res://assets/meta/base_hub/placeholders/kenney_industrial/stations/collector_tank.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_pack")
+id = &"common_cargo"
+display_name = "战利品"
+description = "回到基地后打开，获得常规材料。"
+icon = ExtResource("2_icon")
+tint = Color(0.34, 0.72, 1, 1)
+rarity_rank = 0
+sort_order = 10

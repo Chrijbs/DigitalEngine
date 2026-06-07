@@ -18,17 +18,25 @@ outcome_section_format = "距离 %dm
 段落 %s
 存活 %s
 结束 %s"
+performance_highlight_format = "亮点 %s"
+highlight_new_record_text = "刷新历史最高分"
+highlight_mission_format = "完成任务 %d 个"
+highlight_cargo_format = "带回战利品 %d 件"
+highlight_burst_format = "爆发清敌 %d 个"
+highlight_graze_format = "擦边 %d 次"
+highlight_time_pickup_format = "回收时间碎片 %d 个"
+highlight_fast_format = "高速推进 %s"
+highlight_survival_format = "存活 %s"
 resource_section_format = "金币 +%d
-钱包 %d
-材料 %s"
+钱包 %d"
 progression_section_format = "驾驶员 Lv%d  +%d XP
 飞船熟练 +%d
 技能树熟练 +%d
 目标 %s"
 completed_meta_goal_format = "%s"
-next_action_with_resources = "回到基地，在 Workshop 查看材料和可升级项。"
+next_action_with_resources = "回到基地，在收集器回收战利品。"
 next_action_with_goals = "查看任务板，确认已完成目标和下一目标。"
-next_action_default = "调整装配后再次出发。"
+next_action_default = "返回基地，回收本局带回的资源，再调整装配。"
 next_action_onboarding_hub = "回到基地，先熟悉机库、技能终端、任务板和改装间；第二局开始后任务系统会正式开启。"
 settlement_format = "%s %06d
 存活 %s
@@ -47,11 +55,13 @@ details_score_sources_title = "分数来源"
 details_score_fast_slow_format = "加速状态    %06d    减速状态    %06d"
 details_score_normal_passive_format = "普通状态    %06d    生存基础    %06d"
 details_score_pickup_graze_format = "拾取物      %06d    擦边        %06d"
-details_score_destroy_near_miss_format = "击毁敌人    %06d    近距穿越    %06d"
+details_score_destroy_format = "击毁敌人    %06d"
 details_score_penalty_format = "扣分       -%06d"
 details_actions_title = "本局行为"
 details_pickup_time_format = "时间碎片    %02d  +%04.1f秒    加速门      %02d  +%04.1f秒"
 details_pickup_coin_format = "金币        %02d  价值 %04d    心          %02d"
+details_cargo_format = "战利品      %02d  普通 %02d / 稀有 %02d"
+details_mission_format = "任务完成    %02d  任务金币 +%04d"
 details_graze_format = "擦边        %02d  慢%02d/快%02d/普%02d  能量 +%04.0f"
 details_burst_snap_format = "爆发        %02d  清敌 %02d    时间定格 %02d  能量 %04.0f"
 details_hit_rewind_format = "受击        %02d             回溯 %02d"

@@ -24,7 +24,7 @@ layout_mode = 0
 offset_left = 32.0
 offset_top = 96.0
 offset_right = 360.0
-offset_bottom = 420.0
+offset_bottom = 552.0
 theme_override_styles/panel = ExtResource("2_0x3yv")
 
 [node name="VBox" type="VBoxContainer" parent="Root/Panel" unique_id=57572349]
@@ -71,6 +71,15 @@ theme_override_styles/normal = ExtResource("4_tf5g4")
 theme_override_styles/hover = ExtResource("vi_hover")
 text = "+30 时间"
 
+[node name="CoinsButton" type="Button" parent="Root/Panel/VBox"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("3_yrqld")
+theme_override_styles/normal = ExtResource("4_tf5g4")
+theme_override_styles/hover = ExtResource("vi_hover")
+text = "+500 金币"
+
 [node name="EnergyButton" type="Button" parent="Root/Panel/VBox" unique_id=712514393]
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
@@ -79,6 +88,24 @@ theme_override_fonts/font = ExtResource("3_yrqld")
 theme_override_styles/normal = ExtResource("4_tf5g4")
 theme_override_styles/hover = ExtResource("vi_hover")
 text = "充满能量"
+
+[node name="HealButton" type="Button" parent="Root/Panel/VBox"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("3_yrqld")
+theme_override_styles/normal = ExtResource("4_tf5g4")
+theme_override_styles/hover = ExtResource("vi_hover")
+text = "恢复生命"
+
+[node name="UpgradeButton" type="Button" parent="Root/Panel/VBox"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("3_yrqld")
+theme_override_styles/normal = ExtResource("5_ge7ja")
+theme_override_styles/hover = ExtResource("vi_hover")
+text = "立刻升级"
 
 [node name="GodButton" type="Button" parent="Root/Panel/VBox" unique_id=1083230030]
 custom_minimum_size = Vector2(0, 36)

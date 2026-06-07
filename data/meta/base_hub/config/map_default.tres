@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="BaseHubMapConfig2D" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/base_hub_map_config_2d.gd" id="1_script"]
+[ext_resource type="TileSet" uid="uid://cjtjb3g7p7fnp" path="res://data/meta/base_hub/map/base_hub_tileset.tres" id="2_tileset"]
+
+[resource]
+script = ExtResource("1_script")
+tile_set = ExtResource("2_tileset")
+map_size = Vector2i(48, 18)
+movement_bounds = Rect2(32, 32, 1472, 512)

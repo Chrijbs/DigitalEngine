@@ -10,11 +10,11 @@ Use it as a first stop:
 - Content lists: `content_catalog_2d.tres`.
 - Route pacing: `default_route_map.tres`, route segments, loot tables, pickup tables, and route backgrounds.
 - Missions: `mission_default.tres`.
-- Meta progression and base hub: `meta_hub_default.tres`, `base_hub_default.tres`, `hub_visual_pack_default.tres`, stations, facilities, goals, and unlock conditions.
+- Meta progression and base hub: `meta_hub_default.tres`, `base_hub/config/base_hub_default.tres`, base hub subconfigs, stations, facilities, goals, and unlock conditions.
 - UI flow and copy: scene entrypoints plus UI text resources.
 - Visual and audio hooks: feedback visual config, world backgrounds, audio catalog, active asset manifest, theme, and style resources.
 - Hub editing: base hub scene, hub terminal scenes, tile resources, station resources, and facility resources.
-- Hub theme-swap: start from `data/meta/base_hub/base_hub_default.tres` -> `visual_pack`, then adjust station resources and slot markers in `scenes/meta/base_hub_2d.tscn`.
+- Hub theme-swap: start from `data/meta/base_hub/visual/hub_visual_pack_default.tres` for token visuals and `data/meta/base_hub/config/map_default.tres` for the TileSet, then adjust station resources and slot markers in `scenes/meta/base_hub_2d.tscn`.
 - Hub stations are map interaction points under `data/meta/base_hub/stations/`; meta facilities are upgrade/economy definitions under `data/meta/facilities/`. They can share names, but they must not own each other's data.
 - Inactive/future content: currently parked boss stage configs.
 

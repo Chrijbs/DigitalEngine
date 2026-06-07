@@ -43,6 +43,10 @@ var boost_catapult_max_duration := 1.35
 var boost_catapult_max_velocity := 1900.0
 var boost_catapult_stack_duration_multiplier := 0.55
 var boost_catapult_stack_velocity_multiplier := 0.5
+var safe_forward_dash_time := 0.0
+var safe_forward_dash_duration := 0.0
+var safe_forward_dash_remaining_distance := 0.0
+var safe_forward_dash_max_distance := 720.0
 var fever_active := false
 var fast_input_pressed := false
 var sprite_idle_texture: Texture2D
@@ -101,6 +105,7 @@ func configure(config: Resource, entity_data: Resource, player_variant: Resource
 	boost_catapult_max_velocity = _resource_float(player_config, &"boost_catapult_max_velocity", boost_catapult_max_velocity)
 	boost_catapult_stack_duration_multiplier = _resource_float(player_config, &"boost_catapult_stack_duration_multiplier", boost_catapult_stack_duration_multiplier)
 	boost_catapult_stack_velocity_multiplier = _resource_float(player_config, &"boost_catapult_stack_velocity_multiplier", boost_catapult_stack_velocity_multiplier)
+	safe_forward_dash_max_distance = _resource_float(time_config, &"time_snap_dash_max_distance", safe_forward_dash_max_distance)
 	boost_catapult_decay = _resource_float(reward_config, &"boost_collect_catapult_decay", boost_catapult_decay)
 	max_lives = _resource_int(player_config, &"player_lives", max_lives)
 	visual_config = _resource_property(config, &"feedback_visual_config", null) as Resource
@@ -134,6 +139,9 @@ func reset(start_pos: Vector2) -> void:
 	boost_catapult_time = 0.0
 	boost_catapult_velocity = 0.0
 	boost_catapult_decay_multiplier = 1.0
+	safe_forward_dash_time = 0.0
+	safe_forward_dash_duration = 0.0
+	safe_forward_dash_remaining_distance = 0.0
 	brake_pressure = 0.0
 	pressure_shell_active = false
 	_sprite_input_axis = 0
@@ -175,6 +183,7 @@ func update_player(delta: float, vertical_axis: float, throttle: float, play_rec
 		brake_drift_velocity = maxf(brake_drift_velocity - brake_forward_drift_decay * delta, 0.0)
 	if is_catapulting:
 		position.x += boost_catapult_velocity * delta
+	_update_safe_forward_dash(delta)
 	var bounds := play_rect.grow(-18.0)
 	position.x = clampf(position.x, bounds.position.x, bounds.end.x)
 	position.y = clampf(position.y, bounds.position.y, bounds.end.y)
@@ -226,6 +235,39 @@ func apply_boost_catapult(duration: float, start_velocity: float, decay_multipli
 	boost_catapult_decay_multiplier = maxf(boost_catapult_decay_multiplier, maxf(0.1, decay_multiplier))
 
 
+func apply_safe_forward_dash(duration: float, distance: float, max_distance := -1.0) -> void:
+	var dash_duration := maxf(0.0, duration)
+	var dash_distance := maxf(0.0, distance)
+	if dash_duration <= 0.0 or dash_distance <= 0.0:
+		return
+	var already_dashing := safe_forward_dash_time > 0.0 and safe_forward_dash_remaining_distance > 0.0
+	var duration_multiplier := boost_catapult_stack_duration_multiplier if already_dashing else 1.0
+	var distance_multiplier := boost_catapult_stack_velocity_multiplier if already_dashing else 1.0
+	var distance_cap := maxf(0.0, max_distance) if max_distance >= 0.0 else safe_forward_dash_max_distance
+	safe_forward_dash_duration = maxf(safe_forward_dash_duration, dash_duration)
+	safe_forward_dash_time = minf(safe_forward_dash_time + dash_duration * maxf(0.0, duration_multiplier), safe_forward_dash_duration)
+	safe_forward_dash_remaining_distance = minf(
+		safe_forward_dash_remaining_distance + dash_distance * maxf(0.0, distance_multiplier),
+		distance_cap
+	)
+
+
+func _update_safe_forward_dash(delta: float) -> void:
+	if safe_forward_dash_time <= 0.0 or safe_forward_dash_remaining_distance <= 0.0:
+		safe_forward_dash_time = 0.0
+		safe_forward_dash_duration = 0.0
+		safe_forward_dash_remaining_distance = 0.0
+		return
+	var step := minf(safe_forward_dash_remaining_distance, safe_forward_dash_remaining_distance / maxf(safe_forward_dash_time, delta) * delta)
+	position.x += step
+	safe_forward_dash_remaining_distance = maxf(0.0, safe_forward_dash_remaining_distance - step)
+	safe_forward_dash_time = maxf(0.0, safe_forward_dash_time - delta)
+	if safe_forward_dash_time <= 0.0 or safe_forward_dash_remaining_distance <= 0.0:
+		safe_forward_dash_time = 0.0
+		safe_forward_dash_duration = 0.0
+		safe_forward_dash_remaining_distance = 0.0
+
+
 func get_timeline_state() -> Dictionary:
 	return {
 		"position": position,
@@ -240,6 +282,9 @@ func get_timeline_state() -> Dictionary:
 		"boost_catapult_time": boost_catapult_time,
 		"boost_catapult_velocity": boost_catapult_velocity,
 		"boost_catapult_decay_multiplier": boost_catapult_decay_multiplier,
+		"safe_forward_dash_time": safe_forward_dash_time,
+		"safe_forward_dash_duration": safe_forward_dash_duration,
+		"safe_forward_dash_remaining_distance": safe_forward_dash_remaining_distance,
 	}
 
 
@@ -258,6 +303,9 @@ func apply_timeline_state(state: Dictionary) -> void:
 	boost_catapult_time = float(state.get("boost_catapult_time", boost_catapult_time))
 	boost_catapult_velocity = float(state.get("boost_catapult_velocity", boost_catapult_velocity))
 	boost_catapult_decay_multiplier = float(state.get("boost_catapult_decay_multiplier", boost_catapult_decay_multiplier))
+	safe_forward_dash_time = float(state.get("safe_forward_dash_time", safe_forward_dash_time))
+	safe_forward_dash_duration = float(state.get("safe_forward_dash_duration", safe_forward_dash_duration))
+	safe_forward_dash_remaining_distance = float(state.get("safe_forward_dash_remaining_distance", safe_forward_dash_remaining_distance))
 	_update_shapes()
 	health_changed.emit(lives, max_lives)
 	queue_redraw()
@@ -272,6 +320,9 @@ func clear_time_motion_after_rewind() -> void:
 	boost_catapult_time = 0.0
 	boost_catapult_velocity = 0.0
 	boost_catapult_decay_multiplier = 1.0
+	safe_forward_dash_time = 0.0
+	safe_forward_dash_duration = 0.0
+	safe_forward_dash_remaining_distance = 0.0
 	_sprite_input_axis = 0
 	_sprite_press_timer = 0.0
 	_sprite_return_timer = 0.0

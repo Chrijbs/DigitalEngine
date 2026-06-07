@@ -23,9 +23,28 @@ entity_id = &"heart"
 interval_multiplier = 1.45
 notes = "Recovery is rare in deep route."
 
+[sub_resource type="Resource" id="Resource_common_cargo"]
+script = ExtResource("1_fmfsn")
+entity_id = &"common_cargo"
+initial_timer_seconds = 7.0
+interval_seconds = Vector2(16, 24)
+spawn_x_offset = 98.0
+y_padding = 82.0
+notes = "Deep route visible cargo appears more often."
+
+[sub_resource type="Resource" id="Resource_rare_cargo"]
+script = ExtResource("1_fmfsn")
+entity_id = &"rare_cargo"
+min_survival_time_seconds = 115.0
+initial_timer_seconds = 9.0
+interval_seconds = Vector2(30, 46)
+spawn_x_offset = 118.0
+y_padding = 96.0
+notes = "Deep route rare cargo."
+
 [resource]
 script = ExtResource("2_dpdd7")
 id = &"pickup_table_1200m_plus"
 display_name = "1200m+ Pickups"
-pickup_rules = Array[Resource]([SubResource("Resource_mqyy7"), SubResource("Resource_ureuu"), SubResource("Resource_0ufpt")])
+pickup_rules = Array[Resource]([SubResource("Resource_mqyy7"), SubResource("Resource_ureuu"), SubResource("Resource_0ufpt"), SubResource("Resource_common_cargo"), SubResource("Resource_rare_cargo")])
 notes = "Deep-route pickup table. Higher reward density with lower sustain."

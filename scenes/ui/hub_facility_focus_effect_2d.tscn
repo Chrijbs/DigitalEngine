@@ -1,0 +1,21 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/hub_facility_focus_effect_2d.gd" id="1_script"]
+[ext_resource type="ShaderMaterial" path="res://scenes/ui/materials/hub_world_desaturate_material.tres" id="2_material"]
+
+[node name="HubFacilityFocusEffect2D" type="CanvasLayer"]
+layer = 1
+script = ExtResource("1_script")
+desaturate_material = ExtResource("2_material")
+
+[node name="DesaturateRect" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 1, 1, 1)
+material = ExtResource("2_material")
+
+[node name="FocusSprite" type="Sprite2D" parent="."]

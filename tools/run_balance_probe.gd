@@ -116,7 +116,7 @@ func _print_final(reward: Node, upgrade_system: Node) -> void:
 	var penalties := float(stats.get("score_hit_penalty", 0.0)) + float(stats.get("score_rewind_penalty", 0.0))
 	print("--- score breakdown ---")
 	print(
-		"passive=%d fast=%d slow=%d normal=%d coin=%d shard=%d boost_gate=%d graze=%d hazards=%d near_miss=%d penalties=%d"
+		"passive=%d fast=%d slow=%d normal=%d coin=%d shard=%d boost_gate=%d graze=%d hazards=%d penalties=%d"
 		% [
 			int(round(float(stats.get("score_passive", 0.0)))),
 			int(round(float(stats.get("score_fast_mode", 0.0)))),
@@ -127,7 +127,6 @@ func _print_final(reward: Node, upgrade_system: Node) -> void:
 			int(round(float(stats.get("score_boost_gate", 0.0)))),
 			int(round(float(stats.get("score_graze", 0.0)))),
 			int(round(float(stats.get("score_hazard_destroy", 0.0)))),
-			int(round(float(stats.get("score_near_miss", 0.0)))),
 			int(round(penalties)),
 		]
 	)

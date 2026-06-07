@@ -96,11 +96,7 @@ var _pause_visible_last_frame := false
 
 
 func _ready() -> void:
-	_sync_gameplay_root_pivot()
 	_apply_static_texts()
-	var viewport := get_viewport()
-	if viewport != null and not viewport.size_changed.is_connected(_sync_gameplay_root_pivot):
-		viewport.size_changed.connect(_sync_gameplay_root_pivot)
 	if near_death_overlay != null:
 		near_death_overlay.hide()
 	if backlash_overlay != null:
@@ -128,15 +124,6 @@ func _ready() -> void:
 	_connect_pause_settings_controls()
 
 
-func _sync_gameplay_root_pivot() -> void:
-	if gameplay_root == null:
-		return
-	var viewport := get_viewport()
-	if viewport == null:
-		return
-	gameplay_root.pivot_offset = Vector2(viewport.get_visible_rect().size.x * 0.5, 0.0)
-
-
 func update_state(state: Dictionary) -> void:
 	var score := float(state.get("score", 0.0))
 	var time_left := float(state.get("time_left", 0.0))
@@ -152,20 +139,20 @@ func update_state(state: Dictionary) -> void:
 	var fast_ratio := clampf(throttle, 0.0, 1.0)
 	var slow_ratio := clampf(-throttle, 0.0, 1.0)
 
-	_set_label(score_value, "%06d" % int(round(score)))
-	_set_label(distance_value, _ui(&"distance_format", "DIST %04dm") % int(round(maxf(distance_meters, 0.0))))
+	_set_label(score_value, _ui(&"score_value_format") % int(round(score)))
+	_set_label(distance_value, _ui(&"distance_format") % int(round(maxf(distance_meters, 0.0))))
 	_set_route_segment_label(route_segment)
-	_set_label(time_value, "%03d" % int(ceil(maxf(time_left, 0.0))))
+	_set_label(time_value, _ui(&"time_value_format") % int(ceil(maxf(time_left, 0.0))))
 	_set_label(reserve_value, _format_reserve_value(lives, max_lives))
-	_set_label(fast_value, "%02d" % int(round(fast_ratio * 99.0)))
-	_set_label(slow_value, "%02d" % int(round(slow_ratio * 99.0)))
-	_set_label(burst_value, "%02d" % int(round(burst_ready * 99.0)))
-	_set_label(snap_status_value, "%02d" % int(round(snap_ready * 99.0)))
-	_set_label(coin_value, "%05d" % coins)
-	_set_label(pause_score_value, "%06d" % int(round(score)))
-	_set_label(pause_time_value, "%03d" % int(ceil(maxf(time_left, 0.0))))
-	_set_label(pause_coin_value, "%05d" % coins)
-	_set_label(pause_level_value, "%02d" % int(upgrade.get("level", 0)))
+	_set_label(fast_value, _ui(&"dial_value_format") % int(round(fast_ratio * 99.0)))
+	_set_label(slow_value, _ui(&"dial_value_format") % int(round(slow_ratio * 99.0)))
+	_set_label(burst_value, _ui(&"dial_value_format") % int(round(burst_ready * 99.0)))
+	_set_label(snap_status_value, _ui(&"dial_value_format") % int(round(snap_ready * 99.0)))
+	_set_label(coin_value, _ui(&"coin_value_format") % coins)
+	_set_label(pause_score_value, _ui(&"score_value_format") % int(round(score)))
+	_set_label(pause_time_value, _ui(&"time_value_format") % int(ceil(maxf(time_left, 0.0))))
+	_set_label(pause_coin_value, _ui(&"coin_value_format") % coins)
+	_set_label(pause_level_value, _ui(&"pause_level_value_format") % int(upgrade.get("level", 0)))
 	_update_pause_missions(state.get("missions", []))
 
 	_set_hearts(lives, max_lives)
@@ -236,15 +223,15 @@ func _set_route_segment_label(segment: Dictionary) -> void:
 		return
 	var display_name := String(segment.get("display_name", ""))
 	if display_name == "":
-		route_segment_value.text = _ui(&"route_segment_empty_text", "")
+		route_segment_value.text = _ui(&"route_segment_empty_text")
 		route_segment_value.visible = route_segment_value.text != ""
 		return
-	route_segment_value.text = _ui(&"route_segment_format", "ROUTE %s") % display_name
+	route_segment_value.text = _ui(&"route_segment_format") % display_name
 	route_segment_value.visible = true
 
 
 func _format_reserve_value(lives: int, max_lives: int) -> String:
-	return "%d/%d" % [maxi(0, lives), maxi(1, max_lives)]
+	return _ui(&"reserve_format") % [maxi(0, lives), maxi(1, max_lives)]
 
 
 func _update_pause_missions(missions_value) -> void:
@@ -257,7 +244,7 @@ func _update_pause_missions(missions_value) -> void:
 		if label == null:
 			continue
 		if i >= missions.size():
-			label.text = _ui(&"mission_empty_text", "--")
+			label.text = _ui(&"mission_empty_text")
 			continue
 		label.text = _format_mission(missions[i])
 
@@ -267,7 +254,7 @@ func _format_mission(value) -> String:
 	var progress := float(mission.get("progress", 0.0))
 	var target := maxf(1.0, float(mission.get("target", 1.0)))
 	var reward := int(mission.get("reward_coins", 0))
-	return _ui(&"mission_format", "[%s] %s  %d/%d  +%d") % [
+	return _ui(&"mission_format") % [
 		String(mission.get("difficulty_label", "I")),
 		String(mission.get("title", "")),
 		int(floor(progress)),
@@ -377,7 +364,7 @@ func _sync_settings_controls() -> void:
 
 func _set_percent_text(label: Label, value: float) -> void:
 	if label != null:
-		label.text = _ui(&"percent_format", "%d%%") % int(round(clampf(value, 0.0, 1.0) * 100.0))
+		label.text = _ui(&"percent_format") % int(round(clampf(value, 0.0, 1.0) * 100.0))
 
 
 func _set_progress(progress: ProgressBar, value: float) -> void:

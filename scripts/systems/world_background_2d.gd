@@ -4,6 +4,7 @@ extends Node2D
 var config: Resource
 var background_config: Resource
 var run_state: Node
+var run_loop: Node
 var time_mode: Node
 var spawn: Node
 var upgrade_system: Node
@@ -18,6 +19,7 @@ func bind(p_config: Resource, refs: Dictionary) -> void:
 	config = p_config
 	background_config = config.world_background_config if config != null else null
 	run_state = refs.get("run_state")
+	run_loop = refs.get("run_loop")
 	time_mode = refs.get("time_mode")
 	spawn = refs.get("spawn")
 	upgrade_system = refs.get("upgrade_system")
@@ -314,6 +316,8 @@ func _layer_key(layer: Resource) -> String:
 
 
 func _should_advance_scroll() -> bool:
+	if run_loop != null and run_loop.has_method("is_world_motion_locked") and run_loop.is_world_motion_locked():
+		return false
 	if upgrade_system != null and "waiting_for_choice" in upgrade_system and upgrade_system.waiting_for_choice:
 		return false
 	if run_state == null:

@@ -98,6 +98,13 @@ func get_progress_state(score: float) -> Dictionary:
 	}
 
 
+func force_level_up_for_debug() -> bool:
+	if waiting_for_choice or config == null:
+		return false
+	_prepare_level_up()
+	return waiting_for_choice
+
+
 func _on_score_changed(score: float) -> void:
 	if waiting_for_choice or config == null:
 		return

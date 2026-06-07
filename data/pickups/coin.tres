@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://dob1n4geqgd8w" path="res://scripts/data/collision_profile_2d.gd" id="2_collision"]
 [ext_resource type="Script" uid="uid://c41wwbqryu5xl" path="res://scripts/data/movement_profile_2d.gd" id="3_move"]
 [ext_resource type="PackedScene" path="res://scenes/entities/pickup_actor_2d.tscn" id="4_scene"]
+[ext_resource type="Texture2D" uid="uid://76q1nls18wpy" path="res://assets/ui/hud/coin.svg" id="5_coin"]
 
 [sub_resource type="Resource" id="collision"]
 script = ExtResource("2_collision")
@@ -20,6 +21,8 @@ id = &"coin"
 display_name = "金币"
 kind = "coin"
 scene = ExtResource("4_scene")
+texture = ExtResource("5_coin")
+visual_shape = "sprite"
 visual_size = Vector2(26, 26)
 tint = Color(1, 0.82, 0.1, 1)
 collision = SubResource("collision")

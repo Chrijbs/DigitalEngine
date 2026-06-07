@@ -25,6 +25,7 @@ var burst_greed_timer := 0.0
 var burst_greed_spawn_timer := 0.0
 var burst_greed_remaining := 0
 var burst_greed_spawn_interval := 0.055
+var generic_pickup_timers := {}
 var upgrade_system: Node
 var route_segment: Node
 var run_modifiers := {}
@@ -61,6 +62,7 @@ func apply_run_modifiers(modifiers: Dictionary) -> void:
 func reset() -> void:
 	pending.clear()
 	spawn_telegraphs_cleared.emit()
+	generic_pickup_timers.clear()
 	wave_cooldown = _spawn_float(&"initial_wave_cooldown", 0.8)
 	_reset_pickup_timers_for_segment()
 	burst_greed_timer = 0.0
@@ -210,15 +212,14 @@ func _update_pickup_timers(delta: float, survival_time: float, play_rect: Rect2)
 		if heart_timer <= 0.0:
 			_spawn_heart(play_rect)
 			heart_timer = _rand_range(_heart_interval())
-	if not _pickup_enabled(&"coin"):
-		return
-	var coin_min_time := _pickup_min_survival_time(&"coin", _pickup_float(&"coin_pattern_min_time", 3.0))
-	if survival_time < coin_min_time:
-		return
-	coin_timer -= delta
-	if coin_timer <= 0.0:
-		_spawn_coin_pattern(play_rect)
-		coin_timer = _rand_range(_coin_interval())
+	if _pickup_enabled(&"coin"):
+		var coin_min_time := _pickup_min_survival_time(&"coin", _pickup_float(&"coin_pattern_min_time", 3.0))
+		if survival_time >= coin_min_time:
+			coin_timer -= delta
+			if coin_timer <= 0.0:
+				_spawn_coin_pattern(play_rect)
+				coin_timer = _rand_range(_coin_interval())
+	_update_generic_pickup_timers(delta, survival_time, play_rect)
 
 
 func _spawn_time_shard_pattern(play_rect: Rect2, survival_time: float) -> void:
@@ -457,6 +458,87 @@ func _reset_pickup_timers_for_segment() -> void:
 	shard_timer = _time_shard_initial_timer()
 	heart_timer = _heart_initial_timer()
 	coin_timer = _rand_range(_coin_interval())
+	generic_pickup_timers.clear()
+	for rule in _generic_pickup_rules():
+		var entity_id := StringName(_resource_property(rule, &"entity_id", &""))
+		if entity_id == &"":
+			continue
+		generic_pickup_timers[entity_id] = _generic_initial_timer(rule)
+
+
+func _update_generic_pickup_timers(delta: float, survival_time: float, play_rect: Rect2) -> void:
+	for rule in _generic_pickup_rules():
+		if not bool(_resource_property(rule, &"enabled", true)):
+			continue
+		var entity_id := StringName(_resource_property(rule, &"entity_id", &""))
+		if entity_id == &"":
+			continue
+		var min_time := float(_resource_property(rule, &"min_survival_time_seconds", -1.0))
+		if min_time >= 0.0 and survival_time < min_time:
+			continue
+		if not generic_pickup_timers.has(entity_id):
+			generic_pickup_timers[entity_id] = _generic_initial_timer(rule)
+		var timer := float(generic_pickup_timers.get(entity_id, _generic_initial_timer(rule))) - delta
+		if timer <= 0.0:
+			_spawn_generic_pickup_pattern(entity_id, rule, play_rect)
+			timer = _rand_range(_generic_interval(rule))
+		generic_pickup_timers[entity_id] = timer
+
+
+func _spawn_generic_pickup_pattern(entity_id: StringName, rule: Resource, play_rect: Rect2) -> void:
+	var amount := maxi(1, int(round(float(_resource_property(rule, &"pattern_amount", 1)) * maxf(0.0, float(_resource_property(rule, &"amount_multiplier", 1.0))))))
+	var spacing := _rule_vector2(rule, &"pattern_spacing", Vector2(56.0, 0.0))
+	var spawn_x_offset := float(_resource_property(rule, &"spawn_x_offset", 72.0))
+	var y_padding := float(_resource_property(rule, &"y_padding", 68.0))
+	var y_min := play_rect.position.y + y_padding
+	var y_max := play_rect.end.y - y_padding
+	var base_y := play_rect.get_center().y if y_min > y_max else rng.randf_range(y_min, y_max)
+	for i in range(amount):
+		var direction := -1.0 if i % 2 == 0 else 1.0
+		var offset := Vector2(spacing.x * float(i), spacing.y * direction * ceilf(float(i) * 0.5))
+		_spawn_pickup_in_play_rect(entity_id, Vector2(play_rect.end.x + spawn_x_offset, base_y) + offset, play_rect)
+
+
+func _generic_pickup_rules() -> Array[Resource]:
+	var table := _route_pickup_table()
+	if table == null:
+		return []
+	var rules = _resource_property(table, &"pickup_rules", [])
+	if not (rules is Array):
+		return []
+	var result: Array[Resource] = []
+	for rule in rules:
+		if rule == null:
+			continue
+		var entity_id := StringName(_resource_property(rule, &"entity_id", &""))
+		if _is_builtin_pickup(entity_id):
+			continue
+		var interval := _rule_vector2(rule, &"interval_seconds", Vector2.ZERO)
+		if interval.x <= 0.0 or interval.y <= 0.0:
+			continue
+		result.append(rule)
+	return result
+
+
+func _generic_initial_timer(rule: Resource) -> float:
+	var initial := float(_resource_property(rule, &"initial_timer_seconds", -1.0))
+	if initial >= 0.0:
+		return maxf(0.05, initial * _rule_interval_multiplier(rule))
+	return _rand_range(_generic_interval(rule))
+
+
+func _generic_interval(rule: Resource) -> Vector2:
+	var interval := _rule_vector2(rule, &"interval_seconds", Vector2(20.0, 28.0))
+	var multiplier := _rule_interval_multiplier(rule)
+	return Vector2(maxf(0.05, minf(interval.x, interval.y) * multiplier), maxf(0.05, maxf(interval.x, interval.y) * multiplier))
+
+
+func _rule_interval_multiplier(rule: Resource) -> float:
+	return maxf(0.05, float(_resource_property(rule, &"interval_multiplier", 1.0)))
+
+
+func _is_builtin_pickup(entity_id: StringName) -> bool:
+	return entity_id == &"coin" or entity_id == &"time_shard" or entity_id == &"heart" or entity_id == &"boost_gate"
 
 
 func _heart_initial_timer() -> float:
@@ -556,6 +638,11 @@ func _pickup_float(property: StringName, fallback: float) -> float:
 
 func _pickup_vector2(property: StringName, fallback: Vector2) -> Vector2:
 	var value = _resource_property(pickup_spawn_config, property, fallback)
+	return value if value is Vector2 else fallback
+
+
+func _rule_vector2(rule: Resource, property: StringName, fallback: Vector2) -> Vector2:
+	var value = _resource_property(rule, property, fallback)
 	return value if value is Vector2 else fallback
 
 

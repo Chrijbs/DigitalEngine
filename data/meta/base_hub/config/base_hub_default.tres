@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="BaseHubConfig2D" load_steps=9 format=3 uid="uid://5rtun4k06fm7"]
+
+[ext_resource type="Script" uid="uid://b2dxj27vmxlpg" path="res://scripts/data/base_hub_config_2d.gd" id="1_config"]
+[ext_resource type="Resource" path="res://data/meta/base_hub/config/map_default.tres" id="2_map"]
+[ext_resource type="Resource" path="res://data/meta/base_hub/config/player_default.tres" id="3_player"]
+[ext_resource type="Resource" path="res://data/meta/base_hub/config/camera_default.tres" id="4_camera"]
+[ext_resource type="Resource" path="res://data/meta/base_hub/config/navigation_default.tres" id="5_navigation"]
+[ext_resource type="Resource" uid="uid://dbvt10ofawmco" path="res://data/meta/base_hub/visual/hub_visual_pack_default.tres" id="6_visual"]
+[ext_resource type="Resource" path="res://data/meta/base_hub/feedback/hub_feedback_default.tres" id="7_feedback"]
+[ext_resource type="Resource" path="res://data/meta/base_hub/config/status_ui_default.tres" id="8_status_ui"]
+[ext_resource type="Resource" path="res://data/meta/base_hub/config/terminal_layout_default.tres" id="9_terminal_layout"]
+
+[resource]
+script = ExtResource("1_config")
+map_config = ExtResource("2_map")
+player_config = ExtResource("3_player")
+camera_config = ExtResource("4_camera")
+navigation_config = ExtResource("5_navigation")
+visual_pack = ExtResource("6_visual")
+feedback_config = ExtResource("7_feedback")
+status_ui_config = ExtResource("8_status_ui")
+terminal_layout_config = ExtResource("9_terminal_layout")

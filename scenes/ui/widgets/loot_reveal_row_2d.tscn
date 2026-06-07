@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://scenes/ui/styles/operator_theme.tres" id="1_5lbd8"]
+[ext_resource type="StyleBox" path="res://scenes/ui/styles/operator_card.tres" id="2_6xpp2"]
+[ext_resource type="Script" path="res://scripts/ui/widgets/loot_reveal_row_2d.gd" id="3_pe3kn"]
+
+[node name="LootRevealRow2D" type="PanelContainer" unique_id=1687186981]
+custom_minimum_size = Vector2(420, 58)
+theme = ExtResource("1_5lbd8")
+theme_override_styles/panel = ExtResource("2_6xpp2")
+script = ExtResource("3_pe3kn")
+
+[node name="Margin" type="MarginContainer" parent="." unique_id=1076839713]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 8
+
+[node name="HBox" type="HBoxContainer" parent="Margin" unique_id=1004320049]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Icon" type="TextureRect" parent="Margin/HBox" unique_id=517959303]
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+stretch_mode = 5
+
+[node name="TextStack" type="VBoxContainer" parent="Margin/HBox" unique_id=378972685]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="NameLabel" type="Label" parent="Margin/HBox/TextStack" unique_id=1255301356]
+layout_mode = 2
+text = "材料"
+clip_text = true
+
+[node name="DetailLabel" type="Label" parent="Margin/HBox/TextStack" unique_id=1913781588]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "战利品"
+clip_text = true
+
+[node name="AmountLabel" type="Label" parent="Margin/HBox" unique_id=55313020]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+text = "x0"
+horizontal_alignment = 2
+vertical_alignment = 1

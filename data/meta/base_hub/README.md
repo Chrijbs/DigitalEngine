@@ -1,20 +1,28 @@
 # Base Hub Data
 
-This folder owns the playable base scene's data and replaceable art hooks.
+This folder owns the playable base scene's editable data and replaceable art hooks.
 
-- `base_hub_default.tres`: main `BaseHubConfig2D` resource. Change map TileSet, side-view player movement, player fallback sprite, movement bounds, camera, scene paths, and prompt text here.
-- `hub_visual_pack_default.tres`: replaceable Hub visual pack. Swap this resource from `base_hub_default.tres` to replace Hub tiles, feedback colors, collector timing, core colors, and hangar motion timing without changing gameplay logic.
-- `base_hub_tileset.tres`: TileSet used by `scenes/meta/base_hub_2d.tscn`.
-- `base_hub_tiles_texture.tres`: texture resource used by the TileSet. The source placeholder PNG is `assets/meta/base_hub/base_hub_tiles.png`.
-- `base_hub_icons_texture.tres`: atlas texture resource for facility icons. The source placeholder PNG is `assets/meta/base_hub/base_hub_icons.png`.
-- `icons/`: per-facility `AtlasTexture` resources.
-- `stations/`: `BaseHubStationData2D` resources for map interaction points only: label, prompt, icon, accent color, focus values, and action. Do not put upgrade rules, prices, or facility effects here.
-- Placeholder hub art lives under `assets/meta/base_hub/placeholders/`. Runtime scenes and station resources should not reference `assets/meta/base_hub/temporary/`; that folder is only for raw experiments before classification.
-- Facility upgrades with similar names live in `data/meta/facilities/`. For example, station `hangar.tres` describes the map interaction point, while facility `hangar.tres` describes the upgradeable meta system.
+## Folder Layout
 
-Human editing path: replace the source PNG, update the TileSet or AtlasTexture resources in Godot, then adjust the scene's TileMap cells, station resources, slot markers, camera focus values, or `HubVisualPack2D` as needed. Do not put permanent upgrade rules here; those live in `data/meta/facilities/`.
+- `config/base_hub_default.tres`: composition entrypoint for the playable base. It references the focused config resources below and should not own detailed tuning directly.
+- `config/map_default.tres`: map TileSet, map size, tile size, background color, and movement bounds.
+- `config/player_default.tres`: hub player start position, movement values, fallback sprite, and sprite scale.
+- `config/camera_default.tres`: normal camera follow, zoom, focus transition, and camera limits.
+- `config/navigation_default.tres`: scene paths used by hub exits.
+- `config/status_ui_default.tres`: hub HUD/status text, command-strip text, collector/core labels, and onboarding prompts.
+- `config/terminal_layout_default.tres`: local terminal panel layout, split-screen margins, slide timing, and overlay style.
+- `feedback/hub_feedback_default.tres`: collector, mission reward, ground token, and hangar feedback timing/physics values.
+- `visual/hub_visual_pack_default.tres`: replaceable visual resources only: token textures, token colors, sprite scales, core colors, and hangar colors.
+- `map/`: TileSet and texture resources used by `scenes/meta/base_hub_2d.tscn`.
+- `stations/`: `BaseHubStationData2D` resources for physical map interaction points only.
+- `shared/`: shared reusable resources such as station collision shapes.
 
-Hub interaction split:
+## Boundaries
 
-- World nodes show status and payoff: collector cargo feedback, mission reward feedback, core progress, hangar lift position, and station readiness.
-- Local UI panels show decisions only: buy/select/upgrade/equip details. They are intentionally not full-screen; each station controls panel size and offset through its station resource.
+- Map interaction points live in `stations/`: label, prompt, icon texture, accent color, focus camera values, and action.
+- Upgrade/economy definitions live in `data/meta/facilities/`. A station and a facility can share a name, but they must not own each other's data.
+- Visual replacement starts from `visual/hub_visual_pack_default.tres` for tokens/colors and from `config/map_default.tres` for the TileSet.
+- Feedback feel starts from `feedback/hub_feedback_default.tres`, not from the visual pack.
+- UI copy for the hub status/command strip lives in `config/status_ui_default.tres`. Terminal screen copy lives in `data/ui/hub_terminal_ui_text_default.tres`.
+
+Human editing path: open `data/_entrypoints/project_entrypoints_2d.tres`, then jump to the specific base-hub subresource you want. Avoid putting new unrelated values back into `base_hub_default.tres`; add a focused Resource when a new concern appears.

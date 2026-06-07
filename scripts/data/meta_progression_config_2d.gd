@@ -21,3 +21,6 @@ extends Resource
 
 @export_group("Meta Hub")
 @export var meta_hub_config: Resource
+
+@export_group("Missions")
+@export var mission_config: Resource

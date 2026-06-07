@@ -1,9 +1,9 @@
 [gd_scene format=4 uid="uid://nem4sg7t8wrm"]
 
 [ext_resource type="Script" uid="uid://dqref2yjoa00x" path="res://scripts/meta/base_hub_side_2d.gd" id="1_lndau"]
-[ext_resource type="Resource" uid="uid://5rtun4k06fm7" path="res://data/meta/base_hub/base_hub_default.tres" id="2_ayl7c"]
+[ext_resource type="Resource" uid="uid://5rtun4k06fm7" path="res://data/meta/base_hub/config/base_hub_default.tres" id="2_ayl7c"]
 [ext_resource type="Resource" uid="uid://cbvjdabl8twb5" path="res://data/content/content_catalog_2d.tres" id="3_0rhp8"]
-[ext_resource type="TileSet" uid="uid://cjtjb3g7p7fnp" path="res://data/meta/base_hub/base_hub_tileset.tres" id="4_ptt21"]
+[ext_resource type="TileSet" uid="uid://cjtjb3g7p7fnp" path="res://data/meta/base_hub/map/base_hub_tileset.tres" id="4_ptt21"]
 [ext_resource type="Script" uid="uid://dqvkkvnk86hag" path="res://scripts/meta/base_hub_interactable_2d.gd" id="5_shvms"]
 [ext_resource type="Resource" uid="uid://comqigeh847x" path="res://data/meta/base_hub/stations/hangar.tres" id="6_75ml1"]
 [ext_resource type="Texture2D" uid="uid://bnm243teki5wi" path="res://assets/meta/base_hub/placeholders/kenney_industrial/stations/hangar_hook.png" id="7_onsgy"]
@@ -18,7 +18,7 @@
 [ext_resource type="Resource" uid="uid://b7o1m0bwrvgdu" path="res://data/meta/base_hub/stations/collector.tres" id="16_0rhp8"]
 [ext_resource type="Script" uid="uid://jjgq6u2left6" path="res://scripts/meta/base_hub_side_player_2d.gd" id="16_0ssco"]
 [ext_resource type="Texture2D" uid="uid://dnsfinw4f1eip" path="res://assets/meta/base_hub/placeholders/kenney_industrial/stations/workshop_machine.png" id="16_su4wc"]
-[ext_resource type="Shape2D" uid="uid://blm6ay6yys1qu" path="res://data/meta/base_hub/station_interaction_shape.tres" id="17_ptt21"]
+[ext_resource type="Shape2D" uid="uid://blm6ay6yys1qu" path="res://data/meta/base_hub/shared/station_interaction_shape.tres" id="17_ptt21"]
 [ext_resource type="Script" uid="uid://b1t682kalw64w" path="res://scripts/meta/progression_repository_2d.gd" id="17_su4wc"]
 [ext_resource type="StyleBox" uid="uid://bp24ehvgwkhyh" path="res://scenes/ui/styles/vi_screen_panel.tres" id="18_qwdt7"]
 [ext_resource type="Texture2D" uid="uid://c5msgyunt6glc" path="res://assets/meta/base_hub/placeholders/kenney_industrial/stations/collector_tank.png" id="18_usfu3"]
@@ -27,7 +27,9 @@
 [ext_resource type="Texture2D" uid="uid://b1r4abcp48fuc" path="res://assets/meta/base_hub/placeholders/kenney_industrial/stations/core_screen.png" id="25_snlre"]
 [ext_resource type="Script" uid="uid://b7veksy1ptw8w" path="res://scripts/meta/base_hub_terminal_overlay_2d.gd" id="26_terminal_overlay"]
 [ext_resource type="Script" uid="uid://cd5qhi82phjad" path="res://scripts/meta/base_hub_world_feedback_2d.gd" id="27_world_feedback"]
-[ext_resource type="Script" path="res://scripts/ui/base_hub_status_ui_2d.gd" id="28_status_ui"]
+[ext_resource type="Script" uid="uid://bftvifg3jup66" path="res://scripts/ui/base_hub_status_ui_2d.gd" id="28_status_ui"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hub_cheat_panel_2d.tscn" id="29_hub_cheat"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hub_facility_focus_effect_2d.tscn" id="30_facility_focus"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_fni0p"]
 size = Vector2(128, 112)
@@ -294,7 +296,12 @@ script = ExtResource("27_world_feedback")
 [node name="StatusUI" type="Node" parent="." unique_id=2132950005]
 script = ExtResource("28_status_ui")
 
+[node name="HubCheatPanel" parent="." instance=ExtResource("29_hub_cheat")]
+
+[node name="FacilityFocusEffect" parent="." instance=ExtResource("30_facility_focus")]
+
 [node name="UI" type="CanvasLayer" parent="." unique_id=1796217582]
+layer = 2
 
 [node name="Root" type="Control" parent="UI" unique_id=784433540]
 layout_mode = 3
@@ -304,54 +311,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="StatusPanel" type="PanelContainer" parent="UI/Root" unique_id=1746615672]
-visible = false
-custom_minimum_size = Vector2(420, 44)
-layout_mode = 0
-offset_left = 32.0
-offset_top = 24.0
-offset_right = 32.0
-offset_bottom = 24.0
-theme_override_styles/panel = ExtResource("18_qwdt7")
-
-[node name="Margin" type="MarginContainer" parent="UI/Root/StatusPanel" unique_id=727523081]
-layout_mode = 2
-theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 16
-theme_override_constants/margin_bottom = 8
-
-[node name="StatusLabel" type="Label" parent="UI/Root/StatusPanel/Margin" unique_id=580697498]
-layout_mode = 2
-theme_override_colors/font_color = Color(0, 0.93, 0.58, 1)
-theme_override_fonts/font = ExtResource("19_usfu3")
-
-[node name="PromptPanel" type="PanelContainer" parent="UI/Root" unique_id=1852656831]
-visible = false
-custom_minimum_size = Vector2(560, 96)
-layout_mode = 0
-offset_left = 32.0
-offset_top = 900.0
-offset_right = 32.0
-offset_bottom = 900.0
-theme_override_styles/panel = ExtResource("18_qwdt7")
-
-[node name="Margin" type="MarginContainer" parent="UI/Root/PromptPanel" unique_id=278621962]
-layout_mode = 2
-theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 10
-theme_override_constants/margin_right = 16
-theme_override_constants/margin_bottom = 10
-
-[node name="VBox" type="VBoxContainer" parent="UI/Root/PromptPanel/Margin" unique_id=2133626433]
-layout_mode = 2
-
-[node name="PromptLabel" type="Label" parent="UI/Root/PromptPanel/Margin/VBox" unique_id=1324906386]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.9, 0.95, 1, 1)
-theme_override_fonts/font = ExtResource("19_usfu3")
-autowrap_mode = 3
-
 [node name="TerminalHost" type="Control" parent="UI/Root" unique_id=1349483942]
 anchors_preset = 0
 anchor_right = 1.0
@@ -360,9 +319,11 @@ mouse_filter = 2
 
 [node name="TopStatusBar" type="PanelContainer" parent="UI/Root" unique_id=909313269]
 layout_mode = 0
-offset_left = 28.0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -690.0
 offset_top = 22.0
-offset_right = 690.0
+offset_right = -28.0
 offset_bottom = 68.0
 mouse_filter = 2
 theme_override_styles/panel = ExtResource("18_qwdt7")

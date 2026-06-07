@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="EntityData2D" format=3 uid="uid://dbkhvk1do3xto"]
+
+[ext_resource type="Script" uid="uid://d0v7dl0bjp7ku" path="res://scripts/data/entity_data_2d.gd" id="1_entity"]
+[ext_resource type="Script" uid="uid://dob1n4geqgd8w" path="res://scripts/data/collision_profile_2d.gd" id="2_collision"]
+[ext_resource type="Script" uid="uid://c41wwbqryu5xl" path="res://scripts/data/movement_profile_2d.gd" id="3_move"]
+[ext_resource type="PackedScene" path="res://scenes/entities/pickup_actor_2d.tscn" id="4_scene"]
+[ext_resource type="Texture2D" uid="uid://b1r4abcp48fuc" path="res://assets/meta/base_hub/placeholders/kenney_industrial/stations/core_screen.png" id="5_texture"]
+[ext_resource type="Resource" path="res://data/loot_packs/rare_cargo.tres" id="6_pack"]
+
+[sub_resource type="Resource" id="collision"]
+script = ExtResource("2_collision")
+size = Vector2(38, 36)
+
+[sub_resource type="Resource" id="move"]
+script = ExtResource("3_move")
+speed_factor = 0.82
+
+[resource]
+script = ExtResource("1_entity")
+id = &"rare_cargo"
+display_name = "稀有战利品"
+kind = "cargo"
+scene = ExtResource("4_scene")
+texture = ExtResource("5_texture")
+visual_size = Vector2(42, 38)
+tint = Color(0.82, 0.74, 1, 1)
+collision = SubResource("collision")
+movement = SubResource("move")
+collect_requires_slow = true
+use_direct_magnet = true
+score_value = 320.0
+loot_pack = ExtResource("6_pack")
+burst_drops_time_shard = false
+tags = Array[StringName]([&"route_loot", &"rare"])

@@ -4,8 +4,12 @@ extends CanvasLayer
 signal upgrade_selected(upgrade_id: StringName)
 
 @export var ui_text: Resource = preload("res://data/ui/upgrade_choice_ui_text_default.tres")
+@export var overlay_path: NodePath = ^"Overlay"
+@export var panel_path: NodePath = ^"Overlay/Panel"
+@export_range(0.0, 200.0, 1.0, "or_greater") var bottom_slide_padding := 24.0
 
-@onready var overlay: Control = $Overlay
+@onready var overlay: Control = get_node_or_null(overlay_path) as Control
+@onready var panel: Control = get_node_or_null(panel_path) as Control
 @onready var buttons: Array[Button] = [
 	$Overlay/Panel/Margin/VBox/ChoiceRow/ChoiceA,
 	$Overlay/Panel/Margin/VBox/ChoiceRow/ChoiceB,
@@ -13,15 +17,20 @@ signal upgrade_selected(upgrade_id: StringName)
 ]
 
 var _options: Array[Resource] = []
+var _tween: Tween
+var _panel_rest_position := Vector2.ZERO
 
 
 func _ready() -> void:
+	if panel != null:
+		_panel_rest_position = panel.position
 	for i in range(buttons.size()):
 		buttons[i].pressed.connect(_on_choice_pressed.bind(i))
 	hide()
 
 
-func open(options: Array) -> void:
+func open(options: Array, enter_seconds := 0.0) -> void:
+	_kill_tween()
 	_options.clear()
 	for option in options:
 		if option is Resource:
@@ -29,6 +38,10 @@ func open(options: Array) -> void:
 	visible = true
 	if overlay != null:
 		overlay.show()
+		overlay.modulate.a = 1.0
+	if panel != null:
+		_panel_rest_position = panel.position
+		panel.modulate.a = 1.0
 	for i in range(buttons.size()):
 		var button := buttons[i]
 		var has_option := i < _options.size()
@@ -36,16 +49,34 @@ func open(options: Array) -> void:
 		button.disabled = not has_option
 		if has_option:
 			button.text = _format_option(_options[i])
+	_play_enter_animation(maxf(0.0, enter_seconds))
 	call_deferred("_release_ui_focus")
 
 
-func close() -> void:
-	hide()
+func close(exit_seconds := 0.0) -> void:
+	_kill_tween()
+	if exit_seconds <= 0.0 or overlay == null:
+		_reset_visual_state()
+		hide()
+		return
+	_tween = create_tween()
+	_tween.set_ignore_time_scale(true)
+	_tween.set_parallel(true)
+	_tween.tween_property(overlay, "modulate:a", 0.0, exit_seconds).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	if panel != null:
+		_tween.tween_property(panel, "modulate:a", 0.0, exit_seconds).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+		_tween.tween_property(panel, "position", _panel_bottom_offscreen_position(), exit_seconds).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	_tween.finished.connect(func():
+		_reset_visual_state()
+		hide()
+	)
 
 
 func _on_choice_pressed(index: int) -> void:
 	if index < 0 or index >= _options.size():
 		return
+	for button in buttons:
+		button.disabled = true
 	var upgrade := _options[index]
 	var value = upgrade.get(&"id")
 	var upgrade_id: StringName = value if value is StringName else StringName(str(value))
@@ -75,3 +106,42 @@ func _ui(property: StringName) -> String:
 
 func _release_ui_focus() -> void:
 	get_viewport().gui_release_focus()
+
+
+func _play_enter_animation(enter_seconds: float) -> void:
+	if overlay == null or enter_seconds <= 0.0:
+		_reset_visual_state()
+		return
+	overlay.modulate.a = 0.0
+	if panel != null:
+		panel.modulate.a = 0.0
+		panel.position = _panel_bottom_offscreen_position()
+	_tween = create_tween()
+	_tween.set_ignore_time_scale(true)
+	_tween.set_parallel(true)
+	_tween.tween_property(overlay, "modulate:a", 1.0, enter_seconds).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	if panel != null:
+		_tween.tween_property(panel, "modulate:a", 1.0, enter_seconds).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		_tween.tween_property(panel, "position", _panel_rest_position, enter_seconds).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+
+func _reset_visual_state() -> void:
+	if overlay != null:
+		overlay.modulate.a = 1.0
+	if panel != null:
+		panel.position = _panel_rest_position
+		panel.scale = Vector2.ONE
+		panel.modulate.a = 1.0
+
+
+func _panel_bottom_offscreen_position() -> Vector2:
+	var bottom_y := get_viewport().get_visible_rect().size.y + bottom_slide_padding
+	if overlay != null:
+		bottom_y = overlay.size.y + bottom_slide_padding
+	return Vector2(_panel_rest_position.x, bottom_y)
+
+
+func _kill_tween() -> void:
+	if _tween != null and _tween.is_valid():
+		_tween.kill()
+	_tween = null

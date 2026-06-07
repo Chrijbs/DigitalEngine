@@ -1,13 +1,12 @@
-[gd_scene format=3 uid="uid://dvcrqjb1g1ntx"]
+[gd_scene format=3]
 
 [ext_resource type="Theme" path="res://scenes/ui/styles/operator_theme.tres" id="1_t3fh4"]
-[ext_resource type="Script" uid="uid://bouri2gqju2n6" path="res://scripts/ui/hub_terminal_screen_2d.gd" id="2_p1hpg"]
-[ext_resource type="StyleBox" uid="uid://dmh10qvfy4nte" path="res://scenes/ui/styles/operator_panel.tres" id="3_4bnrg"]
-[ext_resource type="StyleBox" uid="uid://djqypnmukmm8h" path="res://scenes/ui/styles/operator_button_primary.tres" id="4_sbopn"]
-[ext_resource type="StyleBox" uid="uid://d0jjk16wray3l" path="res://scenes/ui/styles/operator_button_disabled.tres" id="5_wytfe"]
-[ext_resource type="StyleBox" uid="uid://wllcknbqhr2b" path="res://scenes/ui/styles/operator_button.tres" id="6_d5iix"]
-[ext_resource type="StyleBox" uid="uid://cv05ht6750sqg" path="res://scenes/ui/styles/operator_card.tres" id="7_asyw1"]
-[ext_resource type="Script" uid="uid://b1t682kalw64w" path="res://scripts/meta/progression_repository_2d.gd" id="8_een5y"]
+[ext_resource type="Script" path="res://scripts/ui/hub_terminal_screen_2d.gd" id="2_p1hpg"]
+[ext_resource type="StyleBox" path="res://scenes/ui/styles/operator_panel.tres" id="3_4bnrg"]
+[ext_resource type="StyleBox" path="res://scenes/ui/styles/operator_button_primary.tres" id="4_sbopn"]
+[ext_resource type="StyleBox" path="res://scenes/ui/styles/operator_button_disabled.tres" id="5_wytfe"]
+[ext_resource type="StyleBox" path="res://scenes/ui/styles/operator_button.tres" id="6_d5iix"]
+[ext_resource type="StyleBox" path="res://scenes/ui/styles/operator_card.tres" id="7_asyw1"]
 [ext_resource type="StyleBox" path="res://scenes/ui/styles/operator_button_hover.tres" id="operator_hover"]
 
 [node name="HubHangarScreen2D" type="Control" unique_id=113873389]
@@ -15,6 +14,8 @@ layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 theme = ExtResource("1_t3fh4")
 script = ExtResource("2_p1hpg")
 facility_id = &"hangar"
@@ -27,30 +28,14 @@ color = Color(0.015, 0.018, 0.026, 1)
 
 [node name="Panel" type="PanelContainer" parent="." unique_id=1532140827]
 layout_mode = 0
-anchor_left = 0.04
-anchor_top = 0.06
-anchor_right = 0.96
-anchor_bottom = 0.94
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme = ExtResource("1_t3fh4")
 theme_override_styles/panel = ExtResource("3_4bnrg")
-
-[node name="SplitOverlay" type="Control" parent="Panel"]
-layout_mode = 2
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-
-[node name="RightScroll" type="ScrollContainer" parent="Panel/SplitOverlay"]
-layout_mode = 0
-horizontal_scroll_mode = 0
-
-[node name="RightStack" type="VBoxContainer" parent="Panel/SplitOverlay/RightScroll"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 12
 
 [node name="Margin" type="MarginContainer" parent="Panel" unique_id=851867513]
 layout_mode = 2
@@ -72,8 +57,8 @@ theme_override_constants/separation = 12
 [node name="Title" type="Label" parent="Panel/Margin/VBox/Header" unique_id=426907661]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0, 0.86, 0.62, 1)
 theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0, 0.86, 0.62, 1)
 text = "机库"
 
 [node name="Spacer" type="Control" parent="Panel/Margin/VBox/Header" unique_id=329371456]
@@ -84,11 +69,11 @@ size_flags_vertical = 3
 [node name="CurrencyLabel" type="Label" parent="Panel/Margin/VBox/Header" unique_id=1235044384]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(1, 0.8, 0.22, 1)
 theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(1, 0.8, 0.22, 1)
 text = "金币 00000"
 
-[node name="WalletChips" type="HBoxContainer" parent="Panel/Margin/VBox/Header"]
+[node name="WalletChips" type="HBoxContainer" parent="Panel/Margin/VBox/Header" unique_id=1824862792]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 8
@@ -100,101 +85,35 @@ theme_override_constants/separation = 10
 [node name="PilotLabel" type="Label" parent="Panel/Margin/VBox/ContextRow" unique_id=606830597]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.34, 0.58, 1, 1)
 theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.34, 0.58, 1, 1)
 text = "驾驶员 Lv{level}  经验 {xp}/{next_xp}"
 
 [node name="LoadoutLabel" type="Label" parent="Panel/Margin/VBox/ContextRow" unique_id=1092741960]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.46, 0.55, 0.62, 1)
 theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.46, 0.55, 0.62, 1)
 text = "装配：{ship_name}  /  技能树 {tree_count}/{slot_count}"
 
-[node name="ActionRow" type="HBoxContainer" parent="Panel/Margin/VBox" unique_id=954445843]
+[node name="SplitOverlay" type="Control" parent="Panel" unique_id=253515033]
 layout_mode = 2
-theme_override_constants/separation = 10
+mouse_filter = 1
 
-[node name="FacilityButton" type="Button" parent="Panel/Margin/VBox/ActionRow" unique_id=2146029530]
-custom_minimum_size = Vector2(0, 40)
+[node name="RightScroll" type="ScrollContainer" parent="Panel/SplitOverlay" unique_id=2077257083]
+layout_mode = 0
+offset_left = 758.0
+offset_top = 166.0
+offset_right = 1228.0
+offset_bottom = 678.0
+horizontal_scroll_mode = 0
+
+[node name="RightStack" type="VBoxContainer" parent="Panel/SplitOverlay/RightScroll" unique_id=123722535]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
-theme_override_colors/font_disabled_color = Color(0.46, 0.55, 0.62, 1)
-theme_override_styles/normal = ExtResource("4_sbopn")
-theme_override_styles/pressed = ExtResource("4_sbopn")
-theme_override_styles/hover = ExtResource("operator_hover")
-theme_override_styles/disabled = ExtResource("5_wytfe")
-theme_override_styles/focus = ExtResource("4_sbopn")
-text = "升级设施"
-
-[node name="SecondaryButton" type="Button" parent="Panel/Margin/VBox/ActionRow" unique_id=90818678]
-custom_minimum_size = Vector2(0, 40)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
-theme_override_colors/font_disabled_color = Color(0.46, 0.55, 0.62, 1)
-theme_override_styles/normal = ExtResource("6_d5iix")
-theme_override_styles/pressed = ExtResource("4_sbopn")
-theme_override_styles/hover = ExtResource("operator_hover")
-theme_override_styles/disabled = ExtResource("5_wytfe")
-theme_override_styles/focus = ExtResource("4_sbopn")
-text = "扩展槽位"
-
-[node name="Body" type="HBoxContainer" parent="Panel/Margin/VBox" unique_id=530697531]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
 theme_override_constants/separation = 12
 
-[node name="ListPanel" type="PanelContainer" parent="Panel/Margin/VBox/Body" unique_id=1572312935]
-custom_minimum_size = Vector2(500, 0)
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-theme = ExtResource("1_t3fh4")
-theme_override_styles/panel = ExtResource("7_asyw1")
-
-[node name="Margin" type="MarginContainer" parent="Panel/Margin/VBox/Body/ListPanel" unique_id=1097985178]
-layout_mode = 2
-theme_override_constants/margin_left = 12
-theme_override_constants/margin_top = 10
-theme_override_constants/margin_right = 12
-theme_override_constants/margin_bottom = 10
-
-[node name="VBox" type="VBoxContainer" parent="Panel/Margin/VBox/Body/ListPanel/Margin" unique_id=437314279]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-theme_override_constants/separation = 8
-
-[node name="Title" type="Label" parent="Panel/Margin/VBox/Body/ListPanel/Margin/VBox" unique_id=448313284]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0, 0.86, 0.62, 1)
-theme_override_font_sizes/font_size = 16
-text = "清单"
-
-[node name="Scroll" type="ScrollContainer" parent="Panel/Margin/VBox/Body/ListPanel/Margin/VBox" unique_id=1209938387]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-
-[node name="List" type="VBoxContainer" parent="Panel/Margin/VBox/Body/ListPanel/Margin/VBox/Scroll" unique_id=166629015]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-theme_override_constants/separation = 8
-
-[node name="EmptyLabel" type="Label" parent="Panel/Margin/VBox/Body/ListPanel/Margin/VBox/Scroll/List" unique_id=2087616658]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.46, 0.55, 0.62, 1)
-theme_override_font_sizes/font_size = 13
-text = "暂无内容"
-autowrap_mode = 3
-
-[node name="DetailPanel" type="PanelContainer" parent="Panel/Margin/VBox/Body"]
+[node name="DetailPanel" type="PanelContainer" parent="Panel/SplitOverlay/RightScroll/RightStack" unique_id=1345994268]
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -202,84 +121,81 @@ size_flags_vertical = 3
 theme = ExtResource("1_t3fh4")
 theme_override_styles/panel = ExtResource("7_asyw1")
 
-[node name="Margin" type="MarginContainer" parent="Panel/Margin/VBox/Body/DetailPanel"]
+[node name="Margin" type="MarginContainer" parent="Panel/SplitOverlay/RightScroll/RightStack/DetailPanel" unique_id=1758354235]
 layout_mode = 2
 theme_override_constants/margin_left = 14
 theme_override_constants/margin_top = 12
 theme_override_constants/margin_right = 14
 theme_override_constants/margin_bottom = 12
 
-[node name="VBox" type="VBoxContainer" parent="Panel/Margin/VBox/Body/DetailPanel/Margin"]
+[node name="VBox" type="VBoxContainer" parent="Panel/SplitOverlay/RightScroll/RightStack/DetailPanel/Margin" unique_id=1187060863]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_constants/separation = 10
 
-[node name="DetailHeading" type="Label" parent="Panel/Margin/VBox/Body/DetailPanel/Margin/VBox"]
+[node name="DetailHeading" type="Label" parent="Panel/SplitOverlay/RightScroll/RightStack/DetailPanel/Margin/VBox" unique_id=402046621]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0, 0.86, 0.62, 1)
 theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0, 0.86, 0.62, 1)
 text = "选中项"
 
-[node name="DetailTitle" type="Label" parent="Panel/Margin/VBox/Body/DetailPanel/Margin/VBox"]
+[node name="DetailTitle" type="Label" parent="Panel/SplitOverlay/RightScroll/RightStack/DetailPanel/Margin/VBox" unique_id=653901025]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
 theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
 text = "选择左侧项目"
 autowrap_mode = 3
 
-[node name="DetailStatus" type="Label" parent="Panel/Margin/VBox/Body/DetailPanel/Margin/VBox"]
+[node name="DetailStatus" type="Label" parent="Panel/SplitOverlay/RightScroll/RightStack/DetailPanel/Margin/VBox" unique_id=468410934]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.34, 0.58, 1, 1)
 theme_override_font_sizes/font_size = 13
-text = ""
+theme_override_colors/font_color = Color(0.34, 0.58, 1, 1)
 autowrap_mode = 3
 
-[node name="DetailBody" type="Label" parent="Panel/Margin/VBox/Body/DetailPanel/Margin/VBox"]
+[node name="DetailBody" type="Label" parent="Panel/SplitOverlay/RightScroll/RightStack/DetailPanel/Margin/VBox" unique_id=1993348582]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
 theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
 text = "选择左侧项目查看详情"
 autowrap_mode = 3
 
-[node name="DetailRequirements" type="Label" parent="Panel/Margin/VBox/Body/DetailPanel/Margin/VBox"]
+[node name="DetailRequirements" type="Label" parent="Panel/SplitOverlay/RightScroll/RightStack/DetailPanel/Margin/VBox" unique_id=1447142647]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
 theme_override_colors/font_color = Color(1, 0.43, 0.22, 1)
-theme_override_font_sizes/font_size = 13
-text = ""
 autowrap_mode = 3
 
-[node name="DetailCost" type="Label" parent="Panel/Margin/VBox/Body/DetailPanel/Margin/VBox"]
+[node name="DetailCost" type="Label" parent="Panel/SplitOverlay/RightScroll/RightStack/DetailPanel/Margin/VBox" unique_id=903287074]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.98, 0.72, 0.24, 1)
 theme_override_font_sizes/font_size = 13
-text = ""
+theme_override_colors/font_color = Color(0.98, 0.72, 0.24, 1)
 autowrap_mode = 3
 
-[node name="DetailSpacer" type="Control" parent="Panel/Margin/VBox/Body/DetailPanel/Margin/VBox"]
+[node name="DetailSpacer" type="Control" parent="Panel/SplitOverlay/RightScroll/RightStack/DetailPanel/Margin/VBox" unique_id=1854312658]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="DetailActionButton" type="Button" parent="Panel/Margin/VBox/Body/DetailPanel/Margin/VBox"]
+[node name="DetailActionButton" type="Button" parent="Panel/SplitOverlay/RightScroll/RightStack/DetailPanel/Margin/VBox" unique_id=729420421]
 custom_minimum_size = Vector2(0, 38)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
-theme_override_colors/font_disabled_color = Color(0.46, 0.55, 0.62, 1)
 theme_override_styles/normal = ExtResource("6_d5iix")
 theme_override_styles/pressed = ExtResource("4_sbopn")
 theme_override_styles/hover = ExtResource("operator_hover")
 theme_override_styles/disabled = ExtResource("5_wytfe")
 theme_override_styles/focus = ExtResource("4_sbopn")
+theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
+theme_override_colors/font_disabled_color = Color(0.46, 0.55, 0.62, 1)
 text = "仅查看"
 
-[node name="InfoPanel" type="PanelContainer" parent="Panel/Margin/VBox/Body" unique_id=162061629]
+[node name="InfoPanel" type="PanelContainer" parent="Panel/SplitOverlay/RightScroll/RightStack" unique_id=162061629]
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -287,83 +203,274 @@ size_flags_vertical = 3
 theme = ExtResource("1_t3fh4")
 theme_override_styles/panel = ExtResource("7_asyw1")
 
-[node name="Margin" type="MarginContainer" parent="Panel/Margin/VBox/Body/InfoPanel" unique_id=1558991552]
+[node name="Margin" type="MarginContainer" parent="Panel/SplitOverlay/RightScroll/RightStack/InfoPanel" unique_id=1558991552]
 layout_mode = 2
 theme_override_constants/margin_left = 14
 theme_override_constants/margin_top = 12
 theme_override_constants/margin_right = 14
 theme_override_constants/margin_bottom = 12
 
-[node name="VBox" type="VBoxContainer" parent="Panel/Margin/VBox/Body/InfoPanel/Margin" unique_id=1047695452]
+[node name="VBox" type="VBoxContainer" parent="Panel/SplitOverlay/RightScroll/RightStack/InfoPanel/Margin" unique_id=1047695452]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_constants/separation = 12
 
-[node name="FocusTitle" type="Label" parent="Panel/Margin/VBox/Body/InfoPanel/Margin/VBox" unique_id=1625308851]
+[node name="FocusTitle" type="Label" parent="Panel/SplitOverlay/RightScroll/RightStack/InfoPanel/Margin/VBox" unique_id=1625308851]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0, 0.86, 0.62, 1)
 theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0, 0.86, 0.62, 1)
 text = "机库"
 
-[node name="FocusBody" type="Label" parent="Panel/Margin/VBox/Body/InfoPanel/Margin/VBox" unique_id=1041633758]
+[node name="FocusBody" type="Label" parent="Panel/SplitOverlay/RightScroll/RightStack/InfoPanel/Margin/VBox" unique_id=1041633758]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
 theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
 text = "当前飞船
 {ship_name}
 熟练度 {ship_mastery}
 {ship_description}"
 autowrap_mode = 3
 
-[node name="InventorySlot" type="VBoxContainer" parent="Panel/Margin/VBox/Body/InfoPanel/Margin/VBox"]
+[node name="InventorySlot" type="VBoxContainer" parent="Panel/SplitOverlay/RightScroll/RightStack/InfoPanel/Margin/VBox" unique_id=1610336580]
 layout_mode = 2
 
-[node name="ProgressSlots" type="VBoxContainer" parent="Panel/Margin/VBox/Body/InfoPanel/Margin/VBox"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="Divider" type="HSeparator" parent="Panel/Margin/VBox/Body/InfoPanel/Margin/VBox" unique_id=1486196148]
-layout_mode = 2
-
-[node name="CostSlots" type="VBoxContainer" parent="Panel/Margin/VBox/Body/InfoPanel/Margin/VBox"]
+[node name="ProgressSlots" type="VBoxContainer" parent="Panel/SplitOverlay/RightScroll/RightStack/InfoPanel/Margin/VBox" unique_id=1091792789]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="NextGoal" type="Label" parent="Panel/Margin/VBox/Body/InfoPanel/Margin/VBox" unique_id=1649841919]
+[node name="Divider" type="HSeparator" parent="Panel/SplitOverlay/RightScroll/RightStack/InfoPanel/Margin/VBox" unique_id=1486196148]
+layout_mode = 2
+
+[node name="CostSlots" type="VBoxContainer" parent="Panel/SplitOverlay/RightScroll/RightStack/InfoPanel/Margin/VBox" unique_id=1405817618]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="NextGoal" type="Label" parent="Panel/SplitOverlay/RightScroll/RightStack/InfoPanel/Margin/VBox" unique_id=1649841919]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.46, 0.55, 0.62, 1)
 theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.46, 0.55, 0.62, 1)
 text = "下一目标
 [{category}] {title}
 {description}
 进度 {progress}/{target}"
 autowrap_mode = 3
 
-[node name="Footer" type="HBoxContainer" parent="Panel/Margin/VBox" unique_id=95317583]
+[node name="ActionRow" type="HBoxContainer" parent="Panel/SplitOverlay/RightScroll/RightStack" unique_id=954445843]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Spacer" type="Control" parent="Panel/Margin/VBox/Footer" unique_id=1547050019]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-
-[node name="CloseButton" type="Button" parent="Panel/Margin/VBox/Footer" unique_id=1633758763]
+[node name="SecondaryButton" type="Button" parent="Panel/SplitOverlay/RightScroll/RightStack/ActionRow" unique_id=90818678]
 custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
-theme_override_colors/font_disabled_color = Color(0.46, 0.55, 0.62, 1)
 theme_override_styles/normal = ExtResource("6_d5iix")
 theme_override_styles/pressed = ExtResource("4_sbopn")
 theme_override_styles/hover = ExtResource("operator_hover")
 theme_override_styles/disabled = ExtResource("5_wytfe")
 theme_override_styles/focus = ExtResource("4_sbopn")
+theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
+theme_override_colors/font_disabled_color = Color(0.46, 0.55, 0.62, 1)
+text = "扩展槽位"
+
+[node name="Footer" type="HBoxContainer" parent="Panel/SplitOverlay/RightScroll/RightStack" unique_id=95317583]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Spacer" type="Control" parent="Panel/SplitOverlay/RightScroll/RightStack/Footer" unique_id=1547050019]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="CloseButton" type="Button" parent="Panel/SplitOverlay/RightScroll/RightStack/Footer" unique_id=1633758763]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/normal = ExtResource("6_d5iix")
+theme_override_styles/pressed = ExtResource("4_sbopn")
+theme_override_styles/hover = ExtResource("operator_hover")
+theme_override_styles/disabled = ExtResource("5_wytfe")
+theme_override_styles/focus = ExtResource("4_sbopn")
+theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
+theme_override_colors/font_disabled_color = Color(0.46, 0.55, 0.62, 1)
 text = "关闭"
 
-[node name="ProgressionRepository" type="Node" parent="." unique_id=1447352703]
-script = ExtResource("8_een5y")
+[node name="ListPanel" type="PanelContainer" parent="Panel/SplitOverlay" unique_id=1572312935]
+custom_minimum_size = Vector2(500, 0)
+layout_mode = 0
+offset_left = 52.0
+offset_top = 166.0
+offset_right = 472.0
+offset_bottom = 678.0
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme = ExtResource("1_t3fh4")
+theme_override_styles/panel = ExtResource("7_asyw1")
+
+[node name="Margin" type="MarginContainer" parent="Panel/SplitOverlay/ListPanel" unique_id=1097985178]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 10
+
+[node name="VBox" type="VBoxContainer" parent="Panel/SplitOverlay/ListPanel/Margin" unique_id=437314279]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="TabBar" type="HBoxContainer" parent="Panel/SplitOverlay/ListPanel/Margin/VBox" unique_id=568228634]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="ListTabButton" type="Button" parent="Panel/SplitOverlay/ListPanel/Margin/VBox/TabBar" unique_id=22757713]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_styles/normal = ExtResource("6_d5iix")
+theme_override_styles/pressed = ExtResource("4_sbopn")
+theme_override_styles/hover = ExtResource("operator_hover")
+theme_override_styles/disabled = ExtResource("5_wytfe")
+theme_override_styles/focus = ExtResource("6_d5iix")
+theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
+theme_override_colors/font_disabled_color = Color(0.46, 0.55, 0.62, 1)
+toggle_mode = true
+text = "清单"
+
+[node name="FacilityTabButton" type="Button" parent="Panel/SplitOverlay/ListPanel/Margin/VBox/TabBar" unique_id=47705192]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_styles/normal = ExtResource("6_d5iix")
+theme_override_styles/pressed = ExtResource("4_sbopn")
+theme_override_styles/hover = ExtResource("operator_hover")
+theme_override_styles/disabled = ExtResource("5_wytfe")
+theme_override_styles/focus = ExtResource("6_d5iix")
+theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
+theme_override_colors/font_disabled_color = Color(0.46, 0.55, 0.62, 1)
+toggle_mode = true
+text = "设施升级"
+
+[node name="ListPage" type="VBoxContainer" parent="Panel/SplitOverlay/ListPanel/Margin/VBox" unique_id=955832498]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Panel/SplitOverlay/ListPanel/Margin/VBox/ListPage" unique_id=448313284]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0, 0.86, 0.62, 1)
+text = "清单"
+
+[node name="Scroll" type="ScrollContainer" parent="Panel/SplitOverlay/ListPanel/Margin/VBox/ListPage" unique_id=1209938387]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="List" type="VBoxContainer" parent="Panel/SplitOverlay/ListPanel/Margin/VBox/ListPage/Scroll" unique_id=166629015]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="EmptyLabel" type="Label" parent="Panel/SplitOverlay/ListPanel/Margin/VBox/ListPage/Scroll/List" unique_id=2087616658]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.46, 0.55, 0.62, 1)
+text = "暂无内容"
+autowrap_mode = 3
+
+[node name="FacilityUpgradePage" type="PanelContainer" parent="Panel/SplitOverlay/ListPanel/Margin/VBox" unique_id=1507587211]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme = ExtResource("1_t3fh4")
+theme_override_styles/panel = ExtResource("7_asyw1")
+
+[node name="Margin" type="MarginContainer" parent="Panel/SplitOverlay/ListPanel/Margin/VBox/FacilityUpgradePage" unique_id=1255883930]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 12
+
+[node name="VBox" type="VBoxContainer" parent="Panel/SplitOverlay/ListPanel/Margin/VBox/FacilityUpgradePage/Margin" unique_id=1953166136]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="FacilityTitle" type="Label" parent="Panel/SplitOverlay/ListPanel/Margin/VBox/FacilityUpgradePage/Margin/VBox" unique_id=1496259370]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0, 0.86, 0.62, 1)
+text = "设施升级"
+autowrap_mode = 3
+
+[node name="FacilityLevel" type="Label" parent="Panel/SplitOverlay/ListPanel/Margin/VBox/FacilityUpgradePage/Margin/VBox" unique_id=1965176278]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.56, 0.68, 1, 1)
+text = "设施 Lv0/0"
+autowrap_mode = 3
+
+[node name="FacilityDescription" type="Label" parent="Panel/SplitOverlay/ListPanel/Margin/VBox/FacilityUpgradePage/Margin/VBox" unique_id=308887632]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
+text = "功能"
+autowrap_mode = 3
+
+[node name="FacilityEffect" type="Label" parent="Panel/SplitOverlay/ListPanel/Margin/VBox/FacilityUpgradePage/Margin/VBox" unique_id=1451068970]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
+text = "效果"
+autowrap_mode = 3
+
+[node name="FacilityCostTitle" type="Label" parent="Panel/SplitOverlay/ListPanel/Margin/VBox/FacilityUpgradePage/Margin/VBox" unique_id=1919004933]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.46, 0.55, 0.62, 1)
+text = "设施升级"
+autowrap_mode = 3
+
+[node name="FacilityCostSlots" type="VBoxContainer" parent="Panel/SplitOverlay/ListPanel/Margin/VBox/FacilityUpgradePage/Margin/VBox" unique_id=537746035]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="FacilitySpacer" type="Control" parent="Panel/SplitOverlay/ListPanel/Margin/VBox/FacilityUpgradePage/Margin/VBox" unique_id=1991987869]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="FacilityActionButton" type="Button" parent="Panel/SplitOverlay/ListPanel/Margin/VBox/FacilityUpgradePage/Margin/VBox" unique_id=1771275869]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_styles/normal = ExtResource("4_sbopn")
+theme_override_styles/pressed = ExtResource("4_sbopn")
+theme_override_styles/hover = ExtResource("operator_hover")
+theme_override_styles/disabled = ExtResource("5_wytfe")
+theme_override_styles/focus = ExtResource("6_d5iix")
+theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
+theme_override_colors/font_disabled_color = Color(0.46, 0.55, 0.62, 1)
+toggle_mode = true
+text = "升级设施"

@@ -47,6 +47,3 @@ extends Resource
 @export var boost_collect_catapult_duration := 0.7
 @export var boost_collect_catapult_velocity := 950.0
 @export var boost_collect_catapult_decay := 950.0
-
-@export_group("Near Miss Rewards")
-@export var near_miss_score := 90.0

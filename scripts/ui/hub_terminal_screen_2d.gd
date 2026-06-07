@@ -2,11 +2,15 @@ class_name HubTerminalScreen2D
 extends Control
 
 signal closed()
+signal left_tab_changed(tab_id: String)
 
 const MODE_HANGAR := "hangar"
 const MODE_SKILL_TERMINAL := "skill_terminal"
 const MODE_WORKSHOP := "workshop"
 const MODE_MISSION_BOARD := "mission_board"
+const LEFT_TAB_LIST := "list"
+const LEFT_TAB_GOALS := "goals"
+const LEFT_TAB_FACILITY := "facility"
 
 @export_enum("hangar", "skill_terminal", "workshop", "mission_board") var mode := MODE_HANGAR
 @export var facility_id: StringName = &""
@@ -17,38 +21,71 @@ const MODE_MISSION_BOARD := "mission_board"
 @export var cost_row_scene: PackedScene = preload("res://scenes/ui/widgets/cost_row_2d.tscn")
 @export var progress_meter_scene: PackedScene = preload("res://scenes/ui/widgets/progress_meter_2d.tscn")
 @export var resource_inventory_panel_scene: PackedScene = preload("res://scenes/ui/widgets/resource_inventory_panel_2d.tscn")
+@export var show_header_wallet := false
 
-@export var progression_path: NodePath = ^"ProgressionRepository"
 @export var currency_label_path: NodePath = ^"Panel/Margin/VBox/Header/CurrencyLabel"
 @export var wallet_chips_path: NodePath = ^"Panel/Margin/VBox/Header/WalletChips"
-@export var facility_button_path: NodePath = ^"Panel/Margin/VBox/ActionRow/FacilityButton"
-@export var secondary_button_path: NodePath = ^"Panel/Margin/VBox/ActionRow/SecondaryButton"
-@export var list_path: NodePath = ^"Panel/Margin/VBox/Body/ListPanel/Margin/VBox/Scroll/List"
-@export var empty_label_path: NodePath = ^"Panel/Margin/VBox/Body/ListPanel/Margin/VBox/Scroll/List/EmptyLabel"
-@export var close_button_path: NodePath = ^"Panel/Margin/VBox/Footer/CloseButton"
+@export var list_tab_button_path: NodePath = ^"Panel/SplitOverlay/ListPanel/Margin/VBox/TabBar/ListTabButton"
+@export var goal_tab_button_path: NodePath = ^"Panel/SplitOverlay/ListPanel/Margin/VBox/TabBar/GoalTabButton"
+@export var facility_tab_button_path: NodePath = ^"Panel/SplitOverlay/ListPanel/Margin/VBox/TabBar/FacilityTabButton"
+@export var list_page_path: NodePath = ^"Panel/SplitOverlay/ListPanel/Margin/VBox/ListPage"
+@export var goal_page_path: NodePath = ^"Panel/SplitOverlay/ListPanel/Margin/VBox/GoalPage"
+@export var facility_upgrade_page_path: NodePath = ^"Panel/SplitOverlay/ListPanel/Margin/VBox/FacilityUpgradePage"
+@export var list_title_label_path: NodePath = ^"Panel/SplitOverlay/ListPanel/Margin/VBox/ListPage/Title"
+@export var goal_title_label_path: NodePath = ^"Panel/SplitOverlay/ListPanel/Margin/VBox/GoalPage/Title"
+@export var facility_title_label_path: NodePath = ^"Panel/SplitOverlay/ListPanel/Margin/VBox/FacilityUpgradePage/Margin/VBox/FacilityTitle"
+@export var facility_level_label_path: NodePath = ^"Panel/SplitOverlay/ListPanel/Margin/VBox/FacilityUpgradePage/Margin/VBox/FacilityLevel"
+@export var facility_description_label_path: NodePath = ^"Panel/SplitOverlay/ListPanel/Margin/VBox/FacilityUpgradePage/Margin/VBox/FacilityDescription"
+@export var facility_effect_label_path: NodePath = ^"Panel/SplitOverlay/ListPanel/Margin/VBox/FacilityUpgradePage/Margin/VBox/FacilityEffect"
+@export var facility_cost_title_label_path: NodePath = ^"Panel/SplitOverlay/ListPanel/Margin/VBox/FacilityUpgradePage/Margin/VBox/FacilityCostTitle"
+@export var facility_cost_slots_path: NodePath = ^"Panel/SplitOverlay/ListPanel/Margin/VBox/FacilityUpgradePage/Margin/VBox/FacilityCostSlots"
+@export var facility_button_path: NodePath = ^"Panel/SplitOverlay/ListPanel/Margin/VBox/FacilityUpgradePage/Margin/VBox/FacilityActionButton"
+@export var secondary_button_path: NodePath = ^"Panel/SplitOverlay/RightScroll/RightStack/ActionRow/SecondaryButton"
+@export var list_path: NodePath = ^"Panel/SplitOverlay/ListPanel/Margin/VBox/ListPage/Scroll/List"
+@export var empty_label_path: NodePath = ^"Panel/SplitOverlay/ListPanel/Margin/VBox/ListPage/Scroll/List/EmptyLabel"
+@export var goal_list_path: NodePath = ^"Panel/SplitOverlay/ListPanel/Margin/VBox/GoalPage/Scroll/GoalList"
+@export var goal_empty_label_path: NodePath = ^"Panel/SplitOverlay/ListPanel/Margin/VBox/GoalPage/Scroll/GoalList/GoalEmptyLabel"
+@export var close_button_path: NodePath = ^"Panel/SplitOverlay/RightScroll/RightStack/Footer/CloseButton"
 @export var pilot_context_label_path: NodePath = ^"Panel/Margin/VBox/ContextRow/PilotLabel"
 @export var loadout_context_label_path: NodePath = ^"Panel/Margin/VBox/ContextRow/LoadoutLabel"
-@export var selected_detail_heading_label_path: NodePath = ^"Panel/Margin/VBox/Body/DetailPanel/Margin/VBox/DetailHeading"
-@export var selected_detail_title_label_path: NodePath = ^"Panel/Margin/VBox/Body/DetailPanel/Margin/VBox/DetailTitle"
-@export var selected_detail_status_label_path: NodePath = ^"Panel/Margin/VBox/Body/DetailPanel/Margin/VBox/DetailStatus"
-@export var selected_detail_body_label_path: NodePath = ^"Panel/Margin/VBox/Body/DetailPanel/Margin/VBox/DetailBody"
-@export var selected_detail_requirements_label_path: NodePath = ^"Panel/Margin/VBox/Body/DetailPanel/Margin/VBox/DetailRequirements"
-@export var selected_detail_cost_label_path: NodePath = ^"Panel/Margin/VBox/Body/DetailPanel/Margin/VBox/DetailCost"
-@export var selected_detail_action_button_path: NodePath = ^"Panel/Margin/VBox/Body/DetailPanel/Margin/VBox/DetailActionButton"
-@export var focus_title_label_path: NodePath = ^"Panel/Margin/VBox/Body/InfoPanel/Margin/VBox/FocusTitle"
-@export var focus_body_label_path: NodePath = ^"Panel/Margin/VBox/Body/InfoPanel/Margin/VBox/FocusBody"
-@export var resource_inventory_slot_path: NodePath = ^"Panel/Margin/VBox/Body/InfoPanel/Margin/VBox/InventorySlot"
-@export var progress_slots_path: NodePath = ^"Panel/Margin/VBox/Body/InfoPanel/Margin/VBox/ProgressSlots"
-@export var cost_slots_path: NodePath = ^"Panel/Margin/VBox/Body/InfoPanel/Margin/VBox/CostSlots"
-@export var next_goal_label_path: NodePath = ^"Panel/Margin/VBox/Body/InfoPanel/Margin/VBox/NextGoal"
+@export var selected_detail_heading_label_path: NodePath = ^"Panel/SplitOverlay/RightScroll/RightStack/DetailPanel/Margin/VBox/DetailHeading"
+@export var selected_detail_title_label_path: NodePath = ^"Panel/SplitOverlay/RightScroll/RightStack/DetailPanel/Margin/VBox/DetailTitle"
+@export var selected_detail_status_label_path: NodePath = ^"Panel/SplitOverlay/RightScroll/RightStack/DetailPanel/Margin/VBox/DetailStatus"
+@export var selected_detail_body_label_path: NodePath = ^"Panel/SplitOverlay/RightScroll/RightStack/DetailPanel/Margin/VBox/DetailBody"
+@export var selected_detail_requirements_label_path: NodePath = ^"Panel/SplitOverlay/RightScroll/RightStack/DetailPanel/Margin/VBox/DetailRequirements"
+@export var selected_detail_cost_label_path: NodePath = ^"Panel/SplitOverlay/RightScroll/RightStack/DetailPanel/Margin/VBox/DetailCost"
+@export var selected_detail_action_button_path: NodePath = ^"Panel/SplitOverlay/RightScroll/RightStack/DetailPanel/Margin/VBox/DetailActionButton"
+@export var focus_title_label_path: NodePath = ^"Panel/SplitOverlay/RightScroll/RightStack/InfoPanel/Margin/VBox/FocusTitle"
+@export var focus_body_label_path: NodePath = ^"Panel/SplitOverlay/RightScroll/RightStack/InfoPanel/Margin/VBox/FocusBody"
+@export var resource_inventory_slot_path: NodePath = ^"Panel/SplitOverlay/RightScroll/RightStack/InfoPanel/Margin/VBox/InventorySlot"
+@export var progress_slots_path: NodePath = ^"Panel/SplitOverlay/RightScroll/RightStack/InfoPanel/Margin/VBox/ProgressSlots"
+@export var cost_slots_path: NodePath = ^"Panel/SplitOverlay/RightScroll/RightStack/InfoPanel/Margin/VBox/CostSlots"
+@export var cost_divider_path: NodePath = ^"Panel/SplitOverlay/RightScroll/RightStack/InfoPanel/Margin/VBox/Divider"
+@export var next_goal_label_path: NodePath = ^"Panel/SplitOverlay/RightScroll/RightStack/InfoPanel/Margin/VBox/NextGoal"
 
-@onready var progression: ProgressionRepository2D = get_node_or_null(progression_path) as ProgressionRepository2D
+var progression: ProgressionRepository2D
+@onready var list_tab_button: Button = get_node_or_null(list_tab_button_path) as Button
+@onready var goal_tab_button: Button = get_node_or_null(goal_tab_button_path) as Button
+@onready var facility_tab_button: Button = get_node_or_null(facility_tab_button_path) as Button
+@onready var list_page: Control = get_node_or_null(list_page_path) as Control
+@onready var goal_page: Control = get_node_or_null(goal_page_path) as Control
+@onready var facility_upgrade_page: Control = get_node_or_null(facility_upgrade_page_path) as Control
+@onready var list_title_label: Label = get_node_or_null(list_title_label_path) as Label
+@onready var goal_title_label: Label = get_node_or_null(goal_title_label_path) as Label
+@onready var facility_title_label: Label = get_node_or_null(facility_title_label_path) as Label
+@onready var facility_level_label: Label = get_node_or_null(facility_level_label_path) as Label
+@onready var facility_description_label: Label = get_node_or_null(facility_description_label_path) as Label
+@onready var facility_effect_label: Label = get_node_or_null(facility_effect_label_path) as Label
+@onready var facility_cost_title_label: Label = get_node_or_null(facility_cost_title_label_path) as Label
+@onready var facility_cost_slots: VBoxContainer = get_node_or_null(facility_cost_slots_path) as VBoxContainer
 @onready var currency_label: Label = get_node_or_null(currency_label_path) as Label
 @onready var wallet_chips: HBoxContainer = get_node_or_null(wallet_chips_path) as HBoxContainer
 @onready var facility_button: Button = get_node_or_null(facility_button_path) as Button
 @onready var secondary_button: Button = get_node_or_null(secondary_button_path) as Button
 @onready var list: VBoxContainer = get_node_or_null(list_path) as VBoxContainer
 @onready var empty_label: Label = get_node_or_null(empty_label_path) as Label
+@onready var goal_list: VBoxContainer = get_node_or_null(goal_list_path) as VBoxContainer
+@onready var goal_empty_label: Label = get_node_or_null(goal_empty_label_path) as Label
 @onready var close_button: Button = get_node_or_null(close_button_path) as Button
 @onready var pilot_context_label: Label = get_node_or_null(pilot_context_label_path) as Label
 @onready var loadout_context_label: Label = get_node_or_null(loadout_context_label_path) as Label
@@ -64,15 +101,23 @@ const MODE_MISSION_BOARD := "mission_board"
 @onready var resource_inventory_slot: VBoxContainer = get_node_or_null(resource_inventory_slot_path) as VBoxContainer
 @onready var progress_slots: VBoxContainer = get_node_or_null(progress_slots_path) as VBoxContainer
 @onready var cost_slots: VBoxContainer = get_node_or_null(cost_slots_path) as VBoxContainer
+@onready var cost_divider: Control = get_node_or_null(cost_divider_path) as Control
 @onready var next_goal_label: Label = get_node_or_null(next_goal_label_path) as Label
 
 var _items: Array[Resource] = []
+var _mission_states: Array[Dictionary] = []
 var _goal_states: Array[Dictionary] = []
 var _equipped_tree_ids := PackedStringArray()
 var _selected_item_id: StringName = &""
+var _selected_mission_id: StringName = &""
 var _selected_goal_id: StringName = &""
 var _selected_detail_kind := ""
-var _configured_progression: ProgressionRepository2D
+var _connected_progression: ProgressionRepository2D
+var _bound := false
+var _active := false
+var _active_left_tab := LEFT_TAB_LIST
+var _refresh_requested := false
+var _deferred_refresh_scheduled := false
 var _pilot_context_template := ""
 var _loadout_context_template := ""
 var _focus_body_template := ""
@@ -82,6 +127,16 @@ var _next_goal_template := ""
 func _ready() -> void:
 	_capture_scene_templates()
 	_apply_static_texts()
+	_apply_header_wallet_visibility()
+	if list_tab_button != null:
+		list_tab_button.toggle_mode = true
+		list_tab_button.pressed.connect(_set_left_tab.bind(LEFT_TAB_LIST))
+	if goal_tab_button != null:
+		goal_tab_button.toggle_mode = true
+		goal_tab_button.pressed.connect(_set_left_tab.bind(LEFT_TAB_GOALS))
+	if facility_tab_button != null:
+		facility_tab_button.toggle_mode = true
+		facility_tab_button.pressed.connect(_set_left_tab.bind(LEFT_TAB_FACILITY))
 	if close_button != null:
 		close_button.pressed.connect(func(): closed.emit())
 	if facility_button != null:
@@ -90,32 +145,125 @@ func _ready() -> void:
 		secondary_button.pressed.connect(_buy_skill_slot)
 	if selected_detail_action_button != null:
 		selected_detail_action_button.pressed.connect(_activate_selected_detail)
-	_configure_progression()
-	_refresh()
+	_refresh_left_tab_visibility()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not _active or not visible:
+		return
+	if event is InputEventJoypadButton and event.pressed:
+		if event.button_index == JOY_BUTTON_LEFT_SHOULDER:
+			_step_left_tab(-1)
+			_mark_input_handled()
+		elif event.button_index == JOY_BUTTON_RIGHT_SHOULDER:
+			_step_left_tab(1)
+			_mark_input_handled()
 
 
 func bind(p_progression: ProgressionRepository2D, p_catalog: Resource) -> void:
 	progression = p_progression
 	catalog = p_catalog
-	_configure_progression()
-	_refresh()
+	_bound = progression != null
+	_connect_progression_signal()
+	_request_refresh()
 
 
-func _configure_progression() -> void:
-	if progression == null:
+func set_terminal_active(active: bool) -> void:
+	_active = active
+	visible = active
+	mouse_filter = Control.MOUSE_FILTER_STOP if active else Control.MOUSE_FILTER_IGNORE
+	if active:
+		_refresh_requested = true
+		_flush_refresh()
+		left_tab_changed.emit(_active_left_tab)
+	else:
+		_set_left_tab(LEFT_TAB_LIST)
+
+
+func _set_left_tab(tab_id: String) -> void:
+	if not _left_tab_available(tab_id):
+		tab_id = LEFT_TAB_LIST
+	if _active_left_tab == tab_id:
+		_refresh_left_tab_visibility()
 		return
-	if _configured_progression == progression:
+	_active_left_tab = tab_id
+	_refresh_left_tab_visibility()
+	left_tab_changed.emit(_active_left_tab)
+
+
+func _step_left_tab(direction: int) -> void:
+	var tabs := _available_left_tabs()
+	if tabs.size() <= 1:
 		return
-	progression.configure(catalog)
-	_configured_progression = progression
-	if not progression.changed.is_connected(_request_refresh):
+	var index := tabs.find(_active_left_tab)
+	if index < 0:
+		index = 0
+	var next_index := wrapi(index + direction, 0, tabs.size())
+	_set_left_tab(tabs[next_index])
+
+
+func _available_left_tabs() -> PackedStringArray:
+	var result := PackedStringArray([LEFT_TAB_LIST])
+	if _left_tab_available(LEFT_TAB_GOALS):
+		result.append(LEFT_TAB_GOALS)
+	if _left_tab_available(LEFT_TAB_FACILITY):
+		result.append(LEFT_TAB_FACILITY)
+	return result
+
+
+func _left_tab_available(tab_id: String) -> bool:
+	match tab_id:
+		LEFT_TAB_LIST:
+			return true
+		LEFT_TAB_GOALS:
+			return mode == MODE_MISSION_BOARD and goal_tab_button != null
+		LEFT_TAB_FACILITY:
+			return facility_tab_button == null or facility_tab_button.visible
+	return false
+
+
+func _refresh_left_tab_visibility() -> void:
+	if not _left_tab_available(_active_left_tab):
+		_active_left_tab = LEFT_TAB_LIST
+	if list_page != null:
+		list_page.visible = _active_left_tab == LEFT_TAB_LIST
+	if goal_page != null:
+		goal_page.visible = _active_left_tab == LEFT_TAB_GOALS
+	if facility_upgrade_page != null:
+		facility_upgrade_page.visible = _active_left_tab == LEFT_TAB_FACILITY
+	if list_tab_button != null:
+		list_tab_button.button_pressed = _active_left_tab == LEFT_TAB_LIST
+	if goal_tab_button != null:
+		goal_tab_button.visible = mode == MODE_MISSION_BOARD
+		goal_tab_button.button_pressed = _active_left_tab == LEFT_TAB_GOALS
+	if facility_tab_button != null:
+		facility_tab_button.button_pressed = _active_left_tab == LEFT_TAB_FACILITY
+
+
+func _mark_input_handled() -> void:
+	var viewport := get_viewport()
+	if viewport != null:
+		viewport.set_input_as_handled()
+
+
+func _connect_progression_signal() -> void:
+	if _connected_progression == progression:
+		return
+	if _connected_progression != null and _connected_progression.changed.is_connected(_request_refresh):
+		_connected_progression.changed.disconnect(_request_refresh)
+	_connected_progression = progression
+	if _connected_progression != null and not progression.changed.is_connected(_request_refresh):
 		progression.changed.connect(_request_refresh)
 
 
 func _refresh() -> void:
-	if not is_inside_tree():
+	_deferred_refresh_scheduled = false
+	if not is_inside_tree() or not _bound:
 		return
-	_configure_progression()
+	if not _active:
+		_refresh_requested = true
+		return
+	_refresh_requested = false
 	_equipped_tree_ids = progression.get_equipped_skill_tree_ids() if progression != null else PackedStringArray()
 	if currency_label != null:
 		currency_label.text = _wallet_text()
@@ -134,6 +282,7 @@ func _refresh() -> void:
 	_refresh_selected_detail()
 	_refresh_focus()
 	_refresh_structured_widgets()
+	_refresh_left_tab_visibility()
 
 
 func _refresh_context() -> void:
@@ -161,10 +310,14 @@ func _refresh_focus() -> void:
 
 
 func _refresh_wallet_chips() -> void:
+	if not show_header_wallet:
+		_apply_header_wallet_visibility()
+		return
 	if wallet_chips == null:
 		if currency_label != null:
 			currency_label.visible = true
 		return
+	wallet_chips.visible = true
 	if currency_label != null:
 		currency_label.visible = false
 	_clear_container(wallet_chips)
@@ -192,6 +345,16 @@ func _refresh_wallet_chips() -> void:
 		var chip = _add_resource_chip(wallet_chips)
 		if chip != null and chip.has_method("set_plain"):
 			chip.set_plain(String(id), "x%d" % amount)
+
+
+func _apply_header_wallet_visibility() -> void:
+	if show_header_wallet:
+		return
+	if currency_label != null:
+		currency_label.visible = false
+	if wallet_chips != null:
+		_clear_container(wallet_chips)
+		wallet_chips.visible = false
 
 
 func _refresh_structured_widgets() -> void:
@@ -253,22 +416,19 @@ func _refresh_structured_costs() -> void:
 	_clear_container(cost_slots)
 	if progression == null:
 		cost_slots.visible = false
+		if cost_divider != null:
+			cost_divider.visible = false
 		return
-	var facility_state := _facility_state(facility_id)
-	if _facility_has_next_cost(facility_state):
-		var facility_row = _add_cost_row(_ui(&"facility_cost_title"))
-		if facility_row != null and facility_row.has_method("set_costs"):
-			var coin_cost := int(facility_state.get("next_cost", 0))
-			var resource_costs: Array = facility_state.get("next_resource_costs", []) if facility_state.get("next_resource_costs", []) is Array else []
-			facility_row.set_costs(coin_cost, resource_costs, progression.currency >= coin_cost)
 	if mode == MODE_SKILL_TERMINAL:
 		var next_slot := progression.get_skill_tree_slot_count() + 1
 		if next_slot <= progression.get_max_skill_tree_slots():
 			var slot_cost := progression.get_next_skill_tree_slot_cost()
-			var slot_row = _add_cost_row(_ui(&"skill_slot_cost_title"))
+			var slot_row = _add_cost_row(_ui(&"skill_slot_cost_title"), cost_slots)
 			if slot_row != null and slot_row.has_method("set_costs"):
 				slot_row.set_costs(slot_cost, [], progression.currency >= slot_cost)
 	cost_slots.visible = cost_slots.get_child_count() > 0
+	if cost_divider != null:
+		cost_divider.visible = cost_slots.visible
 
 
 func _add_selected_ship_mastery_meter() -> void:
@@ -339,14 +499,15 @@ func _add_resource_chip(parent: Node) -> Node:
 	return chip
 
 
-func _add_cost_row(title: String) -> Node:
-	if cost_row_scene == null or cost_slots == null:
+func _add_cost_row(title: String, parent: Node = null) -> Node:
+	var target := parent if parent != null else cost_slots
+	if cost_row_scene == null or target == null:
 		return null
 	var row := cost_row_scene.instantiate()
 	if row == null:
 		return null
 	row.title_text = title
-	cost_slots.add_child(row)
+	target.add_child(row)
 	return row
 
 
@@ -379,14 +540,20 @@ func _facility_has_next_cost(state: Dictionary) -> bool:
 
 
 func _refresh_facility() -> void:
-	if facility_button == null:
-		return
 	var state := _facility_state(facility_id)
-	facility_button.visible = not state.is_empty()
 	if state.is_empty():
+		if facility_tab_button != null:
+			facility_tab_button.visible = false
+		if facility_upgrade_page != null:
+			facility_upgrade_page.visible = false
+		if facility_button != null:
+			facility_button.visible = false
+		if _active_left_tab == LEFT_TAB_FACILITY:
+			_active_left_tab = LEFT_TAB_LIST
 		return
-	facility_button.text = _facility_text(state)
-	facility_button.disabled = _facility_disabled(state)
+	if facility_tab_button != null:
+		facility_tab_button.visible = true
+	_apply_facility_page_state(state)
 
 
 func _refresh_hangar() -> void:
@@ -415,11 +582,17 @@ func _refresh_workshop() -> void:
 
 func _refresh_mission_board() -> void:
 	_set_secondary_button_hidden()
+	_mission_states.clear()
 	_goal_states.clear()
+	if progression != null and progression.has_method("get_active_mission_states"):
+		for state in progression.get_active_mission_states():
+			if state is Dictionary:
+				_mission_states.append(state)
 	if progression != null and progression.has_method("get_meta_goal_states"):
 		for state in progression.get_meta_goal_states():
 			if state is Dictionary:
 				_goal_states.append(state)
+	_build_mission_rows()
 	_build_goal_rows()
 
 
@@ -463,18 +636,33 @@ func _build_item_rows() -> void:
 
 
 func _build_goal_rows() -> void:
-	if list == null:
+	if goal_list == null:
 		return
 	_ensure_selected_goal()
-	_clear_dynamic_rows()
+	_clear_dynamic_rows(goal_list, goal_empty_label)
 	for i in range(_goal_states.size()):
-		var button := _add_row("Goal%d" % i)
+		var button := _add_row("Goal%d" % i, goal_list)
 		if button == null:
 			continue
 		_configure_goal_row(button, _goal_states[i])
 		button.disabled = false
 		button.pressed.connect(_select_goal.bind(i))
-	_refresh_empty_state(_goal_states.is_empty())
+	_refresh_empty_state(_goal_states.is_empty(), goal_empty_label)
+
+
+func _build_mission_rows() -> void:
+	if list == null:
+		return
+	_ensure_selected_mission()
+	_clear_dynamic_rows()
+	for i in range(_mission_states.size()):
+		var button := _add_row("Mission%d" % i)
+		if button == null:
+			continue
+		_configure_mission_row(button, _mission_states[i])
+		button.disabled = false
+		button.pressed.connect(_select_mission.bind(i))
+	_refresh_empty_state(_mission_states.is_empty())
 
 
 func _ensure_selected_item() -> void:
@@ -492,17 +680,37 @@ func _ensure_selected_item() -> void:
 
 
 func _ensure_selected_goal() -> void:
+	var should_activate := mode == MODE_MISSION_BOARD and (_active_left_tab == LEFT_TAB_GOALS or _selected_detail_kind == "")
 	if _goal_states.is_empty():
 		_selected_goal_id = &""
-		if mode == MODE_MISSION_BOARD:
+		if mode == MODE_MISSION_BOARD and _selected_detail_kind == "goal":
 			_selected_detail_kind = ""
 		return
 	for state in _goal_states:
 		if StringName(String(state.get("id", ""))) == _selected_goal_id:
-			_selected_detail_kind = "goal"
+			if should_activate:
+				_selected_detail_kind = "goal"
 			return
 	_selected_goal_id = StringName(String(_goal_states[0].get("id", "")))
-	_selected_detail_kind = "goal"
+	if should_activate:
+		_selected_detail_kind = "goal"
+
+
+func _ensure_selected_mission() -> void:
+	var should_activate := mode == MODE_MISSION_BOARD and (_active_left_tab == LEFT_TAB_LIST or _selected_detail_kind == "")
+	if _mission_states.is_empty():
+		_selected_mission_id = &""
+		if mode == MODE_MISSION_BOARD and _selected_detail_kind == "mission":
+			_selected_detail_kind = ""
+		return
+	for state in _mission_states:
+		if StringName(String(state.get("id", ""))) == _selected_mission_id:
+			if should_activate:
+				_selected_detail_kind = "mission"
+			return
+	_selected_mission_id = StringName(String(_mission_states[0].get("id", "")))
+	if should_activate:
+		_selected_detail_kind = "mission"
 
 
 func _select_item(index: int) -> void:
@@ -523,7 +731,16 @@ func _select_goal(index: int) -> void:
 	_refresh_selected_detail()
 
 
-func _add_row(row_name: String) -> Button:
+func _select_mission(index: int) -> void:
+	if index < 0 or index >= _mission_states.size():
+		return
+	_selected_mission_id = StringName(String(_mission_states[index].get("id", "")))
+	_selected_detail_kind = "mission"
+	_refresh_row_selection_styles()
+	_refresh_selected_detail()
+
+
+func _add_row(row_name: String, parent: VBoxContainer = null) -> Button:
 	if row_button_scene == null:
 		push_error("HubTerminalScreen2D: missing row button scene.")
 		return null
@@ -533,7 +750,11 @@ func _add_row(row_name: String) -> Button:
 		return null
 	button.name = row_name
 	button.text = ""
-	list.add_child(button)
+	var target := parent if parent != null else list
+	if target == null:
+		button.queue_free()
+		return null
+	target.add_child(button)
 	return button
 
 
@@ -576,18 +797,46 @@ func _configure_goal_row(button: Button, state: Dictionary) -> void:
 	button.set_row(title, body, status, "", completed, locked, false, active_selected)
 
 
-func _refresh_row_selection_styles() -> void:
-	if list == null:
+func _configure_mission_row(button: Button, state: Dictionary) -> void:
+	if button == null:
 		return
+	if not button.has_method("set_row"):
+		button.text = _mission_text(state)
+		return
+	var title := "[%s] %s" % [String(state.get("difficulty_label", "I")), String(state.get("title", ""))]
+	var body := String(state.get("description", ""))
+	var progress := float(state.get("progress", 0.0))
+	var target := maxf(1.0, float(state.get("target", 1.0)))
+	var status := _ui(&"mission_progress_status_format", "%.0f/%.0f  +%d") % [
+		progress,
+		target,
+		int(state.get("reward_coins", 0)),
+	]
+	var active_selected := _selected_detail_kind == "mission" and StringName(String(state.get("id", ""))) == _selected_mission_id
+	button.set_row(title, body, status, "", false, false, false, active_selected)
+
+
+func _refresh_row_selection_styles() -> void:
 	match _selected_detail_kind:
 		"item":
+			if list == null:
+				return
 			for i in range(_items.size()):
 				var button := list.get_node_or_null("Item%d" % i) as Button
 				if button != null:
 					_configure_item_row(button, _items[i])
+		"mission":
+			if list == null:
+				return
+			for i in range(_mission_states.size()):
+				var button := list.get_node_or_null("Mission%d" % i) as Button
+				if button != null:
+					_configure_mission_row(button, _mission_states[i])
 		"goal":
+			if goal_list == null:
+				return
 			for i in range(_goal_states.size()):
-				var button := list.get_node_or_null("Goal%d" % i) as Button
+				var button := goal_list.get_node_or_null("Goal%d" % i) as Button
 				if button != null:
 					_configure_goal_row(button, _goal_states[i])
 
@@ -679,19 +928,24 @@ func _locked_row_data(item: Resource) -> Dictionary:
 	}
 
 
-func _clear_dynamic_rows() -> void:
-	for child in list.get_children():
-		if child == empty_label:
+func _clear_dynamic_rows(container: VBoxContainer = null, keep_empty_label: Label = null) -> void:
+	var target := container if container != null else list
+	var empty := keep_empty_label if keep_empty_label != null else empty_label
+	if target == null:
+		return
+	for child in target.get_children():
+		if child == empty:
 			continue
-		list.remove_child(child)
+		target.remove_child(child)
 		child.queue_free()
 
 
-func _refresh_empty_state(empty: bool) -> void:
-	if empty_label == null:
+func _refresh_empty_state(empty: bool, target_label: Label = null) -> void:
+	var label := target_label if target_label != null else empty_label
+	if label == null:
 		return
-	empty_label.text = _ui(&"empty_text")
-	empty_label.visible = empty
+	label.text = _ui(&"empty_text")
+	label.visible = empty
 
 
 func _item_text(item: Resource) -> String:
@@ -803,6 +1057,13 @@ func _selected_goal_state() -> Dictionary:
 	return {}
 
 
+func _selected_mission_state() -> Dictionary:
+	for state in _mission_states:
+		if state is Dictionary and StringName(String(state.get("id", ""))) == _selected_mission_id:
+			return state
+	return {}
+
+
 func _toggle_skill_tree(id: StringName) -> void:
 	var text_id := String(id)
 	if _equipped_tree_ids.has(text_id):
@@ -845,20 +1106,6 @@ func _facility_state(id: StringName) -> Dictionary:
 	return {}
 
 
-func _facility_text(state: Dictionary) -> String:
-	var level := int(state.get("level", 0))
-	var max_level := int(state.get("max_level", 0))
-	var title := String(state.get("display_name", ""))
-	var description := String(state.get("description", ""))
-	if not bool(state.get("unlocked", false)):
-		return _ui(&"facility_locked_format") % [title, level, max_level, description, int(state.get("unlock_pilot_level", 1))]
-	if level >= max_level:
-		return _ui(&"facility_max_format") % [title, level, max_level, description]
-	var cost_text := _cost_text(int(state.get("next_cost", 0)), state.get("next_resource_costs", []))
-	var format := _ui(&"facility_item_resource_format", "%s Lv%d/%d\n%s\nCost %s")
-	return format % [title, level, max_level, description, cost_text]
-
-
 func _facility_disabled(state: Dictionary) -> bool:
 	if progression == null:
 		return true
@@ -869,6 +1116,104 @@ func _facility_disabled(state: Dictionary) -> bool:
 	if progression.has_method("can_purchase_facility_level"):
 		return not progression.can_purchase_facility_level(StringName(String(state.get("id", ""))))
 	return progression.currency < int(state.get("next_cost", 0))
+
+
+func _apply_facility_page_state(state: Dictionary) -> void:
+	var title := String(state.get("display_name", ""))
+	var level := int(state.get("level", 0))
+	var max_level := int(state.get("max_level", 0))
+	if facility_title_label != null:
+		facility_title_label.text = _ui(&"facility_upgrade_title", "设施升级")
+	if facility_level_label != null:
+		facility_level_label.text = _facility_level_text(state)
+	if facility_description_label != null:
+		facility_description_label.text = "%s\n%s" % [_ui(&"facility_description_title", title), String(state.get("description", ""))]
+	if facility_effect_label != null:
+		facility_effect_label.text = "%s\n%s" % [_ui(&"facility_effect_title"), _facility_effect_text(state)]
+	_refresh_facility_cost_rows(state)
+	if facility_button != null:
+		facility_button.visible = true
+		facility_button.disabled = _facility_disabled(state)
+		if not bool(state.get("unlocked", false)):
+			facility_button.text = _ui(&"detail_action_locked")
+		elif level >= max_level:
+			facility_button.text = _ui(&"facility_max_level_text", _ui(&"detail_action_maxed"))
+		else:
+			facility_button.text = _ui(&"facility_button_text", facility_button.text)
+
+
+func _refresh_facility_cost_rows(state: Dictionary) -> void:
+	if facility_cost_slots == null:
+		return
+	_clear_container(facility_cost_slots)
+	var show_costs := _facility_has_next_cost(state)
+	if show_costs:
+		var row = _add_cost_row(_ui(&"facility_cost_title"), facility_cost_slots)
+		if row != null and row.has_method("set_costs"):
+			var coin_cost := int(state.get("next_cost", 0))
+			var resource_costs: Array = state.get("next_resource_costs", []) if state.get("next_resource_costs", []) is Array else []
+			row.set_costs(coin_cost, resource_costs, progression != null and progression.currency >= coin_cost)
+	facility_cost_slots.visible = show_costs
+	if facility_cost_title_label != null:
+		facility_cost_title_label.visible = show_costs
+
+
+func _facility_level_text(state: Dictionary) -> String:
+	var title := String(state.get("display_name", ""))
+	var level := int(state.get("level", 0))
+	var max_level := int(state.get("max_level", 0))
+	if not bool(state.get("unlocked", false)):
+		return _ui(&"facility_locked_label_format", "%s / 驾驶员 Lv%d 解锁") % [title, int(state.get("unlock_pilot_level", 1))]
+	return _ui(&"facility_level_format", "%s Lv%d/%d") % [title, level, max_level]
+
+
+func _facility_effect_text(state: Dictionary) -> String:
+	var effects = state.get("effects", {})
+	if not (effects is Dictionary) or effects.is_empty():
+		return _ui(&"facility_no_effect_text")
+	var lines := PackedStringArray()
+	var level := int(state.get("level", 0))
+	var max_level := int(state.get("max_level", 0))
+	var next_level := mini(level + 1, max_level)
+	var keys: Array = effects.keys()
+	keys.sort()
+	for key in keys:
+		var current_value = _facility_effect_value_at(effects[key], level)
+		var next_value = _facility_effect_value_at(effects[key], next_level)
+		lines.append(_ui(&"facility_effect_line_format", "%s  %s -> %s") % [
+			_facility_effect_name(String(key)),
+			_format_facility_effect_value(String(key), current_value),
+			_format_facility_effect_value(String(key), next_value),
+		])
+	return "\n".join(lines)
+
+
+func _facility_effect_value_at(value: Variant, level: int) -> Variant:
+	if value is Array:
+		if value.is_empty():
+			return 0
+		return value[clampi(level, 0, value.size() - 1)]
+	return value
+
+
+func _facility_effect_name(key: String) -> String:
+	var names = ui_text.get(&"facility_effect_names") if ui_text != null else {}
+	if names is Dictionary and names.has(key):
+		return String(names[key])
+	return key
+
+
+func _format_facility_effect_value(key: String, value: Variant) -> String:
+	var types = ui_text.get(&"facility_effect_value_types") if ui_text != null else {}
+	var value_type := String(types.get(key, "plain")) if types is Dictionary else "plain"
+	match value_type:
+		"percent":
+			return _ui(&"facility_effect_percent_format", "%.0f%%") % (float(value) * 100.0)
+		"multiplier":
+			return _ui(&"facility_effect_multiplier_format", "%.2fx") % float(value)
+		"integer":
+			return _ui(&"facility_effect_integer_format", "%d") % int(round(float(value)))
+	return _ui(&"facility_effect_plain_format", "%s") % str(value)
 
 
 func _meta_goal_text(state: Dictionary) -> String:
@@ -889,11 +1234,25 @@ func _meta_goal_text(state: Dictionary) -> String:
 	]
 
 
+func _mission_text(state: Dictionary) -> String:
+	return "%s\n%s\n%s" % [
+		String(state.get("title", "")),
+		String(state.get("description", "")),
+		_ui(&"mission_progress_status_format", "%.0f/%.0f  +%d") % [
+			float(state.get("progress", 0.0)),
+			float(state.get("target", 1.0)),
+			int(state.get("reward_coins", 0)),
+		],
+	]
+
+
 func _refresh_selected_detail() -> void:
 	if selected_detail_title_label == null and selected_detail_body_label == null and selected_detail_action_button == null:
 		return
 	var data := {}
-	if _selected_detail_kind == "goal":
+	if _selected_detail_kind == "mission":
+		data = _selected_mission_detail_data(_selected_mission_state())
+	elif _selected_detail_kind == "goal":
 		data = _selected_goal_detail_data(_selected_goal_state())
 	elif _selected_detail_kind == "item":
 		data = _selected_item_detail_data(_selected_item())
@@ -1028,6 +1387,22 @@ func _selected_goal_detail_data(state: Dictionary) -> Dictionary:
 		"body": String(state.get("description", "")),
 		"requirements": _format_meta_goal_requirements(state) if locked else "",
 		"cost": "",
+		"action_text": _ui(&"detail_action_view_only"),
+		"action_disabled": true,
+	}
+
+
+func _selected_mission_detail_data(state: Dictionary) -> Dictionary:
+	if state.is_empty():
+		return {}
+	var progress := float(state.get("progress", 0.0))
+	var target := maxf(1.0, float(state.get("target", 1.0)))
+	return {
+		"title": "[%s] %s" % [String(state.get("difficulty_label", "I")), String(state.get("title", ""))],
+		"status": _ui(&"mission_detail_status_format", "进度 %.0f/%.0f") % [progress, target],
+		"body": String(state.get("description", "")),
+		"requirements": "",
+		"cost": _ui(&"mission_detail_reward_format", "奖励金币 +%d") % int(state.get("reward_coins", 0)),
 		"action_text": _ui(&"detail_action_view_only"),
 		"action_disabled": true,
 	}
@@ -1337,7 +1712,19 @@ func _resource_property(resource: Resource, property: StringName, fallback: Vari
 
 
 func _request_refresh() -> void:
+	_refresh_requested = true
+	if not _active:
+		return
+	if _deferred_refresh_scheduled:
+		return
+	_deferred_refresh_scheduled = true
 	_refresh.call_deferred()
+
+
+func _flush_refresh() -> void:
+	if not _refresh_requested:
+		return
+	_refresh()
 
 
 func _capture_scene_templates() -> void:
@@ -1372,9 +1759,20 @@ func _apply_static_texts() -> void:
 		focus_title_label.text = _ui(&"current_status_heading", title)
 	if selected_detail_heading_label != null:
 		selected_detail_heading_label.text = _ui(&"selected_detail_heading", selected_detail_heading_label.text)
-	var list_title := get_node_or_null("Panel/Margin/VBox/Body/ListPanel/Margin/VBox/Title") as Label
-	if list_title != null:
-		list_title.text = _ui(&"list_title", list_title.text)
+	if list_title_label != null:
+		list_title_label.text = _ui(&"mission_board_task_tab_text", list_title_label.text) if mode == MODE_MISSION_BOARD else _ui(&"list_title", list_title_label.text)
+	if goal_title_label != null:
+		goal_title_label.text = _ui(&"mission_board_goal_tab_text", goal_title_label.text)
+	if list_tab_button != null:
+		list_tab_button.text = _ui(&"mission_board_task_tab_text", list_tab_button.text) if mode == MODE_MISSION_BOARD else _ui(&"list_tab_text", list_tab_button.text)
+	if goal_tab_button != null:
+		goal_tab_button.text = _ui(&"mission_board_goal_tab_text", goal_tab_button.text)
+	if facility_tab_button != null:
+		facility_tab_button.text = _ui(&"facility_upgrade_tab_text", facility_tab_button.text)
+	if facility_title_label != null:
+		facility_title_label.text = _ui(&"facility_upgrade_title", facility_title_label.text)
+	if facility_cost_title_label != null:
+		facility_cost_title_label.text = _ui(&"facility_cost_title", facility_cost_title_label.text)
 	if close_button != null:
 		close_button.text = _ui(&"close_button_text", close_button.text)
 	if facility_button != null:

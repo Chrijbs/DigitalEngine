@@ -33,11 +33,12 @@ func configure(p_config: Resource, refs := {}) -> void:
 	effect_root = Node2D.new()
 	effect_root.name = "EffectRoot"
 	add_child(effect_root)
-	flash_rect = ColorRect.new()
-	flash_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
-	flash_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	flash_rect.visible = false
-	add_child(flash_rect)
+	if screen_effects == null or not screen_effects.has_method("request_flash"):
+		flash_rect = ColorRect.new()
+		flash_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+		flash_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		flash_rect.visible = false
+		add_child(flash_rect)
 
 
 func _process(delta: float) -> void:
@@ -248,6 +249,9 @@ func _draw() -> void:
 
 
 func _flash(color: Color, duration: float) -> void:
+	if screen_effects != null and screen_effects.has_method("request_flash"):
+		screen_effects.request_flash(color, duration)
+		return
 	flash_color = color
 	flash_duration = duration
 	flash_time = duration

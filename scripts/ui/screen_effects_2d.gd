@@ -11,6 +11,7 @@ signal run_end_sequence_finished()
 
 @onready var camera: Camera2D = get_node_or_null(camera_path) as Camera2D
 @onready var time_mode_overlay_rect: ColorRect = $TimeModeOverlayLayer
+@onready var screen_flash_rect: ColorRect = $ScreenFlashLayer
 @onready var run_end_desaturate_rect: ColorRect = $RunEndDesaturateLayer
 @onready var pixelize_rect: ColorRect = $PixelizeLayer
 @onready var snap_rect: ColorRect = $SnapLayer
@@ -28,6 +29,9 @@ var snap_intensity := 0.0
 var backlash_intensity := 0.0
 var hit_stop_timer := 0.0
 var hit_stop_time_scale := 1.0
+var screen_flash_time := 0.0
+var screen_flash_duration := 0.0
+var screen_flash_color := Color.TRANSPARENT
 var slow_motion_timer := 0.0
 var slow_motion_time_scale := 1.0
 var run_end_timer := 0.0
@@ -81,6 +85,16 @@ func request_hit_stop(duration: float, time_scale := 0.0) -> void:
 	_apply_time_scale()
 
 
+func request_flash(color: Color, duration: float) -> void:
+	if duration <= 0.0 or screen_flash_rect == null:
+		return
+	screen_flash_color = color
+	screen_flash_duration = duration
+	screen_flash_time = duration
+	screen_flash_rect.color = color
+	screen_flash_rect.visible = color.a > 0.0
+
+
 func request_slow_motion_bonus(duration: float, time_scale: float, max_duration: float) -> void:
 	if duration <= 0.0:
 		return
@@ -132,6 +146,7 @@ func _process(_delta: float) -> void:
 	var real_delta := _real_delta()
 	_apply_effect_layout()
 	_update_time_mode_overlay()
+	_update_screen_flash(real_delta)
 	_update_hit_stop(real_delta)
 	_update_run_end_sequence(real_delta)
 	_update_camera(real_delta)
@@ -162,6 +177,8 @@ func _prepare_run_end_desaturate_material() -> void:
 func _apply_visual_config() -> void:
 	if time_mode_overlay_rect != null:
 		time_mode_overlay_rect.visible = false
+	if screen_flash_rect != null and screen_flash_time <= 0.0:
+		screen_flash_rect.visible = false
 	if run_end_desaturate_rect != null and run_end_timer <= 0.0 and run_end_desaturate_target <= 0.0:
 		run_end_desaturate_rect.visible = false
 	if pixelize_rect != null:
@@ -187,7 +204,7 @@ func _apply_fullscreen_layout() -> void:
 
 func _apply_effect_layout() -> void:
 	var effect_rect := _effect_rect()
-	for rect in [time_mode_overlay_rect, run_end_desaturate_rect, pixelize_rect, snap_rect, backlash_rect]:
+	for rect in [time_mode_overlay_rect, screen_flash_rect, run_end_desaturate_rect, pixelize_rect, snap_rect, backlash_rect]:
 		if rect != null:
 			rect.set_anchors_preset(Control.PRESET_TOP_LEFT)
 			rect.position = effect_rect.position
@@ -246,6 +263,23 @@ func _update_time_mode_overlay() -> void:
 		time_mode_overlay_rect.visible = time_mode_overlay_rect.color.a > 0.0
 	else:
 		time_mode_overlay_rect.visible = false
+
+
+func _update_screen_flash(real_delta: float) -> void:
+	if screen_flash_rect == null:
+		return
+	if screen_flash_time <= 0.0:
+		screen_flash_rect.visible = false
+		return
+	screen_flash_time = maxf(0.0, screen_flash_time - real_delta)
+	var alpha := screen_flash_time / maxf(0.01, screen_flash_duration)
+	screen_flash_rect.color = Color(
+		screen_flash_color.r,
+		screen_flash_color.g,
+		screen_flash_color.b,
+		screen_flash_color.a * alpha
+	)
+	screen_flash_rect.visible = screen_flash_rect.color.a > 0.0
 
 
 func _update_hit_stop(real_delta: float) -> void:

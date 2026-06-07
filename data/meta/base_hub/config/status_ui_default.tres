@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="BaseHubStatusUIConfig2D" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/base_hub_status_ui_config_2d.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+prompt_prefix = "Space"
+idle_prompt_key = "A / D"
+idle_prompt_title = "移动"
+terminal_prompt_key = "Space"
+terminal_prompt_title = "关闭"
+launch_blocked_key = "Space"
+launch_blocked_title = "先回收物资"
+status_coin_format = "金币 %05d"
+status_material_format = "材料 x%d"
+status_empty_material_text = "材料 --"
+status_best_format = "最高分 %06d"
+collector_ready_text = "按住 Space 回收"
+collector_empty_text = "收集器待机"
+core_level_format = "核心 Lv%d"
+core_progress_format = "%d/%d"
+onboarding_step_key = "Space"
+onboarding_step_actions = Array[StringName]([&"collector", &"hangar", &"skill_terminal", &"mission_board", &"workshop", &"preparation"])
+onboarding_step_titles = PackedStringArray("回收物资", "查看机库", "查看技能终端", "查看任务板", "查看改装间", "准备第二局")
+onboarding_step_prompts = PackedStringArray("先在收集器回收上一局带回的金币和战利品。", "机库用于选择飞船；飞船熟练度会成为后续解锁条件。", "技能终端用于选择可携带技能树；技能树熟练度会成为后续解锁条件。", "任务板显示当前任务和长期目标，任务会持续推动金币和解锁进度。", "改装间用于购买永久加成和设施相关强化。", "确认回收和装配后，从出发平台开始第二局。")
+idle_prompt = "靠近设施后按 Space 交互。"
+terminal_prompt = "返回基地移动。"
+launch_blocked_prompt = "收集器里还有上一局带回的金币和战利品，回收后才能出发。"
+onboarding_status_suffix = "引导：熟悉基地设施后，从出发平台开始第二局"
+onboarding_idle_prompt = "查看机库、技能终端、任务板、改装间；最后从出发平台出发。"

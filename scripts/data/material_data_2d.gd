@@ -10,3 +10,4 @@ extends Resource
 @export var tint := Color.WHITE
 @export var sort_order := 0
 @export var tags: Array[StringName] = []
+@export var loot_pack: Resource

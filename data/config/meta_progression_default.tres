@@ -1,8 +1,10 @@
-[gd_resource type="Resource" script_class="MetaProgressionConfig2D" format=3 uid="uid://bspf1mdl8j8ok"]
+[gd_resource type="Resource" script_class="MetaProgressionConfig2D" load_steps=3 format=3 uid="uid://bspf1mdl8j8ok"]
 
 [ext_resource type="Script" uid="uid://dpqf37065idgd" path="res://scripts/data/meta_progression_config_2d.gd" id="1_meta_progression"]
 [ext_resource type="Resource" uid="uid://b3r18mj2pdoxv" path="res://data/meta/meta_hub_default.tres" id="2_meta_hub"]
+[ext_resource type="Resource" uid="uid://pfq13rjhaafp" path="res://data/config/mission_default.tres" id="3_mission"]
 
 [resource]
 script = ExtResource("1_meta_progression")
 meta_hub_config = ExtResource("2_meta_hub")
+mission_config = ExtResource("3_mission")

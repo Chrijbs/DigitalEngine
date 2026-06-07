@@ -74,6 +74,7 @@ func _ready() -> void:
 	})
 	world_background.bind(config, {
 		"run_state": run_state,
+		"run_loop": run_loop,
 		"time_mode": time_mode,
 		"spawn": spawn,
 		"upgrade_system": upgrade_system,
@@ -111,7 +112,10 @@ func _ready() -> void:
 	cheat_panel.burst_requested.connect(_trigger_time_burst)
 	cheat_panel.score_requested.connect(func(amount: float): run_loop.add_score(amount))
 	cheat_panel.time_requested.connect(func(amount: float): run_loop.add_time(amount))
+	cheat_panel.coins_requested.connect(func(amount: int): run_loop.add_coins(amount))
 	cheat_panel.energy_requested.connect(run_loop.fill_energy)
+	cheat_panel.heal_requested.connect(run_loop.restore_player_health)
+	cheat_panel.upgrade_requested.connect(run_loop.force_upgrade_choice)
 	cheat_panel.god_requested.connect(run_loop.toggle_god_mode)
 	if hud.has_signal("pause_resume_requested"):
 		hud.connect("pause_resume_requested", _resume_run_from_ui)
@@ -184,6 +188,9 @@ func _return_to_title() -> void:
 
 
 func _return_to_preparation() -> void:
+	if progression != null and progression.has_method("is_onboarding_hub_guidance_pending") and progression.is_onboarding_hub_guidance_pending():
+		_return_to_base_hub()
+		return
 	get_tree().change_scene_to_file(PREPARATION_SCREEN_PATH)
 
 

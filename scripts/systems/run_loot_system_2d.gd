@@ -8,7 +8,6 @@ var run_state: Node
 var route_segment: Node
 var rng := RandomNumberGenerator.new()
 var _items_by_id := {}
-var _entry_states := {}
 var _segment_rows := {}
 
 
@@ -21,26 +20,37 @@ func configure(p_config: Resource, refs: Dictionary) -> void:
 
 func reset() -> void:
 	_items_by_id.clear()
-	_entry_states.clear()
 	_segment_rows.clear()
 	rng.randomize()
 	loot_changed.emit(get_run_loot_summary())
 
 
-func update_loot(distance_meters: float) -> void:
-	var changed := false
-	for segment in _reached_segments(distance_meters):
-		if segment == null:
-			continue
-		changed = _update_segment_loot(segment, distance_meters) or changed
-	if changed:
-		loot_changed.emit(get_run_loot_summary())
+func update_loot(_distance_meters: float) -> void:
+	pass
 
 
-func build_run_loot(distance_meters: float) -> Dictionary:
-	reset()
-	update_loot(distance_meters)
+func build_run_loot(_distance_meters: float) -> Dictionary:
 	return get_run_loot_summary()
+
+
+func collect_pickup(data: Resource) -> void:
+	if data == null or String(_resource_property(data, &"kind", "")) != "cargo":
+		return
+	var pack := _resource_property(data, &"loot_pack", null) as Resource
+	if pack == null:
+		return
+	var segment := _current_segment()
+	if segment == null:
+		return
+	var loot_table := _resource_property(segment, &"loot_table", null) as Resource
+	if loot_table == null:
+		return
+	var entry := _roll_entry_for_pack(loot_table, pack)
+	if entry == null:
+		return
+	_record_segment(segment, loot_table)
+	if _grant_entry_amount(entry, _entry_base_amount(entry)):
+		loot_changed.emit(get_run_loot_summary())
 
 
 func get_run_loot_summary() -> Dictionary:
@@ -59,65 +69,36 @@ func get_run_loot_summary() -> Dictionary:
 	return {
 		"items": item_rows,
 		"by_id": _items_by_id_amount(item_rows),
+		"loot_packs": _loot_pack_rows(item_rows),
 		"segments": segment_rows,
 	}
 
 
-func _update_segment_loot(segment: Resource, distance_meters: float) -> bool:
-	var loot_table := _resource_property(segment, &"loot_table", null) as Resource
-	if loot_table == null:
-		return false
-	_record_segment(segment, loot_table)
+func _roll_entry_for_pack(loot_table: Resource, pack: Resource) -> Resource:
 	var entries = _resource_property(loot_table, &"entries", [])
 	if not (entries is Array):
-		return false
-	var changed := false
-	var distance_in_segment := _distance_in_segment(segment, distance_meters)
-	var progress := _segment_progress(segment, distance_meters)
-	for i in range(entries.size()):
-		var entry: Resource = entries[i]
+		return null
+	var candidates: Array[Resource] = []
+	var total_weight := 0.0
+	for entry in entries:
 		if entry == null:
 			continue
-		changed = _update_entry_loot(segment, i, entry, distance_in_segment, progress) or changed
-	return changed
-
-
-func _update_entry_loot(segment: Resource, entry_index: int, entry: Resource, distance_in_segment: float, progress: float) -> bool:
-	var minimum_progress := clampf(float(_resource_property(entry, &"minimum_segment_progress", 0.0)), 0.0, 1.0)
-	if progress < minimum_progress:
-		return false
-	var key := "%s:%d" % [String(_resource_id(segment)), entry_index]
-	var state: Dictionary = _entry_states.get(key, {
-		"rolled": false,
-		"accepted": false,
-		"last_step_count": 0,
-	})
-	if not bool(state.get("rolled", false)):
-		state["rolled"] = true
-		state["accepted"] = _roll_entry_accepted(entry)
-		_entry_states[key] = state
-		if bool(state["accepted"]):
-			var base_amount := _entry_base_amount(entry)
-			var step_count := _entry_step_count(entry, distance_in_segment)
-			state["last_step_count"] = step_count
-			_entry_states[key] = state
-			return _grant_entry_amount(entry, base_amount + _entry_step_amount(entry) * step_count)
-		return false
-	if not bool(state.get("accepted", false)):
-		return false
-	var current_step_count := _entry_step_count(entry, distance_in_segment)
-	var previous_step_count := int(state.get("last_step_count", 0))
-	if current_step_count <= previous_step_count:
-		return false
-	var extra_amount := (current_step_count - previous_step_count) * _entry_step_amount(entry)
-	state["last_step_count"] = current_step_count
-	_entry_states[key] = state
-	return _grant_entry_amount(entry, extra_amount)
-
-
-func _roll_entry_accepted(entry: Resource) -> bool:
-	var chance := clampf(float(_resource_property(entry, &"chance", 1.0)), 0.0, 1.0)
-	return chance >= 1.0 or rng.randf() <= chance
+		var item := _resource_property(entry, &"item", null) as Resource
+		if item == null or not _same_loot_pack(item, pack):
+			continue
+		var weight := clampf(float(_resource_property(entry, &"chance", 1.0)), 0.0, 1.0)
+		if weight <= 0.0:
+			continue
+		candidates.append(entry)
+		total_weight += weight
+	if candidates.is_empty() or total_weight <= 0.0:
+		return null
+	var roll := rng.randf() * total_weight
+	for entry in candidates:
+		roll -= clampf(float(_resource_property(entry, &"chance", 1.0)), 0.0, 1.0)
+		if roll <= 0.0:
+			return entry
+	return candidates.back()
 
 
 func _entry_base_amount(entry: Resource) -> int:
@@ -126,17 +107,6 @@ func _entry_base_amount(entry: Resource) -> int:
 	var low := maxi(0, mini(min_amount, max_amount))
 	var high := maxi(0, maxi(min_amount, max_amount))
 	return rng.randi_range(low, high)
-
-
-func _entry_step_count(entry: Resource, distance_in_segment: float) -> int:
-	var distance_step := float(_resource_property(entry, &"distance_step_meters", 0.0))
-	if distance_step <= 0.0:
-		return 0
-	return int(floor(maxf(0.0, distance_in_segment) / distance_step))
-
-
-func _entry_step_amount(entry: Resource) -> int:
-	return maxi(0, int(_resource_property(entry, &"amount_per_step", 0)))
 
 
 func _grant_entry_amount(entry: Resource, amount: int) -> bool:
@@ -156,6 +126,8 @@ func _grant_entry_amount(entry: Resource, amount: int) -> bool:
 			"display_name": String(_resource_property(item, &"display_name", "")),
 			"kind": String(_resource_property(item, &"kind", "material")),
 			"rarity": String(_resource_property(item, &"rarity", "common")),
+			"sort_order": int(_resource_property(item, &"sort_order", 0)),
+			"loot_pack": _loot_pack_row(item),
 			"amount": amount,
 		}
 	return true
@@ -174,26 +146,14 @@ func _record_segment(segment: Resource, loot_table: Resource) -> void:
 	}
 
 
-func _reached_segments(distance_meters: float) -> Array:
-	if route_segment != null and route_segment.has_method("get_segments_reached"):
-		return route_segment.get_segments_reached(distance_meters)
-	return []
+func _current_segment() -> Resource:
+	if route_segment == null or not route_segment.has_method("get_current_segment"):
+		return null
+	return route_segment.get_current_segment()
 
 
-func _distance_in_segment(segment: Resource, distance_meters: float) -> float:
-	var start := float(_resource_property(segment, &"start_distance_meters", 0.0))
-	var end := float(_resource_property(segment, &"end_distance_meters", start))
-	var open_ended := bool(_resource_property(segment, &"open_ended", false))
-	var capped_distance := distance_meters if open_ended else minf(distance_meters, end)
-	return maxf(0.0, capped_distance - start)
-
-
-func _segment_progress(segment: Resource, distance_meters: float) -> float:
-	if bool(_resource_property(segment, &"open_ended", false)):
-		return 1.0 if distance_meters >= float(_resource_property(segment, &"start_distance_meters", 0.0)) else 0.0
-	if segment != null and segment.has_method("distance_progress"):
-		return segment.distance_progress(distance_meters)
-	return 0.0
+func _same_loot_pack(item: Resource, pack: Resource) -> bool:
+	return _resource_id(_resource_property(item, &"loot_pack", null) as Resource) == _resource_id(pack)
 
 
 func _items_by_id_amount(items: Array[Dictionary]) -> Dictionary:
@@ -204,6 +164,68 @@ func _items_by_id_amount(items: Array[Dictionary]) -> Dictionary:
 			continue
 		result[id] = int(item.get("amount", 0))
 	return result
+
+
+func _loot_pack_rows(items: Array[Dictionary]) -> Array[Dictionary]:
+	var merged := {}
+	var order: Array[String] = []
+	for item in items:
+		var amount := maxi(0, int(item.get("amount", 0)))
+		if amount <= 0:
+			continue
+		var pack: Dictionary = item.get("loot_pack", {}) if item.get("loot_pack", {}) is Dictionary else {}
+		var id := String(pack.get("id", ""))
+		if id == "":
+			continue
+		if not merged.has(id):
+			var row := pack.duplicate(true)
+			row["amount"] = amount
+			merged[id] = row
+			order.append(id)
+		else:
+			var current: Dictionary = merged[id]
+			current["amount"] = int(current.get("amount", 0)) + amount
+			merged[id] = current
+	var result: Array[Dictionary] = []
+	for id in order:
+		result.append(merged[id])
+	result.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var rank_a := int(a.get("rarity_rank", 0))
+		var rank_b := int(b.get("rarity_rank", 0))
+		if rank_a == rank_b:
+			return int(a.get("sort_order", 0)) < int(b.get("sort_order", 0))
+		return rank_a < rank_b
+	)
+	return result
+
+
+func _loot_pack_row(item: Resource) -> Dictionary:
+	var pack := _resource_property(item, &"loot_pack", null) as Resource
+	if pack == null:
+		return {
+			"id": &"common_cargo",
+			"display_name": "战利品",
+			"rarity_rank": _rarity_rank(String(_resource_property(item, &"rarity", "common"))),
+			"sort_order": 0,
+		}
+	return {
+		"id": _resource_id(pack),
+		"display_name": String(_resource_property(pack, &"display_name", "")),
+		"rarity_rank": int(_resource_property(pack, &"rarity_rank", 0)),
+		"sort_order": int(_resource_property(pack, &"sort_order", 0)),
+	}
+
+
+func _rarity_rank(rarity: String) -> int:
+	match rarity:
+		"uncommon":
+			return 1
+		"rare":
+			return 2
+		"epic":
+			return 3
+		_:
+			return 0
 
 
 func _resource_id(resource: Resource) -> StringName:

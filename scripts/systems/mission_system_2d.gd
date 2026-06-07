@@ -171,8 +171,11 @@ func _eligible_pool() -> Array:
 	for id in _persistent_ids():
 		active_ids[String(id)] = true
 	var result: Array = []
+	var difficulty_range := _active_difficulty_range()
 	for mission in _mission_pool():
 		if mission == null:
+			continue
+		if not _mission_in_difficulty_range(mission, difficulty_range):
 			continue
 		if not active_ids.has(String(_mission_id(mission))):
 			result.append(mission)
@@ -251,15 +254,61 @@ func _saved_progress(mission_id: StringName) -> float:
 
 
 func _random_mission_excluding(ids: PackedStringArray) -> Resource:
-	var candidates: Array = []
-	for mission in _mission_pool():
-		if mission == null:
-			continue
-		if not ids.has(String(_mission_id(mission))):
-			candidates.append(mission)
+	var candidates := _mission_candidates_excluding(ids, true)
+	if candidates.is_empty():
+		candidates = _mission_candidates_excluding(ids, false)
 	if candidates.is_empty():
 		return null
 	return candidates[rng.randi_range(0, candidates.size() - 1)]
+
+
+func _mission_candidates_excluding(ids: PackedStringArray, use_difficulty_filter: bool) -> Array:
+	var candidates: Array = []
+	var difficulty_range := _active_difficulty_range()
+	for mission in _mission_pool():
+		if mission == null:
+			continue
+		if use_difficulty_filter and not _mission_in_difficulty_range(mission, difficulty_range):
+			continue
+		if not ids.has(String(_mission_id(mission))):
+			candidates.append(mission)
+	return candidates
+
+
+func _active_difficulty_range() -> Vector2i:
+	var level := _pilot_level()
+	var selected: Resource = null
+	for tier in _difficulty_tiers():
+		if tier == null:
+			continue
+		var min_level := int(_resource_property(tier, &"min_pilot_level", 1))
+		if level < min_level:
+			continue
+		if selected == null or min_level >= int(_resource_property(selected, &"min_pilot_level", 1)):
+			selected = tier
+	if selected == null:
+		return Vector2i(1, 3)
+	var min_difficulty := clampi(int(_resource_property(selected, &"min_difficulty", 1)), 1, 3)
+	var max_difficulty := clampi(int(_resource_property(selected, &"max_difficulty", min_difficulty)), min_difficulty, 3)
+	return Vector2i(min_difficulty, max_difficulty)
+
+
+func _mission_in_difficulty_range(mission: Resource, difficulty_range: Vector2i) -> bool:
+	var difficulty := clampi(int(_resource_property(mission, &"difficulty", 1)), 1, 3)
+	return difficulty >= difficulty_range.x and difficulty <= difficulty_range.y
+
+
+func _difficulty_tiers() -> Array:
+	if config == null:
+		return []
+	var value = config.get(&"difficulty_tiers")
+	return value if value is Array else []
+
+
+func _pilot_level() -> int:
+	if progression != null and progression.has_method("get_pilot_level"):
+		return maxi(1, int(progression.get_pilot_level()))
+	return 1
 
 
 func _find_mission(mission_id: StringName) -> Resource:

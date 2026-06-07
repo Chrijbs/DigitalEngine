@@ -4,6 +4,14 @@ const TILE_SIZE := 32
 const MAP_SIZE := Vector2i(48, 18)
 
 const BASE_HUB_CONFIG_SCRIPT := "res://scripts/data/base_hub_config_2d.gd"
+const BASE_HUB_MAP_CONFIG_SCRIPT := "res://scripts/data/base_hub_map_config_2d.gd"
+const BASE_HUB_PLAYER_CONFIG_SCRIPT := "res://scripts/data/base_hub_player_config_2d.gd"
+const BASE_HUB_CAMERA_CONFIG_SCRIPT := "res://scripts/data/base_hub_camera_config_2d.gd"
+const BASE_HUB_NAVIGATION_CONFIG_SCRIPT := "res://scripts/data/base_hub_navigation_config_2d.gd"
+const BASE_HUB_STATUS_UI_CONFIG_SCRIPT := "res://scripts/data/base_hub_status_ui_config_2d.gd"
+const BASE_HUB_TERMINAL_LAYOUT_CONFIG_SCRIPT := "res://scripts/data/base_hub_terminal_layout_config_2d.gd"
+const HUB_VISUAL_PACK_SCRIPT := "res://scripts/data/hub_visual_pack_2d.gd"
+const HUB_FEEDBACK_CONFIG_SCRIPT := "res://scripts/data/hub_feedback_config_2d.gd"
 const BASE_HUB_STATION_SCRIPT := "res://scripts/data/base_hub_station_data_2d.gd"
 const BASE_HUB_SCRIPT := "res://scripts/meta/base_hub_side_2d.gd"
 const BASE_HUB_PLAYER_SCRIPT := "res://scripts/meta/base_hub_side_player_2d.gd"
@@ -11,10 +19,18 @@ const BASE_HUB_INTERACTABLE_SCRIPT := "res://scripts/meta/base_hub_interactable_
 
 const TILE_PNG_PATH := "res://assets/meta/base_hub/base_hub_tiles.png"
 const ICON_PNG_PATH := "res://assets/meta/base_hub/base_hub_icons.png"
-const TILE_TEXTURE_PATH := "res://data/meta/base_hub/base_hub_tiles_texture.tres"
-const ICON_TEXTURE_PATH := "res://data/meta/base_hub/base_hub_icons_texture.tres"
-const TILESET_PATH := "res://data/meta/base_hub/base_hub_tileset.tres"
-const CONFIG_PATH := "res://data/meta/base_hub/base_hub_default.tres"
+const TILE_TEXTURE_PATH := "res://data/meta/base_hub/map/base_hub_tiles_texture.tres"
+const ICON_TEXTURE_PATH := "res://data/meta/base_hub/shared/generated_station_icons_texture.tres"
+const TILESET_PATH := "res://data/meta/base_hub/map/base_hub_tileset.tres"
+const CONFIG_PATH := "res://data/meta/base_hub/config/base_hub_default.tres"
+const MAP_CONFIG_PATH := "res://data/meta/base_hub/config/map_default.tres"
+const PLAYER_CONFIG_PATH := "res://data/meta/base_hub/config/player_default.tres"
+const CAMERA_CONFIG_PATH := "res://data/meta/base_hub/config/camera_default.tres"
+const NAVIGATION_CONFIG_PATH := "res://data/meta/base_hub/config/navigation_default.tres"
+const STATUS_UI_CONFIG_PATH := "res://data/meta/base_hub/config/status_ui_default.tres"
+const TERMINAL_LAYOUT_CONFIG_PATH := "res://data/meta/base_hub/config/terminal_layout_default.tres"
+const VISUAL_PACK_PATH := "res://data/meta/base_hub/visual/hub_visual_pack_default.tres"
+const FEEDBACK_CONFIG_PATH := "res://data/meta/base_hub/feedback/hub_feedback_default.tres"
 const SCENE_PATH := "res://scenes/meta/base_hub_2d.tscn"
 
 var _station_script: Script
@@ -37,8 +53,12 @@ func _prepare_dirs() -> void:
 	for path in [
 		"res://assets/meta/base_hub",
 		"res://data/meta/base_hub",
+		"res://data/meta/base_hub/config",
+		"res://data/meta/base_hub/feedback",
+		"res://data/meta/base_hub/map",
+		"res://data/meta/base_hub/shared",
 		"res://data/meta/base_hub/stations",
-		"res://data/meta/base_hub/icons",
+		"res://data/meta/base_hub/visual",
 		"res://scenes/meta",
 	]:
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(path))
@@ -124,31 +144,63 @@ func _add_tile_collision(source: TileSetAtlasSource, coords: Vector2i) -> void:
 
 
 func _write_config() -> Resource:
-	var script := load(BASE_HUB_CONFIG_SCRIPT)
-	var config: Resource = script.new()
-	config.tile_set = load(TILESET_PATH)
-	config.map_size = MAP_SIZE
-	config.tile_size = Vector2i(TILE_SIZE, TILE_SIZE)
-	config.background_color = Color.BLACK
-	config.player_start_position = Vector2(5 * TILE_SIZE, 12 * TILE_SIZE)
-	config.movement_bounds = Rect2(Vector2(TILE_SIZE, TILE_SIZE), Vector2(TILE_SIZE * (MAP_SIZE.x - 2), TILE_SIZE * (MAP_SIZE.y - 2)))
-	config.fallback_player_texture = load("res://assets/spritesheets/player/base/player_base_idle.tres")
-	config.player_sprite_scale = Vector2(2.0, 2.0)
-	config.player_speed = 250.0
-	config.player_acceleration = 1200.0
-	config.player_deceleration = 1700.0
-	config.player_gravity = 1450.0
-	config.player_jump_velocity = 430.0
-	config.player_max_fall_speed = 900.0
-	config.player_floor_snap_length = 8.0
-	config.camera_zoom = Vector2(2.15, 2.15)
-	config.camera_follow_offset = Vector2(0.0, -56.0)
-	config.camera_follow_speed = 4.0
-	config.camera_limits_enabled = true
-	config.prompt_prefix = "E / Enter"
-	config.status_format = "金币 %05d   最高分 %06d"
-	config.idle_prompt = "A / D 或方向键左右移动\nW / ↑ 跳跃\n靠近终端后按 E / Enter 交互"
-	config.facility_prompt_format = "%s  %s\n%s"
+	var map_config: Resource = load(BASE_HUB_MAP_CONFIG_SCRIPT).new()
+	map_config.tile_set = load(TILESET_PATH)
+	map_config.map_size = MAP_SIZE
+	map_config.tile_size = Vector2i(TILE_SIZE, TILE_SIZE)
+	map_config.background_color = Color.BLACK
+	map_config.movement_bounds = Rect2(Vector2(TILE_SIZE, TILE_SIZE), Vector2(TILE_SIZE * (MAP_SIZE.x - 2), TILE_SIZE * (MAP_SIZE.y - 2)))
+	ResourceSaver.save(map_config, MAP_CONFIG_PATH)
+
+	var player_config: Resource = load(BASE_HUB_PLAYER_CONFIG_SCRIPT).new()
+	player_config.start_position = Vector2(5 * TILE_SIZE, 12 * TILE_SIZE)
+	player_config.fallback_player_texture = load("res://assets/spritesheets/player/base/player_base_idle.tres")
+	player_config.sprite_scale = Vector2(2.0, 2.0)
+	player_config.speed = 250.0
+	player_config.acceleration = 1200.0
+	player_config.deceleration = 1700.0
+	player_config.gravity = 1450.0
+	player_config.jump_velocity = 430.0
+	player_config.max_fall_speed = 900.0
+	player_config.floor_snap_length = 8.0
+	ResourceSaver.save(player_config, PLAYER_CONFIG_PATH)
+
+	var camera_config: Resource = load(BASE_HUB_CAMERA_CONFIG_SCRIPT).new()
+	camera_config.zoom = Vector2(2.15, 2.15)
+	camera_config.follow_offset = Vector2(0.0, -56.0)
+	camera_config.follow_speed = 4.0
+	camera_config.limits_enabled = true
+	ResourceSaver.save(camera_config, CAMERA_CONFIG_PATH)
+
+	var navigation_config: Resource = load(BASE_HUB_NAVIGATION_CONFIG_SCRIPT).new()
+	ResourceSaver.save(navigation_config, NAVIGATION_CONFIG_PATH)
+
+	var status_ui_config: Resource = load(BASE_HUB_STATUS_UI_CONFIG_SCRIPT).new()
+	status_ui_config.prompt_prefix = "Space"
+	status_ui_config.terminal_prompt_key = "Space"
+	status_ui_config.terminal_prompt_title = "关闭"
+	status_ui_config.idle_prompt = "A / D 或方向键左右移动\nW / ↑ 跳跃\n靠近终端后按 Space 交互"
+	status_ui_config.terminal_prompt = "返回基地移动。"
+	ResourceSaver.save(status_ui_config, STATUS_UI_CONFIG_PATH)
+
+	var terminal_layout_config: Resource = load(BASE_HUB_TERMINAL_LAYOUT_CONFIG_SCRIPT).new()
+	ResourceSaver.save(terminal_layout_config, TERMINAL_LAYOUT_CONFIG_PATH)
+
+	var visual_pack: Resource = load(HUB_VISUAL_PACK_SCRIPT).new()
+	ResourceSaver.save(visual_pack, VISUAL_PACK_PATH)
+
+	var feedback_config: Resource = load(HUB_FEEDBACK_CONFIG_SCRIPT).new()
+	ResourceSaver.save(feedback_config, FEEDBACK_CONFIG_PATH)
+
+	var config: Resource = load(BASE_HUB_CONFIG_SCRIPT).new()
+	config.map_config = load(MAP_CONFIG_PATH)
+	config.player_config = load(PLAYER_CONFIG_PATH)
+	config.camera_config = load(CAMERA_CONFIG_PATH)
+	config.navigation_config = load(NAVIGATION_CONFIG_PATH)
+	config.status_ui_config = load(STATUS_UI_CONFIG_PATH)
+	config.terminal_layout_config = load(TERMINAL_LAYOUT_CONFIG_PATH)
+	config.visual_pack = load(VISUAL_PACK_PATH)
+	config.feedback_config = load(FEEDBACK_CONFIG_PATH)
 	ResourceSaver.save(config, CONFIG_PATH)
 	return load(CONFIG_PATH)
 
@@ -174,9 +226,7 @@ func _write_stations(icon_texture: Texture2D) -> Dictionary:
 		var icon := AtlasTexture.new()
 		icon.atlas = icon_texture
 		icon.region = item[4]
-		var icon_path := "res://data/meta/base_hub/icons/%s_icon.tres" % id
-		ResourceSaver.save(icon, icon_path)
-		station.icon_texture = load(icon_path)
+		station.icon_texture = icon
 		var station_path := "res://data/meta/base_hub/stations/%s.tres" % id
 		ResourceSaver.save(station, station_path)
 		result[id] = load(station_path)
@@ -214,7 +264,9 @@ func _write_scene(config: Resource, stations: Dictionary) -> void:
 	var player := CharacterBody2D.new()
 	player.name = "Player"
 	player.set_script(load(BASE_HUB_PLAYER_SCRIPT))
-	player.position = config.player_start_position
+	var player_config := config.get(&"player_config") as Resource
+	var camera_config := config.get(&"camera_config") as Resource
+	player.position = player_config.get(&"start_position")
 	root.add_child(player)
 	var sprite := Sprite2D.new()
 	sprite.name = "Sprite"
@@ -229,8 +281,8 @@ func _write_scene(config: Resource, stations: Dictionary) -> void:
 
 	var camera := Camera2D.new()
 	camera.name = "Camera"
-	camera.position = config.player_start_position
-	camera.zoom = config.camera_zoom
+	camera.position = player_config.get(&"start_position")
+	camera.zoom = camera_config.get(&"zoom")
 	camera.enabled = true
 	root.add_child(camera)
 
@@ -385,7 +437,8 @@ func _add_background(root: Node, config: Resource) -> void:
 	background.name = "Background"
 	background.set_anchors_preset(Control.PRESET_FULL_RECT)
 	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	background.color = config.background_color
+	var map_config := config.get(&"map_config") as Resource
+	background.color = map_config.get(&"background_color")
 	layer.add_child(background)
 
 

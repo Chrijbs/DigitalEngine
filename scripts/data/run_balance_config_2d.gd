@@ -25,6 +25,14 @@ extends Resource
 @export var upgrade_score_growth := 1.65
 @export var upgrade_choice_count := 3
 
+@export_group("Level-Up Presentation")
+@export_range(0.0, 2.0, 0.01, "or_greater") var upgrade_hitstop_seconds := 0.0
+@export_range(0.0, 1.0, 0.01) var upgrade_presentation_world_scale := 0.08
+@export_range(0.0, 2.0, 0.01, "or_greater") var upgrade_choice_open_delay := 1.0
+@export_range(0.0, 2.0, 0.01, "or_greater") var upgrade_choice_enter_seconds := 0.18
+@export_range(0.0, 2.0, 0.01, "or_greater") var upgrade_choice_exit_seconds := 0.12
+@export_range(0.0, 2.0, 0.01, "or_greater") var upgrade_resume_grace_seconds := 0.25
+
 
 func get_play_rect(viewport_size: Vector2) -> Rect2:
 	var left := maxf(0.0, play_margin_left)

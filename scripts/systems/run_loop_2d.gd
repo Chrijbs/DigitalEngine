@@ -31,6 +31,10 @@ var screen_effects: Node
 var progression: Node
 var god_mode := false
 var _upgrade_choice_open := false
+var _upgrade_presentation_active := false
+var _upgrade_presentation_options: Array = []
+var _upgrade_presentation_timer := 0.0
+var _upgrade_resume_buffer_timer := 0.0
 var _run_end_sequence_active := false
 var _run_end_pending_summary := {}
 var _run_end_world_scale := 1.0
@@ -205,6 +209,7 @@ func start_run(show_tutorial := false) -> void:
 	_run_end_sequence_active = false
 	_run_end_pending_summary.clear()
 	_run_end_fallback_timer = 0.0
+	_reset_upgrade_presentation_state()
 	var should_complete_onboarding_guidance := _should_complete_onboarding_hub_guidance(show_tutorial)
 	if run_telemetry_debug != null:
 		run_telemetry_debug.reset_run()
@@ -250,33 +255,13 @@ func start_run(show_tutorial := false) -> void:
 
 
 func finish_tutorial_into_play() -> void:
-	_upgrade_choice_open = false
+	_reset_upgrade_presentation_state()
 	if upgrade_choice != null and upgrade_choice.has_method("close"):
 		upgrade_choice.close()
 	if tutorial_system != null and tutorial_system.has_method("stop"):
 		tutorial_system.stop()
 	if run_state != null and run_state.has_method("start_playing_from_tutorial"):
 		run_state.start_playing_from_tutorial(config, _run_modifiers)
-	if distance_system != null and distance_system.has_method("reset"):
-		distance_system.reset()
-	if route_segment != null and route_segment.has_method("reset"):
-		route_segment.reset()
-	if run_loot != null and run_loot.has_method("reset"):
-		run_loot.reset()
-	if time_mode != null:
-		time_mode.reset()
-	if run_telemetry_debug != null:
-		run_telemetry_debug.reset_run()
-	if spawn != null:
-		spawn.reset()
-	if spawn_telegraph != null and spawn_telegraph.has_method("reset"):
-		spawn_telegraph.reset()
-	if interaction != null:
-		interaction.reset()
-	if timeline_rewind != null:
-		timeline_rewind.reset()
-	if death_wall != null:
-		death_wall.reset(_play_rect())
 	if input != null:
 		input.gameplay_input_enabled = true
 	if player != null and "input_enabled" in player:
@@ -288,6 +273,12 @@ func _process(delta: float) -> void:
 		_update_run_end_sequence(delta)
 		return
 	if config == null or run_state == null or run_state.phase == RunState2D.Phase.GAME_OVER:
+		return
+	if _upgrade_presentation_active:
+		_update_upgrade_presentation(delta)
+		return
+	if _upgrade_resume_buffer_timer > 0.0:
+		_update_upgrade_resume_buffer(delta)
 		return
 	if _upgrade_choice_open:
 		return
@@ -361,9 +352,28 @@ func add_time(amount: float) -> void:
 		run_state.add_time(amount)
 
 
+func add_coins(amount: int) -> void:
+	if reward != null:
+		reward.coins += maxi(0, amount)
+
+
 func fill_energy() -> void:
 	if reward != null:
 		reward.energy = reward.max_energy
+
+
+func restore_player_health() -> void:
+	if player != null and player.has_method("restore_full_health"):
+		player.restore_full_health()
+
+
+func force_upgrade_choice() -> void:
+	if is_world_motion_locked():
+		return
+	if run_state == null or run_state.phase == RunState2D.Phase.GAME_OVER:
+		return
+	if upgrade_system != null and upgrade_system.has_method("force_level_up_for_debug"):
+		upgrade_system.force_level_up_for_debug()
 
 
 func toggle_god_mode() -> void:
@@ -372,6 +382,8 @@ func toggle_god_mode() -> void:
 
 func toggle_pause() -> void:
 	if _run_end_sequence_active:
+		return
+	if is_world_motion_locked():
 		return
 	if _upgrade_choice_open:
 		return
@@ -419,7 +431,7 @@ func _on_run_finished(reason: StringName) -> void:
 		interaction.set_interactions_enabled(false)
 	if upgrade_choice != null and upgrade_choice.has_method("close"):
 		upgrade_choice.close()
-	_upgrade_choice_open = false
+	_reset_upgrade_presentation_state()
 	var should_queue_onboarding_guidance := _should_queue_onboarding_hub_guidance()
 	if mission_system != null:
 		if mission_system.has_method("finish_run"):
@@ -455,9 +467,7 @@ func _should_queue_onboarding_hub_guidance() -> bool:
 		return false
 	if progression.has_method("is_onboarding_hub_guidance_pending") and progression.is_onboarding_hub_guidance_pending():
 		return false
-	if progression.has_method("get_active_mission_ids") and not progression.get_active_mission_ids().is_empty():
-		return false
-	if mission_system != null and mission_system.has_method("get_mission_states") and not mission_system.get_mission_states().is_empty():
+	if progression.has_method("is_onboarding_hub_guidance_completed") and progression.is_onboarding_hub_guidance_completed():
 		return false
 	return true
 
@@ -465,15 +475,15 @@ func _should_queue_onboarding_hub_guidance() -> bool:
 func _should_complete_onboarding_hub_guidance(show_tutorial: bool) -> bool:
 	if show_tutorial or progression == null or not progression.has_method("is_onboarding_hub_guidance_pending"):
 		return false
-	if not progression.is_onboarding_hub_guidance_pending():
-		return false
-	if progression.has_method("get_active_mission_ids"):
-		return not progression.get_active_mission_ids().is_empty()
-	return true
+	return progression.is_onboarding_hub_guidance_pending()
 
 
 func is_run_end_sequence_active() -> bool:
 	return _run_end_sequence_active
+
+
+func is_world_motion_locked() -> bool:
+	return _upgrade_presentation_active or _upgrade_choice_open or _upgrade_resume_buffer_timer > 0.0
 
 
 func _begin_run_end_sequence(summary: Dictionary) -> void:
@@ -537,13 +547,71 @@ func _finish_run_end_sequence() -> void:
 
 
 func _on_upgrade_choices_ready(options: Array) -> void:
+	_upgrade_presentation_options = options.duplicate()
+	_upgrade_presentation_timer = 0.0
+	_upgrade_presentation_active = true
+	_upgrade_choice_open = false
+	_set_upgrade_controls_locked(true)
+
+
+func _update_upgrade_presentation(delta: float) -> void:
+	_set_upgrade_controls_locked(true)
+	var open_delay := _upgrade_presentation_open_delay()
+	_update_upgrade_slow_world(delta, _upgrade_presentation_world_scale_for(open_delay))
+	_upgrade_presentation_timer += maxf(0.0, delta)
+	if _upgrade_presentation_timer < open_delay:
+		return
+	_upgrade_presentation_active = false
 	_upgrade_choice_open = true
-	if input != null:
-		input.gameplay_input_enabled = false
-	if player != null and "input_enabled" in player:
-		player.input_enabled = false
 	if upgrade_choice != null and upgrade_choice.has_method("open"):
-		upgrade_choice.open(options)
+		upgrade_choice.open(_upgrade_presentation_options, _run_float(&"upgrade_choice_enter_seconds", 0.18))
+
+
+func _update_upgrade_resume_buffer(delta: float) -> void:
+	_set_upgrade_controls_locked(true)
+	_update_upgrade_slow_world(delta, clampf(_run_float(&"upgrade_presentation_world_scale", 0.08), 0.0, 1.0))
+	_upgrade_resume_buffer_timer = maxf(0.0, _upgrade_resume_buffer_timer - maxf(0.0, delta))
+	if _upgrade_resume_buffer_timer > 0.0:
+		return
+	if not _upgrade_presentation_active and not _upgrade_choice_open:
+		_set_upgrade_controls_locked(false)
+
+
+func _update_upgrade_slow_world(delta: float, world_scale: float) -> void:
+	var play_rect := _play_rect()
+	var slow_scale := clampf(world_scale, 0.0, 1.0)
+	var scaled_delta := maxf(0.0, delta) * slow_scale
+	var normal_speed := _spawn_float(&"base_scroll_speed", 360.0)
+	var player_pos := play_rect.get_center()
+	var throttle := 0.0
+	if player != null:
+		if "position" in player:
+			player_pos = player.position
+		if time_mode != null and "time_throttle" in time_mode:
+			throttle = time_mode.time_throttle
+		if player.has_method("update_player"):
+			player.update_player(scaled_delta, 0.0, throttle, play_rect)
+	if entity_container == null:
+		return
+	for actor in entity_container.get_children():
+		if actor != null and actor.has_method("update_actor"):
+			actor.update_actor(scaled_delta, normal_speed, normal_speed, player_pos, play_rect)
+
+
+func _upgrade_presentation_open_delay() -> float:
+	return maxf(
+		_run_float(&"upgrade_hitstop_seconds", 0.0),
+		_run_float(&"upgrade_choice_open_delay", 1.0)
+	)
+
+
+func _upgrade_presentation_world_scale_for(open_delay: float) -> float:
+	var target_scale := clampf(_run_float(&"upgrade_presentation_world_scale", 0.08), 0.0, 1.0)
+	if open_delay <= 0.0:
+		return target_scale
+	var progress := clampf(_upgrade_presentation_timer / open_delay, 0.0, 1.0)
+	var eased := progress * progress * (3.0 - 2.0 * progress)
+	return lerpf(1.0, target_scale, eased)
 
 
 func _on_upgrade_selected(upgrade_id: StringName) -> void:
@@ -554,11 +622,25 @@ func _on_upgrade_selected(upgrade_id: StringName) -> void:
 func _on_upgrade_applied(_upgrade: Resource) -> void:
 	_upgrade_choice_open = false
 	if upgrade_choice != null and upgrade_choice.has_method("close"):
-		upgrade_choice.close()
+		upgrade_choice.close(_run_float(&"upgrade_choice_exit_seconds", 0.12))
+	_upgrade_resume_buffer_timer = _run_float(&"upgrade_choice_exit_seconds", 0.12) + _run_float(&"upgrade_resume_grace_seconds", 0.25)
+	if _upgrade_resume_buffer_timer <= 0.0:
+		_set_upgrade_controls_locked(false)
+
+
+func _set_upgrade_controls_locked(locked: bool) -> void:
 	if input != null:
-		input.gameplay_input_enabled = true
+		input.gameplay_input_enabled = not locked
 	if player != null and "input_enabled" in player:
-		player.input_enabled = true
+		player.input_enabled = not locked
+
+
+func _reset_upgrade_presentation_state() -> void:
+	_upgrade_choice_open = false
+	_upgrade_presentation_active = false
+	_upgrade_presentation_options.clear()
+	_upgrade_presentation_timer = 0.0
+	_upgrade_resume_buffer_timer = 0.0
 
 
 func _on_actor_despawn_requested(actor) -> void:
@@ -567,6 +649,8 @@ func _on_actor_despawn_requested(actor) -> void:
 
 
 func _on_pickup_collected(actor) -> void:
+	if run_loot != null and run_loot.has_method("collect_pickup") and actor != null and actor.data != null:
+		run_loot.collect_pickup(actor.data)
 	if timeline_rewind != null and timeline_rewind.has_method("mark_collected_actor"):
 		timeline_rewind.mark_collected_actor(actor)
 

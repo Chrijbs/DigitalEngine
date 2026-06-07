@@ -1,0 +1,115 @@
+[gd_scene format=3 uid="uid://c3d7lg6gmv7v8"]
+
+[ext_resource type="Script" path="res://scripts/ui/hub_cheat_panel_2d.gd" id="1_script"]
+[ext_resource type="StyleBox" uid="uid://dmh10qvfy4nte" path="res://scenes/ui/styles/operator_panel.tres" id="2_panel"]
+[ext_resource type="StyleBox" uid="uid://wllcknbqhr2b" path="res://scenes/ui/styles/operator_button.tres" id="3_button"]
+[ext_resource type="StyleBox" path="res://scenes/ui/styles/operator_button_hover.tres" id="4_hover"]
+[ext_resource type="FontFile" uid="uid://hgcln18v8acu" path="res://assets/ui/fonts/de_line.ttf" id="5_font"]
+
+[node name="HubCheatPanel" type="CanvasLayer"]
+layer = 125
+script = ExtResource("1_script")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Root"]
+layout_mode = 0
+offset_left = 30.0
+offset_top = 86.0
+offset_right = 332.0
+offset_bottom = 444.0
+theme_override_styles/panel = ExtResource("2_panel")
+
+[node name="Margin" type="MarginContainer" parent="Root/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 12
+
+[node name="VBox" type="VBoxContainer" parent="Root/Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="Root/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.22352941, 0.3647059, 1)
+theme_override_fonts/font = ExtResource("5_font")
+theme_override_font_sizes/font_size = 15
+text = "基地视觉测试"
+
+[node name="Hint" type="Label" parent="Root/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4862745, 0.47843137, 0.5686275, 1)
+theme_override_fonts/font = ExtResource("5_font")
+theme_override_font_sizes/font_size = 12
+text = "` 开关 / 不写入正式收益"
+autowrap_mode = 3
+
+[node name="MissionCoinsButton" type="Button" parent="Root/Panel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("5_font")
+theme_override_styles/normal = ExtResource("3_button")
+theme_override_styles/hover = ExtResource("4_hover")
+text = "任务板金币重力"
+
+[node name="CollectorCoinsButton" type="Button" parent="Root/Panel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("5_font")
+theme_override_styles/normal = ExtResource("3_button")
+theme_override_styles/hover = ExtResource("4_hover")
+text = "收集器金币飞入"
+
+[node name="CollectorCargoButton" type="Button" parent="Root/Panel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("5_font")
+theme_override_styles/normal = ExtResource("3_button")
+theme_override_styles/hover = ExtResource("4_hover")
+text = "收集器战利品飞入"
+
+[node name="LootRevealButton" type="Button" parent="Root/Panel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("5_font")
+theme_override_styles/normal = ExtResource("3_button")
+theme_override_styles/hover = ExtResource("4_hover")
+text = "打开回收结果"
+
+[node name="CameraFocusButton" type="Button" parent="Root/Panel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("5_font")
+theme_override_styles/normal = ExtResource("3_button")
+theme_override_styles/hover = ExtResource("4_hover")
+text = "镜头聚焦收集器"
+
+[node name="ClearFxButton" type="Button" parent="Root/Panel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("5_font")
+theme_override_styles/normal = ExtResource("3_button")
+theme_override_styles/hover = ExtResource("4_hover")
+text = "清空测试 FX"
+
+[node name="StatusLabel" type="Label" parent="Root/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.52, 0.76, 1, 1)
+theme_override_fonts/font = ExtResource("5_font")
+theme_override_font_sizes/font_size = 12
+text = "等待操作。"
+autowrap_mode = 3

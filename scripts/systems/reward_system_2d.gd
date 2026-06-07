@@ -140,6 +140,12 @@ func collect_entity(data: Resource, throttle: float) -> void:
 			_add_stat(&"boost_gates_collected", 1.0)
 			_add_score(&"score_boost_gate", data.score_value * get_total_score_multiplier(throttle), throttle)
 			add_combo(2)
+		"cargo":
+			_add_stat(&"cargo_collected", 1.0)
+			var pack_id := _loot_pack_id(data)
+			if pack_id != &"":
+				_add_stat(StringName("%s_collected" % String(pack_id)), 1.0)
+			_add_score(&"score_cargo", data.score_value * get_total_score_multiplier(throttle), throttle)
 
 
 func register_graze(speed_mode: int) -> void:
@@ -185,15 +191,6 @@ func register_fever_rewind() -> void:
 		_subtract_score(&"score_rewind_penalty", rewind_config.score_penalty)
 	break_combo()
 	fever_active = false
-
-
-func register_near_miss(is_fast: bool) -> void:
-	if config == null:
-		return
-	_add_stat(&"near_misses", 1.0)
-	_add_score(&"score_near_miss", config.near_miss_score * get_total_score_multiplier(1.0 if is_fast else 0.0), 1.0 if is_fast else 0.0)
-	if is_fast:
-		add_combo(1)
 
 
 func register_burst(cleared_hazards: int, force := false) -> void:
@@ -301,10 +298,10 @@ func _reset_stats() -> void:
 		"score_time_shard": 0.0,
 		"score_heart": 0.0,
 		"score_boost_gate": 0.0,
-		"score_graze": 0.0,
-		"score_hazard_destroy": 0.0,
-		"score_near_miss": 0.0,
-		"score_hit_penalty": 0.0,
+			"score_cargo": 0.0,
+			"score_graze": 0.0,
+			"score_hazard_destroy": 0.0,
+			"score_hit_penalty": 0.0,
 		"score_rewind_penalty": 0.0,
 		"score_fast_mode": 0.0,
 		"score_slow_mode": 0.0,
@@ -325,20 +322,20 @@ func _reset_stats() -> void:
 		"time_shards_collected": 0.0,
 		"hearts_collected": 0.0,
 		"boost_gates_collected": 0.0,
+		"cargo_collected": 0.0,
 		"grazes_total": 0.0,
 		"grazes_slow": 0.0,
 		"grazes_fast": 0.0,
 		"grazes_normal": 0.0,
-		"graze_energy_gained": 0.0,
-		"hazards_destroyed": 0.0,
+			"graze_energy_gained": 0.0,
+			"hazards_destroyed": 0.0,
 		"burst_uses": 0.0,
 		"burst_hazards_cleared": 0.0,
 		"burst_forced": 0.0,
 		"hits_taken": 0.0,
-		"fever_entries": 0.0,
-		"fever_rewinds": 0.0,
-		"near_misses": 0.0,
-		"snap_uses": 0.0,
+			"fever_entries": 0.0,
+			"fever_rewinds": 0.0,
+			"snap_uses": 0.0,
 		"snap_energy_spent": 0.0,
 		"overflow_energy_gained": 0.0,
 		"missions_completed": 0.0,
@@ -377,6 +374,20 @@ func _record_mode_seconds(speed_mode: int, delta: float) -> void:
 
 func _add_stat(key: StringName, amount: float) -> void:
 	run_stats[String(key)] = float(run_stats.get(String(key), 0.0)) + amount
+
+
+func _loot_pack_id(data: Resource) -> StringName:
+	if data == null:
+		return &""
+	var pack := _resource_property(data, &"loot_pack", null) as Resource
+	if pack == null:
+		return &""
+	var value = pack.get(&"id")
+	if value is StringName:
+		return value
+	if value is String:
+		return StringName(value)
+	return &""
 
 
 func _resource_property(resource: Resource, property: StringName, fallback: Variant = null) -> Variant:

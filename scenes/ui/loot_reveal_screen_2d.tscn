@@ -1,0 +1,121 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://scenes/ui/styles/operator_theme.tres" id="1_k4kie"]
+[ext_resource type="Script" path="res://scripts/ui/loot_reveal_screen_2d.gd" id="2_uavvs"]
+[ext_resource type="StyleBox" path="res://scenes/ui/styles/vi_screen_panel.tres" id="3_rppgq"]
+[ext_resource type="StyleBox" path="res://scenes/ui/styles/vi_screen_button.tres" id="4_ac6a6"]
+[ext_resource type="StyleBox" path="res://scenes/ui/styles/vi_screen_button_primary.tres" id="5_wwjsm"]
+
+[node name="LootRevealScreen2D" type="Control" unique_id=2075005933]
+layout_mode = 3
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("1_k4kie")
+script = ExtResource("2_uavvs")
+empty_text = "没有可揭示的战利品"
+next_hint_text = "点击按钮揭示下一项"
+close_hint_text = "点击按钮关闭"
+advance_button_text = "揭示"
+close_button_text = "关闭"
+status_format = "%d/%d"
+coin_format = "+%05d"
+coin_count_seconds = 3.0
+
+[node name="Dim" type="ColorRect" parent="." unique_id=1788267276]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 0.68)
+
+[node name="Panel" type="PanelContainer" parent="Dim" unique_id=1064842625]
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -270.0
+offset_top = -236.0
+offset_right = 270.0
+offset_bottom = 236.0
+theme_override_styles/panel = ExtResource("3_rppgq")
+
+[node name="Margin" type="MarginContainer" parent="Dim/Panel" unique_id=2011795201]
+layout_mode = 2
+theme_override_constants/margin_left = 22
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 22
+theme_override_constants/margin_bottom = 20
+
+[node name="VBox" type="VBoxContainer" parent="Dim/Panel/Margin" unique_id=542806600]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Header" type="HBoxContainer" parent="Dim/Panel/Margin/VBox" unique_id=1664556756]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="Dim/Panel/Margin/VBox/Header" unique_id=1574236932]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0, 0.95, 0.58, 1)
+text = "战利品回收"
+
+[node name="Status" type="Label" parent="Dim/Panel/Margin/VBox/Header" unique_id=335575105]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.52, 0.76, 1, 1)
+text = "0/0"
+horizontal_alignment = 2
+
+[node name="CoinPanel" type="PanelContainer" parent="Dim/Panel/Margin/VBox" unique_id=209554262]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_styles/panel = ExtResource("4_ac6a6")
+
+[node name="Margin" type="MarginContainer" parent="Dim/Panel/Margin/VBox/CoinPanel" unique_id=84838619]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 8
+
+[node name="HBox" type="HBoxContainer" parent="Dim/Panel/Margin/VBox/CoinPanel/Margin" unique_id=1766388742]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="CoinTitle" type="Label" parent="Dim/Panel/Margin/VBox/CoinPanel/Margin/HBox" unique_id=171805299]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(1, 0.82, 0.2, 1)
+text = "金币回收"
+
+[node name="CoinValue" type="Label" parent="Dim/Panel/Margin/VBox/CoinPanel/Margin/HBox" unique_id=1950673142]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(1, 0.82, 0.2, 1)
+text = "+00000"
+horizontal_alignment = 2
+
+[node name="List" type="VBoxContainer" parent="Dim/Panel/Margin/VBox" unique_id=1129973438]
+custom_minimum_size = Vector2(0, 320)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="Hint" type="Label" parent="Dim/Panel/Margin/VBox" unique_id=1064928077]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.68, 0.72, 0.84, 1)
+text = "点击按钮揭示下一项"
+horizontal_alignment = 1
+
+[node name="AdvanceButton" type="Button" parent="Dim/Panel/Margin/VBox" unique_id=399419522]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+theme_override_styles/normal = ExtResource("4_ac6a6")
+theme_override_styles/pressed = ExtResource("5_wwjsm")
+theme_override_styles/hover = ExtResource("5_wwjsm")
+text = "揭示"

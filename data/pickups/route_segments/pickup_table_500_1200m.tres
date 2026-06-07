@@ -23,9 +23,28 @@ entity_id = &"heart"
 interval_multiplier = 1.2
 notes = "Recovery appears less often."
 
+[sub_resource type="Resource" id="Resource_common_cargo"]
+script = ExtResource("1_xlffg")
+entity_id = &"common_cargo"
+initial_timer_seconds = 8.0
+interval_seconds = Vector2(18, 28)
+spawn_x_offset = 96.0
+y_padding = 84.0
+notes = "Mid-route visible cargo."
+
+[sub_resource type="Resource" id="Resource_rare_cargo"]
+script = ExtResource("1_xlffg")
+entity_id = &"rare_cargo"
+min_survival_time_seconds = 75.0
+initial_timer_seconds = 18.0
+interval_seconds = Vector2(46, 70)
+spawn_x_offset = 112.0
+y_padding = 96.0
+notes = "Rare visible cargo begins after a committed mid-route push."
+
 [resource]
 script = ExtResource("2_74b31")
 id = &"pickup_table_500_1200m"
 display_name = "500-1200m Pickups"
-pickup_rules = Array[Resource]([SubResource("Resource_qfu1v"), SubResource("Resource_ihyk3"), SubResource("Resource_a07di")])
+pickup_rules = Array[Resource]([SubResource("Resource_qfu1v"), SubResource("Resource_ihyk3"), SubResource("Resource_a07di"), SubResource("Resource_common_cargo"), SubResource("Resource_rare_cargo")])
 notes = "Mid-route pickup table. Favors reward while reducing support density."

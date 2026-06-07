@@ -77,7 +77,7 @@ func _setup_from_data() -> void:
 		"hazard", "boss_bullet":
 			collision_layer = 1 << 1
 			collision_mask = 1 << 0
-		"coin", "time_shard", "heart", "boost_gate":
+		"coin", "time_shard", "heart", "boost_gate", "cargo":
 			collision_layer = 1 << 2
 			collision_mask = 1 << 0
 		"boss":
@@ -286,6 +286,8 @@ func _visual_shape() -> String:
 			return "sprite" if data.texture != null else "heart"
 		"boost_gate":
 			return "boost_gate"
+		"cargo":
+			return "sprite" if data.texture != null else "debug_rect"
 	if data.id == &"gravity_hole" and data.texture == null:
 		return "gravity_hole"
 	if _uses_enemy_solid_tint() and data.texture == null:

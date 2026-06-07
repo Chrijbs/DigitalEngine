@@ -10,7 +10,33 @@
 [ext_resource type="Resource" path="res://data/missions/burst_clear_iii.tres" id="8_burst"]
 [ext_resource type="Resource" path="res://data/missions/snap_uses_iii.tres" id="9_snap"]
 [ext_resource type="Resource" path="res://data/missions/time_gain_iii.tres" id="10_time_gain"]
+[ext_resource type="Script" path="res://scripts/data/mission_difficulty_tier_2d.gd" id="11_tier"]
+
+[sub_resource type="Resource" id="Resource_tier_1"]
+script = ExtResource("11_tier")
+min_pilot_level = 1
+min_difficulty = 1
+max_difficulty = 1
+
+[sub_resource type="Resource" id="Resource_tier_2"]
+script = ExtResource("11_tier")
+min_pilot_level = 3
+min_difficulty = 1
+max_difficulty = 2
+
+[sub_resource type="Resource" id="Resource_tier_3"]
+script = ExtResource("11_tier")
+min_pilot_level = 5
+min_difficulty = 2
+max_difficulty = 3
+
+[sub_resource type="Resource" id="Resource_tier_4"]
+script = ExtResource("11_tier")
+min_pilot_level = 8
+min_difficulty = 3
+max_difficulty = 3
 
 [resource]
 script = ExtResource("1_config")
 missions = Array[Resource]([ExtResource("2_collect_coins"), ExtResource("3_boost_gates"), ExtResource("4_fast_seconds"), ExtResource("5_graze"), ExtResource("6_shards"), ExtResource("7_destroy"), ExtResource("8_burst"), ExtResource("9_snap"), ExtResource("10_time_gain")])
+difficulty_tiers = Array[Resource]([SubResource("Resource_tier_1"), SubResource("Resource_tier_2"), SubResource("Resource_tier_3"), SubResource("Resource_tier_4")])

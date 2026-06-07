@@ -26,7 +26,7 @@
 [ext_resource type="Resource" uid="uid://1nhk326fotqd" path="res://data/routes/default_route_map.tres" id="24_route_map"]
 [ext_resource type="Resource" uid="uid://pfq13rjhaafp" path="res://data/config/mission_default.tres" id="25_mission"]
 [ext_resource type="Resource" uid="uid://b3r18mj2pdoxv" path="res://data/meta/meta_hub_default.tres" id="26_meta_hub"]
-[ext_resource type="Resource" uid="uid://5rtun4k06fm7" path="res://data/meta/base_hub/base_hub_default.tres" id="27_base_hub"]
+[ext_resource type="Resource" uid="uid://5rtun4k06fm7" path="res://data/meta/base_hub/config/base_hub_default.tres" id="27_base_hub"]
 [ext_resource type="Resource" uid="uid://bspf1mdl8j8ok" path="res://data/config/meta_progression_default.tres" id="28_meta_progression"]
 [ext_resource type="Resource" uid="uid://dmqr255xe3ilp" path="res://data/config/run_balance_default.tres" id="30_run_balance"]
 [ext_resource type="Resource" path="res://data/config/player_tuning_default.tres" id="31_player_tuning"]
@@ -72,8 +72,15 @@
 [ext_resource type="Resource" uid="uid://ddiv0kk7ortfu" path="res://data/pickups/route_segments/pickup_table_0_500m.tres" id="76_pickup_0"]
 [ext_resource type="Resource" uid="uid://dpr0t3vckigyr" path="res://data/pickups/route_segments/pickup_table_500_1200m.tres" id="77_pickup_1"]
 [ext_resource type="Resource" uid="uid://bv5j1mvfg8xpl" path="res://data/pickups/route_segments/pickup_table_1200m_plus.tres" id="78_pickup_2"]
-[ext_resource type="TileSet" uid="uid://cjtjb3g7p7fnp" path="res://data/meta/base_hub/base_hub_tileset.tres" id="79_hub_tileset"]
-[ext_resource type="Resource" uid="uid://dbvt10ofawmco" path="res://data/meta/base_hub/hub_visual_pack_default.tres" id="79_hub_visual_pack"]
+[ext_resource type="TileSet" uid="uid://cjtjb3g7p7fnp" path="res://data/meta/base_hub/map/base_hub_tileset.tres" id="79_hub_tileset"]
+[ext_resource type="Resource" uid="uid://dbvt10ofawmco" path="res://data/meta/base_hub/visual/hub_visual_pack_default.tres" id="79_hub_visual_pack"]
+[ext_resource type="Resource" path="res://data/meta/base_hub/config/map_default.tres" id="89_hub_map_config"]
+[ext_resource type="Resource" path="res://data/meta/base_hub/config/player_default.tres" id="89_hub_player_config"]
+[ext_resource type="Resource" path="res://data/meta/base_hub/config/camera_default.tres" id="89_hub_camera_config"]
+[ext_resource type="Resource" path="res://data/meta/base_hub/config/navigation_default.tres" id="89_hub_navigation_config"]
+[ext_resource type="Resource" path="res://data/meta/base_hub/config/status_ui_default.tres" id="89_hub_status_ui_config"]
+[ext_resource type="Resource" path="res://data/meta/base_hub/config/terminal_layout_default.tres" id="89_hub_terminal_layout_config"]
+[ext_resource type="Resource" path="res://data/meta/base_hub/feedback/hub_feedback_default.tres" id="89_hub_feedback_config"]
 [ext_resource type="Resource" uid="uid://d0j4l7ten2fe1" path="res://data/meta/base_hub/stations/launch.tres" id="80_station_launch"]
 [ext_resource type="Resource" path="res://data/meta/base_hub/stations/hangar.tres" id="81_station_hangar"]
 [ext_resource type="Resource" path="res://data/meta/base_hub/stations/skill_terminal.tres" id="82_station_skill"]
@@ -156,7 +163,14 @@ ui_text_resources = Array[Resource]([ExtResource("60_ui_title"), ExtResource("61
 route_segments = Array[Resource]([ExtResource("70_segment_0"), ExtResource("71_segment_1"), ExtResource("72_segment_2")])
 segment_loot_tables = Array[Resource]([ExtResource("73_loot_0"), ExtResource("74_loot_1"), ExtResource("75_loot_2")])
 segment_pickup_tables = Array[Resource]([ExtResource("76_pickup_0"), ExtResource("77_pickup_1"), ExtResource("78_pickup_2")])
+base_hub_map_config = ExtResource("89_hub_map_config")
+base_hub_player_config = ExtResource("89_hub_player_config")
+base_hub_camera_config = ExtResource("89_hub_camera_config")
+base_hub_navigation_config = ExtResource("89_hub_navigation_config")
+base_hub_status_ui_config = ExtResource("89_hub_status_ui_config")
+base_hub_terminal_layout_config = ExtResource("89_hub_terminal_layout_config")
 base_hub_visual_pack = ExtResource("79_hub_visual_pack")
+base_hub_feedback_config = ExtResource("89_hub_feedback_config")
 base_hub_map_assets = Array[Resource]([ExtResource("79_hub_tileset")])
 base_hub_stations = Array[Resource]([ExtResource("80_station_launch"), ExtResource("81_station_hangar"), ExtResource("82_station_skill"), ExtResource("83_station_mission"), ExtResource("84_station_workshop"), ExtResource("84_station_collector")])
 meta_facilities = Array[Resource]([ExtResource("85_facility_hangar"), ExtResource("86_facility_skill"), ExtResource("87_facility_mission"), ExtResource("88_facility_workshop")])

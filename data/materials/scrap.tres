@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="MaterialData2D" format=3]
+[gd_resource type="Resource" script_class="MaterialData2D" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/material_data_2d.gd" id="1_4qwjp"]
+[ext_resource type="Resource" path="res://data/loot_packs/common_cargo.tres" id="2_pack"]
 
 [resource]
 script = ExtResource("1_4qwjp")
@@ -8,3 +9,4 @@ id = &"scrap"
 display_name = "Scrap"
 tint = Color(0.58, 0.66, 0.72, 1)
 sort_order = 10
+loot_pack = ExtResource("2_pack")

@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="MaterialData2D" format=3]
+[gd_resource type="Resource" script_class="MaterialData2D" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/material_data_2d.gd" id="1_weseh"]
+[ext_resource type="Resource" path="res://data/loot_packs/common_cargo.tres" id="2_pack"]
 
 [resource]
 script = ExtResource("1_weseh")
@@ -10,3 +11,4 @@ kind = "intel"
 rarity = "uncommon"
 tint = Color(0.48, 0.82, 1, 1)
 sort_order = 30
+loot_pack = ExtResource("2_pack")

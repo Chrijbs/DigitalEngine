@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="BaseHubCameraConfig2D" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/base_hub_camera_config_2d.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+zoom = Vector2(2.15, 2.15)
+follow_offset = Vector2(0, -56)
+follow_speed = 4.0
+limits_enabled = true

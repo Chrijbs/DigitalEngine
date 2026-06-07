@@ -9,6 +9,10 @@ skill_terminal_title = "技能终端"
 workshop_title = "改装间"
 mission_board_title = "任务板"
 list_title = "清单"
+list_tab_text = "清单"
+mission_board_task_tab_text = "当前任务"
+mission_board_goal_tab_text = "长期目标"
+facility_upgrade_tab_text = "设施升级"
 facility_button_text = "升级设施"
 secondary_button_text = "扩展槽位"
 pilot_context_format = "驾驶员 Lv{level}  经验 {xp}/{next_xp}"
@@ -50,6 +54,38 @@ detail_action_slot_full = "槽位已满"
 detail_action_view_only = "仅查看"
 currency_chip_label = "金币"
 facility_cost_title = "设施升级"
+facility_upgrade_title = "设施升级"
+facility_level_format = "%s Lv%d/%d"
+facility_locked_label_format = "%s / 驾驶员 Lv%d 解锁"
+facility_max_level_text = "已满级"
+facility_description_title = "功能"
+facility_effect_title = "效果"
+facility_effect_line_format = "%s  %s → %s"
+facility_effect_names = {
+"mission_reward_multiplier": "任务金币",
+"permanent_upgrade_price_discount": "永久加成价格",
+"ship_mastery_multiplier": "飞船熟练度",
+"ship_price_discount": "飞船价格",
+"skill_slot_price_discount": "技能槽位价格",
+"skill_tree_mastery_multiplier": "技能树熟练度",
+"skill_tree_price_discount": "技能树价格",
+"upgrade_choice_bonus": "局内选项"
+}
+facility_effect_value_types = {
+"mission_reward_multiplier": "multiplier",
+"permanent_upgrade_price_discount": "percent",
+"ship_mastery_multiplier": "multiplier",
+"ship_price_discount": "percent",
+"skill_slot_price_discount": "percent",
+"skill_tree_mastery_multiplier": "multiplier",
+"skill_tree_price_discount": "percent",
+"upgrade_choice_bonus": "integer"
+}
+facility_effect_plain_format = "%s"
+facility_effect_percent_format = "%.0f%%"
+facility_effect_multiplier_format = "%.2fx"
+facility_effect_integer_format = "%d"
+facility_no_effect_text = "无"
 skill_slot_cost_title = "技能槽位"
 pilot_progress_title = "驾驶员经验"
 ship_mastery_progress_title = "飞船熟练度"
@@ -68,6 +104,9 @@ row_status_max = "已满级"
 row_status_complete = "已完成"
 row_status_active = "进行中"
 permanent_value_compare_format = "当前 %.2f%s / 下级 %.2f%s"
+mission_progress_status_format = "%.0f/%.0f  +%d"
+mission_detail_status_format = "进度 %.0f/%.0f"
+mission_detail_reward_format = "奖励金币 +%d"
 meta_goal_progress_status_format = "%.0f/%.0f"
 mastery_level_title_format = "%s Lv%d"
 mastery_progress_value_format = "%d/%d"
@@ -109,18 +148,6 @@ permanent_item_resource_format = "%s Lv%d/%d
 %s
 当前 %.2f%s / 消耗 %s"
 permanent_max_format = "%s Lv%d/%d
-%s
-已满级"
-facility_item_format = "%s Lv%d/%d
-%s
-升级价格 %d"
-facility_item_resource_format = "%s Lv%d/%d
-%s
-消耗 %s"
-facility_locked_format = "%s Lv%d/%d
-%s
-驾驶员 Lv%d 解锁"
-facility_max_format = "%s Lv%d/%d
 %s
 已满级"
 stage_goal_label = "阶段"

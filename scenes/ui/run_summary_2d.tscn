@@ -135,6 +135,7 @@ theme_override_font_sizes/font_size = 13
 autowrap_mode = 3
 
 [node name="ResourcePanel" type="PanelContainer" parent="Root/Center/Panel/Margin/VBox/SummarySections" unique_id=1644537031]
+visible = false
 custom_minimum_size = Vector2(0, 132)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -208,7 +209,7 @@ autowrap_mode = 3
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="RestartButton" type="Button" parent="Root/Center/Panel/Margin/VBox/ButtonRow" unique_id=1134675607]
+[node name="BaseButton" type="Button" parent="Root/Center/Panel/Margin/VBox/ButtonRow" unique_id=1376850742]
 custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -219,7 +220,7 @@ theme_override_styles/pressed = ExtResource("5_cj4ay")
 theme_override_styles/hover = ExtResource("operator_hover")
 theme_override_styles/disabled = ExtResource("6_w6h48")
 theme_override_styles/focus = ExtResource("5_cj4ay")
-text = "再来一局"
+text = "返回基地"
 
 [node name="PreparationButton" type="Button" parent="Root/Center/Panel/Margin/VBox/ButtonRow" unique_id=753542151]
 custom_minimum_size = Vector2(0, 40)
@@ -233,19 +234,6 @@ theme_override_styles/hover = ExtResource("operator_hover")
 theme_override_styles/disabled = ExtResource("6_w6h48")
 theme_override_styles/focus = ExtResource("5_cj4ay")
 text = "出发准备"
-
-[node name="BaseButton" type="Button" parent="Root/Center/Panel/Margin/VBox/ButtonRow" unique_id=1376850742]
-custom_minimum_size = Vector2(0, 40)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
-theme_override_colors/font_disabled_color = Color(0.46, 0.55, 0.62, 1)
-theme_override_styles/normal = ExtResource("7_mjiht")
-theme_override_styles/pressed = ExtResource("5_cj4ay")
-theme_override_styles/hover = ExtResource("operator_hover")
-theme_override_styles/disabled = ExtResource("6_w6h48")
-theme_override_styles/focus = ExtResource("5_cj4ay")
-text = "返回基地"
 
 [node name="DetailsButton" type="Button" parent="Root/Center/Panel/Margin/VBox/ButtonRow" unique_id=1793217302]
 custom_minimum_size = Vector2(0, 40)
@@ -261,7 +249,7 @@ theme_override_styles/focus = ExtResource("5_cj4ay")
 text = "详细信息"
 
 [node name="DetailsScroll" type="ScrollContainer" parent="Root/Center/Panel/Margin/VBox" unique_id=1774961508]
-custom_minimum_size = Vector2(0, 240)
+custom_minimum_size = Vector2(0, 280)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3

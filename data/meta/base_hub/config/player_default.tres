@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="BaseHubPlayerConfig2D" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/base_hub_player_config_2d.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://d1sagpdu8jbpf" path="res://assets/spritesheets/player/base/player_base_idle.tres" id="2_player"]
+
+[resource]
+script = ExtResource("1_script")
+fallback_player_texture = ExtResource("2_player")
+start_position = Vector2(160, 384)
+speed = 250.0
+sprite_scale = Vector2(2, 2)
+acceleration = 1200.0
+deceleration = 1700.0

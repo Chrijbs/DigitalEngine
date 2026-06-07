@@ -6,5 +6,5 @@
 script = ExtResource("1_time_mode")
 time_snap_invulnerable_seconds = 1.0
 time_snap_dash_duration = 0.7
-time_snap_dash_velocity = 950.0
-time_snap_dash_decay_multiplier = 1.0
+time_snap_dash_distance = 420.0
+time_snap_dash_max_distance = 720.0

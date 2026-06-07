@@ -28,14 +28,14 @@ func try_snap() -> bool:
 	if not time_mode.try_snap(reward.energy, reward.max_energy):
 		_skill_denied()
 		return false
-	var cost: float = floor(reward.energy * config.time_snap_energy_cost_ratio)
+	var cost: float = floor(reward.max_energy * config.time_snap_energy_cost_ratio)
 	reward.energy -= cost
 	if player != null:
-		if player.has_method("apply_boost_catapult"):
-			player.apply_boost_catapult(
+		if player.has_method("apply_safe_forward_dash"):
+			player.apply_safe_forward_dash(
 				_config_float(&"time_snap_dash_duration", 0.7),
-				_config_float(&"time_snap_dash_velocity", 950.0),
-				_config_float(&"time_snap_dash_decay_multiplier", 1.0)
+				_config_float(&"time_snap_dash_distance", 420.0),
+				_config_float(&"time_snap_dash_max_distance", 720.0)
 			)
 		if player.has_method("grant_invulnerability"):
 			player.grant_invulnerability(_config_float(&"time_snap_invulnerable_seconds", 1.0))

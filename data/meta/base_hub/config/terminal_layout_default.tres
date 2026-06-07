@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BaseHubTerminalLayoutConfig2D" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/base_hub_terminal_layout_config_2d.gd" id="1_script"]
+[ext_resource type="StyleBox" path="res://scenes/ui/styles/operator_transparent_panel.tres" id="2_overlay"]
+
+[resource]
+script = ExtResource("1_script")
+local_terminal_side_margin = 52.0
+local_terminal_top_margin = 70.0
+local_terminal_bottom_margin = 42.0
+local_terminal_center_gap_min = 260.0
+local_terminal_right_width = 470.0
+local_terminal_detail_height = 220.0
+local_terminal_slide_offset = 112.0
+local_terminal_overlay_panel_style = ExtResource("2_overlay")

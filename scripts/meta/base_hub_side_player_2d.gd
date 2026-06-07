@@ -20,21 +20,23 @@ func _ready() -> void:
 
 
 func configure(config: Resource, player_variant: Resource) -> void:
-	speed = _resource_float(config, &"player_speed", speed)
-	acceleration = _resource_float(config, &"player_acceleration", acceleration)
-	deceleration = _resource_float(config, &"player_deceleration", deceleration)
-	gravity = _resource_float(config, &"player_gravity", gravity)
-	jump_velocity = _resource_float(config, &"player_jump_velocity", jump_velocity)
-	max_fall_speed = _resource_float(config, &"player_max_fall_speed", max_fall_speed)
-	floor_snap_length = _resource_float(config, &"player_floor_snap_length", floor_snap_length)
-	movement_bounds = _resource_rect(config, &"movement_bounds", movement_bounds)
-	position = _resource_vector2(config, &"player_start_position", position)
+	var player_config := _resource_property(config, &"player_config", config) as Resource
+	var map_config := _resource_property(config, &"map_config", config) as Resource
+	speed = _resource_float(player_config, &"speed", speed)
+	acceleration = _resource_float(player_config, &"acceleration", acceleration)
+	deceleration = _resource_float(player_config, &"deceleration", deceleration)
+	gravity = _resource_float(player_config, &"gravity", gravity)
+	jump_velocity = _resource_float(player_config, &"jump_velocity", jump_velocity)
+	max_fall_speed = _resource_float(player_config, &"max_fall_speed", max_fall_speed)
+	floor_snap_length = _resource_float(player_config, &"floor_snap_length", floor_snap_length)
+	movement_bounds = _resource_rect(map_config, &"movement_bounds", movement_bounds)
+	position = _resource_vector2(player_config, &"start_position", position)
 	var texture := _player_texture(player_variant)
 	if texture == null:
-		texture = _resource_property(config, &"fallback_player_texture", null) as Texture2D
+		texture = _resource_property(player_config, &"fallback_player_texture", null) as Texture2D
 	if sprite != null:
 		sprite.texture = texture
-		sprite.scale = _resource_vector2(config, &"player_sprite_scale", Vector2.ONE)
+		sprite.scale = _resource_vector2(player_config, &"sprite_scale", Vector2.ONE)
 
 
 func set_input_enabled(enabled: bool) -> void:

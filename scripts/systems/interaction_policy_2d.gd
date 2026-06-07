@@ -7,7 +7,7 @@ func is_hazard(data: Resource) -> bool:
 
 
 func is_collectible(data: Resource) -> bool:
-	return data != null and (data.kind == "coin" or data.kind == "time_shard" or data.kind == "heart" or data.kind == "boost_gate")
+	return data != null and (data.kind == "coin" or data.kind == "time_shard" or data.kind == "heart" or data.kind == "boost_gate" or data.kind == "cargo")
 
 
 func is_coin(data: Resource) -> bool:
@@ -32,6 +32,10 @@ func is_time_shard(data: Resource) -> bool:
 
 func is_health_pickup(data: Resource) -> bool:
 	return data != null and data.kind == "heart"
+
+
+func is_cargo_pickup(data: Resource) -> bool:
+	return data != null and data.kind == "cargo"
 
 
 func is_slow_collect_pickup(data: Resource) -> bool:
