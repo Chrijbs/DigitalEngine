@@ -7,7 +7,9 @@ extends Resource
 @export var workshop_title := ""
 @export var mission_board_title := ""
 @export var list_title := ""
+@export var graph_title := ""
 @export var list_tab_text := ""
+@export var graph_tab_text := ""
 @export var mission_board_task_tab_text := ""
 @export var mission_board_goal_tab_text := ""
 @export var facility_upgrade_tab_text := ""
@@ -82,6 +84,13 @@ extends Resource
 @export var meta_goal_progress_status_format := ""
 @export var mastery_level_title_format := ""
 @export var mastery_progress_value_format := ""
+@export var graph_empty_text := ""
+@export var graph_requirement_prefix := ""
+@export var graph_unlock_prefix := ""
+@export var graph_requirement_progress_format := ""
+@export var graph_unlock_progress_format := ""
+@export var graph_meta_goal_pending_format := ""
+@export var graph_cost_status_format := ""
 
 @export_group("Dynamic Formats")
 @export var currency_format := ""

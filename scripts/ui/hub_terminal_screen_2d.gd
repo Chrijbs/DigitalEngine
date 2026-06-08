@@ -21,6 +21,7 @@ const LEFT_TAB_FACILITY := "facility"
 @export var cost_row_scene: PackedScene = preload("res://scenes/ui/widgets/cost_row_2d.tscn")
 @export var progress_meter_scene: PackedScene = preload("res://scenes/ui/widgets/progress_meter_2d.tscn")
 @export var resource_inventory_panel_scene: PackedScene = preload("res://scenes/ui/widgets/resource_inventory_panel_2d.tscn")
+@export var graph_view_scene: PackedScene = preload("res://scenes/ui/widgets/meta_progression_graph_2d.tscn")
 @export var show_header_wallet := false
 
 @export var currency_label_path: NodePath = ^"Panel/Margin/VBox/Header/CurrencyLabel"
@@ -122,6 +123,7 @@ var _pilot_context_template := ""
 var _loadout_context_template := ""
 var _focus_body_template := ""
 var _next_goal_template := ""
+var _graph_view: MetaProgressionGraph2D
 
 
 func _ready() -> void:
@@ -561,7 +563,7 @@ func _refresh_hangar() -> void:
 	_items.clear()
 	if catalog != null:
 		_items.append_array(catalog.player_variants)
-	_build_item_rows()
+	_build_item_graph()
 
 
 func _refresh_skill_terminal() -> void:
@@ -569,7 +571,7 @@ func _refresh_skill_terminal() -> void:
 	if catalog != null:
 		_items.append_array(catalog.skill_trees)
 	_refresh_skill_slot_button()
-	_build_item_rows()
+	_build_item_graph()
 
 
 func _refresh_workshop() -> void:
@@ -577,7 +579,7 @@ func _refresh_workshop() -> void:
 	_items.clear()
 	if catalog != null:
 		_items.append_array(catalog.permanent_upgrades)
-	_build_item_rows()
+	_build_item_graph()
 
 
 func _refresh_mission_board() -> void:
@@ -593,7 +595,7 @@ func _refresh_mission_board() -> void:
 			if state is Dictionary:
 				_goal_states.append(state)
 	_build_mission_rows()
-	_build_goal_rows()
+	_build_goal_graph()
 
 
 func _refresh_skill_slot_button() -> void:
@@ -633,6 +635,66 @@ func _build_item_rows() -> void:
 		button.disabled = false
 		button.pressed.connect(_select_item.bind(i))
 	_refresh_empty_state(_items.is_empty())
+
+
+func _build_item_graph() -> void:
+	if list == null:
+		return
+	_ensure_selected_item()
+	_clear_dynamic_rows()
+	if empty_label != null:
+		empty_label.visible = false
+	var graph := _add_graph_view(list)
+	if graph == null:
+		_build_item_rows()
+		return
+	graph.set_graph(_item_graph_nodes(), _item_graph_links(), "item", _selected_item_id)
+
+
+func _build_goal_graph() -> void:
+	if goal_list == null:
+		return
+	_ensure_selected_goal()
+	_clear_dynamic_rows(goal_list, goal_empty_label)
+	if goal_empty_label != null:
+		goal_empty_label.visible = false
+	var graph := _add_graph_view(goal_list)
+	if graph == null:
+		_build_goal_rows()
+		return
+	graph.set_graph(_goal_graph_nodes(), _goal_graph_links(), "goal", _selected_goal_id)
+
+
+func _add_graph_view(parent: VBoxContainer) -> MetaProgressionGraph2D:
+	if graph_view_scene == null or parent == null:
+		return null
+	var graph := graph_view_scene.instantiate() as MetaProgressionGraph2D
+	if graph == null:
+		return null
+	graph.empty_text = _ui(&"graph_empty_text", graph.empty_text)
+	graph.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	graph.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	graph.custom_minimum_size = Vector2(0.0, 620.0)
+	parent.add_child(graph)
+	var callable := Callable(self, "_select_graph_node")
+	if not graph.node_selected.is_connected(callable):
+		graph.node_selected.connect(callable)
+	_graph_view = graph
+	return graph
+
+
+func _select_graph_node(kind: String, id: StringName) -> void:
+	match kind:
+		"item":
+			for i in range(_items.size()):
+				if _resource_id(_items[i]) == id:
+					_select_item(i)
+					return
+		"goal":
+			for i in range(_goal_states.size()):
+				if StringName(String(_goal_states[i].get("id", ""))) == id:
+					_select_goal(i)
+					return
 
 
 func _build_goal_rows() -> void:
@@ -816,7 +878,227 @@ func _configure_mission_row(button: Button, state: Dictionary) -> void:
 	button.set_row(title, body, status, "", false, false, false, active_selected)
 
 
+func _item_graph_nodes() -> Array:
+	var result: Array[Dictionary] = []
+	for i in range(_items.size()):
+		var item: Resource = _items[i]
+		if item == null:
+			continue
+		var id := _resource_id(item)
+		var row := _item_row_data(item)
+		var requirements := _graph_requirement_text(item)
+		var outgoing := _graph_outgoing_text(id)
+		var body := requirements if requirements != "" else outgoing
+		if body == "":
+			body = _description(item)
+		var status := String(row.get("status", ""))
+		var cost := String(row.get("cost", ""))
+		if cost != "":
+			status = _ui(&"graph_cost_status_format", "%s  %s") % [status, cost]
+		result.append({
+			"id": _item_graph_id(id),
+			"kind": "item",
+			"resource_id": String(id),
+			"title": _display_name(item),
+			"status": status,
+			"body": body,
+			"requirements": _format_shop_unlock_requirements(item),
+			"locked": bool(row.get("locked", false)),
+			"completed": _item_graph_completed(item),
+			"warning": bool(row.get("warning", false)),
+			"sort_order": _item_graph_sort_order(item, i),
+		})
+	return result
+
+
+func _item_graph_links() -> Array:
+	var result: Array[Dictionary] = []
+	var node_ids := {}
+	for item in _items:
+		if item is Resource:
+			node_ids[_item_graph_id(_resource_id(item))] = true
+	for target_item in _items:
+		if not (target_item is Resource):
+			continue
+		var to_id := _item_graph_id(_resource_id(target_item))
+		for requirement in _shop_requirements(target_item):
+			if not (requirement is Dictionary):
+				continue
+			var from_id := _requirement_source_graph_id(requirement)
+			if from_id == "" or not node_ids.has(from_id):
+				continue
+			result.append({
+				"from": from_id,
+				"to": to_id,
+				"completed": bool(requirement.get("satisfied", false)),
+			})
+	return result
+
+
+func _goal_graph_nodes() -> Array:
+	var result: Array[Dictionary] = []
+	for i in range(_goal_states.size()):
+		var state: Dictionary = _goal_states[i]
+		var completed := bool(state.get("completed", false))
+		var locked := not bool(state.get("unlocked", true))
+		var status := _ui(&"row_status_complete") if completed else _ui(&"row_status_locked") if locked else _ui(&"meta_goal_progress_status_format") % [float(state.get("progress", 0.0)), float(state.get("target", 1.0))]
+		var body := String(state.get("description", ""))
+		if locked:
+			var requirements := _format_meta_goal_requirements(state)
+			if requirements != "":
+				body = requirements
+		result.append({
+			"id": _goal_graph_id(StringName(String(state.get("id", "")))),
+			"kind": "goal",
+			"resource_id": String(state.get("id", "")),
+			"title": String(state.get("display_name", "")),
+			"status": status,
+			"body": body,
+			"locked": locked,
+			"completed": completed,
+			"sort_order": i,
+		})
+	return result
+
+
+func _goal_graph_links() -> Array:
+	var result: Array[Dictionary] = []
+	var completed_by_id := {}
+	var node_ids := {}
+	for state in _goal_states:
+		if not (state is Dictionary):
+			continue
+		var id := StringName(String(state.get("id", "")))
+		node_ids[_goal_graph_id(id)] = true
+		completed_by_id[String(id)] = bool(state.get("completed", false))
+	for state in _goal_states:
+		if not (state is Dictionary):
+			continue
+		var to_id := _goal_graph_id(StringName(String(state.get("id", ""))))
+		var required_ids: Array = state.get("required_goal_ids", []) if state.get("required_goal_ids", []) is Array else []
+		for required_id in required_ids:
+			var from_id := _goal_graph_id(StringName(required_id))
+			if not node_ids.has(from_id):
+				continue
+			result.append({
+				"from": from_id,
+				"to": to_id,
+				"completed": bool(completed_by_id.get(String(required_id), false)),
+			})
+	return result
+
+
+func _graph_requirement_text(item: Resource) -> String:
+	var parts: Array[String] = []
+	for requirement in _shop_requirements(item):
+		if not (requirement is Dictionary) or bool(requirement.get("satisfied", false)):
+			continue
+		parts.append(_graph_requirement_progress(requirement))
+	if parts.is_empty():
+		return ""
+	return "%s%s" % [_ui(&"graph_requirement_prefix", "差 "), " / ".join(parts)]
+
+
+func _graph_outgoing_text(id: StringName) -> String:
+	var parts: Array[String] = []
+	for target_item in _items:
+		if not (target_item is Resource) or _resource_id(target_item) == id:
+			continue
+		for requirement in _shop_requirements(target_item):
+			if not (requirement is Dictionary) or not _requirement_matches_current_item(requirement, id):
+				continue
+			parts.append(_ui(&"graph_unlock_progress_format", "%s %d/%d") % [
+				_display_name(target_item),
+				int(requirement.get("current", 0)),
+				int(requirement.get("required", 1)),
+			])
+	if parts.is_empty():
+		return ""
+	return "%s%s" % [_ui(&"graph_unlock_prefix", "通向 "), " / ".join(parts)]
+
+
+func _graph_requirement_progress(requirement: Dictionary) -> String:
+	var kind := String(requirement.get("kind", ""))
+	if kind == "meta_goal":
+		return _ui(&"graph_meta_goal_pending_format", "%s 未完成") % String(requirement.get("display_name", ""))
+	var display_name := String(requirement.get("display_name", ""))
+	if kind == "pilot_level":
+		display_name = _ui(&"pilot_progress_title", "核心")
+	return _ui(&"graph_requirement_progress_format", "%s %d/%d") % [
+		display_name,
+		int(requirement.get("current", 0)),
+		int(requirement.get("required", 1)),
+	]
+
+
+func _requirement_matches_current_item(requirement: Dictionary, id: StringName) -> bool:
+	match mode:
+		MODE_HANGAR:
+			return String(requirement.get("kind", "")) == "player_variant_mastery" and StringName(String(requirement.get("id", ""))) == id
+		MODE_SKILL_TERMINAL:
+			return String(requirement.get("kind", "")) == "skill_tree_mastery" and StringName(String(requirement.get("id", ""))) == id
+	return false
+
+
+func _requirement_source_graph_id(requirement: Dictionary) -> String:
+	match mode:
+		MODE_HANGAR:
+			if String(requirement.get("kind", "")) == "player_variant_mastery":
+				return _item_graph_id(StringName(String(requirement.get("id", ""))))
+		MODE_SKILL_TERMINAL:
+			if String(requirement.get("kind", "")) == "skill_tree_mastery":
+				return _item_graph_id(StringName(String(requirement.get("id", ""))))
+		MODE_MISSION_BOARD:
+			if String(requirement.get("kind", "")) == "meta_goal":
+				return _goal_graph_id(StringName(String(requirement.get("id", ""))))
+	return ""
+
+
+func _shop_requirements(item: Resource) -> Array:
+	if progression == null or item == null or not progression.has_method("get_shop_unlock_state"):
+		return []
+	var state: Dictionary = progression.get_shop_unlock_state(item)
+	return state.get("requirements", []) if state.get("requirements", []) is Array else []
+
+
+func _item_graph_completed(item: Resource) -> bool:
+	if item == null or progression == null:
+		return false
+	var id := _resource_id(item)
+	match mode:
+		MODE_HANGAR:
+			return progression.is_player_variant_owned(id)
+		MODE_SKILL_TERMINAL:
+			return progression.is_skill_tree_unlocked(id)
+		MODE_WORKSHOP:
+			return progression.get_permanent_upgrade_level(id) >= int(_resource_property(item, &"max_level", 5))
+	return false
+
+
+func _item_graph_sort_order(item: Resource, fallback: int) -> int:
+	if item == null:
+		return fallback
+	if mode == MODE_SKILL_TERMINAL:
+		return int(_resource_property(item, &"unlock_order", fallback))
+	return fallback
+
+
+func _item_graph_id(id: StringName) -> String:
+	return "item:%s" % String(id)
+
+
+func _goal_graph_id(id: StringName) -> String:
+	return "goal:%s" % String(id)
+
+
 func _refresh_row_selection_styles() -> void:
+	if _graph_view != null and is_instance_valid(_graph_view):
+		if _selected_detail_kind == "item":
+			_graph_view.set_graph(_item_graph_nodes(), _item_graph_links(), "item", _selected_item_id)
+			return
+		if _selected_detail_kind == "goal":
+			_graph_view.set_graph(_goal_graph_nodes(), _goal_graph_links(), "goal", _selected_goal_id)
+			return
 	match _selected_detail_kind:
 		"item":
 			if list == null:
@@ -1771,11 +2053,11 @@ func _apply_static_texts() -> void:
 	if selected_detail_heading_label != null:
 		selected_detail_heading_label.text = _ui(&"selected_detail_heading", selected_detail_heading_label.text)
 	if list_title_label != null:
-		list_title_label.text = _ui(&"mission_board_task_tab_text", list_title_label.text) if mode == MODE_MISSION_BOARD else _ui(&"list_title", list_title_label.text)
+		list_title_label.text = _ui(&"mission_board_task_tab_text", list_title_label.text) if mode == MODE_MISSION_BOARD else _ui(&"graph_title", _ui(&"list_title", list_title_label.text))
 	if goal_title_label != null:
 		goal_title_label.text = _ui(&"mission_board_goal_tab_text", goal_title_label.text)
 	if list_tab_button != null:
-		list_tab_button.text = _ui(&"mission_board_task_tab_text", list_tab_button.text) if mode == MODE_MISSION_BOARD else _ui(&"list_tab_text", list_tab_button.text)
+		list_tab_button.text = _ui(&"mission_board_task_tab_text", list_tab_button.text) if mode == MODE_MISSION_BOARD else _ui(&"graph_tab_text", _ui(&"list_tab_text", list_tab_button.text))
 	if goal_tab_button != null:
 		goal_tab_button.text = _ui(&"mission_board_goal_tab_text", goal_tab_button.text)
 	if facility_tab_button != null:
