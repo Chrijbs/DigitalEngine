@@ -129,7 +129,7 @@ func _profiles() -> Array:
 			"fast_burst_max": 1.10,
 			"fast_overdrive_release_ratio": 0.78,
 			"fast_danger_cutoff": 1.0,
-			"fast_route_bonus": 0.03,
+			"fast_pickup_bias": 0.03,
 			"slow_pickup_threshold": 0.72,
 			"slow_pickup_time_cap": 0.78,
 			"slow_danger_threshold": 2.25,
@@ -152,7 +152,7 @@ func _profiles() -> Array:
 			"fast_burst_max": 1.35,
 			"fast_overdrive_release_ratio": 0.98,
 			"fast_danger_cutoff": 1.35,
-			"fast_route_bonus": 0.05,
+			"fast_pickup_bias": 0.05,
 			"slow_pickup_threshold": 0.70,
 			"slow_pickup_time_cap": 0.82,
 			"slow_danger_threshold": 2.35,
@@ -175,7 +175,7 @@ func _profiles() -> Array:
 			"fast_burst_max": 1.55,
 			"fast_overdrive_release_ratio": 1.08,
 			"fast_danger_cutoff": 1.7,
-			"fast_route_bonus": 0.08,
+			"fast_pickup_bias": 0.08,
 			"slow_pickup_threshold": 0.86,
 			"slow_pickup_time_cap": 0.66,
 			"slow_danger_threshold": 3.15,
@@ -640,8 +640,8 @@ func _should_fast(profile: Dictionary, refs: Dictionary, decision: Dictionary, m
 	var target_ratio := clampf(float(profile.get("fast_target_ratio", 0.58)), 0.1, 0.9)
 	var current_ratio := _current_fast_ratio(refs)
 	var ratio_gap := target_ratio - current_ratio
-	var route_bonus := float(profile.get("fast_route_bonus", 0.05)) if String(decision.get("pickup_kind", "")) == "coin" or String(decision.get("pickup_kind", "")) == "boost_gate" else 0.0
-	var should_start := ratio_gap > -route_bonus
+	var pickup_bias := float(profile.get("fast_pickup_bias", 0.05)) if String(decision.get("pickup_kind", "")) == "coin" or String(decision.get("pickup_kind", "")) == "boost_gate" else 0.0
+	var should_start := ratio_gap > -pickup_bias
 	if not should_start:
 		should_start = rng.randf() < float(profile.get("fast_desire", 0.35)) * 0.18
 	if not should_start:

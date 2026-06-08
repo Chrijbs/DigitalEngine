@@ -1163,7 +1163,7 @@ func _facility_level_text(state: Dictionary) -> String:
 	var level := int(state.get("level", 0))
 	var max_level := int(state.get("max_level", 0))
 	if not bool(state.get("unlocked", false)):
-		return _ui(&"facility_locked_label_format", "%s / 驾驶员 Lv%d 解锁") % [title, int(state.get("unlock_pilot_level", 1))]
+		return _ui(&"facility_locked_label_format", "%s / 核心 Lv%d 解锁") % [title, int(state.get("unlock_pilot_level", 1))]
 	return _ui(&"facility_level_format", "%s Lv%d/%d") % [title, level, max_level]
 
 
@@ -1523,10 +1523,21 @@ func _meta_goal_counts() -> Array[int]:
 
 
 func _next_goal_text() -> String:
+	if mode != MODE_MISSION_BOARD:
+		next_goal_label.visible = false
+		return ""
+	if progression != null and progression.has_method("get_next_goal_hint"):
+		var hinted: Dictionary = progression.get_next_goal_hint()
+		if not hinted.is_empty():
+			return _format_next_goal_text(hinted)
 	var state := _next_goal_state()
 	if state.is_empty():
 		next_goal_label.visible = false
 		return ""
+	return _format_next_goal_text(state)
+
+
+func _format_next_goal_text(state: Dictionary) -> String:
 	next_goal_label.visible = true
 	var category := String(state.get("category", "stage"))
 	var category_label := _ui(&"challenge_goal_label") if category == "challenge" else _ui(&"stage_goal_label")

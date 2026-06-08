@@ -453,6 +453,8 @@ func _on_run_finished(reason: StringName) -> void:
 			summary["wallet"] = progression.currency
 		if progression.has_method("get_pilot_level_state"):
 			summary["pilot"] = progression.get_pilot_level_state()
+		if progression.has_method("get_next_goal_hint"):
+			summary["next_goal"] = progression.get_next_goal_hint()
 		if should_queue_onboarding_guidance and progression.has_method("mark_onboarding_hub_guidance_pending"):
 			progression.mark_onboarding_hub_guidance_pending()
 		if progression.has_method("is_onboarding_hub_guidance_pending"):

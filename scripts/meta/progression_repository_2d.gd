@@ -195,6 +195,7 @@ func record_run(score: int, coins: int, summary := {}) -> Dictionary:
 	var goal_gains := _apply_meta_goal_progress(summary_data)
 	if not goal_gains.is_empty():
 		meta_gains["meta_goals_completed"] = goal_gains
+	meta_gains["next_goal"] = get_next_goal_hint()
 	var route_loot_gains := _route_loot_items(summary_data)
 	if not route_loot_gains.is_empty():
 		meta_gains["route_loot"] = route_loot_gains
@@ -612,6 +613,7 @@ func get_meta_hub_state() -> Dictionary:
 		"pilot": get_pilot_level_state(),
 		"facilities": get_facility_states(),
 		"meta_goals": get_meta_goal_states(),
+		"next_goal": get_next_goal_hint(),
 		"resource_inventory": get_resource_inventory(),
 		"selected_ship_mastery": get_player_variant_mastery(StringName(selected_player_variant_id)),
 		"equipped_skill_tree_mastery": equipped_mastery,
@@ -628,7 +630,25 @@ func get_hub_core_state() -> Dictionary:
 		"current": int(pilot.get("xp", 0)) - int(pilot.get("current_level_xp", 0)),
 		"target": maxi(1, int(pilot.get("next_level_xp", 1)) - int(pilot.get("current_level_xp", 0))),
 		"progress": float(pilot.get("progress", 0.0)),
+		"next_goal": get_next_goal_hint(),
 	}
+
+
+func get_next_goal_hint() -> Dictionary:
+	var best := {}
+	var best_score := -1.0
+	for state in get_meta_goal_states():
+		if not (state is Dictionary):
+			continue
+		if bool(state.get("completed", false)) or not bool(state.get("unlocked", true)):
+			continue
+		var target := maxf(1.0, float(state.get("target", 1.0)))
+		var progress := clampf(float(state.get("progress", 0.0)), 0.0, target)
+		var score := progress / target
+		if score > best_score:
+			best_score = score
+			best = state.duplicate(true)
+	return best
 
 
 func get_pending_return_loot_state() -> Dictionary:
@@ -830,21 +850,48 @@ func _apply_meta_run_gains(score: int, settlement_coins: int, summary: Dictionar
 	if xp_gain > 0:
 		pilot_xp += xp_gain
 	var ship_id := StringName(String(summary.get("selected_player_variant_id", selected_player_variant_id)))
+	var ship_mastery_before := get_player_variant_mastery(ship_id)
 	var ship_mastery_gain := _ship_mastery_gain(hub, score, survival_time)
 	if ship_id != &"" and ship_mastery_gain > 0:
 		_add_progress(player_variant_mastery, ship_id, ship_mastery_gain)
+	var ship_mastery_after := get_player_variant_mastery(ship_id)
+	var ship_mastery_state := get_player_variant_mastery_state(ship_id)
 	var tree_ids := _summary_tree_ids(summary)
 	var tree_mastery_gain := _skill_tree_mastery_gain(hub, score, upgrade_count)
+	var skill_tree_rows: Array[Dictionary] = []
 	if tree_mastery_gain > 0:
 		for tree_id in tree_ids:
-			_add_progress(skill_tree_mastery, StringName(tree_id), tree_mastery_gain)
+			var tree_id_name := StringName(tree_id)
+			var tree_before := get_skill_tree_mastery(tree_id_name)
+			_add_progress(skill_tree_mastery, tree_id_name, tree_mastery_gain)
+			var tree_after := get_skill_tree_mastery(tree_id_name)
+			var tree_state := get_skill_tree_mastery_state(tree_id_name)
+			skill_tree_rows.append({
+				"id": String(tree_id_name),
+				"display_name": _skill_tree_display_name(tree_id_name),
+				"gain": maxi(0, tree_after - tree_before),
+				"points": int(tree_state.get("points", tree_after)),
+				"level": int(tree_state.get("level", 1)),
+				"current": int(tree_state.get("current", 0)),
+				"target": int(tree_state.get("target", 100)),
+			})
 	return {
 		"pilot_xp": xp_gain,
 		"pilot_level": get_pilot_level(),
 		"ship_id": String(ship_id),
 		"ship_mastery": int(round(ship_mastery_gain)),
+		"ship_mastery_state": {
+			"id": String(ship_id),
+			"display_name": _player_variant_display_name(ship_id),
+			"gain": maxi(0, ship_mastery_after - ship_mastery_before),
+			"points": int(ship_mastery_state.get("points", ship_mastery_after)),
+			"level": int(ship_mastery_state.get("level", 1)),
+			"current": int(ship_mastery_state.get("current", 0)),
+			"target": int(ship_mastery_state.get("target", 100)),
+		},
 		"skill_tree_ids": tree_ids,
 		"skill_tree_mastery": int(round(tree_mastery_gain)),
+		"skill_tree_mastery_rows": skill_tree_rows,
 	}
 
 
@@ -1279,6 +1326,16 @@ func _spend_resource_costs(costs: Array) -> void:
 func _discounted_cost(cost: int, extra_discount := 0.0) -> int:
 	var discount := clampf(get_permanent_effect_value(&"shop_discount") + maxf(0.0, extra_discount), 0.0, _max_shop_discount())
 	return int(ceil(float(maxi(0, cost)) * (1.0 - discount)))
+
+
+func _player_variant_display_name(id: StringName) -> String:
+	var variant: Resource = catalog.find_player_variant(id) if catalog != null and catalog.has_method("find_player_variant") else null
+	return String(_resource_property(variant, &"display_name", String(id)))
+
+
+func _skill_tree_display_name(id: StringName) -> String:
+	var tree: Resource = catalog.find_skill_tree(id) if catalog != null and catalog.has_method("find_skill_tree") else null
+	return String(_resource_property(tree, &"display_name", String(id)))
 
 
 func _resource_id(resource: Resource) -> StringName:

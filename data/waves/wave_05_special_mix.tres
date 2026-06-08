@@ -58,13 +58,13 @@ x_offset = 215.0
 
 [resource]
 script = ExtResource("2_6kbam")
-id = &"split_route"
-display_name = "双路线选择"
+id = &"resource_mix"
+display_name = "资源取舍"
 min_time = 105.0
 weight = 1.6
-pattern_family = &"route_choice"
-intent_tags = Array[StringName]([&"coin_route", &"shard_route", &"risk_reward"])
-review_notes = "上路金币多，下路碎片稳，迫使玩家按当前资源选择路线。"
+pattern_family = &"resource_mix"
+intent_tags = Array[StringName]([&"coin_reward", &"time_supply", &"danger_reward"])
+review_notes = "金币和时间碎片同时出现，迫使玩家按当前资源状态取舍。"
 elements = Array[Resource]([SubResource("Resource_wxd1d"), SubResource("Resource_a65ov"), SubResource("Resource_46xhr")])
 coin_formation_elements = Array[Resource]([SubResource("Resource_5yvhy"), SubResource("Resource_cdufa"), SubResource("Resource_oc0v0")])
 time_shard_formation_elements = Array[Resource]([SubResource("Resource_gseo5"), SubResource("Resource_2agre")])

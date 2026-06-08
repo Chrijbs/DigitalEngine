@@ -119,8 +119,8 @@ Designers add or tune content resources, then register them in `ContentCatalog2D
 - `phase_switch_time`: survival time that switches phase elements.
 - `early_elements`: included before `phase_switch_time`.
 - `late_elements`: included at or after `phase_switch_time`.
-- `coin_formation_elements`: designer-authored coin route elements.
-- `time_shard_formation_elements`: designer-authored time shard route elements.
+- `coin_formation_elements`: designer-authored coin formation elements.
+- `time_shard_formation_elements`: designer-authored time shard formation elements.
 - `boost_gate_formation_elements`: designer-authored boost gate elements.
 
 All entries are `WaveSpawnElement2D` resources with `entity_id`, `lane`, `delay`, `x_offset`, `y_offset`, and tags. Keep formation logic in data when the shape is authored; use `SpawnSystem2D` procedural pickup patterns only for ambient recurring pickups.

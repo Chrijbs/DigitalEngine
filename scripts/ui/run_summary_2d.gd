@@ -162,12 +162,13 @@ func _format_progression_section(summary: Dictionary) -> String:
 	var pilot: Dictionary = summary.get("pilot", {}) if summary.get("pilot", {}) is Dictionary else {}
 	var completed_goals := _completed_meta_goal_text(gains)
 	if completed_goals == "":
-		completed_goals = "-"
+		completed_goals = _format_next_goal_summary(summary)
 	return _ui(&"progression_section_format") % [
 		int(pilot.get("level", gains.get("pilot_level", 1))),
 		int(gains.get("pilot_xp", 0)),
-		int(gains.get("ship_mastery", 0)),
-		int(gains.get("skill_tree_mastery", 0)),
+		_format_core_progress_summary(summary),
+		_format_ship_mastery_summary(gains),
+		_format_skill_tree_mastery_summary(gains),
 		completed_goals,
 	]
 
@@ -272,6 +273,7 @@ func _refresh_action_buttons(summary: Dictionary) -> void:
 func _format_details(summary: Dictionary) -> String:
 	var stats: Dictionary = summary.get("run_stats", {}) if summary.get("run_stats", {}) is Dictionary else {}
 	var upgrades: Array = summary.get("upgrades", []) if summary.get("upgrades", []) is Array else []
+	var gains: Dictionary = summary.get("meta_gains", {}) if summary.get("meta_gains", {}) is Dictionary else {}
 	var lines: Array[String] = []
 	lines.append(_ui(&"details_score_sources_title"))
 	lines.append(_ui(&"details_score_fast_slow_format") % [_stat_int(stats, "score_fast_mode"), _stat_int(stats, "score_slow_mode")])
@@ -326,6 +328,11 @@ func _format_details(summary: Dictionary) -> String:
 	lines.append(_ui(&"details_time_fast_format") % [_format_time_short(_stat_float(stats, "seconds_fast")), _stat_float(stats, "time_drain_fast")])
 	lines.append(_ui(&"details_time_slow_format") % [_format_time_short(_stat_float(stats, "seconds_slow")), _stat_float(stats, "time_drain_slow")])
 	lines.append(_ui(&"details_time_normal_format") % [_format_time_short(_stat_float(stats, "seconds_normal")), _stat_float(stats, "time_drain_normal")])
+	var progression_lines := _format_progression_detail_lines(summary, gains)
+	if not progression_lines.is_empty():
+		lines.append("")
+		lines.append(_ui(&"details_progression_title"))
+		lines.append_array(progression_lines)
 	if not upgrades.is_empty():
 		lines.append("")
 		lines.append(_ui(&"details_upgrades_title"))
@@ -385,6 +392,116 @@ func _format_meta_gain(summary: Dictionary) -> String:
 		ship_mastery,
 		tree_mastery,
 	]
+
+
+func _format_core_progress_summary(summary: Dictionary) -> String:
+	var pilot: Dictionary = summary.get("pilot", {}) if summary.get("pilot", {}) is Dictionary else {}
+	var current := int(pilot.get("xp", 0)) - int(pilot.get("current_level_xp", 0))
+	var target := maxi(1, int(pilot.get("next_level_xp", 1)) - int(pilot.get("current_level_xp", 0)))
+	var format := _ui(&"progression_core_progress_format")
+	return format % [current, target] if format != "" else "%d/%d" % [current, target]
+
+
+func _format_ship_mastery_summary(gains: Dictionary) -> String:
+	var state: Dictionary = gains.get("ship_mastery_state", {}) if gains.get("ship_mastery_state", {}) is Dictionary else {}
+	var gain := int(state.get("gain", gains.get("ship_mastery", 0)))
+	if gain <= 0:
+		return "-"
+	var format := _ui(&"progression_ship_mastery_format")
+	if format == "":
+		return "%s +%d" % [String(state.get("display_name", "飞船")), gain]
+	return format % [
+		String(state.get("display_name", "飞船")),
+		gain,
+		int(state.get("current", 0)),
+		int(state.get("target", 100)),
+	]
+
+
+func _format_skill_tree_mastery_summary(gains: Dictionary) -> String:
+	var rows: Array = gains.get("skill_tree_mastery_rows", []) if gains.get("skill_tree_mastery_rows", []) is Array else []
+	var format := _ui(&"progression_skill_tree_mastery_format")
+	var parts: Array[String] = []
+	for row in rows:
+		if not (row is Dictionary):
+			continue
+		var gain := int(row.get("gain", 0))
+		if gain <= 0:
+			continue
+		parts.append(format % [String(row.get("display_name", "技能树")), gain] if format != "" else "%s +%d" % [String(row.get("display_name", "技能树")), gain])
+	if parts.is_empty():
+		var fallback_gain := int(gains.get("skill_tree_mastery", 0))
+		if fallback_gain <= 0:
+			return "-"
+		return format % ["技能树", fallback_gain] if format != "" else "技能树 +%d" % fallback_gain
+	return " / ".join(parts)
+
+
+func _format_next_goal_summary(summary: Dictionary) -> String:
+	var goal := _next_goal(summary)
+	if goal.is_empty():
+		return "-"
+	var format := _ui(&"progression_next_goal_format")
+	if format == "":
+		return String(goal.get("display_name", ""))
+	return format % [
+		String(goal.get("display_name", "")),
+		int(round(float(goal.get("progress", 0.0)))),
+		int(ceil(float(goal.get("target", 1.0)))),
+	]
+
+
+func _format_progression_detail_lines(summary: Dictionary, gains: Dictionary) -> Array[String]:
+	var lines: Array[String] = []
+	var pilot: Dictionary = summary.get("pilot", {}) if summary.get("pilot", {}) is Dictionary else {}
+	var current := int(pilot.get("xp", 0)) - int(pilot.get("current_level_xp", 0))
+	var target := maxi(1, int(pilot.get("next_level_xp", 1)) - int(pilot.get("current_level_xp", 0)))
+	var core_format := _ui(&"details_core_xp_format")
+	if core_format != "":
+		lines.append(core_format % [int(gains.get("pilot_xp", 0)), current, target])
+	var ship_state: Dictionary = gains.get("ship_mastery_state", {}) if gains.get("ship_mastery_state", {}) is Dictionary else {}
+	var ship_format := _ui(&"details_ship_mastery_format")
+	if ship_format != "" and not ship_state.is_empty() and int(ship_state.get("gain", 0)) > 0:
+		lines.append(ship_format % [
+			String(ship_state.get("display_name", "飞船")),
+			int(ship_state.get("gain", 0)),
+			int(ship_state.get("current", 0)),
+			int(ship_state.get("target", 100)),
+		])
+	var rows: Array = gains.get("skill_tree_mastery_rows", []) if gains.get("skill_tree_mastery_rows", []) is Array else []
+	var tree_format := _ui(&"details_skill_tree_mastery_format")
+	if tree_format != "":
+		for row in rows:
+			if not (row is Dictionary) or int(row.get("gain", 0)) <= 0:
+				continue
+			lines.append(tree_format % [
+				String(row.get("display_name", "技能树")),
+				int(row.get("gain", 0)),
+				int(row.get("current", 0)),
+				int(row.get("target", 100)),
+			])
+	var goal := _next_goal(summary)
+	var goal_format := _ui(&"details_next_goal_format")
+	if goal_format != "" and not goal.is_empty():
+		lines.append(goal_format % [
+			String(goal.get("display_name", "")),
+			int(round(float(goal.get("progress", 0.0)))),
+			int(ceil(float(goal.get("target", 1.0)))),
+		])
+	return lines
+
+
+func _next_goal(summary: Dictionary) -> Dictionary:
+	var direct = summary.get("next_goal", {})
+	if direct is Dictionary:
+		var direct_goal: Dictionary = direct
+		if not direct_goal.is_empty():
+			return direct_goal
+	var gains: Dictionary = summary.get("meta_gains", {}) if summary.get("meta_gains", {}) is Dictionary else {}
+	var from_gains = gains.get("next_goal", {})
+	if from_gains is Dictionary:
+		return from_gains
+	return {}
 
 
 func _format_time(seconds: float) -> String:

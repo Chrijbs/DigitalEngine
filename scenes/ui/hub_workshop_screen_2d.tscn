@@ -88,7 +88,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 13
 theme_override_colors/font_color = Color(0.34, 0.58, 1, 1)
-text = "驾驶员 Lv{level}  经验 {xp}/{next_xp}"
+text = "核心 Lv{level}  经验 {xp}/{next_xp}"
 
 [node name="LoadoutLabel" type="Label" parent="Panel/Margin/VBox/ContextRow" unique_id=429626952]
 layout_mode = 2

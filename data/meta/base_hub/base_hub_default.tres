@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="BaseHubConfig2D" format=3 uid="uid://caj05mwovuw0c"]
+
+[ext_resource type="Script" uid="uid://b2dxj27vmxlpg" path="res://scripts/data/base_hub_config_2d.gd" id="2_q75gh"]
+[ext_resource type="Resource" path="res://data/meta/base_hub/hub_visual_pack_default.tres" id="5_visual_pack"]
+
+[resource]
+script = ExtResource("2_q75gh")
+visual_pack = ExtResource("5_visual_pack")

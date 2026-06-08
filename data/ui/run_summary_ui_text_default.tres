@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_eatl7")
-meta_gain_format = "驾驶员 Lv%d 经验 +%d
+meta_gain_format = "核心 Lv%d 经验 +%d
 飞船熟练 +%d  技能树熟练 +%d"
 score_format = "分数 %06d"
 coins_format = "金币 +%05d"
@@ -29,10 +29,15 @@ highlight_fast_format = "高速推进 %s"
 highlight_survival_format = "存活 %s"
 resource_section_format = "金币 +%d
 钱包 %d"
-progression_section_format = "驾驶员 Lv%d  +%d XP
-飞船熟练 +%d
-技能树熟练 +%d
+progression_section_format = "核心 Lv%d  +%d XP
+经验 %s
+飞船 %s
+技能 %s
 目标 %s"
+progression_ship_mastery_format = "%s 熟练 +%d  %d/%d"
+progression_skill_tree_mastery_format = "%s +%d"
+progression_core_progress_format = "核心经验 %d/%d"
+progression_next_goal_format = "%s %d/%d"
 completed_meta_goal_format = "%s"
 next_action_with_resources = "回到基地，在收集器回收战利品。"
 next_action_with_goals = "查看任务板，确认已完成目标和下一目标。"
@@ -69,6 +74,11 @@ details_time_usage_title = "时间使用"
 details_time_fast_format = "加速    %s    时间 -%04.1f秒"
 details_time_slow_format = "减速    %s    时间 -%04.1f秒"
 details_time_normal_format = "普通    %s    时间 -%04.1f秒"
+details_progression_title = "局外成长"
+details_core_xp_format = "核心经验    +%d    当前 %d/%d"
+details_ship_mastery_format = "飞船熟练    %s +%d    当前 %d/%d"
+details_skill_tree_mastery_format = "技能树熟练  %s +%d    当前 %d/%d"
+details_next_goal_format = "推荐目标    %s %d/%d"
 details_upgrades_title = "获得技能"
 details_upgrade_item_format = "- %s"
 details_button_closed_text = "详细信息"

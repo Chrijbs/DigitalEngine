@@ -241,7 +241,19 @@ func refresh_core() -> void:
 		core_level_label.text = level_format % int(state.get("level", 1)) if level_format != "" else str(int(state.get("level", 1)))
 	if core_status_label != null:
 		var progress_format := _config_string(&"core_progress_format", "")
-		core_status_label.text = progress_format % [int(state.get("current", 0)), int(state.get("target", 1))] if progress_format != "" else ""
+		var lines: Array[String] = []
+		if progress_format != "":
+			lines.append(progress_format % [int(state.get("current", 0)), int(state.get("target", 1))])
+		var next_goal_value = state.get("next_goal", {})
+		var next_goal: Dictionary = next_goal_value if next_goal_value is Dictionary else {}
+		var next_goal_format := _config_string(&"core_next_goal_format", "")
+		if next_goal_format != "" and not next_goal.is_empty():
+			lines.append(next_goal_format % [
+				String(next_goal.get("display_name", "")),
+				int(round(float(next_goal.get("progress", 0.0)))),
+				int(ceil(float(next_goal.get("target", 1.0)))),
+			])
+		core_status_label.text = "\n".join(lines)
 
 
 func _decay_collector_hold(delta: float) -> bool:

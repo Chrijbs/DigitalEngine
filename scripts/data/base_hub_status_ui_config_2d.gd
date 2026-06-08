@@ -16,6 +16,7 @@ extends Resource
 @export var collector_empty_text := ""
 @export var core_level_format := ""
 @export var core_progress_format := ""
+@export var core_next_goal_format := ""
 @export var onboarding_step_key := ""
 @export var onboarding_step_actions: Array[StringName] = []
 @export var onboarding_step_titles: PackedStringArray = []

@@ -6,13 +6,5 @@
 script = ExtResource("1_run_balance")
 start_time_seconds = 150.0
 max_time_seconds = 300.0
-play_margin_bottom = 0.0
-distance_pixels_per_meter = 100.0
 difficulty_stage_seconds = 110.0
 timer_rate_difficulty_max_multiplier = 1.9
-upgrade_hitstop_seconds = 0.0
-upgrade_presentation_world_scale = 0.08
-upgrade_choice_open_delay = 1.0
-upgrade_choice_enter_seconds = 0.18
-upgrade_choice_exit_seconds = 0.12
-upgrade_resume_grace_seconds = 0.25
