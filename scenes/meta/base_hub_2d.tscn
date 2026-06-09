@@ -30,21 +30,25 @@
 [ext_resource type="Script" uid="uid://bftvifg3jup66" path="res://scripts/ui/base_hub_status_ui_2d.gd" id="28_status_ui"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hub_cheat_panel_2d.tscn" id="29_hub_cheat"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hub_facility_focus_effect_2d.tscn" id="30_facility_focus"]
+[ext_resource type="Resource" path="res://data/meta/base_hub/stations/core.tres" id="31_core_station"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_fni0p"]
-size = Vector2(128, 112)
+size = Vector2(260, 170)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_snlre"]
-size = Vector2(128, 112)
+size = Vector2(260, 170)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_n287m"]
-size = Vector2(128, 112)
+size = Vector2(260, 170)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_vo1f3"]
-size = Vector2(128, 112)
+size = Vector2(260, 170)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_73f0p"]
-size = Vector2(128, 112)
+size = Vector2(260, 170)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_core"]
+size = Vector2(260, 190)
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_l1ob1"]
 radius = 8.0
@@ -156,6 +160,26 @@ offset_right = -64.0
 offset_bottom = 64.0
 theme_override_colors/font_color = Color(1, 0.82, 0.2, 1)
 text = "任务板"
+horizontal_alignment = 1
+
+[node name="Core" type="Area2D" parent="Interactables"]
+position = Vector2(560, 392)
+script = ExtResource("5_shvms")
+station = ExtResource("31_core_station")
+
+[node name="Collision" type="CollisionShape2D" parent="Interactables/Core"]
+position = Vector2(0, -72)
+shape = SubResource("RectangleShape2D_core")
+
+[node name="Label" type="Label" parent="Interactables/Core"]
+custom_minimum_size = Vector2(128, 28)
+offset_left = -64.0
+offset_top = -186.0
+offset_right = 64.0
+offset_bottom = -158.0
+theme_override_colors/font_color = Color(0, 0.95, 0.58, 1)
+theme_override_font_sizes/font_size = 13
+text = "核心"
 horizontal_alignment = 1
 
 [node name="LaunchPad" type="Area2D" parent="Interactables" unique_id=1563667444]

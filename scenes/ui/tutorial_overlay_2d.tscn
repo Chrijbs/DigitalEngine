@@ -5,6 +5,7 @@
 [ext_resource type="StyleBox" path="res://scenes/ui/styles/operator_panel.tres" id="3_h7thk"]
 
 [node name="TutorialOverlay2D" type="CanvasLayer" unique_id=1833141437]
+layer = 0
 script = ExtResource("1_28fs5")
 
 [node name="Root" type="Control" parent="." unique_id=303685739]

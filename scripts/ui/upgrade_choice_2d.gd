@@ -1,9 +1,12 @@
 class_name UpgradeChoice2D
 extends CanvasLayer
 
+const MenuMotion := preload("res://scripts/ui/menu_motion_2d.gd")
+
 signal upgrade_selected(upgrade_id: StringName)
 
 @export var ui_text: Resource = preload("res://data/ui/upgrade_choice_ui_text_default.tres")
+@export var menu_motion_config: Resource = preload("res://data/ui/menu_motion_default.tres")
 @export var overlay_path: NodePath = ^"Overlay"
 @export var panel_path: NodePath = ^"Overlay/Panel"
 @export_range(0.0, 200.0, 1.0, "or_greater") var bottom_slide_padding := 24.0
@@ -26,6 +29,7 @@ func _ready() -> void:
 		_panel_rest_position = panel.position
 	for i in range(buttons.size()):
 		buttons[i].pressed.connect(_on_choice_pressed.bind(i))
+		MenuMotion.wire_button(self, buttons[i], menu_motion_config)
 	hide()
 
 
@@ -49,23 +53,26 @@ func open(options: Array, enter_seconds := 0.0) -> void:
 		button.disabled = not has_option
 		if has_option:
 			button.text = _format_option(_options[i])
-	_play_enter_animation(maxf(0.0, enter_seconds))
+			MenuMotion.row_enter(self, button, menu_motion_config, i)
+	var motion_enter := enter_seconds if enter_seconds > 0.0 else MenuMotion.duration(menu_motion_config, &"panel_in_seconds", 0.18)
+	_play_enter_animation(motion_enter)
 	call_deferred("_release_ui_focus")
 
 
 func close(exit_seconds := 0.0) -> void:
 	_kill_tween()
-	if exit_seconds <= 0.0 or overlay == null:
+	var motion_exit := exit_seconds if exit_seconds > 0.0 else MenuMotion.duration(menu_motion_config, &"panel_out_seconds", 0.14)
+	if motion_exit <= 0.0 or overlay == null:
 		_reset_visual_state()
 		hide()
 		return
 	_tween = create_tween()
 	_tween.set_ignore_time_scale(true)
 	_tween.set_parallel(true)
-	_tween.tween_property(overlay, "modulate:a", 0.0, exit_seconds).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	_tween.tween_property(overlay, "modulate:a", 0.0, motion_exit).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	if panel != null:
-		_tween.tween_property(panel, "modulate:a", 0.0, exit_seconds).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-		_tween.tween_property(panel, "position", _panel_bottom_offscreen_position(), exit_seconds).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+		_tween.tween_property(panel, "modulate:a", 0.0, motion_exit).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+		_tween.tween_property(panel, "position", _panel_bottom_offscreen_position(), motion_exit).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	_tween.finished.connect(func():
 		_reset_visual_state()
 		hide()
@@ -75,6 +82,7 @@ func close(exit_seconds := 0.0) -> void:
 func _on_choice_pressed(index: int) -> void:
 	if index < 0 or index >= _options.size():
 		return
+	MenuMotion.button_press(self, buttons[index], menu_motion_config)
 	for button in buttons:
 		button.disabled = true
 	var upgrade := _options[index]

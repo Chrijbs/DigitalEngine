@@ -123,8 +123,8 @@ func _ready() -> void:
 		hud.connect("pause_restart_requested", _restart_run_from_ui)
 	if hud.has_signal("pause_title_requested"):
 		hud.connect("pause_title_requested", _return_to_title)
-	if hud.has_signal("pause_quit_requested"):
-		hud.connect("pause_quit_requested", _quit_game)
+	if hud.has_signal("pause_base_requested"):
+		hud.connect("pause_base_requested", _return_to_base_hub)
 	run_loop.run_summary_requested.connect(summary.open)
 	summary.restart_requested.connect(_restart_run_from_ui)
 	summary.preparation_requested.connect(_return_to_preparation)

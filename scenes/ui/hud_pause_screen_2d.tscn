@@ -8,9 +8,11 @@
 [ext_resource type="StyleBox" uid="uid://d0o2r1hoowelc" path="res://scenes/ui/styles/vi_screen_warning_panel.tres" id="6_ikvte"]
 [ext_resource type="StyleBox" path="res://scenes/ui/styles/vi_screen_button_hover.tres" id="vi_hover"]
 [ext_resource type="StyleBox" path="res://scenes/ui/styles/vi_screen_button_warning_hover.tres" id="vi_warning_hover"]
+[ext_resource type="Material" path="res://scenes/ui/materials/pause_background_blur_material.tres" id="9_cytg6"]
 
 [node name="PauseScreen" type="Control" unique_id=532504391]
 visible = false
+process_mode = 3
 z_index = 100
 layout_mode = 3
 anchors_preset = 15
@@ -18,6 +20,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 1
 
 [node name="Background" type="ColorRect" parent="." unique_id=42493360]
 layout_mode = 0
@@ -26,51 +29,65 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.015686275, 0.023529412, 0.039215688, 0.84705883)
+color = Color(0, 0, 0, 0.08)
 
-[node name="PauseCenter" type="CenterContainer" parent="." unique_id=453620220]
+[node name="RightBlur" type="ColorRect" parent="." unique_id=101285170]
 layout_mode = 0
+offset_left = 456.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
+material = ExtResource("9_cytg6")
+color = Color(1, 1, 1, 1)
+
+[node name="PauseCenter" type="Control" parent="." unique_id=453620220]
+custom_minimum_size = Vector2(456, 0)
+layout_mode = 0
+anchor_bottom = 1.0
+offset_right = 456.0
+grow_vertical = 2
+mouse_filter = 1
 
 [node name="PausePanel" type="PanelContainer" parent="PauseCenter" unique_id=83849201]
-custom_minimum_size = Vector2(720, 560)
-layout_mode = 2
+custom_minimum_size = Vector2(456, 0)
+layout_mode = 0
+anchor_bottom = 1.0
+offset_right = 456.0
+grow_vertical = 2
+mouse_filter = 1
 theme_override_styles/panel = ExtResource("1_3iiva")
 
 [node name="Margin" type="MarginContainer" parent="PauseCenter/PausePanel" unique_id=1098335073]
 layout_mode = 2
-theme_override_constants/margin_left = 28
-theme_override_constants/margin_top = 24
-theme_override_constants/margin_right = 28
-theme_override_constants/margin_bottom = 26
+theme_override_constants/margin_left = 22
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 22
+theme_override_constants/margin_bottom = 22
 
 [node name="VBox" type="VBoxContainer" parent="PauseCenter/PausePanel/Margin" unique_id=398117157]
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 9
 
 [node name="Title" type="Label" parent="PauseCenter/PausePanel/Margin/VBox" unique_id=184505976]
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 0.92941177, 0.58431375, 1)
 theme_override_fonts/font = ExtResource("2_420mn")
-theme_override_font_sizes/font_size = 42
+theme_override_font_sizes/font_size = 34
 text = "暂停"
-horizontal_alignment = 1
 
 [node name="Subtitle" type="Label" parent="PauseCenter/PausePanel/Margin/VBox" unique_id=130927318]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.4862745, 0.47843137, 0.5686275, 1)
 theme_override_fonts/font = ExtResource("2_420mn")
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 15
 text = "RUN STATE HOLD"
-horizontal_alignment = 1
 
 [node name="StatsGrid" type="GridContainer" parent="PauseCenter/PausePanel/Margin/VBox" unique_id=1165924139]
 layout_mode = 2
-theme_override_constants/h_separation = 18
-theme_override_constants/v_separation = 8
+theme_override_constants/h_separation = 14
+theme_override_constants/v_separation = 5
 columns = 2
 
 [node name="ScoreTitle" type="Label" parent="PauseCenter/PausePanel/Margin/VBox/StatsGrid" unique_id=648738896]
@@ -133,61 +150,12 @@ theme_override_font_sizes/font_size = 24
 text = "00"
 horizontal_alignment = 2
 
-[node name="MissionPanel" type="PanelContainer" parent="PauseCenter/PausePanel/Margin/VBox" unique_id=1096538861]
-custom_minimum_size = Vector2(0, 150)
-layout_mode = 2
-theme_override_styles/panel = ExtResource("3_0qlgb")
-
-[node name="MissionMargin" type="MarginContainer" parent="PauseCenter/PausePanel/Margin/VBox/MissionPanel" unique_id=1297766179]
-layout_mode = 2
-theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 12
-theme_override_constants/margin_right = 16
-theme_override_constants/margin_bottom = 12
-
-[node name="MissionVBox" type="VBoxContainer" parent="PauseCenter/PausePanel/Margin/VBox/MissionPanel/MissionMargin" unique_id=461331708]
+[node name="ButtonRowTop" type="VBoxContainer" parent="PauseCenter/PausePanel/Margin/VBox" unique_id=1884770044]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="MissionTitle" type="Label" parent="PauseCenter/PausePanel/Margin/VBox/MissionPanel/MissionMargin/MissionVBox" unique_id=1977726942]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.9098039, 0.36078432, 1)
-theme_override_fonts/font = ExtResource("2_420mn")
-theme_override_font_sizes/font_size = 20
-text = "任务"
-
-[node name="MissionList" type="VBoxContainer" parent="PauseCenter/PausePanel/Margin/VBox/MissionPanel/MissionMargin/MissionVBox" unique_id=427401370]
-layout_mode = 2
-theme_override_constants/separation = 4
-
-[node name="Mission0" type="Label" parent="PauseCenter/PausePanel/Margin/VBox/MissionPanel/MissionMargin/MissionVBox/MissionList" unique_id=504862197]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.99607843, 1, 1, 1)
-theme_override_fonts/font = ExtResource("2_420mn")
-theme_override_font_sizes/font_size = 18
-text = "--"
-
-[node name="Mission1" type="Label" parent="PauseCenter/PausePanel/Margin/VBox/MissionPanel/MissionMargin/MissionVBox/MissionList" unique_id=725866529]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.99607843, 1, 1, 1)
-theme_override_fonts/font = ExtResource("2_420mn")
-theme_override_font_sizes/font_size = 18
-text = "--"
-
-[node name="Mission2" type="Label" parent="PauseCenter/PausePanel/Margin/VBox/MissionPanel/MissionMargin/MissionVBox/MissionList" unique_id=998063094]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.99607843, 1, 1, 1)
-theme_override_fonts/font = ExtResource("2_420mn")
-theme_override_font_sizes/font_size = 18
-text = "--"
-
-[node name="ButtonRowTop" type="HBoxContainer" parent="PauseCenter/PausePanel/Margin/VBox" unique_id=1884770044]
-layout_mode = 2
-theme_override_constants/separation = 14
-alignment = 1
-
 [node name="ResumeButton" type="Button" parent="PauseCenter/PausePanel/Margin/VBox/ButtonRowTop" unique_id=323592687]
-custom_minimum_size = Vector2(180, 44)
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("2_420mn")
 theme_override_font_sizes/font_size = 18
@@ -197,7 +165,7 @@ theme_override_styles/hover = ExtResource("vi_hover")
 text = "回到游戏"
 
 [node name="RestartButton" type="Button" parent="PauseCenter/PausePanel/Margin/VBox/ButtonRowTop" unique_id=286942103]
-custom_minimum_size = Vector2(180, 44)
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("2_420mn")
 theme_override_font_sizes/font_size = 18
@@ -206,13 +174,12 @@ theme_override_styles/pressed = ExtResource("5_wxiy4")
 theme_override_styles/hover = ExtResource("vi_hover")
 text = "重新开始"
 
-[node name="ButtonRowBottom" type="HBoxContainer" parent="PauseCenter/PausePanel/Margin/VBox" unique_id=1422379003]
+[node name="ButtonRowBottom" type="VBoxContainer" parent="PauseCenter/PausePanel/Margin/VBox" unique_id=1422379003]
 layout_mode = 2
-theme_override_constants/separation = 14
-alignment = 1
+theme_override_constants/separation = 8
 
 [node name="TitleButton" type="Button" parent="PauseCenter/PausePanel/Margin/VBox/ButtonRowBottom" unique_id=1065538355]
-custom_minimum_size = Vector2(180, 44)
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("2_420mn")
 theme_override_font_sizes/font_size = 18
@@ -222,7 +189,7 @@ theme_override_styles/hover = ExtResource("vi_hover")
 text = "标题界面"
 
 [node name="SettingsButton" type="Button" parent="PauseCenter/PausePanel/Margin/VBox/ButtonRowBottom" unique_id=1450936445]
-custom_minimum_size = Vector2(160, 44)
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("2_420mn")
 theme_override_font_sizes/font_size = 18
@@ -231,26 +198,26 @@ theme_override_styles/pressed = ExtResource("5_wxiy4")
 theme_override_styles/hover = ExtResource("vi_hover")
 text = "设置"
 
-[node name="QuitButton" type="Button" parent="PauseCenter/PausePanel/Margin/VBox/ButtonRowBottom" unique_id=1166101856]
-custom_minimum_size = Vector2(180, 44)
+[node name="BaseButton" type="Button" parent="PauseCenter/PausePanel/Margin/VBox/ButtonRowBottom" unique_id=1166101856]
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("2_420mn")
 theme_override_font_sizes/font_size = 18
-theme_override_styles/normal = ExtResource("6_ikvte")
-theme_override_styles/pressed = ExtResource("6_ikvte")
-theme_override_styles/hover = ExtResource("vi_warning_hover")
-text = "关闭游戏"
+theme_override_styles/normal = ExtResource("5_wxiy4")
+theme_override_styles/pressed = ExtResource("5_wxiy4")
+theme_override_styles/hover = ExtResource("vi_hover")
+text = "回到基地"
 
 [node name="SettingsPanel" type="VBoxContainer" parent="PauseCenter/PausePanel/Margin/VBox" unique_id=1072751126]
 visible = false
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 8
 
 [node name="SettingsTitle" type="Label" parent="PauseCenter/PausePanel/Margin/VBox/SettingsPanel" unique_id=1384932035]
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 0.92941177, 0.58431375, 1)
 theme_override_fonts/font = ExtResource("2_420mn")
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 26
 text = "设置"
 horizontal_alignment = 1
 
@@ -263,10 +230,10 @@ text = "声音"
 
 [node name="MasterRow" type="HBoxContainer" parent="PauseCenter/PausePanel/Margin/VBox/SettingsPanel" unique_id=928556712]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 8
 
 [node name="MasterLabel" type="Label" parent="PauseCenter/PausePanel/Margin/VBox/SettingsPanel/MasterRow" unique_id=884556931]
-custom_minimum_size = Vector2(130, 32)
+custom_minimum_size = Vector2(92, 32)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.99607843, 1, 1, 1)
 theme_override_fonts/font = ExtResource("2_420mn")
@@ -275,7 +242,7 @@ text = "主音量"
 vertical_alignment = 1
 
 [node name="MasterSlider" type="HSlider" parent="PauseCenter/PausePanel/Margin/VBox/SettingsPanel/MasterRow" unique_id=1267643099]
-custom_minimum_size = Vector2(360, 32)
+custom_minimum_size = Vector2(220, 32)
 layout_mode = 2
 size_flags_horizontal = 3
 max_value = 1.0
@@ -283,7 +250,7 @@ step = 0.01
 value = 1.0
 
 [node name="MasterValue" type="Label" parent="PauseCenter/PausePanel/Margin/VBox/SettingsPanel/MasterRow" unique_id=26972906]
-custom_minimum_size = Vector2(70, 32)
+custom_minimum_size = Vector2(54, 32)
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 0.92941177, 0.58431375, 1)
 theme_override_fonts/font = ExtResource("2_420mn")
@@ -294,10 +261,10 @@ vertical_alignment = 1
 
 [node name="MusicRow" type="HBoxContainer" parent="PauseCenter/PausePanel/Margin/VBox/SettingsPanel" unique_id=1076393581]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 8
 
 [node name="MusicLabel" type="Label" parent="PauseCenter/PausePanel/Margin/VBox/SettingsPanel/MusicRow" unique_id=1821709301]
-custom_minimum_size = Vector2(130, 32)
+custom_minimum_size = Vector2(92, 32)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.99607843, 1, 1, 1)
 theme_override_fonts/font = ExtResource("2_420mn")
@@ -306,7 +273,7 @@ text = "音乐"
 vertical_alignment = 1
 
 [node name="MusicSlider" type="HSlider" parent="PauseCenter/PausePanel/Margin/VBox/SettingsPanel/MusicRow" unique_id=896616512]
-custom_minimum_size = Vector2(360, 32)
+custom_minimum_size = Vector2(220, 32)
 layout_mode = 2
 size_flags_horizontal = 3
 max_value = 1.0
@@ -314,7 +281,7 @@ step = 0.01
 value = 1.0
 
 [node name="MusicValue" type="Label" parent="PauseCenter/PausePanel/Margin/VBox/SettingsPanel/MusicRow" unique_id=1385138431]
-custom_minimum_size = Vector2(70, 32)
+custom_minimum_size = Vector2(54, 32)
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 0.92941177, 0.58431375, 1)
 theme_override_fonts/font = ExtResource("2_420mn")
@@ -325,10 +292,10 @@ vertical_alignment = 1
 
 [node name="SfxRow" type="HBoxContainer" parent="PauseCenter/PausePanel/Margin/VBox/SettingsPanel" unique_id=1461507030]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 8
 
 [node name="SfxLabel" type="Label" parent="PauseCenter/PausePanel/Margin/VBox/SettingsPanel/SfxRow" unique_id=1244354301]
-custom_minimum_size = Vector2(130, 32)
+custom_minimum_size = Vector2(92, 32)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.99607843, 1, 1, 1)
 theme_override_fonts/font = ExtResource("2_420mn")
@@ -337,7 +304,7 @@ text = "音效"
 vertical_alignment = 1
 
 [node name="SfxSlider" type="HSlider" parent="PauseCenter/PausePanel/Margin/VBox/SettingsPanel/SfxRow" unique_id=1612464702]
-custom_minimum_size = Vector2(360, 32)
+custom_minimum_size = Vector2(220, 32)
 layout_mode = 2
 size_flags_horizontal = 3
 max_value = 1.0
@@ -345,7 +312,7 @@ step = 0.01
 value = 1.0
 
 [node name="SfxValue" type="Label" parent="PauseCenter/PausePanel/Margin/VBox/SettingsPanel/SfxRow" unique_id=1471073804]
-custom_minimum_size = Vector2(70, 32)
+custom_minimum_size = Vector2(54, 32)
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 0.92941177, 0.58431375, 1)
 theme_override_fonts/font = ExtResource("2_420mn")
@@ -360,6 +327,26 @@ theme_override_colors/font_color = Color(0.20392157, 0.4862745, 0.99607843, 1)
 theme_override_fonts/font = ExtResource("2_420mn")
 theme_override_font_sizes/font_size = 18
 text = "显示"
+
+[node name="ResolutionRow" type="HBoxContainer" parent="PauseCenter/PausePanel/Margin/VBox/SettingsPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ResolutionLabel" type="Label" parent="PauseCenter/PausePanel/Margin/VBox/SettingsPanel/ResolutionRow"]
+custom_minimum_size = Vector2(92, 32)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.99607843, 1, 1, 1)
+theme_override_fonts/font = ExtResource("2_420mn")
+theme_override_font_sizes/font_size = 18
+text = "分辨率"
+vertical_alignment = 1
+
+[node name="ResolutionOptions" type="OptionButton" parent="PauseCenter/PausePanel/Margin/VBox/SettingsPanel/ResolutionRow"]
+custom_minimum_size = Vector2(220, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("2_420mn")
+theme_override_font_sizes/font_size = 16
 
 [node name="FullscreenToggle" type="CheckButton" parent="PauseCenter/PausePanel/Margin/VBox/SettingsPanel" unique_id=1296778869]
 layout_mode = 2
@@ -399,3 +386,106 @@ theme_override_styles/normal = ExtResource("4_o2ohs")
 theme_override_styles/pressed = ExtResource("4_o2ohs")
 theme_override_styles/hover = ExtResource("vi_hover")
 text = "返回暂停"
+
+[node name="MissionPanel" type="PanelContainer" parent="." unique_id=1209182661]
+visible = false
+custom_minimum_size = Vector2(384, 278)
+layout_mode = 0
+offset_left = 480.0
+offset_top = 248.0
+offset_right = 864.0
+offset_bottom = 526.0
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("3_0qlgb")
+
+[node name="MissionMargin" type="MarginContainer" parent="MissionPanel" unique_id=2089158764]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 16
+
+[node name="MissionVBox" type="VBoxContainer" parent="MissionPanel/MissionMargin" unique_id=431901847]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="MissionTitle" type="Label" parent="MissionPanel/MissionMargin/MissionVBox" unique_id=1977726943]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.9098039, 0.36078432, 1)
+theme_override_fonts/font = ExtResource("2_420mn")
+theme_override_font_sizes/font_size = 22
+text = "任务"
+
+[node name="MissionHint" type="Label" parent="MissionPanel/MissionMargin/MissionVBox" unique_id=1667745082]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4862745, 0.47843137, 0.5686275, 1)
+theme_override_fonts/font = ExtResource("2_420mn")
+theme_override_font_sizes/font_size = 15
+text = "RUN OBJECTIVES"
+
+[node name="MissionList" type="VBoxContainer" parent="MissionPanel/MissionMargin/MissionVBox" unique_id=427401371]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Mission0Row" type="PanelContainer" parent="MissionPanel/MissionMargin/MissionVBox/MissionList" unique_id=1944453504]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("1_3iiva")
+
+[node name="Margin" type="MarginContainer" parent="MissionPanel/MissionMargin/MissionVBox/MissionList/Mission0Row" unique_id=378565432]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 8
+
+[node name="Mission0" type="Label" parent="MissionPanel/MissionMargin/MissionVBox/MissionList/Mission0Row/Margin" unique_id=504862198]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.99607843, 1, 1, 1)
+theme_override_fonts/font = ExtResource("2_420mn")
+theme_override_font_sizes/font_size = 17
+text = "--"
+autowrap_mode = 3
+
+[node name="Mission1Row" type="PanelContainer" parent="MissionPanel/MissionMargin/MissionVBox/MissionList" unique_id=1108642862]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("1_3iiva")
+
+[node name="Margin" type="MarginContainer" parent="MissionPanel/MissionMargin/MissionVBox/MissionList/Mission1Row" unique_id=1155484135]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 8
+
+[node name="Mission1" type="Label" parent="MissionPanel/MissionMargin/MissionVBox/MissionList/Mission1Row/Margin" unique_id=725866530]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.99607843, 1, 1, 1)
+theme_override_fonts/font = ExtResource("2_420mn")
+theme_override_font_sizes/font_size = 17
+text = "--"
+autowrap_mode = 3
+
+[node name="Mission2Row" type="PanelContainer" parent="MissionPanel/MissionMargin/MissionVBox/MissionList" unique_id=1418617761]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("1_3iiva")
+
+[node name="Margin" type="MarginContainer" parent="MissionPanel/MissionMargin/MissionVBox/MissionList/Mission2Row" unique_id=75103240]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 8
+
+[node name="Mission2" type="Label" parent="MissionPanel/MissionMargin/MissionVBox/MissionList/Mission2Row/Margin" unique_id=998063095]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.99607843, 1, 1, 1)
+theme_override_fonts/font = ExtResource("2_420mn")
+theme_override_font_sizes/font_size = 17
+text = "--"
+autowrap_mode = 3

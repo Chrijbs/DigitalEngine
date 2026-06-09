@@ -61,6 +61,15 @@ func focus_camera_zoom(default_zoom: Vector2) -> Vector2:
 	return default_zoom if zoom == Vector2.ZERO else zoom
 
 
+func terminal_camera_zoom(default_zoom: Vector2) -> Vector2:
+	var zoom := _resource_vector2(&"terminal_camera_zoom", Vector2.ZERO)
+	return focus_camera_zoom(default_zoom) if zoom == Vector2.ZERO else zoom
+
+
+func uses_hover_camera_zoom() -> bool:
+	return bool(_resource_property(station, &"hover_camera_zoom_enabled", false))
+
+
 func panel_screen_offset() -> Vector2:
 	return _resource_vector2(&"panel_screen_offset", Vector2.ZERO)
 

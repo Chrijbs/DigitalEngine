@@ -1,6 +1,8 @@
 class_name LootRevealScreen2D
 extends Control
 
+const MenuMotion := preload("res://scripts/ui/menu_motion_2d.gd")
+
 signal closed
 
 @export var row_scene: PackedScene = preload("res://scenes/ui/widgets/loot_reveal_row_2d.tscn")
@@ -18,6 +20,7 @@ signal closed
 @export var status_format := ""
 @export var coin_format := ""
 @export var coin_count_seconds := 3.0
+@export var menu_motion_config: Resource = preload("res://data/ui/menu_motion_default.tres")
 
 @onready var list: VBoxContainer = get_node_or_null(list_path) as VBoxContainer
 @onready var title_label: Label = get_node_or_null(title_path) as Label
@@ -96,12 +99,7 @@ func _add_reward_row(item: Dictionary) -> void:
 	list.add_child(row)
 	if row.has_method("set_reward"):
 		row.set_reward(item, _catalog)
-	row.modulate.a = 0.0
-	row.scale = Vector2(0.98, 0.98)
-	var tween := create_tween()
-	tween.set_parallel(true)
-	tween.tween_property(row, "modulate:a", 1.0, 0.12)
-	tween.tween_property(row, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	MenuMotion.loot_row_enter(self, row, menu_motion_config, _next_index)
 
 
 func _refresh_labels() -> void:
@@ -129,15 +127,16 @@ func _start_coin_count(target: int) -> void:
 	if coin_label != null:
 		coin_label.scale = Vector2.ONE
 	_set_coin_count(0)
-	if target <= 0 or coin_count_seconds <= 0.0:
+	var duration: float = MenuMotion.duration(menu_motion_config, &"loot_coin_count_seconds", coin_count_seconds)
+	if target <= 0 or duration <= 0.0:
 		_set_coin_count(target)
 		return
 	_coin_tween = create_tween()
 	_coin_tween.set_parallel(true)
-	_coin_tween.tween_method(_set_coin_count, 0, target, coin_count_seconds).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	_coin_tween.tween_method(_set_coin_count, 0, target, duration).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	if coin_label != null:
-		_coin_tween.tween_property(coin_label, "scale", Vector2(1.12, 1.12), coin_count_seconds * 0.82).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-		_coin_tween.tween_property(coin_label, "scale", Vector2.ONE, coin_count_seconds * 0.18).set_delay(coin_count_seconds * 0.82).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		_coin_tween.tween_property(coin_label, "scale", Vector2(1.12, 1.12), duration * 0.82).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+		_coin_tween.tween_property(coin_label, "scale", Vector2.ONE, duration * 0.18).set_delay(duration * 0.82).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
 func _set_coin_count(value: int) -> void:

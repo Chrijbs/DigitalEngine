@@ -9,3 +9,7 @@ extends Resource
 @export var terminal_zoom_speed := 2.6
 @export var limits_enabled := false
 @export var limit_margin := 0.0
+@export var limit_padding_left := 0.0
+@export var limit_padding_top := 0.0
+@export var limit_padding_right := 0.0
+@export var limit_padding_bottom := 0.0

@@ -1,0 +1,8 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://scenes/ui/shaders/pause_background_blur.gdshader" id="1_r7w4y"]
+
+[resource]
+shader = ExtResource("1_r7w4y")
+shader_parameter/blur_radius = 5.0
+shader_parameter/overlay_color = Color(0.004, 0.007, 0.012, 0.24)

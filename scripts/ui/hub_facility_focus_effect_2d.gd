@@ -1,6 +1,8 @@
 class_name HubFacilityFocusEffect2D
 extends CanvasLayer
 
+const MenuMotion := preload("res://scripts/ui/menu_motion_2d.gd")
+
 @export var desaturate_rect_path: NodePath = ^"DesaturateRect"
 @export var focus_sprite_path: NodePath = ^"FocusSprite"
 @export var foreground_sprite_path: NodePath = ^"PlayerFocusSprite"
@@ -8,6 +10,7 @@ extends CanvasLayer
 @export var foreground_desaturate_material: ShaderMaterial
 @export_range(0.0, 1.0, 0.01) var desaturation_amount := 1.0
 @export_range(0.0, 2.0, 0.01, "or_greater") var transition_seconds := 0.28
+@export var menu_motion_config: Resource = preload("res://data/ui/menu_motion_default.tres")
 @export var focus_sprite_z_index := 10
 @export var foreground_sprite_z_index := 20
 
@@ -70,7 +73,7 @@ func _show_effect(enabled: bool) -> void:
 	if enabled:
 		_show_nodes(true)
 	var target := clampf(desaturation_amount, 0.0, 1.0) if enabled else 0.0
-	var duration := maxf(0.0, transition_seconds)
+	var duration: float = MenuMotion.duration(menu_motion_config, &"hub_focus_transition_seconds", transition_seconds)
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
 	_tween = null

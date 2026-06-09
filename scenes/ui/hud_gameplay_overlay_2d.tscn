@@ -18,6 +18,7 @@ grow_horizontal = 2
 grow_vertical = 2
 scale = Vector2(0.75, 0.75)
 pivot_offset = Vector2(960, 0)
+mouse_filter = 2
 script = ExtResource("1_q8s4f")
 
 [node name="ScoreValue" type="Label" parent="." unique_id=1734392814]

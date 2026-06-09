@@ -1,14 +1,20 @@
 class_name PreparationScreen2D
 extends Control
 
+const MenuMotion := preload("res://scripts/ui/menu_motion_2d.gd")
+
 @export var catalog: Resource = preload("res://data/content/content_catalog_2d.tres")
 @export var ui_text: Resource = preload("res://data/ui/preparation_ui_text_default.tres")
+@export var menu_motion_config: Resource = preload("res://data/ui/menu_motion_default.tres")
 @export var ship_button_scene: PackedScene = preload("res://scenes/ui/widgets/preparation_ship_button_2d.tscn")
 @export var skill_tree_button_scene: PackedScene = preload("res://scenes/ui/widgets/preparation_skill_tree_button_2d.tscn")
 @export var shop_row_button_scene: PackedScene = preload("res://scenes/ui/widgets/preparation_shop_row_button_2d.tscn")
 @export_file("*.tscn") var main_scene_path := "res://scenes/main/main_2d.tscn"
 @export_file("*.tscn") var title_scene_path := "res://scenes/ui/title_screen_2d.tscn"
 @export_file("*.tscn") var hub_scene_path := "res://scenes/meta/base_hub_2d.tscn"
+@export var main_panel_path: NodePath = ^"SafeArea/Panel"
+@export var action_panel_path: NodePath = ^"SafeArea/Panel/Root/VBox/Body/ActionPanel"
+@export var shop_panel_path: NodePath = ^"ShopOverlay/Center/Panel"
 
 const TEXT_BINDINGS := [
 	["SafeArea/Panel/Root/VBox/Header/Title", "screen_title"],
@@ -32,6 +38,9 @@ const TEXT_BINDINGS := [
 ]
 
 @onready var progression: Node = $ProgressionRepository
+@onready var main_panel: Control = get_node_or_null(main_panel_path) as Control
+@onready var action_panel: Control = get_node_or_null(action_panel_path) as Control
+@onready var shop_panel: Control = get_node_or_null(shop_panel_path) as Control
 @onready var coin_label: Label = $SafeArea/Panel/Root/VBox/Header/CoinLabel
 @onready var selected_ship_label: Label = $SafeArea/Panel/Root/VBox/Body/ActionPanel/Margin/VBox/SelectedShipLabel
 @onready var selected_trees_label: Label = $SafeArea/Panel/Root/VBox/Body/ActionPanel/Margin/VBox/SelectedTreesLabel
@@ -75,7 +84,9 @@ func _ready() -> void:
 	_build_ship_buttons()
 	_build_tree_buttons()
 	shop_overlay.hide()
+	_wire_static_motion()
 	_refresh()
+	call_deferred("_play_entry_motion")
 	call_deferred("_release_ui_focus")
 
 
@@ -135,6 +146,7 @@ func _refresh_summary() -> void:
 func _open_shop() -> void:
 	shop_overlay.show()
 	_set_shop_tab(_shop_tab)
+	MenuMotion.panel_in(self, shop_panel if shop_panel != null else shop_overlay, menu_motion_config)
 
 
 func _open_hub() -> void:
@@ -145,6 +157,7 @@ func _open_hub() -> void:
 func _set_shop_tab(tab: String) -> void:
 	_shop_tab = tab
 	_refresh_shop()
+	MenuMotion.content_switch(self, shop_list, menu_motion_config)
 
 
 func _go_back() -> void:
@@ -152,7 +165,9 @@ func _go_back() -> void:
 
 
 func _close_shop() -> void:
-	shop_overlay.hide()
+	MenuMotion.panel_out(self, shop_panel if shop_panel != null else shop_overlay, menu_motion_config, func() -> void:
+		shop_overlay.hide()
+	)
 
 
 func _refresh_shop() -> void:
@@ -280,9 +295,13 @@ func _toggle_tree(index: int) -> void:
 		_equipped_tree_ids.remove_at(_equipped_tree_ids.find(id))
 	elif _equipped_tree_ids.size() < progression.get_skill_tree_slot_count():
 		_equipped_tree_ids.append(id)
+	else:
+		MenuMotion.invalid_pulse(self, selected_trees_label, menu_motion_config)
+		return
 	progression.set_equipped_skill_trees(_equipped_tree_ids)
 	_equipped_tree_ids = progression.get_equipped_skill_tree_ids()
 	_refresh()
+	MenuMotion.success_pulse(self, selected_trees_label, menu_motion_config)
 
 
 func _buy_shop_item(index: int) -> void:
@@ -297,10 +316,16 @@ func _buy_shop_item(index: int) -> void:
 			progression.purchase_skill_tree(id)
 		_:
 			progression.purchase_permanent_upgrade(id)
+	if index < _shop_rows.size():
+		MenuMotion.success_pulse(self, _shop_rows[index], menu_motion_config)
 	_request_refresh()
 
 
 func _buy_slot() -> void:
+	if shop_slot_button.disabled:
+		MenuMotion.invalid_pulse(self, shop_slot_button, menu_motion_config)
+		return
+	MenuMotion.success_pulse(self, shop_slot_button, menu_motion_config)
 	progression.purchase_skill_tree_slot()
 	_request_refresh()
 
@@ -341,6 +366,7 @@ func _build_shop_rows() -> void:
 			continue
 		button.pressed.connect(_buy_shop_item.bind(i))
 		_shop_rows.append(button)
+		MenuMotion.row_enter(self, button, menu_motion_config, i)
 
 
 func _add_button(parent: Node, scene: PackedScene, button_name: String) -> Button:
@@ -353,6 +379,7 @@ func _add_button(parent: Node, scene: PackedScene, button_name: String) -> Butto
 		return null
 	button.name = button_name
 	parent.add_child(button)
+	MenuMotion.wire_button(self, button, menu_motion_config)
 	return button
 
 
@@ -483,3 +510,17 @@ func _apply_static_texts() -> void:
 		var text := _ui(StringName(String(binding[1])))
 		if text != "" and "text" in node:
 			node.text = text
+
+
+func _wire_static_motion() -> void:
+	for button in [back_button, hub_button, shop_button, start_button, shop_ship_tab, shop_tree_tab, shop_permanent_tab, shop_close_button, shop_slot_button]:
+		MenuMotion.wire_button(self, button, menu_motion_config)
+
+
+func _play_entry_motion() -> void:
+	MenuMotion.panel_in(self, main_panel, menu_motion_config)
+	MenuMotion.content_switch(self, action_panel, menu_motion_config)
+	for i in range(_ship_buttons.size()):
+		MenuMotion.row_enter(self, _ship_buttons[i], menu_motion_config, i)
+	for i in range(_tree_buttons.size()):
+		MenuMotion.row_enter(self, _tree_buttons[i], menu_motion_config, i)

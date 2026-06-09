@@ -199,6 +199,23 @@ theme_override_colors/font_color = Color(0, 0.86, 0.62, 1)
 theme_override_font_sizes/font_size = 16
 text = "显示"
 
+[node name="ResolutionRow" type="HBoxContainer" parent="SafeArea/Center/Panel/Margin/VBox/DisplayPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Label" type="Label" parent="SafeArea/Center/Panel/Margin/VBox/DisplayPanel/Margin/VBox/ResolutionRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
+theme_override_font_sizes/font_size = 14
+text = "分辨率"
+vertical_alignment = 1
+
+[node name="ResolutionOptions" type="OptionButton" parent="SafeArea/Center/Panel/Margin/VBox/DisplayPanel/Margin/VBox/ResolutionRow"]
+custom_minimum_size = Vector2(260, 36)
+layout_mode = 2
+size_flags_horizontal = 3
+
 [node name="FullscreenToggle" type="CheckButton" parent="SafeArea/Center/Panel/Margin/VBox/DisplayPanel/Margin/VBox" unique_id=1513220760]
 layout_mode = 2
 text = "全屏"

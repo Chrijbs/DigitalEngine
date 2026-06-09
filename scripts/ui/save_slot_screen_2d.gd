@@ -1,8 +1,11 @@
 class_name SaveSlotScreen2D
 extends Control
 
+const MenuMotion := preload("res://scripts/ui/menu_motion_2d.gd")
+
 @export var catalog: Resource = preload("res://data/content/content_catalog_2d.tres")
 @export var ui_text: Resource = preload("res://data/ui/save_slot_ui_text_default.tres")
+@export var menu_motion_config: Resource = preload("res://data/ui/menu_motion_default.tres")
 @export_file("*.tscn") var tutorial_scene_path := "res://scenes/main/main_2d.tscn"
 @export_file("*.tscn") var preparation_scene_path := "res://scenes/ui/preparation_screen_2d.tscn"
 @export_file("*.tscn") var title_scene_path := "res://scenes/ui/title_screen_2d.tscn"
@@ -31,7 +34,9 @@ func _ready() -> void:
 	confirm_cancel_button.pressed.connect(_close_confirm)
 	confirm_button.pressed.connect(_confirm_new_slot)
 	confirm_overlay.hide()
+	_wire_motion()
 	_refresh()
+	call_deferred("_play_entry_motion")
 	_release_default_focus()
 
 
@@ -84,12 +89,13 @@ func _open_confirm(slot_index: int, summary: Dictionary) -> void:
 		int(summary.get("currency", 0)),
 	]
 	confirm_overlay.show()
+	MenuMotion.panel_in(self, confirm_overlay, menu_motion_config)
 	call_deferred("_release_ui_focus")
 
 
 func _close_confirm() -> void:
 	_pending_new_slot = 0
-	confirm_overlay.hide()
+	MenuMotion.panel_out(self, confirm_overlay, menu_motion_config)
 	_release_default_focus()
 
 
@@ -158,3 +164,15 @@ func _ui(property: StringName) -> String:
 
 func _release_ui_focus() -> void:
 	get_viewport().gui_release_focus()
+
+
+func _wire_motion() -> void:
+	for button in slot_buttons:
+		MenuMotion.wire_button(self, button, menu_motion_config)
+	for button in [back_button, confirm_cancel_button, confirm_button]:
+		MenuMotion.wire_button(self, button, menu_motion_config)
+
+
+func _play_entry_motion() -> void:
+	for i in range(slot_buttons.size()):
+		MenuMotion.row_enter(self, slot_buttons[i], menu_motion_config, i)

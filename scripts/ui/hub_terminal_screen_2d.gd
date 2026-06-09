@@ -1,18 +1,33 @@
 class_name HubTerminalScreen2D
 extends Control
 
+const MenuMotion := preload("res://scripts/ui/menu_motion_2d.gd")
+const HubTerminalHangarPresenter := preload("res://scripts/ui/hub_terminal_hangar_presenter_2d.gd")
+const HubTerminalCorePresenter := preload("res://scripts/ui/hub_terminal_core_presenter_2d.gd")
+const HubTerminalSkillTerminalPresenter := preload("res://scripts/ui/hub_terminal_skill_terminal_presenter_2d.gd")
+const HubTerminalWorkshopPresenter := preload("res://scripts/ui/hub_terminal_workshop_presenter_2d.gd")
+const HubTerminalMissionBoardPresenter := preload("res://scripts/ui/hub_terminal_mission_board_presenter_2d.gd")
+
 signal closed()
 signal left_tab_changed(tab_id: String)
 
 const MODE_HANGAR := "hangar"
+const MODE_CORE := "core"
 const MODE_SKILL_TERMINAL := "skill_terminal"
 const MODE_WORKSHOP := "workshop"
 const MODE_MISSION_BOARD := "mission_board"
 const LEFT_TAB_LIST := "list"
 const LEFT_TAB_GOALS := "goals"
 const LEFT_TAB_FACILITY := "facility"
+const MODE_PRESENTER_SCRIPTS := {
+	MODE_HANGAR: HubTerminalHangarPresenter,
+	MODE_CORE: HubTerminalCorePresenter,
+	MODE_SKILL_TERMINAL: HubTerminalSkillTerminalPresenter,
+	MODE_WORKSHOP: HubTerminalWorkshopPresenter,
+	MODE_MISSION_BOARD: HubTerminalMissionBoardPresenter,
+}
 
-@export_enum("hangar", "skill_terminal", "workshop", "mission_board") var mode := MODE_HANGAR
+@export_enum("hangar", "core", "skill_terminal", "workshop", "mission_board") var mode := MODE_HANGAR
 @export var facility_id: StringName = &""
 @export var catalog: Resource = preload("res://data/content/content_catalog_2d.tres")
 @export var ui_text: Resource = preload("res://data/ui/hub_terminal_ui_text_default.tres")
@@ -21,6 +36,7 @@ const LEFT_TAB_FACILITY := "facility"
 @export var cost_row_scene: PackedScene = preload("res://scenes/ui/widgets/cost_row_2d.tscn")
 @export var progress_meter_scene: PackedScene = preload("res://scenes/ui/widgets/progress_meter_2d.tscn")
 @export var resource_inventory_panel_scene: PackedScene = preload("res://scenes/ui/widgets/resource_inventory_panel_2d.tscn")
+@export var menu_motion_config: Resource = preload("res://data/ui/menu_motion_default.tres")
 @export var show_header_wallet := false
 
 @export var currency_label_path: NodePath = ^"Panel/Margin/VBox/Header/CurrencyLabel"
@@ -55,6 +71,7 @@ const LEFT_TAB_FACILITY := "facility"
 @export var selected_detail_requirements_label_path: NodePath = ^"Panel/SplitOverlay/RightScroll/RightStack/DetailPanel/Margin/VBox/DetailRequirements"
 @export var selected_detail_cost_label_path: NodePath = ^"Panel/SplitOverlay/RightScroll/RightStack/DetailPanel/Margin/VBox/DetailCost"
 @export var selected_detail_action_button_path: NodePath = ^"Panel/SplitOverlay/RightScroll/RightStack/DetailPanel/Margin/VBox/DetailActionButton"
+@export var selected_detail_panel_path: NodePath = ^"Panel/SplitOverlay/RightScroll/RightStack/DetailPanel"
 @export var focus_title_label_path: NodePath = ^"Panel/SplitOverlay/RightScroll/RightStack/InfoPanel/Margin/VBox/FocusTitle"
 @export var focus_body_label_path: NodePath = ^"Panel/SplitOverlay/RightScroll/RightStack/InfoPanel/Margin/VBox/FocusBody"
 @export var resource_inventory_slot_path: NodePath = ^"Panel/SplitOverlay/RightScroll/RightStack/InfoPanel/Margin/VBox/InventorySlot"
@@ -96,6 +113,7 @@ var progression: ProgressionRepository2D
 @onready var selected_detail_requirements_label: Label = get_node_or_null(selected_detail_requirements_label_path) as Label
 @onready var selected_detail_cost_label: Label = get_node_or_null(selected_detail_cost_label_path) as Label
 @onready var selected_detail_action_button: Button = get_node_or_null(selected_detail_action_button_path) as Button
+@onready var selected_detail_panel: Control = get_node_or_null(selected_detail_panel_path) as Control
 @onready var focus_title_label: Label = get_node_or_null(focus_title_label_path) as Label
 @onready var focus_body_label: Label = get_node_or_null(focus_body_label_path) as Label
 @onready var resource_inventory_slot: VBoxContainer = get_node_or_null(resource_inventory_slot_path) as VBoxContainer
@@ -105,9 +123,11 @@ var progression: ProgressionRepository2D
 @onready var next_goal_label: Label = get_node_or_null(next_goal_label_path) as Label
 
 var _items: Array[Resource] = []
+var _core_summary_states: Array[Dictionary] = []
 var _mission_states: Array[Dictionary] = []
 var _goal_states: Array[Dictionary] = []
 var _equipped_tree_ids := PackedStringArray()
+var _selected_core_summary_index := -1
 var _selected_item_id: StringName = &""
 var _selected_mission_id: StringName = &""
 var _selected_goal_id: StringName = &""
@@ -122,6 +142,9 @@ var _pilot_context_template := ""
 var _loadout_context_template := ""
 var _focus_body_template := ""
 var _next_goal_template := ""
+var _last_detail_signature := ""
+var _mode_presenter
+var _mode_presenter_mode := ""
 
 
 func _ready() -> void:
@@ -146,6 +169,15 @@ func _ready() -> void:
 	if selected_detail_action_button != null:
 		selected_detail_action_button.pressed.connect(_activate_selected_detail)
 	_refresh_left_tab_visibility()
+
+
+func _presenter():
+	if _mode_presenter != null and _mode_presenter_mode == mode:
+		return _mode_presenter
+	var script: Script = MODE_PRESENTER_SCRIPTS.get(mode, HubTerminalHangarPresenter)
+	_mode_presenter = script.new(self)
+	_mode_presenter_mode = mode
+	return _mode_presenter
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -188,6 +220,7 @@ func _set_left_tab(tab_id: String) -> void:
 		return
 	_active_left_tab = tab_id
 	_refresh_left_tab_visibility()
+	_animate_active_left_page()
 	left_tab_changed.emit(_active_left_tab)
 
 
@@ -216,7 +249,7 @@ func _left_tab_available(tab_id: String) -> bool:
 		LEFT_TAB_LIST:
 			return true
 		LEFT_TAB_GOALS:
-			return mode == MODE_MISSION_BOARD and goal_tab_button != null
+			return _presenter().has_goal_tab() and goal_tab_button != null
 		LEFT_TAB_FACILITY:
 			return facility_tab_button == null or facility_tab_button.visible
 	return false
@@ -234,10 +267,27 @@ func _refresh_left_tab_visibility() -> void:
 	if list_tab_button != null:
 		list_tab_button.button_pressed = _active_left_tab == LEFT_TAB_LIST
 	if goal_tab_button != null:
-		goal_tab_button.visible = mode == MODE_MISSION_BOARD
+		goal_tab_button.visible = _presenter().has_goal_tab()
 		goal_tab_button.button_pressed = _active_left_tab == LEFT_TAB_GOALS
 	if facility_tab_button != null:
 		facility_tab_button.button_pressed = _active_left_tab == LEFT_TAB_FACILITY
+
+
+func _animate_active_left_page() -> void:
+	if not _active:
+		return
+	var page := _active_left_page()
+	if page != null:
+		MenuMotion.content_switch(self, page, menu_motion_config)
+
+
+func _active_left_page() -> Control:
+	match _active_left_tab:
+		LEFT_TAB_GOALS:
+			return goal_page
+		LEFT_TAB_FACILITY:
+			return facility_upgrade_page
+	return list_page
 
 
 func _mark_input_handled() -> void:
@@ -270,15 +320,7 @@ func _refresh() -> void:
 	_refresh_wallet_chips()
 	_refresh_context()
 	_refresh_facility()
-	match mode:
-		MODE_HANGAR:
-			_refresh_hangar()
-		MODE_SKILL_TERMINAL:
-			_refresh_skill_terminal()
-		MODE_WORKSHOP:
-			_refresh_workshop()
-		MODE_MISSION_BOARD:
-			_refresh_mission_board()
+	_presenter().refresh()
 	_refresh_selected_detail()
 	_refresh_focus()
 	_refresh_structured_widgets()
@@ -367,7 +409,7 @@ func _refresh_resource_inventory_panel() -> void:
 	if resource_inventory_slot == null:
 		return
 	_clear_container(resource_inventory_slot)
-	if mode != MODE_WORKSHOP or progression == null or resource_inventory_panel_scene == null:
+	if not _presenter().shows_resource_inventory() or progression == null or resource_inventory_panel_scene == null:
 		resource_inventory_slot.visible = false
 		return
 	var panel := resource_inventory_panel_scene.instantiate()
@@ -397,16 +439,7 @@ func _refresh_structured_progress() -> void:
 			float(maxi(1, int(pilot.get("next_level_xp", 1)))),
 			"%d/%d" % [int(pilot.get("xp", 0)), int(pilot.get("next_level_xp", 1))]
 		)
-	match mode:
-		MODE_HANGAR:
-			_add_selected_ship_mastery_meter()
-		MODE_SKILL_TERMINAL:
-			_add_equipped_skill_tree_meters()
-		MODE_WORKSHOP:
-			var totals := _permanent_upgrade_totals()
-			_add_progress_meter(_ui(&"permanent_upgrade_progress_title"), float(totals[0]), float(maxi(1, totals[1])))
-		MODE_MISSION_BOARD:
-			_add_meta_goal_meters()
+	_presenter().add_structured_progress()
 	progress_slots.visible = progress_slots.get_child_count() > 0
 
 
@@ -419,13 +452,7 @@ func _refresh_structured_costs() -> void:
 		if cost_divider != null:
 			cost_divider.visible = false
 		return
-	if mode == MODE_SKILL_TERMINAL:
-		var next_slot := progression.get_skill_tree_slot_count() + 1
-		if next_slot <= progression.get_max_skill_tree_slots():
-			var slot_cost := progression.get_next_skill_tree_slot_cost()
-			var slot_row = _add_cost_row(_ui(&"skill_slot_cost_title"), cost_slots)
-			if slot_row != null and slot_row.has_method("set_costs"):
-				slot_row.set_costs(slot_cost, [], progression.currency >= slot_cost)
+	_presenter().add_structured_costs()
 	cost_slots.visible = cost_slots.get_child_count() > 0
 	if cost_divider != null:
 		cost_divider.visible = cost_slots.visible
@@ -441,6 +468,18 @@ func _add_selected_ship_mastery_meter() -> void:
 	if _display_name(variant) != "":
 		title = "%s / %s" % [title, _display_name(variant)]
 	_add_mastery_meter(title, mastery)
+
+
+func _add_core_progress_meters() -> void:
+	var totals := _permanent_upgrade_totals()
+	_add_progress_meter(_ui(&"permanent_upgrade_progress_title"), float(totals[0]), float(maxi(1, totals[1])))
+	_add_meta_goal_meters()
+	var ship_mastery := _selected_ship_mastery()
+	if ship_mastery > 0:
+		_add_mastery_meter(_ui(&"ship_mastery_progress_title"), ship_mastery)
+	var skill_mastery := _equipped_skill_tree_mastery_total()
+	if skill_mastery > 0:
+		_add_mastery_meter(_ui(&"skill_tree_mastery_progress_title"), skill_mastery)
 
 
 func _add_equipped_skill_tree_meters() -> void:
@@ -556,44 +595,55 @@ func _refresh_facility() -> void:
 	_apply_facility_page_state(state)
 
 
-func _refresh_hangar() -> void:
-	_set_secondary_button_hidden()
-	_items.clear()
-	if catalog != null:
-		_items.append_array(catalog.player_variants)
-	_build_item_rows()
+func _build_core_summary_rows() -> void:
+	if list == null:
+		return
+	_clear_dynamic_rows()
+	_core_summary_states = _core_summary_rows()
+	_ensure_selected_core_summary()
+	for i in range(_core_summary_states.size()):
+		var row := _core_summary_states[i]
+		var button := _add_row("Core%d" % i)
+		if button == null:
+			continue
+		if button.has_method("set_row"):
+			button.set_row(
+				String(row.get("title", "")),
+				String(row.get("body", "")),
+				String(row.get("status", "")),
+				String(row.get("cost", "")),
+				false,
+				false,
+				false,
+				false
+			)
+		else:
+			button.text = String(row.get("title", ""))
+		button.disabled = false
+		button.focus_mode = Control.FOCUS_NONE
+		button.pressed.connect(_select_core_summary.bind(i))
+		if button.has_method("set_momentary_mode"):
+			button.set_momentary_mode()
+		else:
+			button.toggle_mode = false
+			button.button_pressed = false
+		MenuMotion.row_enter(self, button, menu_motion_config, i)
+	_refresh_empty_state(_core_summary_states.is_empty())
 
 
-func _refresh_skill_terminal() -> void:
-	_items.clear()
-	if catalog != null:
-		_items.append_array(catalog.skill_trees)
-	_refresh_skill_slot_button()
-	_build_item_rows()
+func _ensure_selected_core_summary() -> void:
+	if _core_summary_states.is_empty():
+		_selected_core_summary_index = -1
+		if _presenter().uses_core_summary() and _selected_detail_kind == "core":
+			_selected_detail_kind = ""
+		return
+	if _selected_core_summary_index < 0 or _selected_core_summary_index >= _core_summary_states.size() or _selected_detail_kind != "core":
+		_selected_core_summary_index = 0
+		_selected_detail_kind = "core"
 
 
-func _refresh_workshop() -> void:
-	_set_secondary_button_hidden()
-	_items.clear()
-	if catalog != null:
-		_items.append_array(catalog.permanent_upgrades)
-	_build_item_rows()
-
-
-func _refresh_mission_board() -> void:
-	_set_secondary_button_hidden()
-	_mission_states.clear()
-	_goal_states.clear()
-	if progression != null and progression.has_method("get_active_mission_states"):
-		for state in progression.get_active_mission_states():
-			if state is Dictionary:
-				_mission_states.append(state)
-	if progression != null and progression.has_method("get_meta_goal_states"):
-		for state in progression.get_meta_goal_states():
-			if state is Dictionary:
-				_goal_states.append(state)
-	_build_mission_rows()
-	_build_goal_rows()
+func _core_summary_rows() -> Array[Dictionary]:
+	return _presenter().core_summary_rows()
 
 
 func _refresh_skill_slot_button() -> void:
@@ -632,6 +682,7 @@ func _build_item_rows() -> void:
 		_configure_item_row(button, item)
 		button.disabled = false
 		button.pressed.connect(_select_item.bind(i))
+		MenuMotion.row_enter(self, button, menu_motion_config, i)
 	_refresh_empty_state(_items.is_empty())
 
 
@@ -647,6 +698,7 @@ func _build_goal_rows() -> void:
 		_configure_goal_row(button, _goal_states[i])
 		button.disabled = false
 		button.pressed.connect(_select_goal.bind(i))
+		MenuMotion.row_enter(self, button, menu_motion_config, i)
 	_refresh_empty_state(_goal_states.is_empty(), goal_empty_label)
 
 
@@ -662,13 +714,14 @@ func _build_mission_rows() -> void:
 		_configure_mission_row(button, _mission_states[i])
 		button.disabled = false
 		button.pressed.connect(_select_mission.bind(i))
+		MenuMotion.row_enter(self, button, menu_motion_config, i)
 	_refresh_empty_state(_mission_states.is_empty())
 
 
 func _ensure_selected_item() -> void:
 	if _items.is_empty():
 		_selected_item_id = &""
-		if mode != MODE_MISSION_BOARD:
+		if not _presenter().uses_mission_board_selection():
 			_selected_detail_kind = ""
 		return
 	for item in _items:
@@ -680,10 +733,10 @@ func _ensure_selected_item() -> void:
 
 
 func _ensure_selected_goal() -> void:
-	var should_activate := mode == MODE_MISSION_BOARD and (_active_left_tab == LEFT_TAB_GOALS or _selected_detail_kind == "")
+	var should_activate: bool = bool(_presenter().uses_mission_board_selection()) and (_active_left_tab == LEFT_TAB_GOALS or _selected_detail_kind == "")
 	if _goal_states.is_empty():
 		_selected_goal_id = &""
-		if mode == MODE_MISSION_BOARD and _selected_detail_kind == "goal":
+		if _presenter().uses_mission_board_selection() and _selected_detail_kind == "goal":
 			_selected_detail_kind = ""
 		return
 	for state in _goal_states:
@@ -697,10 +750,10 @@ func _ensure_selected_goal() -> void:
 
 
 func _ensure_selected_mission() -> void:
-	var should_activate := mode == MODE_MISSION_BOARD and (_active_left_tab == LEFT_TAB_LIST or _selected_detail_kind == "")
+	var should_activate: bool = bool(_presenter().uses_mission_board_selection()) and (_active_left_tab == LEFT_TAB_LIST or _selected_detail_kind == "")
 	if _mission_states.is_empty():
 		_selected_mission_id = &""
-		if mode == MODE_MISSION_BOARD and _selected_detail_kind == "mission":
+		if _presenter().uses_mission_board_selection() and _selected_detail_kind == "mission":
 			_selected_detail_kind = ""
 		return
 	for state in _mission_states:
@@ -719,6 +772,21 @@ func _select_item(index: int) -> void:
 	_selected_item_id = _resource_id(_items[index])
 	_selected_detail_kind = "item"
 	_refresh_row_selection_styles()
+	_refresh_selected_detail()
+
+
+func _select_core_summary(index: int) -> void:
+	if index < 0 or index >= _core_summary_states.size():
+		return
+	_selected_core_summary_index = index
+	_selected_detail_kind = "core"
+	var button: Button = null
+	if list != null:
+		button = list.get_node_or_null("Core%d" % index) as Button
+	if button != null:
+		button.button_pressed = false
+		if button.has_method("set_momentary_mode"):
+			button.set_momentary_mode()
 	_refresh_selected_detail()
 
 
@@ -842,81 +910,7 @@ func _refresh_row_selection_styles() -> void:
 
 
 func _item_row_data(item: Resource) -> Dictionary:
-	if item == null:
-		return {}
-	var id := _resource_id(item)
-	var title := _display_name(item)
-	var body := _description(item)
-	match mode:
-		MODE_HANGAR:
-			var selected := progression != null and String(id) == progression.selected_player_variant_id
-			var owned := progression != null and progression.is_player_variant_owned(id)
-			if owned:
-				return {
-					"title": title,
-					"body": body,
-					"status": _ui(&"row_status_selected") if selected else _ui(&"row_status_owned"),
-					"selected": selected,
-				}
-			if not _shop_item_unlocked(item):
-				return _locked_row_data(item)
-			return {
-				"title": title,
-				"body": body,
-				"status": _ui(&"row_status_purchase"),
-				"cost": _cost_text(_shop_item_cost(item), []),
-				"warning": progression == null or progression.currency < _shop_item_cost(item),
-			}
-		MODE_SKILL_TERMINAL:
-			var equipped := _equipped_tree_ids.has(String(id))
-			var unlocked := progression != null and progression.is_skill_tree_unlocked(id)
-			if unlocked:
-				return {
-					"title": title,
-					"body": body,
-					"status": _ui(&"row_status_equipped") if equipped else _ui(&"row_status_unlocked"),
-					"selected": equipped,
-				}
-			if not _shop_item_unlocked(item):
-				return _locked_row_data(item)
-			return {
-				"title": title,
-				"body": body,
-				"status": _ui(&"row_status_purchase"),
-				"cost": _cost_text(_shop_item_cost(item), []),
-				"warning": progression == null or progression.currency < _shop_item_cost(item),
-			}
-		MODE_WORKSHOP:
-			var level := progression.get_permanent_upgrade_level(id) if progression != null else 0
-			var max_level := int(_resource_property(item, &"max_level", 5))
-			var status := _ui(&"row_status_max") if level >= max_level else _ui(&"facility_progress_format") % [title, level, max_level]
-			var value_suffix := String(_resource_property(item, &"value_suffix", ""))
-			var value_text := _ui(&"permanent_value_compare_format") % [
-				_permanent_value(item, level),
-				value_suffix,
-				_permanent_value(item, mini(level + 1, max_level)),
-				value_suffix,
-			]
-			if level >= max_level:
-				return {
-					"title": title,
-					"body": "%s\n%s" % [body, value_text],
-					"status": status,
-					"selected": true,
-				}
-			if not _shop_item_unlocked(item):
-				return _locked_row_data(item)
-			return {
-				"title": title,
-				"body": "%s\n%s" % [body, value_text],
-				"status": status,
-				"cost": _cost_text(_shop_item_cost(item), _permanent_resource_cost_states(id)),
-				"warning": _item_disabled(item),
-			}
-	return {
-		"title": title,
-		"body": body,
-	}
+	return _presenter().item_row_data(item)
 
 
 func _locked_row_data(item: Resource) -> Dictionary:
@@ -949,82 +943,15 @@ func _refresh_empty_state(empty: bool, target_label: Label = null) -> void:
 
 
 func _item_text(item: Resource) -> String:
-	if item == null:
-		return ""
-	var id := _resource_id(item)
-	match mode:
-		MODE_HANGAR:
-			var selected := progression != null and String(id) == progression.selected_player_variant_id
-			if progression != null and progression.is_player_variant_owned(id):
-				return _ui(&"selected_ship_format") % [_ui(&"selected_prefix") if selected else "", _display_name(item), _description(item)] if selected else _ui(&"owned_ship_format") % [_display_name(item), _description(item)]
-			if not _shop_item_unlocked(item):
-				return _locked_item_text(item)
-			return _ui(&"purchasable_item_format") % [_display_name(item), _description(item), _shop_item_cost(item)]
-		MODE_SKILL_TERMINAL:
-			var equipped := _equipped_tree_ids.has(String(id))
-			if progression != null and progression.is_skill_tree_unlocked(id):
-				return _ui(&"equipped_skill_format") % [_ui(&"selected_prefix") if equipped else "", _display_name(item), _description(item)] if equipped else _ui(&"unlocked_skill_format") % [_display_name(item), _description(item)]
-			if not _shop_item_unlocked(item):
-				return _locked_item_text(item)
-			return _ui(&"purchasable_item_format") % [_display_name(item), _description(item), _shop_item_cost(item)]
-		MODE_WORKSHOP:
-			var level := progression.get_permanent_upgrade_level(id) if progression != null else 0
-			var max_level := int(_resource_property(item, &"max_level", 5))
-			if level >= max_level:
-				return _ui(&"permanent_max_format") % [_display_name(item), level, max_level, _description(item)]
-			if not _shop_item_unlocked(item):
-				return _locked_item_text(item)
-			var cost_text := _cost_text(_shop_item_cost(item), _permanent_resource_cost_states(id))
-			var format := _ui(&"permanent_item_resource_format", "%s Lv%d/%d\n%s\nCurrent %.2f%s / Cost %s")
-			return format % [
-				_display_name(item),
-				level,
-				max_level,
-				_description(item),
-				_permanent_value(item, level),
-				String(_resource_property(item, &"value_suffix", "")),
-				cost_text,
-			]
-	return _display_name(item)
+	return _presenter().item_text(item)
 
 
 func _item_disabled(item: Resource) -> bool:
-	if progression == null or item == null:
-		return true
-	var id := _resource_id(item)
-	match mode:
-		MODE_HANGAR:
-			if progression.is_player_variant_owned(id):
-				return false
-			return not _shop_item_unlocked(item) or progression.currency < _shop_item_cost(item)
-		MODE_SKILL_TERMINAL:
-			if progression.is_skill_tree_unlocked(id):
-				return false
-			return not _shop_item_unlocked(item) or progression.currency < _shop_item_cost(item)
-		MODE_WORKSHOP:
-			return not progression.can_purchase_permanent_upgrade(id) if progression.has_method("can_purchase_permanent_upgrade") else true
-	return true
+	return _presenter().item_disabled(item)
 
 
 func _activate_item(index: int) -> void:
-	if index < 0 or index >= _items.size() or progression == null:
-		return
-	var item: Resource = _items[index]
-	var id := _resource_id(item)
-	match mode:
-		MODE_HANGAR:
-			if progression.is_player_variant_owned(id):
-				progression.select_player_variant(id)
-			elif progression.purchase_player_variant(id):
-				progression.select_player_variant(id)
-		MODE_SKILL_TERMINAL:
-			if progression.is_skill_tree_unlocked(id):
-				_toggle_skill_tree(id)
-			elif progression.purchase_skill_tree(id):
-				_equip_skill_tree_if_possible(id)
-		MODE_WORKSHOP:
-			progression.purchase_permanent_upgrade(id)
-	_request_refresh()
+	_presenter().activate_item(index)
 
 
 func _activate_selected_detail() -> void:
@@ -1033,6 +960,10 @@ func _activate_selected_detail() -> void:
 	var index := _selected_item_index()
 	if index < 0:
 		return
+	if selected_detail_action_button != null and selected_detail_action_button.disabled:
+		MenuMotion.invalid_pulse(self, selected_detail_panel if selected_detail_panel != null else selected_detail_action_button, menu_motion_config)
+		return
+	MenuMotion.button_press(self, selected_detail_action_button, menu_motion_config)
 	_activate_item(index)
 
 
@@ -1086,6 +1017,10 @@ func _equip_skill_tree_if_possible(id: StringName) -> void:
 func _buy_skill_slot() -> void:
 	if progression == null:
 		return
+	if secondary_button != null and secondary_button.disabled:
+		MenuMotion.invalid_pulse(self, secondary_button, menu_motion_config)
+		return
+	MenuMotion.success_pulse(self, secondary_button, menu_motion_config)
 	progression.purchase_skill_tree_slot()
 	_request_refresh()
 
@@ -1093,6 +1028,10 @@ func _buy_skill_slot() -> void:
 func _buy_facility() -> void:
 	if progression == null or facility_id == &"":
 		return
+	if facility_button != null and facility_button.disabled:
+		MenuMotion.invalid_pulse(self, facility_button, menu_motion_config)
+		return
+	MenuMotion.success_pulse(self, facility_button, menu_motion_config)
 	progression.purchase_facility_level(facility_id)
 	_request_refresh()
 
@@ -1250,7 +1189,9 @@ func _refresh_selected_detail() -> void:
 	if selected_detail_title_label == null and selected_detail_body_label == null and selected_detail_action_button == null:
 		return
 	var data := {}
-	if _selected_detail_kind == "mission":
+	if _selected_detail_kind == "core":
+		data = _selected_core_detail_data(_selected_core_summary_state())
+	elif _selected_detail_kind == "mission":
 		data = _selected_mission_detail_data(_selected_mission_state())
 	elif _selected_detail_kind == "goal":
 		data = _selected_goal_detail_data(_selected_goal_state())
@@ -1269,7 +1210,25 @@ func _refresh_selected_detail() -> void:
 	_apply_selected_detail_data(data)
 
 
+func _selected_core_summary_state() -> Dictionary:
+	if _selected_core_summary_index < 0 or _selected_core_summary_index >= _core_summary_states.size():
+		return {}
+	return _core_summary_states[_selected_core_summary_index]
+
+
+func _selected_core_detail_data(state: Dictionary) -> Dictionary:
+	return _presenter().selected_core_detail_data(state)
+
+
 func _apply_selected_detail_data(data: Dictionary) -> void:
+	var signature := "%s|%s|%s|%s|%s|%s" % [
+		String(data.get("title", "")),
+		String(data.get("status", "")),
+		String(data.get("body", "")),
+		String(data.get("requirements", "")),
+		String(data.get("cost", "")),
+		String(data.get("action_text", "")),
+	]
 	if selected_detail_title_label != null:
 		selected_detail_title_label.text = String(data.get("title", ""))
 	if selected_detail_status_label != null:
@@ -1288,89 +1247,14 @@ func _apply_selected_detail_data(data: Dictionary) -> void:
 	if selected_detail_action_button != null:
 		selected_detail_action_button.text = String(data.get("action_text", _ui(&"detail_action_view_only")))
 		selected_detail_action_button.disabled = bool(data.get("action_disabled", true))
+	if signature != _last_detail_signature:
+		_last_detail_signature = signature
+		if _active and selected_detail_panel != null:
+			MenuMotion.content_switch(self, selected_detail_panel, menu_motion_config)
 
 
 func _selected_item_detail_data(item: Resource) -> Dictionary:
-	if item == null:
-		return {}
-	var id := _resource_id(item)
-	var title := _display_name(item)
-	var body := _description(item)
-	var status := ""
-	var cost := ""
-	var requirements := ""
-	var action_text := _ui(&"detail_action_view_only")
-	var action_disabled := true
-	match mode:
-		MODE_HANGAR:
-			var selected := progression != null and String(id) == progression.selected_player_variant_id
-			var owned := progression != null and progression.is_player_variant_owned(id)
-			var unlocked := _shop_item_unlocked(item)
-			status = _ui(&"row_status_selected") if selected else _ui(&"row_status_owned") if owned else _ui(&"row_status_purchase") if unlocked else _ui(&"row_status_locked")
-			if not unlocked:
-				requirements = _format_shop_unlock_requirements(item)
-				action_text = _ui(&"detail_action_locked")
-			elif owned:
-				action_text = _ui(&"detail_action_selected_ship") if selected else _ui(&"detail_action_select_ship")
-				action_disabled = selected
-			else:
-				cost = _cost_text(_shop_item_cost(item), [])
-				var can_afford := progression != null and progression.currency >= _shop_item_cost(item)
-				action_text = _ui(&"detail_action_purchase") if can_afford else _ui(&"detail_action_insufficient")
-				action_disabled = not can_afford
-		MODE_SKILL_TERMINAL:
-			var equipped := _equipped_tree_ids.has(String(id))
-			var unlocked := progression != null and progression.is_skill_tree_unlocked(id)
-			var shop_unlocked := _shop_item_unlocked(item)
-			status = _ui(&"row_status_equipped") if equipped else _ui(&"row_status_unlocked") if unlocked else _ui(&"row_status_purchase") if shop_unlocked else _ui(&"row_status_locked")
-			if not shop_unlocked:
-				requirements = _format_shop_unlock_requirements(item)
-				action_text = _ui(&"detail_action_locked")
-			elif unlocked:
-				if equipped:
-					action_text = _ui(&"detail_action_unequip")
-					action_disabled = false
-				elif progression != null and _equipped_tree_ids.size() < progression.get_skill_tree_slot_count():
-					action_text = _ui(&"detail_action_equip")
-					action_disabled = false
-				else:
-					action_text = _ui(&"detail_action_slot_full")
-			else:
-				cost = _cost_text(_shop_item_cost(item), [])
-				var can_afford := progression != null and progression.currency >= _shop_item_cost(item)
-				action_text = _ui(&"detail_action_purchase") if can_afford else _ui(&"detail_action_insufficient")
-				action_disabled = not can_afford
-		MODE_WORKSHOP:
-			var level := progression.get_permanent_upgrade_level(id) if progression != null else 0
-			var max_level := int(_resource_property(item, &"max_level", 5))
-			var value_suffix := String(_resource_property(item, &"value_suffix", ""))
-			var value_text := _ui(&"permanent_value_compare_format") % [
-				_permanent_value(item, level),
-				value_suffix,
-				_permanent_value(item, mini(level + 1, max_level)),
-				value_suffix,
-			]
-			body = "%s\n%s" % [body, value_text]
-			status = _ui(&"row_status_max") if level >= max_level else _ui(&"facility_progress_format") % [title, level, max_level]
-			if not _shop_item_unlocked(item):
-				requirements = _format_shop_unlock_requirements(item)
-				action_text = _ui(&"detail_action_locked")
-			elif level >= max_level:
-				action_text = _ui(&"detail_action_maxed")
-			else:
-				cost = _cost_text(_shop_item_cost(item), _permanent_resource_cost_states(id))
-				var can_upgrade := progression != null and progression.has_method("can_purchase_permanent_upgrade") and progression.can_purchase_permanent_upgrade(id)
-				action_text = _ui(&"detail_action_upgrade") if can_upgrade else _ui(&"detail_action_insufficient")
-				action_disabled = not can_upgrade
-	return {
-		"title": title,
-		"status": status,
-		"body": body,
-		"requirements": requirements,
-		"cost": cost,
-		"action_text": action_text,
-		"action_disabled": action_disabled,
-	}
+	return _presenter().selected_item_detail_data(item)
 
 
 func _selected_goal_detail_data(state: Dictionary) -> Dictionary:
@@ -1426,39 +1310,7 @@ func _format_meta_goal_requirements(state: Dictionary) -> String:
 
 
 func _mode_focus_text() -> String:
-	match mode:
-		MODE_HANGAR:
-			var variant: Resource = progression.get_selected_player_variant() if progression != null and progression.has_method("get_selected_player_variant") else null
-			var ship_id := _resource_id(variant)
-			var mastery := progression.get_player_variant_mastery(ship_id) if progression != null and progression.has_method("get_player_variant_mastery") else 0
-			return _render_template(_focus_body_template, {
-				"ship_name": _selected_ship_name(),
-				"ship_mastery": mastery,
-				"ship_description": _description(variant),
-			})
-		MODE_SKILL_TERMINAL:
-			return _render_template(_focus_body_template, {
-				"tree_names": _equipped_tree_names_text(),
-				"tree_count": _equipped_tree_ids.size(),
-				"slot_count": progression.get_skill_tree_slot_count() if progression != null else 0,
-				"tree_mastery": _equipped_skill_tree_mastery_total(),
-			})
-		MODE_WORKSHOP:
-			var totals := _permanent_upgrade_totals()
-			return _render_template(_focus_body_template, {
-				"level_total": totals[0],
-				"max_total": totals[1],
-				"resources": _resource_inventory_text(),
-			})
-		MODE_MISSION_BOARD:
-			var counts := _meta_goal_counts()
-			return _render_template(_focus_body_template, {
-				"stage_done": counts[0],
-				"stage_total": counts[1],
-				"challenge_done": counts[2],
-				"challenge_total": counts[3],
-			})
-	return ""
+	return _presenter().focus_text()
 
 
 func _selected_ship_name() -> String:
@@ -1466,6 +1318,13 @@ func _selected_ship_name() -> String:
 		return ""
 	var variant: Resource = progression.get_selected_player_variant()
 	return _display_name(variant)
+
+
+func _selected_ship_mastery() -> int:
+	if progression == null or not progression.has_method("get_selected_player_variant") or not progression.has_method("get_player_variant_mastery"):
+		return 0
+	var variant: Resource = progression.get_selected_player_variant()
+	return progression.get_player_variant_mastery(_resource_id(variant))
 
 
 func _equipped_tree_names_text() -> String:
@@ -1523,7 +1382,7 @@ func _meta_goal_counts() -> Array[int]:
 
 
 func _next_goal_text() -> String:
-	if mode != MODE_MISSION_BOARD:
+	if not _presenter().shows_next_goal():
 		next_goal_label.visible = false
 		return ""
 	if progression != null and progression.has_method("get_next_goal_hint"):
@@ -1595,17 +1454,7 @@ func _format_shop_unlock_requirements(item: Resource) -> String:
 
 
 func _shop_item_cost(item: Resource) -> int:
-	if progression == null or item == null:
-		return int(_resource_property(item, &"price", 0))
-	var id := _resource_id(item)
-	match mode:
-		MODE_HANGAR:
-			return progression.get_player_variant_purchase_cost(id)
-		MODE_SKILL_TERMINAL:
-			return progression.get_skill_tree_purchase_cost(id)
-		MODE_WORKSHOP:
-			return progression.get_permanent_upgrade_purchase_cost(id)
-	return 0
+	return _presenter().shop_item_cost(item)
 
 
 func _wallet_text() -> String:
@@ -1771,11 +1620,11 @@ func _apply_static_texts() -> void:
 	if selected_detail_heading_label != null:
 		selected_detail_heading_label.text = _ui(&"selected_detail_heading", selected_detail_heading_label.text)
 	if list_title_label != null:
-		list_title_label.text = _ui(&"mission_board_task_tab_text", list_title_label.text) if mode == MODE_MISSION_BOARD else _ui(&"list_title", list_title_label.text)
+		list_title_label.text = _presenter().list_title_text(list_title_label.text)
 	if goal_title_label != null:
 		goal_title_label.text = _ui(&"mission_board_goal_tab_text", goal_title_label.text)
 	if list_tab_button != null:
-		list_tab_button.text = _ui(&"mission_board_task_tab_text", list_tab_button.text) if mode == MODE_MISSION_BOARD else _ui(&"list_tab_text", list_tab_button.text)
+		list_tab_button.text = _presenter().list_tab_text(list_tab_button.text)
 	if goal_tab_button != null:
 		goal_tab_button.text = _ui(&"mission_board_goal_tab_text", goal_tab_button.text)
 	if facility_tab_button != null:
@@ -1793,26 +1642,8 @@ func _apply_static_texts() -> void:
 
 
 func _mode_title() -> String:
-	match mode:
-		MODE_HANGAR:
-			return _ui(&"hangar_title")
-		MODE_SKILL_TERMINAL:
-			return _ui(&"skill_terminal_title")
-		MODE_WORKSHOP:
-			return _ui(&"workshop_title")
-		MODE_MISSION_BOARD:
-			return _ui(&"mission_board_title")
-	return ""
+	return _presenter().mode_title()
 
 
 func _mode_focus_template() -> String:
-	match mode:
-		MODE_HANGAR:
-			return _ui(&"hangar_focus_body_template", focus_body_label.text if focus_body_label != null else "")
-		MODE_SKILL_TERMINAL:
-			return _ui(&"skill_terminal_focus_body_template", focus_body_label.text if focus_body_label != null else "")
-		MODE_WORKSHOP:
-			return _ui(&"workshop_focus_body_template", focus_body_label.text if focus_body_label != null else "")
-		MODE_MISSION_BOARD:
-			return _ui(&"mission_board_focus_body_template", focus_body_label.text if focus_body_label != null else "")
-	return focus_body_label.text if focus_body_label != null else ""
+	return _presenter().focus_template(focus_body_label.text if focus_body_label != null else "")

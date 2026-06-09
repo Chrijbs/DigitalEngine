@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="MenuMotionConfig2D" format=3 uid="uid://th26ukqjo30f"]
+
+[ext_resource type="Script" path="res://scripts/data/menu_motion_config_2d.gd" id="1_3gshc"]
+
+[resource]
+script = ExtResource("1_3gshc")

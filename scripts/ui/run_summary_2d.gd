@@ -1,28 +1,39 @@
 class_name RunSummary2D
 extends CanvasLayer
 
+const MenuMotion := preload("res://scripts/ui/menu_motion_2d.gd")
+
 signal restart_requested()
 signal preparation_requested()
 signal base_requested()
 
-@export var score_label_path: NodePath = ^"Root/Center/Panel/Margin/VBox/ResultStrip/Margin/HBox/ScoreValue"
-@export var coins_label_path: NodePath = ^"Root/Center/Panel/Margin/VBox/ResultStrip/Margin/HBox/CoinsValue"
-@export var settlement_label_path: NodePath = ^"Root/Center/Panel/Margin/VBox/ResultStrip/Margin/HBox/SettlementValue"
-@export var outcome_title_path: NodePath = ^"Root/Center/Panel/Margin/VBox/SummarySections/OutcomePanel/Margin/VBox/Title"
-@export var outcome_value_path: NodePath = ^"Root/Center/Panel/Margin/VBox/SummarySections/OutcomePanel/Margin/VBox/Value"
-@export var resource_title_path: NodePath = ^"Root/Center/Panel/Margin/VBox/SummarySections/ResourcePanel/Margin/VBox/Title"
-@export var resource_value_path: NodePath = ^"Root/Center/Panel/Margin/VBox/SummarySections/ResourcePanel/Margin/VBox/Value"
-@export var progression_title_path: NodePath = ^"Root/Center/Panel/Margin/VBox/SummarySections/ProgressPanel/Margin/VBox/Title"
-@export var progression_value_path: NodePath = ^"Root/Center/Panel/Margin/VBox/SummarySections/ProgressPanel/Margin/VBox/Value"
-@export var next_action_label_path: NodePath = ^"Root/Center/Panel/Margin/VBox/NextActionLabel"
-@export var details_scroll_path: NodePath = ^"Root/Center/Panel/Margin/VBox/DetailsScroll"
-@export var details_label_path: NodePath = ^"Root/Center/Panel/Margin/VBox/DetailsScroll/DetailsValue"
-@export var details_button_path: NodePath = ^"Root/Center/Panel/Margin/VBox/ButtonRow/DetailsButton"
-@export var restart_button_path: NodePath = ^"Root/Center/Panel/Margin/VBox/ButtonRow/RestartButton"
-@export var preparation_button_path: NodePath = ^"Root/Center/Panel/Margin/VBox/ButtonRow/PreparationButton"
-@export var base_button_path: NodePath = ^"Root/Center/Panel/Margin/VBox/ButtonRow/BaseButton"
+@export var panel_path: NodePath = ^"Root/Center/Panel"
+@export var result_strip_path: NodePath = ^"Root/Center/Panel/Margin/Layout/Header/ScoreBoard"
+@export var sections_path: NodePath = ^"Root/Center/Panel/Margin/Layout/MainGrid"
+@export var button_row_path: NodePath = ^"Root/Center/Panel/Margin/Layout/Footer/ButtonRow"
+@export var score_label_path: NodePath = ^"Root/Center/Panel/Margin/Layout/Header/ScoreBoard/Margin/ScoreCoinRow/ScoreValue"
+@export var coins_label_path: NodePath = ^"Root/Center/Panel/Margin/Layout/Header/ScoreBoard/Margin/ScoreCoinRow/CoinsValue"
+@export var settlement_label_path: NodePath = ^"Root/Center/Panel/Margin/Layout/MainGrid/DistanceColumn/DistancePanel/Margin/VBox/SettlementValue"
+@export var outcome_title_path: NodePath = ^"Root/Center/Panel/Margin/Layout/MainGrid/DetailsColumn/OutcomePanel/Margin/VBox/Title"
+@export var outcome_value_path: NodePath = ^"Root/Center/Panel/Margin/Layout/MainGrid/DetailsColumn/OutcomePanel/Margin/VBox/Value"
+@export var resource_title_path: NodePath = ^"Root/Center/Panel/Margin/Layout/MainGrid/DetailsColumn/ResourcePanel/Margin/VBox/Title"
+@export var resource_value_path: NodePath = ^"Root/Center/Panel/Margin/Layout/MainGrid/DetailsColumn/ResourcePanel/Margin/VBox/Value"
+@export var progression_title_path: NodePath = ^"Root/Center/Panel/Margin/Layout/MainGrid/ProgressColumn/ProgressPanel/Margin/VBox/Title"
+@export var progression_value_path: NodePath = ^"Root/Center/Panel/Margin/Layout/MainGrid/ProgressColumn/ProgressPanel/Margin/VBox/Value"
+@export var next_action_label_path: NodePath = ^"Root/Center/Panel/Margin/Layout/MainGrid/ProgressColumn/ActionPanel/Margin/VBox/NextActionLabel"
+@export var details_scroll_path: NodePath = ^"Root/Center/Panel/Margin/Layout/DetailsScroll"
+@export var details_label_path: NodePath = ^"Root/Center/Panel/Margin/Layout/DetailsScroll/DetailsValue"
+@export var details_button_path: NodePath = ^"Root/Center/Panel/Margin/Layout/Footer/ButtonRow/DetailsButton"
+@export var restart_button_path: NodePath = ^"Root/Center/Panel/Margin/Layout/Footer/ButtonRow/RestartButton"
+@export var preparation_button_path: NodePath = ^"Root/Center/Panel/Margin/Layout/Footer/ButtonRow/PreparationButton"
+@export var base_button_path: NodePath = ^"Root/Center/Panel/Margin/Layout/Footer/ButtonRow/BaseButton"
 @export var ui_text: Resource = preload("res://data/ui/run_summary_ui_text_default.tres")
+@export var menu_motion_config: Resource = preload("res://data/ui/menu_motion_default.tres")
 
+@onready var panel: Control = get_node_or_null(panel_path) as Control
+@onready var result_strip: Control = get_node_or_null(result_strip_path) as Control
+@onready var sections: Control = get_node_or_null(sections_path) as Control
+@onready var button_row: Control = get_node_or_null(button_row_path) as Control
 @onready var score_label: Label = get_node(score_label_path) as Label
 @onready var coins_label: Label = get_node(coins_label_path) as Label
 @onready var settlement_label: Label = get_node(settlement_label_path) as Label
@@ -54,6 +65,8 @@ func _ready() -> void:
 		preparation_button.pressed.connect(func(): preparation_requested.emit())
 	if base_button != null:
 		base_button.pressed.connect(func(): base_requested.emit())
+	for button in [details_button, restart_button, preparation_button, base_button]:
+		MenuMotion.wire_button(self, button, menu_motion_config)
 
 
 func open(summary: Dictionary) -> void:
@@ -62,14 +75,15 @@ func open(summary: Dictionary) -> void:
 	var score := float(summary.get("score", 0.0))
 	var coins := int(summary.get("coins", 0))
 	var settlement_coins := int(summary.get("settlement_coins", coins))
-	score_label.text = _ui(&"score_format") % int(round(score))
-	coins_label.text = _ui(&"coins_format") % settlement_coins
+	score_label.text = _ui(&"score_format") % 0
+	coins_label.text = _ui(&"coins_format") % 0
 	if settlement_label != null:
 		settlement_label.text = _format_top_settlement(summary)
 		_refresh_sections(summary)
 		_refresh_details()
 		_refresh_action_buttons(summary)
 		show()
+		_play_open_motion(int(round(score)), settlement_coins)
 		call_deferred("_release_ui_focus")
 
 
@@ -151,10 +165,14 @@ func _format_outcome_section(summary: Dictionary) -> String:
 
 
 func _format_resource_section(summary: Dictionary) -> String:
-	return _ui(&"resource_section_format") % [
+	var base := _ui(&"resource_section_format") % [
 		int(summary.get("settlement_coins", summary.get("coins", 0))),
 		int(summary.get("wallet", 0)),
 	]
+	var route_loot_line := _format_route_loot(summary)
+	if route_loot_line != "":
+		base = "%s\n%s" % [base, route_loot_line]
+	return base
 
 
 func _format_progression_section(summary: Dictionary) -> String:
@@ -246,18 +264,61 @@ func _route_loot_items_text(summary: Dictionary) -> String:
 
 
 func _toggle_details() -> void:
-	_details_open = not _details_open
-	_refresh_details()
+	if _details_open:
+		_close_details()
+	else:
+		_open_details()
 
 
 func _refresh_details() -> void:
+	if _details_open:
+		_open_details(false)
+	else:
+		_finish_close_details()
+
+
+func _open_details(play_motion := true) -> void:
+	_details_open = true
 	if details_label != null:
-		details_label.text = _format_details(_current_summary) if _details_open else ""
-		details_label.visible = _details_open
+		details_label.text = _format_details(_current_summary)
+		details_label.visible = true
 	if details_scroll != null:
-		details_scroll.visible = _details_open
+		details_scroll.visible = true
+		details_scroll.modulate.a = 1.0
+		details_scroll.scale = Vector2.ONE
+		if play_motion:
+			MenuMotion.content_switch(self, details_scroll, menu_motion_config)
 	if details_button != null:
-		details_button.text = _ui(&"details_button_open_text") if _details_open else _ui(&"details_button_closed_text")
+		details_button.text = _ui(&"details_button_open_text")
+
+
+func _close_details() -> void:
+	_details_open = false
+	if details_button != null:
+		details_button.text = _ui(&"details_button_closed_text")
+	if details_scroll != null and details_scroll.visible:
+		MenuMotion.panel_out(self, details_scroll, menu_motion_config, Callable(self, "_finish_close_details"))
+	else:
+		_finish_close_details()
+
+
+func _finish_close_details() -> void:
+	if details_label != null:
+		details_label.text = ""
+		details_label.visible = false
+	if details_scroll != null:
+		details_scroll.visible = false
+		details_scroll.modulate.a = 1.0
+		details_scroll.scale = Vector2.ONE
+
+
+func _play_open_motion(score: int, coins: int) -> void:
+	MenuMotion.panel_in(self, panel, menu_motion_config)
+	MenuMotion.content_switch(self, result_strip, menu_motion_config)
+	MenuMotion.content_switch(self, sections, menu_motion_config)
+	MenuMotion.content_switch(self, button_row, menu_motion_config)
+	MenuMotion.count_label(self, score_label, 0, maxi(0, score), _ui(&"score_format"), menu_motion_config)
+	MenuMotion.count_label(self, coins_label, 0, maxi(0, coins), _ui(&"coins_format"), menu_motion_config)
 
 
 func _refresh_action_buttons(summary: Dictionary) -> void:

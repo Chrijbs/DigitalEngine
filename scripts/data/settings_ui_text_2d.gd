@@ -8,6 +8,7 @@ extends Resource
 @export var music_volume_label := ""
 @export var sfx_volume_label := ""
 @export var display_title := ""
+@export var resolution_label := ""
 @export var fullscreen_text := ""
 @export var vsync_text := ""
 @export var reset_button_text := ""

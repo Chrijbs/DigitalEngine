@@ -19,6 +19,7 @@ extends Control
 
 
 func _ready() -> void:
+	_set_mouse_passthrough(self)
 	_sync_pivot()
 
 
@@ -33,3 +34,10 @@ func _sync_pivot() -> void:
 	if size.x <= 0.0 and size.y <= 0.0:
 		return
 	pivot_offset = Vector2(size.x * pivot_horizontal_ratio, size.y * pivot_vertical_ratio)
+
+
+func _set_mouse_passthrough(node: Node) -> void:
+	if node is Control:
+		(node as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for child in node.get_children():
+		_set_mouse_passthrough(child)

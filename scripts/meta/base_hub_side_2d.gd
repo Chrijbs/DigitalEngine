@@ -4,6 +4,7 @@ extends Node2D
 @export var config: BaseHubConfig2D
 @export var catalog: ContentCatalog2D
 @export var hangar_screen_scene: PackedScene = preload("res://scenes/ui/hub_hangar_screen_2d.tscn")
+@export var core_screen_scene: PackedScene = preload("res://scenes/ui/hub_core_screen_2d.tscn")
 @export var skill_terminal_screen_scene: PackedScene = preload("res://scenes/ui/hub_skill_terminal_screen_2d.tscn")
 @export var workshop_screen_scene: PackedScene = preload("res://scenes/ui/hub_workshop_screen_2d.tscn")
 @export var mission_board_screen_scene: PackedScene = preload("res://scenes/ui/hub_mission_board_screen_2d.tscn")
@@ -33,6 +34,7 @@ extends Node2D
 @onready var hub_cheat_panel: Node = get_node_or_null(hub_cheat_panel_path)
 
 var _focused: BaseHubInteractable2D
+var _focus_candidates: Array[BaseHubInteractable2D] = []
 var _active_terminal: Control
 var _active_loot_reveal: Control
 var _terminal_focus: BaseHubInteractable2D
@@ -75,6 +77,7 @@ func _physics_process(delta: float) -> void:
 		_debug_camera_focus_timer = maxf(0.0, _debug_camera_focus_timer - delta)
 		if _debug_camera_focus_timer <= 0.0:
 			_debug_camera_focus = null
+	_update_focused_interactable()
 	_update_camera(delta)
 	if terminal_overlay != null:
 		terminal_overlay.update_panel_position(_active_terminal, _terminal_focus)
@@ -182,20 +185,55 @@ func _facility_level_for_interactable(interactable: BaseHubInteractable2D) -> in
 
 
 func _on_focus_entered(interactable: BaseHubInteractable2D) -> void:
-	if _focused != null:
-		_focused.set_focus_active(false)
-	_focused = interactable
-	_focused.set_focus_active(true)
-	_refresh_prompt()
+	if interactable == null or _focus_candidates.has(interactable):
+		return
+	_focus_candidates.append(interactable)
+	_update_focused_interactable()
 
 
 func _on_focus_exited(interactable: BaseHubInteractable2D) -> void:
-	if _focused == interactable:
-		_focused.set_focus_active(false)
-		_focused = null
-	if world_feedback != null:
+	_focus_candidates.erase(interactable)
+	if interactable != null and interactable.action() == "collector" and world_feedback != null:
 		world_feedback.reset_collector()
+	_update_focused_interactable()
+
+
+func _update_focused_interactable() -> void:
+	var next_focus := _nearest_focus_candidate()
+	if next_focus == _focused:
+		return
+	if _focused != null and is_instance_valid(_focused):
+		_focused.set_focus_active(false)
+	_focused = next_focus
+	if _focused != null and is_instance_valid(_focused):
+		_focused.set_focus_active(true)
 	_refresh_prompt()
+
+
+func _nearest_focus_candidate() -> BaseHubInteractable2D:
+	_prune_focus_candidates()
+	if _focus_candidates.is_empty():
+		return null
+	if player == null or not (player is Node2D):
+		return _focus_candidates[0]
+	var player_position := (player as Node2D).global_position
+	var nearest: BaseHubInteractable2D = null
+	var nearest_distance := INF
+	for candidate in _focus_candidates:
+		if candidate == null or not is_instance_valid(candidate):
+			continue
+		var distance := candidate.global_position.distance_squared_to(player_position)
+		if distance < nearest_distance:
+			nearest_distance = distance
+			nearest = candidate
+	return nearest
+
+
+func _prune_focus_candidates() -> void:
+	for i in range(_focus_candidates.size() - 1, -1, -1):
+		var candidate := _focus_candidates[i]
+		if candidate == null or not is_instance_valid(candidate):
+			_focus_candidates.remove_at(i)
 
 
 func _on_progression_changed() -> void:
@@ -285,6 +323,8 @@ func _activate_focused() -> void:
 	match _focused.action():
 		"start_run":
 			get_tree().change_scene_to_file(_target_scene(_focused, &"main_scene_path"))
+		"core":
+			_open_terminal(&"core", core_screen_scene)
 		"hangar":
 			_open_terminal(&"hangar", hangar_screen_scene)
 		"skill_terminal":
@@ -382,13 +422,17 @@ func _configure_camera(snap_to_player := false) -> void:
 	camera.position_smoothing_enabled = false
 	if _resource_bool(_camera_config(), &"limits_enabled", false):
 		var margin := _resource_float(_camera_config(), &"limit_margin", 0.0)
+		var padding_left := _resource_float(_camera_config(), &"limit_padding_left", 0.0)
+		var padding_top := _resource_float(_camera_config(), &"limit_padding_top", 0.0)
+		var padding_right := _resource_float(_camera_config(), &"limit_padding_right", 0.0)
+		var padding_bottom := _resource_float(_camera_config(), &"limit_padding_bottom", 0.0)
 		var map_size := _resource_vector2i(_map_config(), &"map_size", Vector2i.ZERO)
 		var tile_size := _resource_vector2i(_map_config(), &"tile_size", Vector2i.ZERO)
 		var world_size := Vector2(map_size * tile_size)
-		camera.limit_left = int(round(-margin))
-		camera.limit_top = int(round(-margin))
-		camera.limit_right = int(round(world_size.x + margin))
-		camera.limit_bottom = int(round(world_size.y + margin))
+		camera.limit_left = int(round(-margin - padding_left))
+		camera.limit_top = int(round(-margin - padding_top))
+		camera.limit_right = int(round(world_size.x + margin + padding_right))
+		camera.limit_bottom = int(round(world_size.y + margin + padding_bottom))
 	else:
 		camera.limit_left = -10000000
 		camera.limit_top = -10000000
@@ -402,10 +446,12 @@ func _update_camera(delta: float) -> void:
 	if camera == null or player == null:
 		return
 	var focus := _active_camera_focus()
-	var target := _camera_target_position()
+	var target := _camera_target_position(focus)
 	var speed := _resource_float(_camera_config(), &"follow_speed", 0.0)
-	if focus != null:
+	if _is_terminal_camera_focus(focus):
 		speed = _resource_float(_camera_config(), &"terminal_follow_speed", speed)
+	elif focus != null:
+		speed = _resource_float(_camera_config(), &"focus_transition_speed", speed)
 	if speed <= 0.0 or delta <= 0.0:
 		camera.global_position = target
 		camera.zoom = _camera_target_zoom(focus)
@@ -413,20 +459,24 @@ func _update_camera(delta: float) -> void:
 	var position_weight := 1.0 - exp(-speed * delta)
 	camera.global_position = camera.global_position.lerp(target, clampf(position_weight, 0.0, 1.0))
 	var zoom_speed := _resource_float(_camera_config(), &"focus_transition_speed", speed)
-	if focus != null:
+	if _is_terminal_camera_focus(focus):
 		zoom_speed = _resource_float(_camera_config(), &"terminal_zoom_speed", zoom_speed)
 	var zoom_weight := 1.0 - exp(-zoom_speed * delta)
 	camera.zoom = camera.zoom.lerp(_camera_target_zoom(focus), clampf(zoom_weight, 0.0, 1.0))
 
 
-func _camera_target_position() -> Vector2:
+func _camera_target_position(focus: BaseHubInteractable2D = null) -> Vector2:
+	if focus != null and is_instance_valid(focus):
+		return focus.focus_camera_position()
 	var offset := _resource_vector2(_camera_config(), &"follow_offset", Vector2.ZERO)
 	return player.global_position + offset if player != null else global_position + offset
 
 
 func _camera_target_zoom(focus: BaseHubInteractable2D = null) -> Vector2:
 	var default_zoom := _resource_vector2(_camera_config(), &"zoom", Vector2.ONE)
-	if focus != null and is_instance_valid(focus):
+	if _is_terminal_camera_focus(focus):
+		return focus.terminal_camera_zoom(default_zoom)
+	if _uses_hover_camera_zoom(focus):
 		return focus.focus_camera_zoom(default_zoom)
 	return default_zoom
 
@@ -439,9 +489,16 @@ func _active_camera_focus() -> BaseHubInteractable2D:
 	if _active_loot_reveal != null and _focused != null and is_instance_valid(_focused) and _focused.action() == "collector":
 		return _focused
 	if _active_terminal == null and _focused != null and is_instance_valid(_focused):
-		if _focused.action() == "collector" and Input.is_physical_key_pressed(KEY_SPACE):
-			return _focused
+		return _focused
 	return null
+
+
+func _is_terminal_camera_focus(focus: BaseHubInteractable2D) -> bool:
+	return focus != null and _terminal_focus != null and is_instance_valid(_terminal_focus) and focus == _terminal_focus
+
+
+func _uses_hover_camera_zoom(focus: BaseHubInteractable2D) -> bool:
+	return focus != null and is_instance_valid(focus) and focus.uses_hover_camera_zoom()
 
 
 func _collector_interactable() -> BaseHubInteractable2D:
@@ -485,7 +542,7 @@ func _close_terminal(animate := true) -> void:
 		if terminal_overlay.is_closing():
 			return
 		terminal_overlay.set_closing(true)
-		_terminal_focus = null
+		# Keep camera focus stable until the terminal panel finishes sliding out.
 		terminal_overlay.play_close_animation(terminal, _finish_close_terminal.bind(terminal))
 		return
 	_finish_close_terminal(terminal)
@@ -543,6 +600,7 @@ func _start_terminal_prewarm() -> void:
 	if terminal_host == null:
 		return
 	_terminal_prewarm_queue = [
+		{"key": &"core", "scene": core_screen_scene},
 		{"key": &"hangar", "scene": hangar_screen_scene},
 		{"key": &"skill_terminal", "scene": skill_terminal_screen_scene},
 		{"key": &"workshop", "scene": workshop_screen_scene},

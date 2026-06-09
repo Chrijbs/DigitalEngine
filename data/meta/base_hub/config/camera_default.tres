@@ -6,5 +6,10 @@
 script = ExtResource("1_script")
 zoom = Vector2(2.15, 2.15)
 follow_offset = Vector2(0, -56)
-follow_speed = 4.0
+follow_speed = 3.2
+focus_transition_speed = 2.35
+terminal_follow_speed = 2.35
+terminal_zoom_speed = 2.1
 limits_enabled = true
+limit_padding_top = 260.0
+limit_padding_bottom = 260.0
