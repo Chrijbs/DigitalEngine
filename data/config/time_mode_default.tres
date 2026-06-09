@@ -4,3 +4,10 @@
 
 [resource]
 script = ExtResource("1_time_mode")
+time_snap_engine_scale = 1.0
+time_snap_preserve_world_scale = true
+time_snap_dash_distance = 630.0
+time_snap_dash_max_distance = 1080.0
+time_snap_min_effective_distance = 90.0
+time_snap_vertical_direction_weight = 0.45
+time_snap_home_suppression_seconds = 0.55

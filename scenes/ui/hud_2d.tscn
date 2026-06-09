@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/hud_pause_screen_2d.tscn" id="5_06x4d"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud_game_over_screen_2d.tscn" id="6_0k45x"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud_gameplay_overlay_2d.tscn" id="7_noyj7"]
+[ext_resource type="PackedScene" path="res://scenes/ui/widgets/player_cooldown_ring_2d.tscn" id="8_ring"]
 [ext_resource type="Script" path="res://scripts/meta/settings_repository_2d.gd" id="21_settings"]
 
 [node name="HUD" type="CanvasLayer" unique_id=302391129]
@@ -66,3 +67,21 @@ grow_horizontal = 2
 grow_vertical = 2
 scale = Vector2(0.75, 0.75)
 pivot_offset = Vector2(960, 0)
+
+[node name="PlayerCooldownRoot" type="Control" parent="." unique_id=1640739012]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="SnapCooldownRing" parent="PlayerCooldownRoot" instance=ExtResource("8_ring")]
+follow_offset = Vector2(-38, -76)
+fill_color = Color(0.4509804, 0.5529412, 0.8156863, 1)
+label_color = Color(0.4509804, 0.5529412, 0.8156863, 1)
+
+[node name="BurstCooldownRing" parent="PlayerCooldownRoot" instance=ExtResource("8_ring")]
+follow_offset = Vector2(38, -76)
+fill_color = Color(0.9607843, 0.4509804, 0.18039216, 1)
+label_color = Color(0.9607843, 0.4509804, 0.18039216, 1)

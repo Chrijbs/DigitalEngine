@@ -4,6 +4,8 @@
 
 [resource]
 script = ExtResource("1_reward")
+fever_enter_combo_stacks = 6
+fever_exit_combo_stacks = 5
 time_shard_bonus_reduction_per_difficulty = 0.18
 time_shard_min_bonus_seconds = 2.0
 boost_gate_bonus_seconds = 1.2

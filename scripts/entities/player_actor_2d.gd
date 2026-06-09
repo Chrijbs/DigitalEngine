@@ -47,6 +47,10 @@ var safe_forward_dash_time := 0.0
 var safe_forward_dash_duration := 0.0
 var safe_forward_dash_remaining_distance := 0.0
 var safe_forward_dash_max_distance := 720.0
+var safe_forward_dash_min_effective_distance := 90.0
+var safe_forward_dash_direction := Vector2.RIGHT
+var safe_forward_dash_home_suppression_time := 0.0
+var safe_forward_dash_home_suppression_duration := 0.0
 var fever_active := false
 var fast_input_pressed := false
 var sprite_idle_texture: Texture2D
@@ -106,6 +110,7 @@ func configure(config: Resource, entity_data: Resource, player_variant: Resource
 	boost_catapult_stack_duration_multiplier = _resource_float(player_config, &"boost_catapult_stack_duration_multiplier", boost_catapult_stack_duration_multiplier)
 	boost_catapult_stack_velocity_multiplier = _resource_float(player_config, &"boost_catapult_stack_velocity_multiplier", boost_catapult_stack_velocity_multiplier)
 	safe_forward_dash_max_distance = _resource_float(time_config, &"time_snap_dash_max_distance", safe_forward_dash_max_distance)
+	safe_forward_dash_min_effective_distance = _resource_float(time_config, &"time_snap_min_effective_distance", safe_forward_dash_min_effective_distance)
 	boost_catapult_decay = _resource_float(reward_config, &"boost_collect_catapult_decay", boost_catapult_decay)
 	max_lives = _resource_int(player_config, &"player_lives", max_lives)
 	visual_config = _resource_property(config, &"feedback_visual_config", null) as Resource
@@ -142,6 +147,9 @@ func reset(start_pos: Vector2) -> void:
 	safe_forward_dash_time = 0.0
 	safe_forward_dash_duration = 0.0
 	safe_forward_dash_remaining_distance = 0.0
+	safe_forward_dash_direction = Vector2.RIGHT
+	safe_forward_dash_home_suppression_time = 0.0
+	safe_forward_dash_home_suppression_duration = 0.0
 	brake_pressure = 0.0
 	pressure_shell_active = false
 	_sprite_input_axis = 0
@@ -169,7 +177,9 @@ func update_player(delta: float, vertical_axis: float, throttle: float, play_rec
 	else:
 		boost_catapult_decay_multiplier = 1.0
 	var target_home_x := play_rect.position.x + home_x
-	var x_velocity := 0.0 if is_catapulting else (target_home_x - position.x) * homing_strength
+	var dash_home_suppression := 1.0 if _safe_forward_dash_active() else _safe_forward_dash_home_suppression_ratio()
+	var x_velocity := 0.0 if is_catapulting else (target_home_x - position.x) * homing_strength * (1.0 - dash_home_suppression)
+	safe_forward_dash_home_suppression_time = maxf(0.0, safe_forward_dash_home_suppression_time - delta)
 	var target := Vector2(x_velocity, vertical_axis * move_speed * mode_scale)
 	if not input_enabled:
 		target.y = 0.0
@@ -235,21 +245,46 @@ func apply_boost_catapult(duration: float, start_velocity: float, decay_multipli
 	boost_catapult_decay_multiplier = maxf(boost_catapult_decay_multiplier, maxf(0.1, decay_multiplier))
 
 
-func apply_safe_forward_dash(duration: float, distance: float, max_distance := -1.0) -> void:
+func apply_safe_forward_dash(
+	duration: float,
+	distance: float,
+	max_distance := -1.0,
+	play_rect := Rect2(),
+	direction := Vector2.RIGHT,
+	min_effective_distance := -1.0,
+	home_suppression_seconds := 0.0
+) -> bool:
 	var dash_duration := maxf(0.0, duration)
 	var dash_distance := maxf(0.0, distance)
 	if dash_duration <= 0.0 or dash_distance <= 0.0:
-		return
+		return false
 	var already_dashing := safe_forward_dash_time > 0.0 and safe_forward_dash_remaining_distance > 0.0
 	var duration_multiplier := boost_catapult_stack_duration_multiplier if already_dashing else 1.0
 	var distance_multiplier := boost_catapult_stack_velocity_multiplier if already_dashing else 1.0
 	var distance_cap := maxf(0.0, max_distance) if max_distance >= 0.0 else safe_forward_dash_max_distance
+	var applied_direction := direction.normalized() if direction.length_squared() > 0.001 else Vector2.RIGHT
+	var requested_distance := dash_distance * maxf(0.0, distance_multiplier)
+	var current_remaining := safe_forward_dash_remaining_distance if already_dashing else 0.0
+	var cap_room := maxf(0.0, distance_cap - current_remaining)
+	requested_distance = minf(requested_distance, cap_room)
+	if requested_distance <= 0.0:
+		return false
+	var available_distance := _available_dash_distance(play_rect, applied_direction, requested_distance)
+	var effective_distance := minf(requested_distance, available_distance)
+	var min_distance := safe_forward_dash_min_effective_distance if min_effective_distance < 0.0 else maxf(0.0, min_effective_distance)
+	if effective_distance < min_distance:
+		return false
 	safe_forward_dash_duration = maxf(safe_forward_dash_duration, dash_duration)
 	safe_forward_dash_time = minf(safe_forward_dash_time + dash_duration * maxf(0.0, duration_multiplier), safe_forward_dash_duration)
+	safe_forward_dash_direction = applied_direction
 	safe_forward_dash_remaining_distance = minf(
-		safe_forward_dash_remaining_distance + dash_distance * maxf(0.0, distance_multiplier),
+		safe_forward_dash_remaining_distance + effective_distance,
 		distance_cap
 	)
+	if home_suppression_seconds > 0.0:
+		safe_forward_dash_home_suppression_duration = maxf(safe_forward_dash_home_suppression_duration, home_suppression_seconds)
+		safe_forward_dash_home_suppression_time = maxf(safe_forward_dash_home_suppression_time, home_suppression_seconds)
+	return true
 
 
 func _update_safe_forward_dash(delta: float) -> void:
@@ -257,15 +292,43 @@ func _update_safe_forward_dash(delta: float) -> void:
 		safe_forward_dash_time = 0.0
 		safe_forward_dash_duration = 0.0
 		safe_forward_dash_remaining_distance = 0.0
+		safe_forward_dash_direction = Vector2.RIGHT
 		return
 	var step := minf(safe_forward_dash_remaining_distance, safe_forward_dash_remaining_distance / maxf(safe_forward_dash_time, delta) * delta)
-	position.x += step
+	position += safe_forward_dash_direction * step
 	safe_forward_dash_remaining_distance = maxf(0.0, safe_forward_dash_remaining_distance - step)
 	safe_forward_dash_time = maxf(0.0, safe_forward_dash_time - delta)
 	if safe_forward_dash_time <= 0.0 or safe_forward_dash_remaining_distance <= 0.0:
 		safe_forward_dash_time = 0.0
 		safe_forward_dash_duration = 0.0
 		safe_forward_dash_remaining_distance = 0.0
+		safe_forward_dash_direction = Vector2.RIGHT
+
+
+func _safe_forward_dash_active() -> bool:
+	return safe_forward_dash_time > 0.0 and safe_forward_dash_remaining_distance > 0.0
+
+
+func _safe_forward_dash_home_suppression_ratio() -> float:
+	if safe_forward_dash_home_suppression_time <= 0.0 or safe_forward_dash_home_suppression_duration <= 0.0:
+		return 0.0
+	return clampf(safe_forward_dash_home_suppression_time / safe_forward_dash_home_suppression_duration, 0.0, 1.0)
+
+
+func _available_dash_distance(play_rect: Rect2, direction: Vector2, requested_distance: float) -> float:
+	if play_rect.size.x <= 0.0 or play_rect.size.y <= 0.0:
+		return requested_distance
+	var bounds := play_rect.grow(-18.0)
+	var available := requested_distance
+	if direction.x > 0.001:
+		available = minf(available, maxf(0.0, (bounds.end.x - position.x) / direction.x))
+	elif direction.x < -0.001:
+		available = minf(available, maxf(0.0, (bounds.position.x - position.x) / direction.x))
+	if direction.y > 0.001:
+		available = minf(available, maxf(0.0, (bounds.end.y - position.y) / direction.y))
+	elif direction.y < -0.001:
+		available = minf(available, maxf(0.0, (bounds.position.y - position.y) / direction.y))
+	return maxf(0.0, available)
 
 
 func get_timeline_state() -> Dictionary:
@@ -285,6 +348,9 @@ func get_timeline_state() -> Dictionary:
 		"safe_forward_dash_time": safe_forward_dash_time,
 		"safe_forward_dash_duration": safe_forward_dash_duration,
 		"safe_forward_dash_remaining_distance": safe_forward_dash_remaining_distance,
+		"safe_forward_dash_direction": safe_forward_dash_direction,
+		"safe_forward_dash_home_suppression_time": safe_forward_dash_home_suppression_time,
+		"safe_forward_dash_home_suppression_duration": safe_forward_dash_home_suppression_duration,
 	}
 
 
@@ -306,6 +372,10 @@ func apply_timeline_state(state: Dictionary) -> void:
 	safe_forward_dash_time = float(state.get("safe_forward_dash_time", safe_forward_dash_time))
 	safe_forward_dash_duration = float(state.get("safe_forward_dash_duration", safe_forward_dash_duration))
 	safe_forward_dash_remaining_distance = float(state.get("safe_forward_dash_remaining_distance", safe_forward_dash_remaining_distance))
+	var dash_direction_value = state.get("safe_forward_dash_direction", safe_forward_dash_direction)
+	safe_forward_dash_direction = dash_direction_value if dash_direction_value is Vector2 else Vector2.RIGHT
+	safe_forward_dash_home_suppression_time = float(state.get("safe_forward_dash_home_suppression_time", safe_forward_dash_home_suppression_time))
+	safe_forward_dash_home_suppression_duration = float(state.get("safe_forward_dash_home_suppression_duration", safe_forward_dash_home_suppression_duration))
 	_update_shapes()
 	health_changed.emit(lives, max_lives)
 	queue_redraw()
@@ -323,6 +393,9 @@ func clear_time_motion_after_rewind() -> void:
 	safe_forward_dash_time = 0.0
 	safe_forward_dash_duration = 0.0
 	safe_forward_dash_remaining_distance = 0.0
+	safe_forward_dash_direction = Vector2.RIGHT
+	safe_forward_dash_home_suppression_time = 0.0
+	safe_forward_dash_home_suppression_duration = 0.0
 	_sprite_input_axis = 0
 	_sprite_press_timer = 0.0
 	_sprite_return_timer = 0.0

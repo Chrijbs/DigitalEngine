@@ -22,8 +22,8 @@ extends Resource
 @export var combo_window_seconds := 1.0
 @export var max_combo_stacks := 12
 @export var combo_bonus_per_stack := 0.16
-@export var fever_enter_combo_stacks := 12
-@export var fever_exit_combo_stacks := 11
+@export var fever_enter_combo_stacks := 6
+@export var fever_exit_combo_stacks := 5
 @export var fever_min_duration := 2.0
 @export var fever_score_multiplier := 1.25
 

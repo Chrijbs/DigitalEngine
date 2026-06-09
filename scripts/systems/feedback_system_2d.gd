@@ -96,7 +96,7 @@ func burst() -> void:
 
 func snap() -> void:
 	_flash(_visual_color(&"snap_flash_color", Color(0.4, 0.7, 1.0, 0.32)), _visual_float(&"snap_flash_duration", 0.22))
-	if screen_effects != null and screen_effects.has_method("trigger_snap"):
+	if _visual_bool(&"snap_freeze_enabled", false) and screen_effects != null and screen_effects.has_method("trigger_snap"):
 		screen_effects.trigger_snap()
 	_request_screen_shake(_visual_float(&"snap_shake_duration", 0.12), _visual_float(&"snap_shake_amplitude", 5.0))
 	_add_screen_sweep(Color(0.4, 0.75, 1.0, 0.45), 0.28, -10.0)
@@ -360,6 +360,14 @@ func _visual_float(property: StringName, fallback: float) -> float:
 		var value = visual_config.get(property)
 		if value != null:
 			return float(value)
+	return fallback
+
+
+func _visual_bool(property: StringName, fallback: bool) -> bool:
+	if visual_config != null:
+		var value = visual_config.get(property)
+		if value != null:
+			return bool(value)
 	return fallback
 
 

@@ -66,16 +66,26 @@ func update(delta: float, fast_pressed: bool, slow_pressed: bool, fever_active: 
 
 
 func try_snap(current_energy: float, max_energy: float) -> bool:
+	var cost: float = max_energy * _config_float(&"time_snap_energy_cost_ratio", 0.5)
+	if not can_snap(current_energy, cost):
+		return false
+	mark_snap_used()
+	return true
+
+
+func can_snap(current_energy: float, energy_cost: float) -> bool:
 	if config == null or snap_cooldown_remaining > 0.0:
 		return false
-	var cost: float = max_energy * config.time_snap_energy_cost_ratio
-	if current_energy < cost:
-		return false
-	snap_cooldown_remaining = config.time_snap_cooldown
-	snap_timer = config.time_snap_duration
+	return current_energy >= maxf(0.0, energy_cost)
+
+
+func mark_snap_used() -> void:
+	if config == null:
+		return
+	snap_cooldown_remaining = _config_float(&"time_snap_cooldown", 8.0)
+	snap_timer = _config_float(&"time_snap_duration", 1.0)
 	snap_activated.emit(snap_timer)
 	_emit_cooldowns()
-	return true
 
 
 func request_burst(force := false) -> void:
@@ -95,8 +105,8 @@ func mark_burst_used(force := false) -> void:
 func get_world_scale() -> float:
 	if config == null:
 		return 1.0
-	if snap_timer > 0.0:
-		return config.time_snap_engine_scale
+	if snap_timer > 0.0 and not _config_bool(&"time_snap_preserve_world_scale", true):
+		return _config_float(&"time_snap_engine_scale", 1.0)
 	return _get_throttle_world_scale()
 
 
@@ -183,3 +193,11 @@ func _resource_property(resource: Resource, property: StringName, fallback: Vari
 		return fallback
 	var value = resource.get(property)
 	return fallback if value == null else value
+
+
+func _config_float(property: StringName, fallback: float) -> float:
+	return float(_resource_property(config, property, fallback))
+
+
+func _config_bool(property: StringName, fallback: bool) -> bool:
+	return bool(_resource_property(config, property, fallback))

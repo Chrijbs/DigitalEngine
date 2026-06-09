@@ -13,8 +13,8 @@ item = ExtResource("1_2c6o8")
 [resource]
 script = ExtResource("1_vt0iv")
 id = &"time_capacitor"
-display_name = "时间电容"
-description = "开局时间增加。"
+display_name = "续航电池"
+description = "开局航程时间增加。"
 unlock_conditions = Array[Resource]([ExtResource("2_pilot2"), ExtResource("3_goal_flight")])
 base_cost = 260
 cost_growth = 1.7

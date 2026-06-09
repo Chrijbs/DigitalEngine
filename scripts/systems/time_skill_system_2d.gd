@@ -22,23 +22,37 @@ func configure(p_config: Resource, refs: Dictionary) -> void:
 	audio = refs.get("audio")
 
 
-func try_snap() -> bool:
+func try_snap(play_rect := Rect2(), vertical_axis := 0.0) -> bool:
 	if config == null or reward == null or time_mode == null:
 		return false
-	if not time_mode.try_snap(reward.energy, reward.max_energy):
+	var cost: float = floor(reward.max_energy * _config_float(&"time_snap_energy_cost_ratio", 0.5))
+	if time_mode.has_method("can_snap"):
+		if not time_mode.can_snap(reward.energy, cost):
+			_skill_denied()
+			return false
+	elif not time_mode.try_snap(reward.energy, reward.max_energy):
 		_skill_denied()
 		return false
-	var cost: float = floor(reward.max_energy * config.time_snap_energy_cost_ratio)
-	reward.energy -= cost
+	var dash_applied := false
 	if player != null:
 		if player.has_method("apply_safe_forward_dash"):
-			player.apply_safe_forward_dash(
+			dash_applied = bool(player.apply_safe_forward_dash(
 				_config_float(&"time_snap_dash_duration", 0.7),
 				_config_float(&"time_snap_dash_distance", 420.0),
-				_config_float(&"time_snap_dash_max_distance", 720.0)
-			)
-		if player.has_method("grant_invulnerability"):
-			player.grant_invulnerability(_config_float(&"time_snap_invulnerable_seconds", 1.0))
+				_config_float(&"time_snap_dash_max_distance", 720.0),
+				play_rect,
+				_snap_direction(vertical_axis),
+				_config_float(&"time_snap_min_effective_distance", 90.0),
+				_config_float(&"time_snap_home_suppression_seconds", 0.55)
+			))
+	if not dash_applied:
+		_skill_denied()
+		return false
+	if time_mode.has_method("mark_snap_used"):
+		time_mode.mark_snap_used()
+	reward.energy -= cost
+	if player != null and player.has_method("grant_invulnerability"):
+		player.grant_invulnerability(_config_float(&"time_snap_invulnerable_seconds", 1.0))
 	if reward.has_method("register_snap"):
 		reward.register_snap(cost)
 	if feedback != null:
@@ -95,3 +109,11 @@ func _resource_property(resource: Resource, property: StringName, fallback: Vari
 
 func _config_float(property: StringName, fallback: float) -> float:
 	return float(_resource_property(config, property, fallback))
+
+
+func _snap_direction(vertical_axis: float) -> Vector2:
+	var y_weight := _config_float(&"time_snap_vertical_direction_weight", 0.45)
+	var direction := Vector2(1.0, clampf(vertical_axis, -1.0, 1.0) * y_weight)
+	if direction.length_squared() <= 0.001:
+		return Vector2.RIGHT
+	return direction.normalized()

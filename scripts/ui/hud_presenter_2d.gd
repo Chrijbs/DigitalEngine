@@ -58,6 +58,8 @@ func _process(_delta: float) -> void:
 		"mode": mode,
 		"speed_mode": time_mode.speed_mode if time_mode != null else 1,
 		"time_throttle": time_mode.time_throttle if time_mode != null else 0.0,
+		"player_world_position": player.global_position if player is Node2D else Vector2.ZERO,
+		"player_visible": player != null and is_instance_valid(player),
 		"overdrive_pressure": _overdrive_pressure(),
 		"lives": player.lives if player != null else 0,
 		"max_lives": player.max_lives if player != null else 0,

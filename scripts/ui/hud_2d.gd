@@ -54,12 +54,17 @@ const TEXT_BINDINGS := [
 @onready var fast_needle: Control = get_node_or_null("GameplayRoot/HudModule/FastDial/SpeedNeedle") as Control
 @onready var slow_value: Label = get_node_or_null("GameplayRoot/HudModule/SlowDial/SnapValue") as Label
 @onready var slow_needle: Control = get_node_or_null("GameplayRoot/HudModule/SlowDial/SnapNeedle") as Control
+@onready var burst_mini_dial: Control = get_node_or_null("GameplayRoot/HudModule/BurstMiniDial") as Control
 @onready var burst_value: Label = get_node_or_null("GameplayRoot/HudModule/BurstMiniDial/BurstValue") as Label
 @onready var burst_needle: Control = get_node_or_null("GameplayRoot/HudModule/BurstMiniDial/BurstNeedle") as Control
+@onready var snap_mini_dial: Control = get_node_or_null("GameplayRoot/HudModule/SnapMiniDial") as Control
 @onready var snap_status_value: Label = get_node_or_null("GameplayRoot/HudModule/SnapMiniDial/SnapValue") as Label
 @onready var snap_status_needle: Control = get_node_or_null("GameplayRoot/HudModule/SnapMiniDial/SnapStatusNeedle") as Control
 @onready var energy_progress: ProgressBar = get_node_or_null("GameplayRoot/TopEnergy/EnergyProgress") as ProgressBar
 @onready var coin_value: Label = get_node_or_null("GameplayRoot/CoinCluster/CoinValue") as Label
+@onready var player_cooldown_root: Control = get_node_or_null("PlayerCooldownRoot") as Control
+@onready var snap_player_cooldown: Control = get_node_or_null("PlayerCooldownRoot/SnapCooldownRing") as Control
+@onready var burst_player_cooldown: Control = get_node_or_null("PlayerCooldownRoot/BurstCooldownRing") as Control
 @onready var near_death_overlay: ColorRect = get_node_or_null("NearDeathOverlay") as ColorRect
 @onready var backlash_overlay: ColorRect = get_node_or_null("BacklashOverlay") as ColorRect
 @onready var settings: SettingsRepository2D = get_node_or_null("SettingsRepository") as SettingsRepository2D
@@ -107,6 +112,10 @@ func _ready() -> void:
 		pause_settings_panel.hide()
 	if game_over_screen != null:
 		game_over_screen.hide()
+	if burst_mini_dial != null:
+		burst_mini_dial.hide()
+	if snap_mini_dial != null:
+		snap_mini_dial.hide()
 	if settings != null:
 		settings.load_state()
 		settings.apply()
@@ -133,8 +142,12 @@ func update_state(state: Dictionary) -> void:
 	var lives := int(state.get("lives", 0))
 	var max_lives := maxi(1, int(state.get("max_lives", 1)))
 	var throttle := float(state.get("time_throttle", 0.0))
-	var snap_ready := _cooldown_ready_ratio(state, "snap")
-	var burst_ready := _cooldown_ready_ratio(state, "burst")
+	var snap_cd := float(state.get("snap_cd", 0.0))
+	var snap_total := float(state.get("snap_total", 1.0))
+	var burst_cd := float(state.get("burst_cd", 0.0))
+	var burst_total := float(state.get("burst_total", 1.0))
+	var snap_ready := _cooldown_ready_ratio_values(snap_cd, snap_total)
+	var burst_ready := _cooldown_ready_ratio_values(burst_cd, burst_total)
 	var upgrade := _dictionary(state.get("upgrade", {}))
 	var fast_ratio := clampf(throttle, 0.0, 1.0)
 	var slow_ratio := clampf(-throttle, 0.0, 1.0)
@@ -161,6 +174,7 @@ func update_state(state: Dictionary) -> void:
 	_set_needle(slow_needle, slow_ratio)
 	_set_needle(burst_needle, burst_ready)
 	_set_needle(snap_status_needle, snap_ready)
+	_update_player_cooldowns(state, snap_cd, snap_total, burst_cd, burst_total)
 	_update_near_death_overlay(
 		float(state.get("near_death_pressure", 0.0)),
 		float(state.get("near_death_desaturation_max", 0.78))
@@ -211,6 +225,8 @@ func show_message(text: String) -> void:
 		game_over_screen.visible = is_game_over
 	if gameplay_root != null:
 		gameplay_root.visible = not is_paused and not is_game_over and not is_run_ending
+	if player_cooldown_root != null:
+		player_cooldown_root.visible = not is_paused and not is_game_over and not is_run_ending
 
 
 func _set_label(label: Label, text: String) -> void:
@@ -398,6 +414,38 @@ func _ratio(value: float, max_value: float) -> float:
 func _cooldown_ready_ratio(state: Dictionary, prefix: String) -> float:
 	var total := maxf(0.01, float(state.get(prefix + "_total", 1.0)))
 	return 1.0 - clampf(float(state.get(prefix + "_cd", 0.0)) / total, 0.0, 1.0)
+
+
+func _cooldown_ready_ratio_values(remaining: float, total: float) -> float:
+	return 1.0 - clampf(maxf(0.0, remaining) / maxf(0.01, total), 0.0, 1.0)
+
+
+func _update_player_cooldowns(state: Dictionary, snap_cd: float, snap_total: float, burst_cd: float, burst_total: float) -> void:
+	if player_cooldown_root == null:
+		return
+	var message := String(state.get("message", ""))
+	var enabled := bool(state.get("player_visible", false)) and message != "PAUSED" and message != "GAME OVER" and message != "RUN ENDING"
+	player_cooldown_root.visible = enabled
+	var world_position = state.get("player_world_position", Vector2.ZERO)
+	var screen_position := _world_to_screen(world_position if world_position is Vector2 else Vector2.ZERO)
+	_set_player_cooldown_ring(snap_player_cooldown, snap_cd, snap_total, screen_position, enabled)
+	_set_player_cooldown_ring(burst_player_cooldown, burst_cd, burst_total, screen_position, enabled)
+
+
+func _set_player_cooldown_ring(ring: Control, remaining: float, total: float, screen_position: Vector2, enabled: bool) -> void:
+	if ring == null:
+		return
+	if ring.has_method("set_cooldown"):
+		ring.call("set_cooldown", remaining, total, screen_position, enabled)
+	else:
+		ring.visible = enabled and remaining > 0.01
+
+
+func _world_to_screen(world_position: Vector2) -> Vector2:
+	var viewport := get_viewport()
+	if viewport == null:
+		return world_position
+	return viewport.get_canvas_transform() * world_position
 
 
 func _apply_static_texts() -> void:

@@ -174,8 +174,8 @@ extends Resource
 @export_group("Screen Shake")
 @export var hit_shake_duration := 0.16
 @export var hit_shake_amplitude := 12.0
-@export var burst_shake_duration := 0.28
-@export var burst_shake_amplitude := 22.0
+@export var burst_shake_duration := 0.36
+@export var burst_shake_amplitude := 36.0
 @export var snap_shake_duration := 0.12
 @export var snap_shake_amplitude := 5.0
 @export var rewind_shake_duration := 0.18
@@ -198,6 +198,7 @@ extends Resource
 @export_range(0.0, 1.0, 0.01) var run_end_target_saturation := 0.0
 
 @export_group("Screen Shader Feedback")
+@export var snap_freeze_enabled := false
 @export var snap_freeze_decay_rate := 4.0
 @export var backlash_decay_rate := 4.0
 

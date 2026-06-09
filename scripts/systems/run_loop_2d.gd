@@ -395,7 +395,7 @@ func toggle_pause() -> void:
 
 func _on_snap_pressed() -> void:
 	if time_skill != null:
-		time_skill.try_snap()
+		time_skill.try_snap(_play_rect(), input.vertical_axis if input != null else 0.0)
 
 
 func _on_pressure_release_pressed() -> void:
