@@ -11,6 +11,7 @@ Examples:
 Active validation:
 
 - `validate_smoke_flow.gd`: fast commit-gate smoke check. It loads the main entrypoint index, instantiates major scenes, checks core config composition, verifies content catalog counts, and checks the active asset manifest paths.
+- `validate_feedback_entrypoints.gd`: validates theme-agnostic feedback wiring: feedback config ranges, screen-effect layers, particles, and main scene feedback references.
 - `run_balance_probe.gd`: long no-input/god-mode balance sampling against the real main scene. Use for pacing and income snapshots, not as the fast smoke check.
 - `run_advanced_balance_probe.gd`: longer multi-profile balance simulation with configurable run count, duration, seed, and JSONL output.
 - `print_debug_run_history.gd`: prints saved debug run records from `user://debug_run_history`.
