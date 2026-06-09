@@ -15,7 +15,7 @@
 - `GameRoot2D`：场景启动、系统引用注入、重开、返回标题/准备页面。
 - `RunLoop2D`：局内 tick coordinator，按顺序协调输入、时间、奖励、生成、实体、交互、回溯、教程、任务和结算。
 - `RunState2D`：局内阶段、剩余时间、暂停、结束原因。
-- `InputController2D`：W/S、鼠标加速/减速、Q Snap、E Burst、R 慢速压力释放、暂停、Cheat Panel 输入。
+- `InputController2D`：W/S、鼠标加速/减速、E Snap、空格 Burst、R 慢速压力释放、暂停、Cheat Panel 输入。
 - `TimeModeController2D`：左键加速、右键减速、过载/反噬、Snap/Burst 冷却。
 - `TimeSkillSystem2D`：Time Snap / Burst 的消耗、冷却、清场和技能增强。
 - `TimelineRewindSystem2D`：Fever 撞击后的时间回溯，包含敌人恢复和已拾取物清理。
@@ -199,6 +199,12 @@ UI 脚本只做节点绑定、信号连接、动态文本刷新、可见性切�
 - `res://assets/spritesheets/pickups/`
 - `res://assets/spritesheets/vfx/`
 - `res://assets/spritesheets/ui/`
+
+当前运行时资产索引在：
+
+- `res://data/content/active_asset_manifest_2d.tres`
+
+换主题或替换临时资产时，先从这个资源确认主要背景、实体、拾取物、VFX、UI、音频和原始素材根目录，再进入对应数据资源替换具体贴图、AtlasTexture、场景或样式。
 
 ## 视觉反馈和屏幕效果
 

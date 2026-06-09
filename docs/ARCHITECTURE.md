@@ -40,7 +40,7 @@ The active runtime is the Godot 4.6 2D path. Treat legacy non-`_2d` scenes and s
 - `GameRoot2D`: scene wiring, dependency injection, save/meta flow handoff, restart/title/preparation navigation.
 - `RunLoop2D`: per-frame coordinator only; it sequences input, time, rewards, spawning, entities, interactions, rewind, tutorial, missions, and summary emission.
 - `RunState2D`: run phase, survival time, start/max/remaining time, pause, and finish reason.
-- `InputController2D`: W/S movement, mouse fast/slow, Q Snap, E Burst, R pressure release, pause, and cheat panel input.
+- `InputController2D`: W/S movement, mouse fast/slow, E Snap, Space Burst, R pressure release, pause, and cheat panel input.
 - `TimeModeController2D`: fast/slow throttle, overdrive/backlash timing, Snap and Burst cooldown state.
 - `TimeSkillSystem2D`: Time Snap and Burst validation, costs, clear trigger, fever upgrade routing, and feedback calls.
 - `TimelineRewindSystem2D`: Fever collision rewind, collected-pickup removal, destroyed-enemy restoration, and post-rewind cleanup.
@@ -110,6 +110,7 @@ Designers add or tune content resources, then register them in `ContentCatalog2D
 - In-run upgrades: `res://data/upgrades/`
 - Permanent upgrades: `res://data/permanent_upgrades/`
 - Audio: `res://data/content/audio_catalog_2d.tres`
+- Runtime asset roots for theme swaps: `res://data/content/active_asset_manifest_2d.tres`
 
 ## Wave Authoring Model
 

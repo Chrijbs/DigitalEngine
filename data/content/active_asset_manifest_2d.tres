@@ -4,3 +4,10 @@
 
 [resource]
 script = ExtResource("1_manifest")
+background_assets = PackedStringArray("res://data/config/world_background_default.tres", "res://data/backgrounds/route_segments/", "res://assets/background/", "res://assets/meta/base_hub/placeholders/")
+entity_assets = PackedStringArray("res://data/player/visuals/", "res://data/player/variants/", "res://data/enemies/", "res://data/pickups/", "res://assets/spritesheets/player/", "res://assets/spritesheets/enemies/", "res://assets/spritesheets/pickups/", "res://assets/spritesheets/projectiles/")
+effect_assets = PackedStringArray("res://data/config/feedback_visual_default.tres", "res://scenes/effects/", "res://assets/effects/", "res://assets/spritesheets/vfx/", "res://scenes/ui/materials/", "res://scenes/ui/shaders/")
+audio_assets = PackedStringArray("res://data/content/audio_catalog_2d.tres", "res://assets/kenney/space_shooter/")
+ui_assets = PackedStringArray("res://data/ui/", "res://scenes/ui/styles/", "res://scenes/ui/widgets/", "res://assets/ui/", "res://assets/spritesheets/ui/")
+vendor_roots = PackedStringArray("res://assets/_vendor/", "res://assets/kenney/", "res://assets/meta/base_hub/placeholders/")
+source_roots = PackedStringArray("res://assets/spritesheets/_incoming/", "res://assets/spritesheets/_atlases/")
