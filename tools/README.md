@@ -10,8 +10,9 @@ Examples:
 
 Active validation:
 
-- `run_balance_probe.gd`: quick balance simulation against the real main scene.
-- `run_advanced_balance_probe.gd`: multi-profile balance simulation with configurable run count, duration, seed, and JSONL output.
+- `validate_smoke_flow.gd`: fast commit-gate smoke check. It loads the main entrypoint index, instantiates major scenes, checks core config composition, verifies content catalog counts, and checks the active asset manifest paths.
+- `run_balance_probe.gd`: long no-input/god-mode balance sampling against the real main scene. Use for pacing and income snapshots, not as the fast smoke check.
+- `run_advanced_balance_probe.gd`: longer multi-profile balance simulation with configurable run count, duration, seed, and JSONL output.
 - `print_debug_run_history.gd`: prints saved debug run records from `user://debug_run_history`.
 - `capture_ui_screens.gd`: captures selected UI scenes into `res://outputs/ui_checks` for visual review.
 - `validate_vertical_slice_flow.gd`: validates the new-save tutorial, first-run summary-to-hub gate, and second-run mission onboarding flow.
