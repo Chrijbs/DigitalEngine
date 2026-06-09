@@ -28,6 +28,7 @@ var burst_greed_spawn_interval := 0.055
 var generic_pickup_timers := {}
 var upgrade_system: Node
 var route_segment: Node
+var entity_container: Node2D
 var run_modifiers := {}
 
 
@@ -53,6 +54,10 @@ func bind_route_segment(system: Node) -> void:
 		var callback := Callable(self, "_on_route_segment_changed")
 		if not route_segment.is_connected("segment_changed", callback):
 			route_segment.connect("segment_changed", callback)
+
+
+func bind_entity_container(container: Node2D) -> void:
+	entity_container = container
 
 
 func apply_run_modifiers(modifiers: Dictionary) -> void:
@@ -99,6 +104,19 @@ func spawn_entity(entity_id: StringName, spawn_position: Vector2):
 	if actor != null:
 		actor_spawned.emit(actor)
 	return actor
+
+
+func spawn_high_speed_time_shard_lane(origin: Vector2, params := {}) -> void:
+	var count := maxi(1, int(params.get("shard_count", 5)))
+	var x_offset := float(params.get("lane_x_offset", 170.0))
+	var spacing := float(params.get("lane_spacing", 58.0))
+	var y_step := float(params.get("lane_y_step", 10.0))
+	var half := float(count - 1) * 0.5
+	for i in range(count):
+		var pos := origin + Vector2(x_offset + spacing * float(i), (float(i) - half) * y_step)
+		var actor = spawn_entity(&"time_shard", pos)
+		if actor != null and "slow_collect_absorb_committed" in actor:
+			actor.slow_collect_absorb_committed = true
 
 
 func start_burst_greed_window(cleared_count: int, params := {}) -> void:
@@ -493,6 +511,7 @@ func _spawn_generic_pickup_pattern(entity_id: StringName, rule: Resource, play_r
 	var y_min := play_rect.position.y + y_padding
 	var y_max := play_rect.end.y - y_padding
 	var base_y := play_rect.get_center().y if y_min > y_max else rng.randf_range(y_min, y_max)
+	base_y = _dangerous_resource_y(entity_id, base_y)
 	for i in range(amount):
 		var direction := -1.0 if i % 2 == 0 else 1.0
 		var offset := Vector2(spacing.x * float(i), spacing.y * direction * ceilf(float(i) * 0.5))
@@ -518,6 +537,34 @@ func _generic_pickup_rules() -> Array[Resource]:
 			continue
 		result.append(rule)
 	return result
+
+
+func _dangerous_resource_y(entity_id: StringName, fallback: float) -> float:
+	if not _collector_dangerous_resource_active(entity_id):
+		return fallback
+	if entity_container == null:
+		return fallback
+	var hazards: Array[Node] = []
+	for child in entity_container.get_children():
+		if child == null or not is_instance_valid(child) or not ("data" in child) or child.data == null:
+			continue
+		if String(child.data.kind) == "hazard" or String(child.data.kind) == "boss_bullet":
+			hazards.append(child)
+	if hazards.is_empty():
+		return fallback
+	var hazard: Node = hazards[rng.randi_range(0, hazards.size() - 1)]
+	if not ("position" in hazard):
+		return fallback
+	var bias := clampf(float(run_modifiers.get("dangerous_resource_bias", 0.0)), 0.0, 1.0)
+	return lerpf(fallback, hazard.position.y + rng.randf_range(-36.0, 36.0), bias)
+
+
+func _collector_dangerous_resource_active(entity_id: StringName) -> bool:
+	if float(run_modifiers.get("dangerous_resource_bias", 0.0)) <= 0.0:
+		return false
+	if entity_id == &"common_cargo" or entity_id == &"rare_cargo":
+		return true
+	return false
 
 
 func _generic_initial_timer(rule: Resource) -> float:

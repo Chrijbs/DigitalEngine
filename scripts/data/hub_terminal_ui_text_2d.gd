@@ -101,6 +101,8 @@ extends Resource
 @export var core_loadout_row_title := ""
 @export var core_loadout_row_status_format := ""
 @export var core_loadout_row_body_format := ""
+@export var core_loadout_pool_status_format := ""
+@export var core_loadout_pool_body_format := ""
 
 @export_group("Dynamic Formats")
 @export var currency_format := ""

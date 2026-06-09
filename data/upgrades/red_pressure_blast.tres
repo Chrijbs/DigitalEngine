@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="UpgradeData2D" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/upgrade_data_2d.gd" id="1_upgrade"]
+
+[resource]
+script = ExtResource("1_upgrade")
+id = &"red_pressure_blast"
+display_name = "压力爆破"
+description = "压力越高，Burst 清场后产生的碎片越集中。"
+tree_id = &"red"
+tree_display_name = "红色协同"
+upgrade_kind = "red"
+tier = 4
+prerequisites = Array[StringName]([&"slow_micro_frame", &"burst_residue"])
+source_tree_ids = Array[StringName]([&"slow", &"burst"])
+offer_weight = 0.85
+effect_key = &"red_pressure_blast"
+params = {
+"forward_offset": 110.0,
+"max_spacing": 64.0,
+"min_spacing": 20.0
+}

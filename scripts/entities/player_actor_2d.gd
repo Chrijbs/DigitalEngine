@@ -63,6 +63,11 @@ var sprite_base_scale := Vector2.ONE
 var upgrade_system: Node
 var brake_pressure := 0.0
 var pressure_shell_active := false
+var graze_reward_lockout_timer := 0.0
+var graze_reward_lockout_seconds := 0.0
+var brake_pressure_max_multiplier := 1.0
+var rewind_buffer := 0.0
+var rewind_buffer_max := 100.0
 var _sprite_input_axis := 0
 var _sprite_press_timer := 0.0
 var _sprite_return_from_axis := 0
@@ -152,6 +157,8 @@ func reset(start_pos: Vector2) -> void:
 	safe_forward_dash_home_suppression_duration = 0.0
 	brake_pressure = 0.0
 	pressure_shell_active = false
+	graze_reward_lockout_timer = 0.0
+	rewind_buffer = 0.0
 	_sprite_input_axis = 0
 	_sprite_press_timer = 0.0
 	_sprite_return_from_axis = 0
@@ -164,6 +171,7 @@ func reset(start_pos: Vector2) -> void:
 func update_player(delta: float, vertical_axis: float, throttle: float, play_rect: Rect2) -> void:
 	time_throttle = throttle
 	invulnerable_time = maxf(0.0, invulnerable_time - delta)
+	graze_reward_lockout_timer = maxf(0.0, graze_reward_lockout_timer - delta)
 	_update_brake_pressure(delta)
 	var mode_scale := 1.0
 	if throttle > 0.0:
@@ -206,8 +214,12 @@ func update_player(delta: float, vertical_axis: float, throttle: float, play_rec
 func take_damage(amount: int) -> void:
 	if invulnerable_time > 0.0:
 		return
+	if _consume_rewind_buffer():
+		return
 	if _consume_pressure_shell():
 		return
+	if graze_reward_lockout_seconds > 0.0:
+		graze_reward_lockout_timer = graze_reward_lockout_seconds
 	lives = maxi(0, lives - amount)
 	invulnerable_time = invulnerable_duration
 	health_changed.emit(lives, max_lives)
@@ -232,6 +244,26 @@ func heal(amount: int) -> void:
 
 func grant_invulnerability(duration: float) -> void:
 	invulnerable_time = maxf(invulnerable_time, duration)
+
+
+func can_gain_graze_reward() -> bool:
+	return graze_reward_lockout_timer <= 0.0
+
+
+func add_rewind_buffer(amount: float) -> void:
+	if amount <= 0.0 or not _has_upgrade(&"red_rewind_buffer"):
+		return
+	var params := _upgrade_params(&"red_rewind_buffer")
+	rewind_buffer_max = _param_float(params, "buffer_max", rewind_buffer_max)
+	rewind_buffer = clampf(rewind_buffer + amount, 0.0, maxf(1.0, rewind_buffer_max))
+
+
+func get_rewind_buffer_state() -> Dictionary:
+	return {
+		"enabled": _has_upgrade(&"red_rewind_buffer"),
+		"current": rewind_buffer,
+		"max": rewind_buffer_max,
+	}
 
 
 func apply_boost_catapult(duration: float, start_velocity: float, decay_multiplier := 1.0) -> void:
@@ -441,6 +473,12 @@ func _apply_run_modifiers(modifiers: Dictionary) -> void:
 	move_speed *= float(modifiers.get("move_speed_multiplier", 1.0))
 	max_lives = maxi(1, max_lives + int(modifiers.get("lives_bonus", 0)))
 	invulnerable_duration += float(modifiers.get("invulnerable_bonus", 0.0))
+	normal_graze_distance *= float(modifiers.get("graze_distance_multiplier", 1.0))
+	slow_graze_distance *= float(modifiers.get("graze_distance_multiplier", 1.0))
+	graze_reward_lockout_seconds = maxf(0.0, float(modifiers.get("graze_reward_lockout_seconds", 0.0)))
+	fast_overdrive_grace *= float(modifiers.get("fast_overdrive_grace_multiplier", 1.0))
+	fast_overdrive_ramp_seconds *= float(modifiers.get("fast_overdrive_ramp_multiplier", 1.0))
+	brake_pressure_max_multiplier *= float(modifiers.get("brake_pressure_max_multiplier", 1.0))
 
 
 func get_active_collision_size() -> Vector2:
@@ -643,6 +681,20 @@ func _consume_pressure_shell() -> bool:
 	return true
 
 
+func _consume_rewind_buffer() -> bool:
+	if not _has_upgrade(&"red_rewind_buffer"):
+		return false
+	var params := _upgrade_params(&"red_rewind_buffer")
+	var consume := _param_float(params, "buffer_consume_on_hit", 60.0)
+	if rewind_buffer < consume:
+		return false
+	rewind_buffer = maxf(0.0, rewind_buffer - consume)
+	invulnerable_time = maxf(invulnerable_time, _param_float(params, "invulnerable_seconds", invulnerable_duration * 0.65))
+	if graze_reward_lockout_seconds > 0.0:
+		graze_reward_lockout_timer = graze_reward_lockout_seconds
+	return true
+
+
 func _slow_upgrade_active() -> bool:
 	return time_throttle < -0.25 and _has_upgrade(&"slow_micro_frame")
 
@@ -691,7 +743,7 @@ func _update_sprite_invulnerability_feedback() -> void:
 
 func _brake_pressure_max() -> float:
 	var params := _upgrade_params(&"slow_micro_frame")
-	return maxf(1.0, _param_float(params, "pressure_max", 100.0))
+	return maxf(1.0, _param_float(params, "pressure_max", 100.0) * brake_pressure_max_multiplier)
 
 
 func _has_upgrade(upgrade_id: StringName) -> bool:

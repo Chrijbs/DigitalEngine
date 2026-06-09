@@ -2,7 +2,6 @@ extends SceneTree
 
 const SCENE_PATHS := [
 	"res://scenes/ui/hub_hangar_screen_2d.tscn",
-	"res://scenes/ui/hub_skill_terminal_screen_2d.tscn",
 	"res://scenes/ui/hub_workshop_screen_2d.tscn",
 	"res://scenes/ui/hub_mission_board_screen_2d.tscn",
 ]

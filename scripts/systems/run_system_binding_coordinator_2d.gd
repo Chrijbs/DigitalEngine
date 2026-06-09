@@ -31,10 +31,14 @@ func bind_run(run_loop: Node, refs: Dictionary) -> void:
 	run_loop._prepare_loadout()
 
 	run_loop.time_mode.configure(run_loop.config)
+	if run_loop.time_mode.has_method("apply_run_modifiers"):
+		run_loop.time_mode.apply_run_modifiers(run_loop._run_modifiers)
 	if run_loop.distance_system != null and run_loop.distance_system.has_method("configure"):
 		run_loop.distance_system.configure(run_loop.config, {
 			"run_state": run_loop.run_state,
 		})
+		if run_loop.distance_system.has_method("apply_run_modifiers"):
+			run_loop.distance_system.apply_run_modifiers(run_loop._run_modifiers)
 	if run_loop.route_segment != null and run_loop.route_segment.has_method("configure"):
 		run_loop.route_segment.configure(run_loop.config, {
 			"run_state": run_loop.run_state,
@@ -54,6 +58,8 @@ func bind_run(run_loop: Node, refs: Dictionary) -> void:
 		run_loop.spawn.bind_upgrade_system(run_loop.upgrade_system)
 	if run_loop.spawn.has_method("bind_route_segment"):
 		run_loop.spawn.bind_route_segment(run_loop.route_segment)
+	if run_loop.spawn.has_method("bind_entity_container"):
+		run_loop.spawn.bind_entity_container(run_loop.entity_container)
 	if run_loop.spawn.has_method("apply_run_modifiers"):
 		run_loop.spawn.apply_run_modifiers(run_loop._run_modifiers)
 	if run_loop.upgrade_system != null:
@@ -131,9 +137,11 @@ func bind_run(run_loop: Node, refs: Dictionary) -> void:
 		run_loop.reward.fever_changed.connect(run_loop._on_fever_changed)
 	if run_loop.upgrade_system != null:
 		run_loop.upgrade_system.upgrade_choices_ready.connect(run_loop._on_upgrade_choices_ready)
+		run_loop.upgrade_system.upgrade_choices_rerolled.connect(run_loop._on_upgrade_choices_rerolled)
 		run_loop.upgrade_system.upgrade_applied.connect(run_loop._on_upgrade_applied)
 	if run_loop.upgrade_choice != null:
 		run_loop.upgrade_choice.upgrade_selected.connect(run_loop._on_upgrade_selected)
+		run_loop.upgrade_choice.reroll_requested.connect(run_loop._on_upgrade_reroll_requested)
 	if run_loop.run_state != null:
 		run_loop.run_state.run_finished.connect(run_loop._on_run_finished)
 	if run_loop.tutorial_system != null and run_loop.tutorial_system.has_method("configure"):

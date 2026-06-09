@@ -19,3 +19,8 @@ visual_config = ExtResource("3_c01g7")
 move_speed_multiplier = 0.95
 coin_magnet_multiplier = 1.35
 time_shard_magnet_multiplier = 1.2
+variant_rule_id = &"collector"
+variant_rule_params = {
+"cargo_magnet_multiplier": 1.45,
+"dangerous_resource_bias": 0.85
+}

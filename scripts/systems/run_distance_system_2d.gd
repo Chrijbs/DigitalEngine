@@ -4,6 +4,7 @@ extends Node
 var config: Resource
 var run_config: Resource
 var run_state: Node
+var run_modifiers := {}
 
 
 func configure(p_config: Resource, refs: Dictionary) -> void:
@@ -16,6 +17,10 @@ func reset() -> void:
 	pass
 
 
+func apply_run_modifiers(modifiers: Dictionary) -> void:
+	run_modifiers = modifiers if modifiers is Dictionary else {}
+
+
 func update_distance(delta: float, timer_rate: float, world_scale: float, base_scroll_speed: float) -> void:
 	if run_state == null or not run_state.has_method("advance_distance"):
 		return
@@ -23,7 +28,10 @@ func update_distance(delta: float, timer_rate: float, world_scale: float, base_s
 		return
 	if timer_rate <= 0.0:
 		return
-	var meters := delta * maxf(0.0, base_scroll_speed) * maxf(0.0, world_scale) / _distance_pixels_per_meter()
+	var distance_world_scale := maxf(0.0, world_scale)
+	if distance_world_scale > 1.0:
+		distance_world_scale *= float(run_modifiers.get("fast_distance_multiplier", 1.0))
+	var meters := delta * maxf(0.0, base_scroll_speed) * distance_world_scale / _distance_pixels_per_meter()
 	run_state.advance_distance(meters)
 
 

@@ -61,14 +61,16 @@ func _run() -> void:
 
 	run_state.finish(&"player_dead")
 	await process_frame
-	if run_loop.has_method("_finish_run_end_sequence"):
+	if "run_end_coordinator" in run_loop and run_loop.run_end_coordinator != null and run_loop.run_end_coordinator.has_method("_finish_sequence"):
+		run_loop.run_end_coordinator.call("_finish_sequence", run_loop)
+	elif run_loop.has_method("_finish_run_end_sequence"):
 		run_loop.call("_finish_run_end_sequence")
 	await process_frame
 
 	_assert(progression.is_onboarding_hub_guidance_pending(), "first formal run should queue hub guidance")
 	_assert(summary.visible, "first formal run should open summary")
-	var base_button := summary.get_node_or_null("Root/Center/Panel/Margin/VBox/ButtonRow/BaseButton") as Button
-	var preparation_button := summary.get_node_or_null("Root/Center/Panel/Margin/VBox/ButtonRow/PreparationButton") as Button
+	var base_button: Button = summary.base_button if "base_button" in summary else null
+	var preparation_button: Button = summary.preparation_button if "preparation_button" in summary else null
 	_assert(base_button != null and base_button.visible and not base_button.disabled, "summary should offer return to base")
 	_assert(preparation_button != null and (not preparation_button.visible or preparation_button.disabled), "summary should block preparation while hub guidance is pending")
 
@@ -122,7 +124,6 @@ func _validate_base_hub_launch_gate() -> void:
 	_assert(_next_hub_onboarding_action(hub) == &"hangar", "hub onboarding should continue to hangar after collector claim")
 	_assert(_action_label_matches_next_onboarding_step(hub, action_label), "hub onboarding prompt should match configured hangar step, got '%s'" % (action_label.text if action_label != null else "<missing>"))
 	hub.call("_mark_onboarding_action_seen", &"hangar")
-	hub.call("_mark_onboarding_action_seen", &"skill_terminal")
 	hub.call("_mark_onboarding_action_seen", &"mission_board")
 	hub.call("_mark_onboarding_action_seen", &"workshop")
 	hub.call("_refresh_prompt")

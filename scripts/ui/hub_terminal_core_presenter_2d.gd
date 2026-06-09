@@ -91,10 +91,24 @@ func core_summary_rows() -> Array[Dictionary]:
 	})
 	rows.append({
 		"title": host._ui(&"core_loadout_row_title"),
-		"body": host._ui(&"core_loadout_row_body_format") % [host._selected_ship_name(), host._equipped_tree_ids.size(), host.progression.get_skill_tree_slot_count() if host.progression != null else 0],
-		"status": host._ui(&"core_loadout_row_status_format") % [host._selected_ship_mastery(), host._equipped_skill_tree_mastery_total()],
+		"body": _loadout_pool_body(),
+		"status": _loadout_pool_status(),
 	})
 	return rows
+
+
+func _loadout_pool_body() -> String:
+	var format: String = host._ui(&"core_loadout_pool_body_format")
+	if format != "":
+		return format % host._selected_ship_name()
+	return host._ui(&"core_loadout_row_body_format") % [host._selected_ship_name(), 0, 0]
+
+
+func _loadout_pool_status() -> String:
+	var format: String = host._ui(&"core_loadout_pool_status_format")
+	if format != "":
+		return format % host._selected_ship_mastery()
+	return host._ui(&"core_loadout_row_status_format") % [host._selected_ship_mastery(), 0]
 
 
 func selected_core_detail_data(state: Dictionary) -> Dictionary:

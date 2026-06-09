@@ -21,3 +21,8 @@ acceleration_multiplier = 0.94
 collision_scale = 1.08
 lives_bonus = 1
 invulnerable_bonus = 0.18
+variant_rule_id = &"anchor"
+variant_rule_params = {
+"brake_pressure_max_multiplier": 1.35,
+"fast_launch_acceleration_multiplier": 0.72
+}

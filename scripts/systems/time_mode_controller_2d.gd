@@ -9,6 +9,7 @@ signal cooldowns_changed(snap_remaining: float, snap_total: float, burst_remaini
 enum SpeedMode { SLOW, NORMAL, FAST }
 
 var config: Resource
+var run_modifiers := {}
 var time_throttle := 0.0
 var throttle_velocity := 0.0
 var fast_overdrive_time := 0.0
@@ -21,6 +22,10 @@ var snap_timer := 0.0
 
 func configure(p_config: Resource) -> void:
 	config = _resource_property(p_config, &"time_mode_config", p_config) as Resource
+
+
+func apply_run_modifiers(modifiers: Dictionary) -> void:
+	run_modifiers = modifiers if modifiers is Dictionary else {}
 
 
 func reset() -> void:
@@ -53,7 +58,7 @@ func update(delta: float, fast_pressed: bool, slow_pressed: bool, fever_active: 
 	burst_cooldown_remaining = maxf(0.0, burst_cooldown_remaining - delta)
 	if fever_active:
 		time_throttle = 1.0
-		throttle_velocity = config.fast_launch_max_speed
+		throttle_velocity = config.fast_launch_max_speed * _modifier_float("fast_launch_max_speed_multiplier", 1.0)
 		fast_overdrive_time = 0.0
 		slow_overload_time = 0.0
 	else:
@@ -123,8 +128,9 @@ func get_timer_rate() -> float:
 		return 1.0
 	if time_throttle > 0.0:
 		var rate := lerpf(1.0, config.fast_timer_rate, time_throttle)
-		if fast_overdrive_time > config.fast_overdrive_grace:
-			var pressure := clampf((fast_overdrive_time - config.fast_overdrive_grace) / maxf(0.01, config.fast_overdrive_ramp_seconds), 0.0, 1.0)
+		var grace := _fast_overdrive_grace()
+		if fast_overdrive_time > grace:
+			var pressure := clampf((fast_overdrive_time - grace) / maxf(0.01, _fast_overdrive_ramp_seconds()), 0.0, 1.0)
 			return lerpf(1.0, config.fast_overdrive_timer_rate, pressure)
 		return rate
 	if time_throttle < 0.0:
@@ -147,7 +153,9 @@ func _update_throttle(delta: float, fast_pressed: bool, slow_pressed: bool) -> v
 	var active_fast := fast_pressed and not slow_pressed
 	var active_slow := slow_pressed and not fast_pressed
 	if active_fast:
-		throttle_velocity = minf(throttle_velocity + config.fast_launch_acceleration * delta, config.fast_launch_max_speed)
+		var max_speed: float = config.fast_launch_max_speed * _modifier_float("fast_launch_max_speed_multiplier", 1.0)
+		var acceleration: float = config.fast_launch_acceleration * _modifier_float("fast_launch_acceleration_multiplier", 1.0)
+		throttle_velocity = minf(throttle_velocity + acceleration * delta, max_speed)
 		time_throttle = minf(1.0, time_throttle + throttle_velocity * delta)
 	elif active_slow:
 		throttle_velocity = minf(throttle_velocity, 0.0)
@@ -163,8 +171,8 @@ func _update_throttle(delta: float, fast_pressed: bool, slow_pressed: bool) -> v
 func _update_fast_overdrive(delta: float, fast_pressed: bool) -> void:
 	if fast_pressed and time_throttle > config.fast_overdrive_threshold:
 		var denom := maxf(0.01, 1.0 - config.fast_overdrive_threshold)
-		var ramp_seconds: float = maxf(0.01, config.fast_overdrive_ramp_seconds)
-		fast_overdrive_time = minf(fast_overdrive_time + delta * ((time_throttle - config.fast_overdrive_threshold) / denom), config.fast_overdrive_grace + ramp_seconds)
+		var ramp_seconds: float = maxf(0.01, _fast_overdrive_ramp_seconds())
+		fast_overdrive_time = minf(fast_overdrive_time + delta * ((time_throttle - config.fast_overdrive_threshold) / denom), _fast_overdrive_grace() + ramp_seconds)
 	elif not fast_pressed:
 		fast_overdrive_time = 0.0
 	else:
@@ -188,6 +196,14 @@ func _emit_cooldowns() -> void:
 		cooldowns_changed.emit(snap_cooldown_remaining, config.time_snap_cooldown, burst_cooldown_remaining, config.time_burst_cooldown)
 
 
+func _fast_overdrive_grace() -> float:
+	return config.fast_overdrive_grace * _modifier_float("fast_overdrive_grace_multiplier", 1.0)
+
+
+func _fast_overdrive_ramp_seconds() -> float:
+	return config.fast_overdrive_ramp_seconds * _modifier_float("fast_overdrive_ramp_multiplier", 1.0)
+
+
 func _resource_property(resource: Resource, property: StringName, fallback: Variant = null) -> Variant:
 	if resource == null:
 		return fallback
@@ -201,3 +217,7 @@ func _config_float(property: StringName, fallback: float) -> float:
 
 func _config_bool(property: StringName, fallback: bool) -> bool:
 	return bool(_resource_property(config, property, fallback))
+
+
+func _modifier_float(key: String, fallback: float) -> float:
+	return float(run_modifiers.get(key, fallback))

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="UpgradeData2D" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/upgrade_data_2d.gd" id="1_upgrade"]
+
+[resource]
+script = ExtResource("1_upgrade")
+id = &"red_gilded_flow"
+display_name = "镀金币流"
+description = "时间超过 100 秒时，收集金币会额外转化为能量。"
+tree_id = &"red"
+tree_display_name = "红色协同"
+upgrade_kind = "red"
+tier = 4
+prerequisites = Array[StringName]([&"magnet_more_coins", &"time_overflow"])
+source_tree_ids = Array[StringName]([&"magnet_economy", &"time_recovery"])
+offer_weight = 0.85
+effect_key = &"red_gilded_flow"
+params = {
+"energy_per_coin": 2.0,
+"time_threshold": 100.0
+}

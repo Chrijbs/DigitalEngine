@@ -109,3 +109,20 @@ theme_override_styles/pressed = ExtResource("5_usu4l")
 theme_override_styles/hover = ExtResource("operator_hover")
 theme_override_styles/disabled = ExtResource("6_pecfn")
 theme_override_styles/focus = ExtResource("5_usu4l")
+
+[node name="FooterRow" type="HBoxContainer" parent="Overlay/Panel/Margin/VBox" unique_id=682764701]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 2
+
+[node name="RerollButton" type="Button" parent="Overlay/Panel/Margin/VBox/FooterRow" unique_id=210925382]
+custom_minimum_size = Vector2(160, 36)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.92, 0.92, 1)
+theme_override_colors/font_disabled_color = Color(0.46, 0.55, 0.62, 1)
+theme_override_styles/normal = ExtResource("4_70viw")
+theme_override_styles/pressed = ExtResource("5_usu4l")
+theme_override_styles/hover = ExtResource("operator_hover")
+theme_override_styles/disabled = ExtResource("6_pecfn")
+theme_override_styles/focus = ExtResource("5_usu4l")
+text = "Reroll"

@@ -4,6 +4,7 @@ extends RefCounted
 var _choice_open := false
 var _active := false
 var _options: Array = []
+var _choice_state := {}
 var _timer := 0.0
 var _resume_buffer_timer := 0.0
 
@@ -12,6 +13,7 @@ func reset() -> void:
 	_choice_open = false
 	_active = false
 	_options.clear()
+	_choice_state.clear()
 	_timer = 0.0
 	_resume_buffer_timer = 0.0
 
@@ -38,10 +40,18 @@ func consume_process(run_loop: Node, delta: float) -> bool:
 
 func on_choices_ready(run_loop: Node, options: Array) -> void:
 	_options = options.duplicate()
+	_choice_state = _choice_state_for(run_loop)
 	_timer = 0.0
 	_active = true
 	_choice_open = false
 	_set_controls_locked(run_loop, true)
+
+
+func on_choices_rerolled(run_loop: Node, options: Array) -> void:
+	_options = options.duplicate()
+	_choice_state = _choice_state_for(run_loop)
+	if run_loop.upgrade_choice != null and run_loop.upgrade_choice.has_method("refresh_options"):
+		run_loop.upgrade_choice.refresh_options(_options, _choice_state)
 
 
 func on_upgrade_applied(run_loop: Node) -> void:
@@ -63,7 +73,7 @@ func _update_presentation(run_loop: Node, delta: float) -> void:
 	_active = false
 	_choice_open = true
 	if run_loop.upgrade_choice != null and run_loop.upgrade_choice.has_method("open"):
-		run_loop.upgrade_choice.open(_options, run_loop._run_float(&"upgrade_choice_enter_seconds", 0.18))
+		run_loop.upgrade_choice.open(_options, run_loop._run_float(&"upgrade_choice_enter_seconds", 0.18), _choice_state)
 
 
 func _update_resume_buffer(run_loop: Node, delta: float) -> void:
@@ -118,3 +128,9 @@ func _set_controls_locked(run_loop: Node, locked: bool) -> void:
 		run_loop.input.gameplay_input_enabled = not locked
 	if run_loop.player != null and "input_enabled" in run_loop.player:
 		run_loop.player.input_enabled = not locked
+
+
+func _choice_state_for(run_loop: Node) -> Dictionary:
+	if run_loop.upgrade_system != null and run_loop.upgrade_system.has_method("get_choice_state"):
+		return run_loop.upgrade_system.get_choice_state()
+	return {}

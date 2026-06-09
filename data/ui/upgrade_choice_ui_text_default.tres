@@ -15,3 +15,5 @@ option_without_description_format = "%s
 
 %s"
 instant_effect_text = "立即生效"
+red_upgrade_label = "[RED]"
+reroll_button_format = "重抽 %d"

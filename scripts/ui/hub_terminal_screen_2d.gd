@@ -4,7 +4,6 @@ extends Control
 const MenuMotion := preload("res://scripts/ui/menu_motion_2d.gd")
 const HubTerminalHangarPresenter := preload("res://scripts/ui/hub_terminal_hangar_presenter_2d.gd")
 const HubTerminalCorePresenter := preload("res://scripts/ui/hub_terminal_core_presenter_2d.gd")
-const HubTerminalSkillTerminalPresenter := preload("res://scripts/ui/hub_terminal_skill_terminal_presenter_2d.gd")
 const HubTerminalWorkshopPresenter := preload("res://scripts/ui/hub_terminal_workshop_presenter_2d.gd")
 const HubTerminalMissionBoardPresenter := preload("res://scripts/ui/hub_terminal_mission_board_presenter_2d.gd")
 
@@ -13,7 +12,6 @@ signal left_tab_changed(tab_id: String)
 
 const MODE_HANGAR := "hangar"
 const MODE_CORE := "core"
-const MODE_SKILL_TERMINAL := "skill_terminal"
 const MODE_WORKSHOP := "workshop"
 const MODE_MISSION_BOARD := "mission_board"
 const LEFT_TAB_LIST := "list"
@@ -22,12 +20,11 @@ const LEFT_TAB_FACILITY := "facility"
 const MODE_PRESENTER_SCRIPTS := {
 	MODE_HANGAR: HubTerminalHangarPresenter,
 	MODE_CORE: HubTerminalCorePresenter,
-	MODE_SKILL_TERMINAL: HubTerminalSkillTerminalPresenter,
 	MODE_WORKSHOP: HubTerminalWorkshopPresenter,
 	MODE_MISSION_BOARD: HubTerminalMissionBoardPresenter,
 }
 
-@export_enum("hangar", "core", "skill_terminal", "workshop", "mission_board") var mode := MODE_HANGAR
+@export_enum("hangar", "core", "workshop", "mission_board") var mode := MODE_HANGAR
 @export var facility_id: StringName = &""
 @export var catalog: Resource = preload("res://data/content/content_catalog_2d.tres")
 @export var ui_text: Resource = preload("res://data/ui/hub_terminal_ui_text_default.tres")
@@ -126,7 +123,6 @@ var _items: Array[Resource] = []
 var _core_summary_states: Array[Dictionary] = []
 var _mission_states: Array[Dictionary] = []
 var _goal_states: Array[Dictionary] = []
-var _equipped_tree_ids := PackedStringArray()
 var _selected_core_summary_index := -1
 var _selected_item_id: StringName = &""
 var _selected_mission_id: StringName = &""
@@ -164,8 +160,6 @@ func _ready() -> void:
 		close_button.pressed.connect(func(): closed.emit())
 	if facility_button != null:
 		facility_button.pressed.connect(_buy_facility)
-	if secondary_button != null:
-		secondary_button.pressed.connect(_buy_skill_slot)
 	if selected_detail_action_button != null:
 		selected_detail_action_button.pressed.connect(_activate_selected_detail)
 	_refresh_left_tab_visibility()
@@ -314,7 +308,6 @@ func _refresh() -> void:
 		_refresh_requested = true
 		return
 	_refresh_requested = false
-	_equipped_tree_ids = progression.get_equipped_skill_tree_ids() if progression != null else PackedStringArray()
 	if currency_label != null:
 		currency_label.text = _wallet_text()
 	_refresh_wallet_chips()
@@ -336,11 +329,8 @@ func _refresh_context() -> void:
 			"next_xp": int(pilot.get("next_level_xp", 0)),
 		})
 	if loadout_context_label != null:
-		var slots := progression.get_skill_tree_slot_count() if progression != null else 0
 		loadout_context_label.text = _render_template(_loadout_context_template, {
 			"ship_name": _selected_ship_name(),
-			"tree_count": _equipped_tree_ids.size(),
-			"slot_count": slots,
 		})
 
 
@@ -477,21 +467,6 @@ func _add_core_progress_meters() -> void:
 	var ship_mastery := _selected_ship_mastery()
 	if ship_mastery > 0:
 		_add_mastery_meter(_ui(&"ship_mastery_progress_title"), ship_mastery)
-	var skill_mastery := _equipped_skill_tree_mastery_total()
-	if skill_mastery > 0:
-		_add_mastery_meter(_ui(&"skill_tree_mastery_progress_title"), skill_mastery)
-
-
-func _add_equipped_skill_tree_meters() -> void:
-	if progression == null:
-		return
-	for id in _equipped_tree_ids:
-		var tree: Resource = catalog.find_skill_tree(StringName(id)) if catalog != null and catalog.has_method("find_skill_tree") else null
-		var mastery := progression.get_skill_tree_mastery(StringName(id)) if progression.has_method("get_skill_tree_mastery") else 0
-		var title := _display_name(tree)
-		if title == "":
-			title = _ui(&"skill_tree_mastery_progress_title")
-		_add_mastery_meter(title, mastery)
 
 
 func _add_meta_goal_meters() -> void:
@@ -647,21 +622,7 @@ func _core_summary_rows() -> Array[Dictionary]:
 
 
 func _refresh_skill_slot_button() -> void:
-	if secondary_button == null:
-		return
-	secondary_button.visible = true
-	if progression == null:
-		secondary_button.disabled = true
-		secondary_button.text = _ui(&"skill_slot_full_text")
-		return
-	var next_slot := progression.get_skill_tree_slot_count() + 1
-	if next_slot > progression.get_max_skill_tree_slots():
-		secondary_button.disabled = true
-		secondary_button.text = _ui(&"skill_slot_full_text")
-		return
-	var cost := progression.get_next_skill_tree_slot_cost()
-	secondary_button.text = _ui(&"skill_slot_unlock_format") % [next_slot, cost]
-	secondary_button.disabled = progression.currency < cost
+	_set_secondary_button_hidden()
 
 
 func _set_secondary_button_hidden() -> void:
@@ -995,36 +956,6 @@ func _selected_mission_state() -> Dictionary:
 	return {}
 
 
-func _toggle_skill_tree(id: StringName) -> void:
-	var text_id := String(id)
-	if _equipped_tree_ids.has(text_id):
-		_equipped_tree_ids.remove_at(_equipped_tree_ids.find(text_id))
-	elif _equipped_tree_ids.size() < progression.get_skill_tree_slot_count():
-		_equipped_tree_ids.append(text_id)
-	progression.set_equipped_skill_trees(_equipped_tree_ids)
-
-
-func _equip_skill_tree_if_possible(id: StringName) -> void:
-	var text_id := String(id)
-	if _equipped_tree_ids.has(text_id):
-		return
-	if _equipped_tree_ids.size() >= progression.get_skill_tree_slot_count():
-		return
-	_equipped_tree_ids.append(text_id)
-	progression.set_equipped_skill_trees(_equipped_tree_ids)
-
-
-func _buy_skill_slot() -> void:
-	if progression == null:
-		return
-	if secondary_button != null and secondary_button.disabled:
-		MenuMotion.invalid_pulse(self, secondary_button, menu_motion_config)
-		return
-	MenuMotion.success_pulse(self, secondary_button, menu_motion_config)
-	progression.purchase_skill_tree_slot()
-	_request_refresh()
-
-
 func _buy_facility() -> void:
 	if progression == null or facility_id == &"":
 		return
@@ -1325,25 +1256,6 @@ func _selected_ship_mastery() -> int:
 		return 0
 	var variant: Resource = progression.get_selected_player_variant()
 	return progression.get_player_variant_mastery(_resource_id(variant))
-
-
-func _equipped_tree_names_text() -> String:
-	var names: Array[String] = []
-	for id in _equipped_tree_ids:
-		var tree: Resource = catalog.find_skill_tree(StringName(id)) if catalog != null and catalog.has_method("find_skill_tree") else null
-		var title := _display_name(tree)
-		if title != "":
-			names.append(title)
-	return "\n".join(names)
-
-
-func _equipped_skill_tree_mastery_total() -> int:
-	if progression == null or not progression.has_method("get_skill_tree_mastery"):
-		return 0
-	var total := 0
-	for id in _equipped_tree_ids:
-		total += progression.get_skill_tree_mastery(StringName(id))
-	return total
 
 
 func _permanent_upgrade_totals() -> Array[int]:

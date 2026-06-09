@@ -24,6 +24,9 @@ extends Resource
 @export var upgrade_base_score := 20000.0
 @export var upgrade_score_growth := 1.65
 @export var upgrade_choice_count := 3
+@export var upgrade_reroll_count := 1
+@export_range(0.0, 20.0, 0.01, "or_greater") var upgrade_tree_focus_weight_bonus := 0.35
+@export_range(0.0, 20.0, 0.01, "or_greater") var red_upgrade_weight_multiplier := 0.75
 
 @export_group("Level-Up Presentation")
 @export_range(0.0, 2.0, 0.01, "or_greater") var upgrade_hitstop_seconds := 0.0

@@ -17,3 +17,5 @@ extends Resource
 @export_range(0.1, 4.0, 0.01) var coin_magnet_multiplier := 1.0
 @export_range(0.1, 4.0, 0.01) var time_shard_magnet_multiplier := 1.0
 @export var start_time_bonus := 0.0
+@export var variant_rule_id: StringName = &""
+@export var variant_rule_params := {}

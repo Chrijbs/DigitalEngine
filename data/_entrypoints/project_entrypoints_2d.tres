@@ -14,7 +14,6 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/tutorial_overlay_2d.tscn" id="12_tutorial_overlay"]
 [ext_resource type="PackedScene" uid="uid://4vtll2i0ctuv" path="res://scenes/ui/cheat_panel_2d.tscn" id="13_cheat"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hub_hangar_screen_2d.tscn" id="14_hub_hangar"]
-[ext_resource type="PackedScene" uid="uid://4r55lwgl7ptf" path="res://scenes/ui/hub_skill_terminal_screen_2d.tscn" id="15_hub_skill"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hub_mission_board_screen_2d.tscn" id="16_hub_mission"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hub_workshop_screen_2d.tscn" id="17_hub_workshop"]
 [ext_resource type="PackedScene" uid="uid://h3es7lt4g3w5" path="res://scenes/effects/left_spawn_telegraph_2d.tscn" id="18_effect_spawn_telegraph"]
@@ -83,12 +82,10 @@
 [ext_resource type="Resource" path="res://data/meta/base_hub/feedback/hub_feedback_default.tres" id="89_hub_feedback_config"]
 [ext_resource type="Resource" uid="uid://d0j4l7ten2fe1" path="res://data/meta/base_hub/stations/launch.tres" id="80_station_launch"]
 [ext_resource type="Resource" path="res://data/meta/base_hub/stations/hangar.tres" id="81_station_hangar"]
-[ext_resource type="Resource" path="res://data/meta/base_hub/stations/skill_terminal.tres" id="82_station_skill"]
 [ext_resource type="Resource" path="res://data/meta/base_hub/stations/mission_board.tres" id="83_station_mission"]
 [ext_resource type="Resource" path="res://data/meta/base_hub/stations/workshop.tres" id="84_station_workshop"]
 [ext_resource type="Resource" uid="uid://b7o1m0bwrvgdu" path="res://data/meta/base_hub/stations/collector.tres" id="84_station_collector"]
 [ext_resource type="Resource" uid="uid://cvh2ww5pnov4d" path="res://data/meta/facilities/hangar.tres" id="85_facility_hangar"]
-[ext_resource type="Resource" uid="uid://d1arxrv0i1fva" path="res://data/meta/facilities/skill_terminal.tres" id="86_facility_skill"]
 [ext_resource type="Resource" uid="uid://cd0pi5ejsu78b" path="res://data/meta/facilities/mission_board.tres" id="87_facility_mission"]
 [ext_resource type="Resource" uid="uid://bgw34cxxx5pr8" path="res://data/meta/facilities/workshop.tres" id="88_facility_workshop"]
 [ext_resource type="Resource" path="res://data/meta/goals/stage_first_flight.tres" id="90_goal_stage_first_flight"]
@@ -176,7 +173,7 @@ run_summary_scene = ExtResource("10_summary")
 upgrade_choice_scene = ExtResource("11_upgrade_choice")
 tutorial_overlay_scene = ExtResource("12_tutorial_overlay")
 cheat_panel_scene = ExtResource("13_cheat")
-hub_terminal_scenes = Array[PackedScene]([ExtResource("14_hub_hangar"), ExtResource("15_hub_skill"), ExtResource("16_hub_mission"), ExtResource("17_hub_workshop")])
+hub_terminal_scenes = Array[PackedScene]([ExtResource("14_hub_hangar"), ExtResource("16_hub_mission"), ExtResource("17_hub_workshop")])
 visual_effect_scenes = Array[PackedScene]([ExtResource("18_effect_spawn_telegraph"), ExtResource("19_effect_collect"), ExtResource("20_effect_explosion"), ExtResource("21_effect_graze")])
 game_config = ExtResource("22_game_config")
 content_catalog = ExtResource("23_content_catalog")
@@ -208,8 +205,8 @@ player_variant_resources = Array[Resource]([ExtResource("135_player_variant_stan
 enemy_entity_resources = Array[Resource]([ExtResource("140_enemy_grunt"), ExtResource("141_enemy_sine"), ExtResource("142_enemy_rusher"), ExtResource("143_enemy_missile"), ExtResource("144_enemy_gravity"), ExtResource("145_enemy_meteor"), ExtResource("146_enemy_anchor"), ExtResource("147_enemy_unstable"), ExtResource("148_enemy_blocker"), ExtResource("149_enemy_back_tracker"), ExtResource("150_enemy_mirror")])
 pickup_entity_resources = Array[Resource]([ExtResource("160_pickup_coin"), ExtResource("161_pickup_shard"), ExtResource("162_pickup_heart"), ExtResource("163_pickup_boost"), ExtResource("164_pickup_common_cargo"), ExtResource("165_pickup_rare_cargo")])
 material_resources = Array[Resource]([ExtResource("170_material_scrap"), ExtResource("171_material_alloy"), ExtResource("172_material_core"), ExtResource("173_material_blueprint"), ExtResource("174_material_sample")])
-hub_station_visual_resources = Array[Resource]([ExtResource("80_station_launch"), ExtResource("81_station_hangar"), ExtResource("82_station_skill"), ExtResource("83_station_mission"), ExtResource("84_station_workshop"), ExtResource("84_station_collector")])
-hub_facility_resources = Array[Resource]([ExtResource("85_facility_hangar"), ExtResource("86_facility_skill"), ExtResource("87_facility_mission"), ExtResource("88_facility_workshop")])
+hub_station_visual_resources = Array[Resource]([ExtResource("80_station_launch"), ExtResource("81_station_hangar"), ExtResource("83_station_mission"), ExtResource("84_station_workshop"), ExtResource("84_station_collector")])
+hub_facility_resources = Array[Resource]([ExtResource("85_facility_hangar"), ExtResource("87_facility_mission"), ExtResource("88_facility_workshop")])
 hub_visual_resources = Array[Resource]([ExtResource("79_hub_visual_pack"), ExtResource("89_hub_map_config"), ExtResource("89_hub_player_config"), ExtResource("89_hub_camera_config"), ExtResource("89_hub_status_ui_config"), ExtResource("89_hub_terminal_layout_config"), ExtResource("89_hub_feedback_config")])
 feedback_material_resources = Array[Resource]([ExtResource("190_material_near_death"), ExtResource("191_material_backlash"), ExtResource("192_material_sprite_desaturate"), ExtResource("193_material_hub_world_desaturate")])
 shader_resources = Array[Resource]([ExtResource("200_shader_pixelize"), ExtResource("201_shader_tint"), ExtResource("202_shader_sprite_desaturate"), ExtResource("203_shader_snap"), ExtResource("204_shader_backlash"), ExtResource("205_shader_near_death"), ExtResource("206_shader_hub_world")])
@@ -225,8 +222,8 @@ base_hub_terminal_layout_config = ExtResource("89_hub_terminal_layout_config")
 base_hub_visual_pack = ExtResource("79_hub_visual_pack")
 base_hub_feedback_config = ExtResource("89_hub_feedback_config")
 base_hub_map_assets = Array[Resource]([ExtResource("79_hub_tileset")])
-base_hub_stations = Array[Resource]([ExtResource("80_station_launch"), ExtResource("81_station_hangar"), ExtResource("82_station_skill"), ExtResource("83_station_mission"), ExtResource("84_station_workshop"), ExtResource("84_station_collector")])
-meta_facilities = Array[Resource]([ExtResource("85_facility_hangar"), ExtResource("86_facility_skill"), ExtResource("87_facility_mission"), ExtResource("88_facility_workshop")])
+base_hub_stations = Array[Resource]([ExtResource("80_station_launch"), ExtResource("81_station_hangar"), ExtResource("83_station_mission"), ExtResource("84_station_workshop"), ExtResource("84_station_collector")])
+meta_facilities = Array[Resource]([ExtResource("85_facility_hangar"), ExtResource("87_facility_mission"), ExtResource("88_facility_workshop")])
 stage_goals = Array[Resource]([ExtResource("90_goal_stage_first_flight"), ExtResource("91_goal_stage_reach_500"), ExtResource("92_goal_stage_first_skills"), ExtResource("93_goal_stage_first_missions"), ExtResource("94_goal_stage_score")])
 challenge_goals = Array[Resource]([ExtResource("95_goal_challenge_survive"), ExtResource("96_goal_challenge_reach"), ExtResource("97_goal_challenge_score"), ExtResource("98_goal_challenge_snap"), ExtResource("99_goal_challenge_burst")])
 unlock_conditions = Array[Resource]([ExtResource("100_unlock_pilot_2"), ExtResource("101_unlock_pilot_3"), ExtResource("102_unlock_pilot_4"), ExtResource("103_unlock_standard"), ExtResource("104_unlock_needle"), ExtResource("105_unlock_slow"), ExtResource("106_unlock_burst"), ExtResource("107_unlock_time"), ExtResource("108_unlock_magnet"), ExtResource("109_unlock_goal_flight"), ExtResource("110_unlock_goal_skills"), ExtResource("111_unlock_goal_missions"), ExtResource("112_unlock_goal_score"), ExtResource("113_unlock_goal_survive"), ExtResource("114_unlock_goal_challenge_score")])

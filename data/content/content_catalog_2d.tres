@@ -78,6 +78,10 @@
 [ext_resource type="Resource" uid="uid://bllpyihxrvcit" path="res://data/upgrades/boost_gate_cluster.tres" id="77_up_gate_cluster"]
 [ext_resource type="Resource" uid="uid://idk2ue5dio4j" path="res://data/upgrades/boost_gate_stable.tres" id="78_up_gate_stable"]
 [ext_resource type="Resource" uid="uid://qfcsejfnqayd" path="res://data/upgrades/boost_gate_long_shield.tres" id="79_up_gate_long"]
+[ext_resource type="Resource" path="res://data/upgrades/red_rewind_buffer.tres" id="90_up_red_rewind"]
+[ext_resource type="Resource" path="res://data/upgrades/red_gate_chain_recovery.tres" id="91_up_red_gate_chain"]
+[ext_resource type="Resource" path="res://data/upgrades/red_pressure_blast.tres" id="92_up_red_pressure"]
+[ext_resource type="Resource" path="res://data/upgrades/red_gilded_flow.tres" id="93_up_red_gilded"]
 [ext_resource type="Resource" path="res://data/materials/scrap.tres" id="80_mat_scrap"]
 [ext_resource type="Resource" path="res://data/materials/alloy.tres" id="81_mat_alloy"]
 [ext_resource type="Resource" path="res://data/materials/data_core.tres" id="82_mat_core"]
@@ -95,5 +99,5 @@ tutorial_waves = Array[Resource]([ExtResource("21_tutorial0"), ExtResource("22_t
 player_variants = Array[Resource]([ExtResource("30_player_standard"), ExtResource("31_player_needle"), ExtResource("32_player_comet"), ExtResource("33_player_collector"), ExtResource("34_player_anchor")])
 skill_trees = Array[Resource]([ExtResource("40_tree_slow"), ExtResource("41_tree_burst"), ExtResource("42_tree_time"), ExtResource("43_tree_magnet"), ExtResource("44_tree_gate")])
 permanent_upgrades = Array[Resource]([ExtResource("50_perm_hull"), ExtResource("51_perm_engine"), ExtResource("52_perm_collector"), ExtResource("53_perm_time"), ExtResource("54_perm_recovery"), ExtResource("55_perm_buffer"), ExtResource("56_perm_license")])
-upgrades = Array[Resource]([ExtResource("60_up_slow_micro"), ExtResource("61_up_burst_residue"), ExtResource("62_up_slow_dodge"), ExtResource("63_up_slow_shell"), ExtResource("64_up_burst_absorb"), ExtResource("65_up_burst_greed"), ExtResource("66_up_slow_pulse"), ExtResource("67_up_burst_fever"), ExtResource("68_up_time_window"), ExtResource("69_up_time_chain"), ExtResource("70_up_time_low"), ExtResource("71_up_time_overflow"), ExtResource("72_up_magnet_range"), ExtResource("73_up_magnet_more"), ExtResource("74_up_magnet_graze"), ExtResource("75_up_magnet_value"), ExtResource("76_up_gate_shield"), ExtResource("77_up_gate_cluster"), ExtResource("78_up_gate_stable"), ExtResource("79_up_gate_long")])
+upgrades = Array[Resource]([ExtResource("60_up_slow_micro"), ExtResource("61_up_burst_residue"), ExtResource("62_up_slow_dodge"), ExtResource("63_up_slow_shell"), ExtResource("64_up_burst_absorb"), ExtResource("65_up_burst_greed"), ExtResource("66_up_slow_pulse"), ExtResource("67_up_burst_fever"), ExtResource("68_up_time_window"), ExtResource("69_up_time_chain"), ExtResource("70_up_time_low"), ExtResource("71_up_time_overflow"), ExtResource("72_up_magnet_range"), ExtResource("73_up_magnet_more"), ExtResource("74_up_magnet_graze"), ExtResource("75_up_magnet_value"), ExtResource("76_up_gate_shield"), ExtResource("77_up_gate_cluster"), ExtResource("78_up_gate_stable"), ExtResource("79_up_gate_long"), ExtResource("90_up_red_rewind"), ExtResource("91_up_red_gate_chain"), ExtResource("92_up_red_pressure"), ExtResource("93_up_red_gilded")])
 materials = Array[Resource]([ExtResource("80_mat_scrap"), ExtResource("81_mat_alloy"), ExtResource("82_mat_core"), ExtResource("83_mat_blueprint"), ExtResource("84_mat_sample")])

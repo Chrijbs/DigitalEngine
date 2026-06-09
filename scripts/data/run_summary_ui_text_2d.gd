@@ -2,6 +2,7 @@ class_name RunSummaryUIText2D
 extends Resource
 
 @export var meta_gain_format := ""
+@export var meta_gain_no_skill_format := ""
 @export var score_format := ""
 @export var coins_format := ""
 @export var new_record_label := ""
@@ -26,6 +27,7 @@ extends Resource
 @export var highlight_survival_format := ""
 @export_multiline var resource_section_format := ""
 @export_multiline var progression_section_format := ""
+@export_multiline var progression_section_no_skill_format := ""
 @export var progression_ship_mastery_format := ""
 @export var progression_skill_tree_mastery_format := ""
 @export var progression_core_progress_format := ""

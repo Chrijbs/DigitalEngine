@@ -181,12 +181,21 @@ func _format_progression_section(summary: Dictionary) -> String:
 	var completed_goals := _completed_meta_goal_text(gains)
 	if completed_goals == "":
 		completed_goals = _format_next_goal_summary(summary)
+	var no_skill_format := _ui(&"progression_section_no_skill_format")
+	if no_skill_format != "":
+		return no_skill_format % [
+			int(pilot.get("level", gains.get("pilot_level", 1))),
+			int(gains.get("pilot_xp", 0)),
+			_format_core_progress_summary(summary),
+			_format_ship_mastery_summary(gains),
+			completed_goals,
+		]
 	return _ui(&"progression_section_format") % [
 		int(pilot.get("level", gains.get("pilot_level", 1))),
 		int(gains.get("pilot_xp", 0)),
 		_format_core_progress_summary(summary),
 		_format_ship_mastery_summary(gains),
-		_format_skill_tree_mastery_summary(gains),
+		"-",
 		completed_goals,
 	]
 
@@ -441,9 +450,15 @@ func _format_meta_gain(summary: Dictionary) -> String:
 		return ""
 	var pilot_xp := int(gains.get("pilot_xp", 0))
 	var ship_mastery := int(gains.get("ship_mastery", 0))
-	var tree_mastery := int(gains.get("skill_tree_mastery", 0))
 	var pilot: Dictionary = summary.get("pilot", {}) if summary.get("pilot", {}) is Dictionary else {}
 	var pilot_level := int(pilot.get("level", gains.get("pilot_level", 1)))
+	var no_skill_format := _ui(&"meta_gain_no_skill_format")
+	if no_skill_format != "":
+		return no_skill_format % [
+			pilot_level,
+			pilot_xp,
+			ship_mastery,
+		]
 	var format := _ui(&"meta_gain_format")
 	if format == "":
 		return ""
@@ -451,7 +466,7 @@ func _format_meta_gain(summary: Dictionary) -> String:
 		pilot_level,
 		pilot_xp,
 		ship_mastery,
-		tree_mastery,
+		0,
 	]
 
 

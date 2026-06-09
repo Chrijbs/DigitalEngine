@@ -2,6 +2,7 @@ class_name UpgradeSystem2D
 extends Node
 
 signal upgrade_choices_ready(options: Array)
+signal upgrade_choices_rerolled(options: Array)
 signal upgrade_applied(upgrade: Resource)
 signal upgrade_state_changed()
 
@@ -16,6 +17,7 @@ var previous_threshold := 0.0
 var next_threshold := 1000.0
 var allowed_tree_ids: Array[StringName] = []
 var run_modifiers := {}
+var rerolls_remaining := 0
 var _pending_level := 0
 var _rng := RandomNumberGenerator.new()
 var _score_connected := false
@@ -49,6 +51,7 @@ func reset() -> void:
 	acquired_ids.clear()
 	current_choices.clear()
 	waiting_for_choice = false
+	rerolls_remaining = _reroll_count()
 	_pending_level = 0
 	previous_threshold = 0.0
 	next_threshold = _threshold_for_level(1)
@@ -74,6 +77,20 @@ func apply_upgrade(upgrade_id: StringName) -> bool:
 	return true
 
 
+func reroll_choices() -> bool:
+	if not waiting_for_choice or rerolls_remaining <= 0:
+		return false
+	var previous_ids := _choice_ids(current_choices)
+	var next_choices := _pick_choices(previous_ids)
+	if next_choices.is_empty():
+		return false
+	rerolls_remaining -= 1
+	current_choices = next_choices
+	upgrade_choices_rerolled.emit(current_choices)
+	upgrade_state_changed.emit()
+	return true
+
+
 func has_upgrade(upgrade_id: StringName) -> bool:
 	return acquired_ids.has(upgrade_id)
 
@@ -95,6 +112,15 @@ func get_progress_state(score: float) -> Dictionary:
 		"next_threshold": next_threshold,
 		"progress": clampf((score - previous_threshold) / span, 0.0, 1.0),
 		"waiting": waiting_for_choice,
+		"rerolls_remaining": rerolls_remaining,
+	}
+
+
+func get_choice_state() -> Dictionary:
+	return {
+		"level": _pending_level,
+		"rerolls_remaining": rerolls_remaining,
+		"choice_count": current_choices.size(),
 	}
 
 
@@ -126,13 +152,22 @@ func _prepare_level_up() -> void:
 	upgrade_state_changed.emit()
 
 
-func _pick_choices() -> Array[Resource]:
+func _pick_choices(excluded_choice_ids: Array[StringName] = []) -> Array[Resource]:
 	var available := _available_upgrades()
-	available.shuffle()
 	var count := mini(_choice_count(), available.size())
 	var result: Array[Resource] = []
-	for i in range(count):
-		result.append(available[i])
+	var pool: Array[Resource] = []
+	for upgrade in available:
+		if not excluded_choice_ids.has(_upgrade_id(upgrade)):
+			pool.append(upgrade)
+	if pool.size() < count:
+		pool = available.duplicate()
+	for _i in range(count):
+		var selected := _weighted_pick(pool)
+		if selected == null:
+			break
+		result.append(selected)
+		pool.erase(selected)
 	return result
 
 
@@ -157,6 +192,8 @@ func _upgrade_available(upgrade: Resource) -> bool:
 		if not acquired_ids.has(StringName(prerequisite)):
 			return false
 	var tier := int(upgrade.get(&"tier")) if upgrade.get(&"tier") != null else 1
+	if _upgrade_kind(upgrade) == "red":
+		return true
 	if tier <= 1:
 		return true
 	var tree_id := _upgrade_tree(upgrade)
@@ -215,7 +252,57 @@ func _upgrade_tree(upgrade: Resource) -> StringName:
 
 
 func _tree_allowed(tree_id: StringName) -> bool:
-	return allowed_tree_ids.is_empty() or allowed_tree_ids.has(tree_id)
+	return true
+
+
+func _weighted_pick(pool: Array[Resource]) -> Resource:
+	var total := 0.0
+	for upgrade in pool:
+		total += _upgrade_weight(upgrade)
+	if total <= 0.0:
+		return pool.pick_random() if not pool.is_empty() else null
+	var roll := _rng.randf() * total
+	for upgrade in pool:
+		roll -= _upgrade_weight(upgrade)
+		if roll <= 0.0:
+			return upgrade
+	return pool.back() if not pool.is_empty() else null
+
+
+func _upgrade_weight(upgrade: Resource) -> float:
+	var weight := maxf(0.0, float(_resource_property(upgrade, &"offer_weight", 1.0)))
+	if weight <= 0.0:
+		return 0.0
+	if _upgrade_kind(upgrade) == "red":
+		weight *= _config_float(&"red_upgrade_weight_multiplier", 0.75)
+	var focus_bonus := _config_float(&"upgrade_tree_focus_weight_bonus", 0.35)
+	var tree_id := _upgrade_tree(upgrade)
+	if tree_id != &"":
+		weight += float(_acquired_count_in_tree(tree_id)) * focus_bonus
+	for source_tree_id in _upgrade_source_tree_ids(upgrade):
+		weight += float(_acquired_count_in_tree(source_tree_id)) * focus_bonus
+	return maxf(0.0, weight)
+
+
+func _upgrade_kind(upgrade: Resource) -> String:
+	if upgrade == null:
+		return "normal"
+	var value = upgrade.get(&"upgrade_kind")
+	return "normal" if value == null else String(value)
+
+
+func _upgrade_source_tree_ids(upgrade: Resource) -> Array[StringName]:
+	var result: Array[StringName] = []
+	if upgrade == null:
+		return result
+	var value = upgrade.get(&"source_tree_ids")
+	if not (value is Array):
+		return result
+	for item in value:
+		var tree_id := StringName(item)
+		if tree_id != &"" and not result.has(tree_id):
+			result.append(tree_id)
+	return result
 
 
 func _has_acquired_tier(tree_id: StringName, tier: int) -> bool:
@@ -228,11 +315,38 @@ func _has_acquired_tier(tree_id: StringName, tier: int) -> bool:
 	return false
 
 
+func _acquired_count_in_tree(tree_id: StringName) -> int:
+	var count := 0
+	for acquired_id in acquired_ids:
+		var acquired := _upgrade_by_id(acquired_id)
+		if acquired != null and _upgrade_tree(acquired) == tree_id:
+			count += 1
+	return count
+
+
 func _choice_count() -> int:
 	var bonus := int(run_modifiers.get("upgrade_choice_bonus", 0))
 	if config != null and "upgrade_choice_count" in config:
 		return maxi(1, int(config.upgrade_choice_count) + bonus)
 	return maxi(1, 3 + bonus)
+
+
+func _reroll_count() -> int:
+	var bonus := int(run_modifiers.get("upgrade_reroll_bonus", 0))
+	if config != null and "upgrade_reroll_count" in config:
+		return maxi(0, int(config.upgrade_reroll_count) + bonus)
+	return maxi(0, 1 + bonus)
+
+
+func _choice_ids(choices: Array[Resource]) -> Array[StringName]:
+	var result: Array[StringName] = []
+	for choice in choices:
+		result.append(_upgrade_id(choice))
+	return result
+
+
+func _config_float(property: StringName, fallback: float) -> float:
+	return float(_resource_property(config, property, fallback))
 
 
 func _threshold_for_level(target_level: int) -> float:

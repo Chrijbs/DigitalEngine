@@ -18,3 +18,8 @@ move_speed_multiplier = 0.92
 acceleration_multiplier = 1.05
 collision_scale = 0.78
 time_shard_magnet_multiplier = 1.1
+variant_rule_id = &"needle"
+variant_rule_params = {
+"graze_distance_multiplier": 1.35,
+"graze_reward_lockout_seconds": 4.0
+}

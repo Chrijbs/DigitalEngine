@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="UpgradeData2D" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/upgrade_data_2d.gd" id="1_upgrade"]
+
+[resource]
+script = ExtResource("1_upgrade")
+id = &"red_rewind_buffer"
+display_name = "回卷缓冲"
+description = "减速吸收时间碎片时积累缓冲，受击时优先消耗缓冲抵消一次惩罚。"
+tree_id = &"red"
+tree_display_name = "红色协同"
+upgrade_kind = "red"
+tier = 4
+prerequisites = Array[StringName]([&"slow_micro_frame", &"time_chain_recovery"])
+source_tree_ids = Array[StringName]([&"slow", &"time_recovery"])
+offer_weight = 0.85
+effect_key = &"red_rewind_buffer"
+params = {
+"buffer_consume_on_hit": 60.0,
+"buffer_max": 100.0,
+"buffer_per_second_recovered": 10.0,
+"invulnerable_seconds": 0.6
+}

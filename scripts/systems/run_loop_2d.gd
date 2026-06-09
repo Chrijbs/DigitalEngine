@@ -260,9 +260,18 @@ func _on_upgrade_choices_ready(options: Array) -> void:
 	upgrade_presentation_coordinator.on_choices_ready(self, options)
 
 
+func _on_upgrade_choices_rerolled(options: Array) -> void:
+	upgrade_presentation_coordinator.on_choices_rerolled(self, options)
+
+
 func _on_upgrade_selected(upgrade_id: StringName) -> void:
 	if upgrade_system != null:
 		upgrade_system.apply_upgrade(upgrade_id)
+
+
+func _on_upgrade_reroll_requested() -> void:
+	if upgrade_system != null and upgrade_system.has_method("reroll_choices"):
+		upgrade_system.reroll_choices()
 
 
 func _on_upgrade_applied(_upgrade: Resource) -> void:

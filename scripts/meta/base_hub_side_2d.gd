@@ -5,7 +5,6 @@ extends Node2D
 @export var catalog: ContentCatalog2D
 @export var hangar_screen_scene: PackedScene = preload("res://scenes/ui/hub_hangar_screen_2d.tscn")
 @export var core_screen_scene: PackedScene = preload("res://scenes/ui/hub_core_screen_2d.tscn")
-@export var skill_terminal_screen_scene: PackedScene = preload("res://scenes/ui/hub_skill_terminal_screen_2d.tscn")
 @export var workshop_screen_scene: PackedScene = preload("res://scenes/ui/hub_workshop_screen_2d.tscn")
 @export var mission_board_screen_scene: PackedScene = preload("res://scenes/ui/hub_mission_board_screen_2d.tscn")
 @export var loot_reveal_screen_scene: PackedScene = preload("res://scenes/ui/loot_reveal_screen_2d.tscn")
@@ -327,8 +326,6 @@ func _activate_focused() -> void:
 			_open_terminal(&"core", core_screen_scene)
 		"hangar":
 			_open_terminal(&"hangar", hangar_screen_scene)
-		"skill_terminal":
-			_open_terminal(&"skill_terminal", skill_terminal_screen_scene)
 		"workshop":
 			_open_terminal(&"workshop", workshop_screen_scene)
 		"mission_board":
@@ -602,7 +599,6 @@ func _start_terminal_prewarm() -> void:
 	_terminal_prewarm_queue = [
 		{"key": &"core", "scene": core_screen_scene},
 		{"key": &"hangar", "scene": hangar_screen_scene},
-		{"key": &"skill_terminal", "scene": skill_terminal_screen_scene},
 		{"key": &"workshop", "scene": workshop_screen_scene},
 		{"key": &"mission_board", "scene": mission_board_screen_scene},
 	]

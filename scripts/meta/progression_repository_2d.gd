@@ -606,9 +606,6 @@ func get_skill_tree_mastery_state(id: StringName) -> Dictionary:
 
 
 func get_meta_hub_state() -> Dictionary:
-	var equipped_mastery := 0
-	for id in get_equipped_skill_tree_ids():
-		equipped_mastery += get_skill_tree_mastery(StringName(id))
 	return {
 		"pilot": get_pilot_level_state(),
 		"facilities": get_facility_states(),
@@ -616,7 +613,7 @@ func get_meta_hub_state() -> Dictionary:
 		"next_goal": get_next_goal_hint(),
 		"resource_inventory": get_resource_inventory(),
 		"selected_ship_mastery": get_player_variant_mastery(StringName(selected_player_variant_id)),
-		"equipped_skill_tree_mastery": equipped_mastery,
+		"equipped_skill_tree_mastery": 0,
 		"last_meta_gains": last_meta_gains.duplicate(true),
 		"pending_hub_returns": pending_hub_returns.duplicate(true),
 	}
@@ -827,7 +824,7 @@ func set_mission_state(ids: PackedStringArray, progress: Dictionary, save := tru
 
 func build_run_modifiers() -> Dictionary:
 	var variant := get_selected_player_variant()
-	return {
+	var modifiers := {
 		"move_speed_multiplier": 1.0 + get_permanent_effect_value(&"move_speed_multiplier"),
 		"lives_bonus": int(round(get_permanent_effect_value(&"lives_bonus"))),
 		"coin_magnet_multiplier": _variant_float(variant, &"coin_magnet_multiplier", 1.0) + get_permanent_effect_value(&"coin_magnet_multiplier"),
@@ -838,6 +835,21 @@ func build_run_modifiers() -> Dictionary:
 		"invulnerable_bonus": get_permanent_effect_value(&"invulnerable_bonus"),
 		"upgrade_choice_bonus": _facility_effect_int(&"upgrade_choice_bonus", 0),
 	}
+	_apply_variant_rule_modifiers(modifiers, variant)
+	return modifiers
+
+
+func _apply_variant_rule_modifiers(modifiers: Dictionary, variant: Resource) -> void:
+	if variant == null:
+		return
+	var rule_id := StringName(_resource_property(variant, &"variant_rule_id", &""))
+	if rule_id == &"":
+		return
+	modifiers["variant_rule_id"] = rule_id
+	var params = _resource_property(variant, &"variant_rule_params", {})
+	if params is Dictionary:
+		for key in params.keys():
+			modifiers[String(key)] = params[key]
 
 
 func _apply_meta_run_gains(score: int, settlement_coins: int, summary: Dictionary) -> Dictionary:
@@ -856,25 +868,7 @@ func _apply_meta_run_gains(score: int, settlement_coins: int, summary: Dictionar
 		_add_progress(player_variant_mastery, ship_id, ship_mastery_gain)
 	var ship_mastery_after := get_player_variant_mastery(ship_id)
 	var ship_mastery_state := get_player_variant_mastery_state(ship_id)
-	var tree_ids := _summary_tree_ids(summary)
-	var tree_mastery_gain := _skill_tree_mastery_gain(hub, score, upgrade_count)
 	var skill_tree_rows: Array[Dictionary] = []
-	if tree_mastery_gain > 0:
-		for tree_id in tree_ids:
-			var tree_id_name := StringName(tree_id)
-			var tree_before := get_skill_tree_mastery(tree_id_name)
-			_add_progress(skill_tree_mastery, tree_id_name, tree_mastery_gain)
-			var tree_after := get_skill_tree_mastery(tree_id_name)
-			var tree_state := get_skill_tree_mastery_state(tree_id_name)
-			skill_tree_rows.append({
-				"id": String(tree_id_name),
-				"display_name": _skill_tree_display_name(tree_id_name),
-				"gain": maxi(0, tree_after - tree_before),
-				"points": int(tree_state.get("points", tree_after)),
-				"level": int(tree_state.get("level", 1)),
-				"current": int(tree_state.get("current", 0)),
-				"target": int(tree_state.get("target", 100)),
-			})
 	return {
 		"pilot_xp": xp_gain,
 		"pilot_level": get_pilot_level(),
@@ -889,8 +883,8 @@ func _apply_meta_run_gains(score: int, settlement_coins: int, summary: Dictionar
 			"current": int(ship_mastery_state.get("current", 0)),
 			"target": int(ship_mastery_state.get("target", 100)),
 		},
-		"skill_tree_ids": tree_ids,
-		"skill_tree_mastery": int(round(tree_mastery_gain)),
+		"skill_tree_ids": PackedStringArray(),
+		"skill_tree_mastery": 0,
 		"skill_tree_mastery_rows": skill_tree_rows,
 	}
 

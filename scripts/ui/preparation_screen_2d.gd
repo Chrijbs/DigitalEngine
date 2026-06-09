@@ -71,18 +71,18 @@ var _shop_rows: Array[Button] = []
 func _ready() -> void:
 	_apply_static_texts()
 	progression.configure(catalog)
-	_equipped_tree_ids = progression.get_equipped_skill_tree_ids()
+	_equipped_tree_ids = PackedStringArray()
 	back_button.pressed.connect(_go_back)
 	start_button.pressed.connect(_start_run)
 	hub_button.pressed.connect(_open_hub)
 	shop_button.hide()
+	_hide_skill_tree_flow()
 	shop_close_button.pressed.connect(_close_shop)
 	shop_ship_tab.pressed.connect(func(): _set_shop_tab("ships"))
 	shop_tree_tab.pressed.connect(func(): _set_shop_tab("trees"))
 	shop_permanent_tab.pressed.connect(func(): _set_shop_tab("permanent"))
 	shop_slot_button.pressed.connect(_buy_slot)
 	_build_ship_buttons()
-	_build_tree_buttons()
 	shop_overlay.hide()
 	_wire_static_motion()
 	_refresh()
@@ -93,7 +93,6 @@ func _ready() -> void:
 func _refresh() -> void:
 	coin_label.text = _ui(&"currency_format") % progression.currency
 	_refresh_ships()
-	_refresh_trees()
 	_refresh_summary()
 	if shop_overlay.visible:
 		_refresh_shop()
@@ -138,9 +137,9 @@ func _refresh_trees() -> void:
 func _refresh_summary() -> void:
 	var variant: Resource = progression.get_selected_player_variant()
 	selected_ship_label.text = _ui(&"selected_ship_format") % (String(variant.display_name) if variant != null else _ui(&"no_ship_text"))
-	selected_trees_label.text = _ui(&"selected_trees_format") % [_equipped_tree_ids.size(), progression.get_skill_tree_slot_count()]
+	selected_trees_label.hide()
 	meta_hub_label.text = _format_meta_hub_summary()
-	start_button.disabled = _equipped_tree_ids.is_empty()
+	start_button.disabled = variant == null
 
 
 func _open_shop() -> void:
@@ -150,7 +149,6 @@ func _open_shop() -> void:
 
 
 func _open_hub() -> void:
-	progression.set_equipped_skill_trees(_equipped_tree_ids)
 	get_tree().change_scene_to_file(hub_scene_path)
 
 
@@ -171,23 +169,14 @@ func _close_shop() -> void:
 
 
 func _refresh_shop() -> void:
+	if _shop_tab == "trees":
+		_shop_tab = "ships"
 	_shop_items.clear()
-	shop_slot_button.visible = _shop_tab == "trees"
+	shop_slot_button.hide()
 	match _shop_tab:
 		"ships":
 			shop_title.text = _ui(&"shop_title_ships")
 			_shop_items.append_array(catalog.player_variants)
-		"trees":
-			shop_title.text = _ui(&"shop_title_trees")
-			_shop_items.append_array(catalog.skill_trees)
-			var next_slot: int = progression.get_skill_tree_slot_count() + 1
-			if next_slot <= progression.get_max_skill_tree_slots():
-				var cost: int = progression.get_next_skill_tree_slot_cost()
-				shop_slot_button.text = _ui(&"skill_slot_unlock_format") % [next_slot, cost]
-				shop_slot_button.disabled = progression.currency < cost
-			else:
-				shop_slot_button.text = _ui(&"skill_slot_full_text")
-				shop_slot_button.disabled = true
 		_:
 			shop_title.text = _ui(&"shop_title_permanent")
 			_shop_items.append_array(catalog.permanent_upgrades)
@@ -331,7 +320,6 @@ func _buy_slot() -> void:
 
 
 func _start_run() -> void:
-	progression.set_equipped_skill_trees(_equipped_tree_ids)
 	get_tree().change_scene_to_file(main_scene_path)
 
 
@@ -355,6 +343,15 @@ func _build_tree_buttons() -> void:
 			continue
 		button.pressed.connect(_toggle_tree.bind(i))
 		_tree_buttons.append(button)
+
+
+func _hide_skill_tree_flow() -> void:
+	var tree_panel := get_node_or_null(^"SafeArea/Panel/Root/VBox/Body/TreePanel") as Control
+	if tree_panel != null:
+		tree_panel.hide()
+	selected_trees_label.hide()
+	shop_tree_tab.hide()
+	shop_slot_button.hide()
 
 
 func _build_shop_rows() -> void:

@@ -12,3 +12,7 @@ description = "均衡。"
 default_unlocked = true
 entity_data = ExtResource("1_2wswf")
 visual_config = ExtResource("3_yf1ff")
+variant_rule_id = &"standard"
+variant_rule_params = {
+"upgrade_reroll_bonus": 1.0
+}

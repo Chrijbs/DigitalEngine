@@ -258,8 +258,7 @@ func _write_scene(config: Resource, stations: Dictionary) -> void:
 	_add_interactable(interactables, "Hangar", stations.hangar, Vector2(256, 392), Vector2(128, 112))
 	_add_interactable(interactables, "MissionBoard", stations.mission_board, Vector2(544, 392), Vector2(128, 112))
 	_add_interactable(interactables, "LaunchPad", stations.launch, Vector2(768, 392), Vector2(128, 112))
-	_add_interactable(interactables, "SkillTerminal", stations.skill_terminal, Vector2(1056, 392), Vector2(128, 112))
-	_add_interactable(interactables, "Workshop", stations.workshop, Vector2(1312, 392), Vector2(128, 112))
+	_add_interactable(interactables, "Workshop", stations.workshop, Vector2(1056, 392), Vector2(128, 112))
 
 	var player := CharacterBody2D.new()
 	player.name = "Player"

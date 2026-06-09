@@ -27,6 +27,8 @@ var run_modifiers := {}
 var time_shard_absorb_window_timer := 0.0
 var time_shard_chain_timer := 0.0
 var time_shard_chain_count := 0
+var boost_gate_chain_timer := 0.0
+var boost_gate_chain_count := 0
 
 
 func configure(p_config: Resource, refs: Dictionary) -> void:
@@ -60,6 +62,8 @@ func reset() -> void:
 	time_shard_absorb_window_timer = 0.0
 	time_shard_chain_timer = 0.0
 	time_shard_chain_count = 0
+	boost_gate_chain_timer = 0.0
+	boost_gate_chain_count = 0
 
 
 func set_interactions_enabled(enabled: bool) -> void:
@@ -71,6 +75,9 @@ func update(delta: float) -> void:
 	time_shard_chain_timer = maxf(0.0, time_shard_chain_timer - delta)
 	if time_shard_chain_timer <= 0.0:
 		time_shard_chain_count = 0
+	boost_gate_chain_timer = maxf(0.0, boost_gate_chain_timer - delta)
+	if boost_gate_chain_timer <= 0.0:
+		boost_gate_chain_count = 0
 	if player == null or not interactions_enabled:
 		return
 	for actor in _actors():
@@ -81,6 +88,9 @@ func update(delta: float) -> void:
 		elif policy.is_coin(actor.data):
 			actor.modulate = Color.WHITE
 			_apply_magnet(actor, _pickup_float(&"coin_magnet_range", 160.0) * _coin_magnet_range_multiplier(), _pickup_float(&"coin_magnet_speed_multiplier", 1.0))
+		elif policy.is_cargo_pickup(actor.data):
+			actor.modulate = Color.WHITE
+			_apply_magnet(actor, _pickup_float(&"cargo_magnet_range", 120.0) * _cargo_magnet_range_multiplier(), _pickup_float(&"coin_magnet_speed_multiplier", 1.0))
 		elif policy.is_slow_collect_pickup(actor.data):
 			var absorption_active := _is_slow_pickup_absorption_committed(actor) or _try_commit_slow_pickup_absorption(actor)
 			actor.modulate = Color.WHITE if absorption_active else _visual_color(&"unavailable_pickup_tint", Color(0.35, 0.35, 0.35, 1.0))
@@ -99,17 +109,43 @@ func clear_hazards_for_burst() -> int:
 			continue
 		if policy.is_hazard(actor.data):
 			cleared += 1
-			if _has_upgrade(&"burst_shard_absorb") and actor.data.burst_drops_time_shard:
+			if (_has_upgrade(&"burst_shard_absorb") or _has_upgrade(&"red_pressure_blast")) and actor.data.burst_drops_time_shard:
 				shard_positions.append(actor.position)
 			if feedback != null and feedback.has_method("spawn_burst_shatter"):
 				feedback.spawn_burst_shatter(actor.position)
 			_remove_actor(actor)
 	if spawn_system != null:
-		for pos in shard_positions:
+		for pos in _burst_shard_positions(shard_positions):
 			spawn_system.spawn_entity(&"time_shard", pos)
 		if _has_upgrade(&"burst_greed_window") and spawn_system.has_method("start_burst_greed_window"):
 			spawn_system.start_burst_greed_window(cleared, _upgrade_params(&"burst_greed_window"))
 	return cleared
+
+
+func _burst_shard_positions(source_positions: Array[Vector2]) -> Array[Vector2]:
+	if source_positions.is_empty() or not _has_upgrade(&"red_pressure_blast"):
+		return source_positions
+	var pressure_state: Dictionary = player.get_brake_pressure_state() if player != null and player.has_method("get_brake_pressure_state") else {}
+	var pressure_ratio := clampf(
+		float(pressure_state.get("current", 0.0)) / maxf(1.0, float(pressure_state.get("max", 1.0))),
+		0.0,
+		1.0
+	)
+	var params := _upgrade_params(&"red_pressure_blast")
+	var spacing := lerpf(
+		_param_float(params, "max_spacing", 54.0),
+		_param_float(params, "min_spacing", 20.0),
+		pressure_ratio
+	)
+	var forward_offset := _param_float(params, "forward_offset", 110.0)
+	var center := Vector2.ZERO
+	if player is Node2D:
+		center = (player as Node2D).position + Vector2(forward_offset, 0.0)
+	var result: Array[Vector2] = []
+	var half := float(source_positions.size() - 1) * 0.5
+	for i in range(source_positions.size()):
+		result.append(center + Vector2(float(i) * spacing * 0.35, (float(i) - half) * spacing))
+	return result
 
 
 func _on_player_area_entered(area: Area2D) -> void:
@@ -136,6 +172,8 @@ func _on_player_area_entered(area: Area2D) -> void:
 
 func _on_player_grazed(actor) -> void:
 	if not interactions_enabled:
+		return
+	if player != null and player.has_method("can_gain_graze_reward") and not player.can_gain_graze_reward():
 		return
 	if actor == null or actor.data == null or not policy.is_hazard(actor.data):
 		return
@@ -169,6 +207,7 @@ func _collect(actor) -> void:
 		if reward != null and reward.has_method("register_time_gain"):
 			reward.register_time_gain(&"time_shard", run_state.time_left - time_before)
 		_record_time_shard_collected()
+		_grant_rewind_buffer_from_shard(bonus)
 		if overflow > 0.0 and _has_upgrade(&"time_overflow") and reward != null:
 			var params := _upgrade_params(&"time_overflow")
 			var overflow_energy := overflow * _param_float(params, "energy_per_second", 8.0)
@@ -197,6 +236,9 @@ func _collect(actor) -> void:
 				player.grant_invulnerability(_upgrade_float(&"boost_gate_long_shield", "duration", 1.0))
 			elif _has_upgrade(&"boost_gate_shield"):
 				player.grant_invulnerability(_upgrade_float(&"boost_gate_shield", "duration", 0.5))
+		_record_boost_gate_collected()
+	elif policy.is_coin(actor.data):
+		_grant_gold_flow_bonus()
 	reward.collect_entity(actor.data, time_mode.time_throttle if time_mode != null else 0.0)
 	if audio != null:
 		audio.play_collect()
@@ -370,11 +412,59 @@ func _record_time_shard_collected() -> void:
 		time_shard_chain_timer = _upgrade_float(&"time_chain_recovery", "chain_seconds", 2.2)
 
 
+func _grant_rewind_buffer_from_shard(time_bonus: float) -> void:
+	if not _has_upgrade(&"red_rewind_buffer"):
+		return
+	if player == null or not player.has_method("add_rewind_buffer"):
+		return
+	if time_mode == null or time_mode.speed_mode != TimeModeController2D.SpeedMode.SLOW:
+		return
+	var params := _upgrade_params(&"red_rewind_buffer")
+	var amount := maxf(0.0, time_bonus) * _param_float(params, "buffer_per_second_recovered", 12.0)
+	player.add_rewind_buffer(amount)
+
+
+func _record_boost_gate_collected() -> void:
+	if not _has_upgrade(&"red_gate_chain_recovery"):
+		return
+	var params := _upgrade_params(&"red_gate_chain_recovery")
+	boost_gate_chain_count += 1
+	boost_gate_chain_timer = _param_float(params, "chain_window_seconds", 2.4)
+	var required := maxi(1, int(params.get("required_gate_chain", 2)))
+	if boost_gate_chain_count < required:
+		return
+	boost_gate_chain_count = 0
+	if spawn_system == null or not spawn_system.has_method("spawn_high_speed_time_shard_lane"):
+		return
+	var origin := Vector2.ZERO
+	if player is Node2D:
+		origin = (player as Node2D).position
+	spawn_system.spawn_high_speed_time_shard_lane(origin, params)
+
+
+func _grant_gold_flow_bonus() -> void:
+	if not _has_upgrade(&"red_gilded_flow"):
+		return
+	if run_state == null or reward == null:
+		return
+	var params := _upgrade_params(&"red_gilded_flow")
+	var threshold := _param_float(params, "time_threshold", 100.0)
+	if run_state.time_left < threshold:
+		return
+	var energy_gain := _param_float(params, "energy_per_coin", 2.0)
+	if energy_gain > 0.0:
+		reward.add_energy(energy_gain)
+
+
 func _coin_magnet_range_multiplier() -> float:
 	var multiplier := float(run_modifiers.get("coin_magnet_multiplier", 1.0))
 	if _has_upgrade(&"magnet_range"):
 		multiplier *= _upgrade_float(&"magnet_range", "range_multiplier", 1.65)
 	return multiplier
+
+
+func _cargo_magnet_range_multiplier() -> float:
+	return float(run_modifiers.get("cargo_magnet_multiplier", 1.0))
 
 
 func _slow_pickup_magnet_range(actor) -> float:

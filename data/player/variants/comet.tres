@@ -19,3 +19,9 @@ move_speed_multiplier = 1.14
 acceleration_multiplier = 1.08
 collision_scale = 1.08
 lives_bonus = -1
+variant_rule_id = &"comet"
+variant_rule_params = {
+"fast_distance_multiplier": 1.18,
+"fast_overdrive_grace_multiplier": 0.72,
+"fast_overdrive_ramp_multiplier": 0.8
+}
