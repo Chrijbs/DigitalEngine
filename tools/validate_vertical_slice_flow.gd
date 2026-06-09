@@ -108,26 +108,56 @@ func _validate_base_hub_launch_gate() -> void:
 	hub.call("_refresh_prompt")
 	await process_frame
 	var action_label := hub.get_node_or_null("UI/Root/CommandStrip/Margin/HBox/TextStack/ActionLabel") as Label
-	_assert(action_label != null and action_label.text == "回收物资", "hub onboarding should first point to collector recovery, got '%s'" % (action_label.text if action_label != null else "<missing>"))
+	_assert(_next_hub_onboarding_action(hub) == &"collector", "hub onboarding should first point to collector recovery")
+	_assert(_action_label_matches_next_onboarding_step(hub, action_label), "hub onboarding prompt should match configured collector step, got '%s'" % (action_label.text if action_label != null else "<missing>"))
 	_assert(bool(hub.call("_launch_blocked_by_pending_return")), "launch should be blocked while return loot is unclaimed")
 	hub.call("_show_launch_blocked_by_pending_return")
 	await process_frame
-	_assert(action_label != null and action_label.text == "先回收物资", "blocked launch should point the player to collector recovery, got '%s'" % (action_label.text if action_label != null else "<missing>"))
+	_assert(action_label != null and action_label.text == _status_text(hub, &"launch_blocked_title", "先回收物资"), "blocked launch should point the player to collector recovery, got '%s'" % (action_label.text if action_label != null else "<missing>"))
 	progression.claim_return_loot()
 	_assert(not bool(progression.get_pending_return_loot_state().get("claimable", false)), "claim should clear return loot")
 	_assert(not bool(hub.call("_launch_blocked_by_pending_return")), "launch should be allowed after return loot claim")
 	hub.call("_refresh_prompt")
 	await process_frame
-	_assert(action_label != null and action_label.text == "查看机库", "hub onboarding should continue to hangar after collector claim, got '%s'" % (action_label.text if action_label != null else "<missing>"))
+	_assert(_next_hub_onboarding_action(hub) == &"hangar", "hub onboarding should continue to hangar after collector claim")
+	_assert(_action_label_matches_next_onboarding_step(hub, action_label), "hub onboarding prompt should match configured hangar step, got '%s'" % (action_label.text if action_label != null else "<missing>"))
 	hub.call("_mark_onboarding_action_seen", &"hangar")
 	hub.call("_mark_onboarding_action_seen", &"skill_terminal")
 	hub.call("_mark_onboarding_action_seen", &"mission_board")
 	hub.call("_mark_onboarding_action_seen", &"workshop")
 	hub.call("_refresh_prompt")
 	await process_frame
-	_assert(action_label != null and action_label.text == "准备第二局", "hub onboarding should end by pointing to the launch platform, got '%s'" % (action_label.text if action_label != null else "<missing>"))
+	_assert(_next_hub_onboarding_action(hub) == &"preparation", "hub onboarding should end by pointing to the launch platform")
+	_assert(_action_label_matches_next_onboarding_step(hub, action_label), "hub onboarding prompt should match configured launch step, got '%s'" % (action_label.text if action_label != null else "<missing>"))
 	hub.queue_free()
 	await process_frame
+
+
+func _next_hub_onboarding_action(hub: Node) -> StringName:
+	if hub == null or not hub.has_method("_onboarding_next_step"):
+		return &""
+	var step: Dictionary = hub.call("_onboarding_next_step")
+	return StringName(String(step.get("action", "")))
+
+
+func _action_label_matches_next_onboarding_step(hub: Node, action_label: Label) -> bool:
+	if hub == null or action_label == null or not hub.has_method("_onboarding_next_step"):
+		return false
+	var step: Dictionary = hub.call("_onboarding_next_step")
+	return action_label.text == String(step.get("title", ""))
+
+
+func _status_text(hub: Node, property: StringName, fallback: String) -> String:
+	if hub == null or not ("config" in hub):
+		return fallback
+	var hub_config: Resource = hub.config
+	if hub_config == null:
+		return fallback
+	var status_config := hub_config.get(&"status_ui_config") as Resource
+	if status_config == null:
+		return fallback
+	var value = status_config.get(property)
+	return fallback if value == null else String(value)
 
 
 func _assert(condition: bool, message: String) -> void:
