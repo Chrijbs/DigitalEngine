@@ -143,8 +143,31 @@ func _next_hub_onboarding_action(hub: Node) -> StringName:
 func _action_label_matches_next_onboarding_step(hub: Node, action_label: Label) -> bool:
 	if hub == null or action_label == null or not hub.has_method("_onboarding_next_step"):
 		return false
+	if not _hub_onboarding_copy_configured(hub):
+		_assert(false, "hub onboarding should use player-facing titles/prompts, not raw action ids")
+		return false
 	var step: Dictionary = hub.call("_onboarding_next_step")
 	return action_label.text == String(step.get("title", ""))
+
+
+func _hub_onboarding_copy_configured(hub: Node) -> bool:
+	if hub == null or not ("config" in hub):
+		return false
+	var hub_config: Resource = hub.config
+	if hub_config == null:
+		return false
+	var status_config := hub_config.get(&"status_ui_config") as Resource
+	if status_config == null:
+		return false
+	var actions := status_config.get(&"onboarding_step_actions") as Array
+	var titles := status_config.get(&"onboarding_step_titles") as PackedStringArray
+	var prompts := status_config.get(&"onboarding_step_prompts") as PackedStringArray
+	if titles.size() < actions.size() or prompts.size() < actions.size():
+		return false
+	for i in range(actions.size()):
+		if titles[i] == String(actions[i]) or titles[i].strip_edges() == "" or prompts[i].strip_edges() == "":
+			return false
+	return true
 
 
 func _status_text(hub: Node, property: StringName, fallback: String) -> String:
