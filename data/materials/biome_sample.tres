@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="MaterialData2D" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="MaterialData2D" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/material_data_2d.gd" id="1_ex5n3"]
 [ext_resource type="Resource" path="res://data/loot_packs/rare_cargo.tres" id="2_pack"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud/vi_dial_arc.svg" id="3_icon"]
 
 [resource]
 script = ExtResource("1_ex5n3")
@@ -9,6 +10,7 @@ id = &"biome_sample"
 display_name = "Biome Sample"
 kind = "area_resource"
 rarity = "rare"
+icon = ExtResource("3_icon")
 tint = Color(0.68, 0.9, 0.72, 1)
 sort_order = 50
 loot_pack = ExtResource("2_pack")

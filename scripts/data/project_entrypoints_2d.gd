@@ -50,6 +50,18 @@ extends Resource
 @export var ui_style_resources: Array[Resource] = []
 @export var ui_text_resources: Array[Resource] = []
 
+@export_group("Theme Swap Entrypoints")
+@export var player_visual_configs: Array[Resource] = []
+@export var player_variant_resources: Array[Resource] = []
+@export var enemy_entity_resources: Array[Resource] = []
+@export var pickup_entity_resources: Array[Resource] = []
+@export var material_resources: Array[Resource] = []
+@export var hub_station_visual_resources: Array[Resource] = []
+@export var hub_facility_resources: Array[Resource] = []
+@export var hub_visual_resources: Array[Resource] = []
+@export var feedback_material_resources: Array[Resource] = []
+@export var shader_resources: Array[Resource] = []
+
 @export_group("Route Content")
 @export var route_segments: Array[Resource] = []
 @export var segment_loot_tables: Array[Resource] = []

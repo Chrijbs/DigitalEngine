@@ -13,5 +13,7 @@ action = "workshop"
 icon_texture = ExtResource("1_jgcuu")
 tint_icon = false
 accent_color = Color(0.75, 0.45, 1, 1)
+level_icon_textures = Array[Texture2D]([ExtResource("1_jgcuu"), ExtResource("1_jgcuu"), ExtResource("1_jgcuu"), ExtResource("1_jgcuu")])
+level_accent_colors = Array[Color]([Color(0.75, 0.45, 1, 1), Color(0.82, 0.55, 1, 1), Color(0.9, 0.68, 1, 1), Color(0.98, 0.82, 1, 1)])
 camera_zoom = Vector2(2.75, 2.75)
 camera_offset = Vector2(0, -24)

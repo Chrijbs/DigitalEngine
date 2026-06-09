@@ -117,10 +117,53 @@
 [ext_resource type="Resource" path="res://data/meta/unlock_conditions/goal_challenge_survive_5min.tres" id="113_unlock_goal_survive"]
 [ext_resource type="Resource" path="res://data/meta/unlock_conditions/goal_challenge_score_300k.tres" id="114_unlock_goal_challenge_score"]
 [ext_resource type="Resource" uid="uid://eg0af8v4cn02" path="res://data/boss/boss_stage0.tres" id="120_boss_stage0"]
+[ext_resource type="Resource" path="res://data/player/visuals/standard_visual.tres" id="130_player_visual_standard"]
+[ext_resource type="Resource" path="res://data/player/visuals/needle_visual.tres" id="131_player_visual_needle"]
+[ext_resource type="Resource" path="res://data/player/visuals/comet_visual.tres" id="132_player_visual_comet"]
+[ext_resource type="Resource" path="res://data/player/visuals/collector_visual.tres" id="133_player_visual_collector"]
+[ext_resource type="Resource" path="res://data/player/visuals/anchor_visual.tres" id="134_player_visual_anchor"]
+[ext_resource type="Resource" path="res://data/player/variants/standard.tres" id="135_player_variant_standard"]
+[ext_resource type="Resource" path="res://data/player/variants/needle.tres" id="136_player_variant_needle"]
+[ext_resource type="Resource" path="res://data/player/variants/comet.tres" id="137_player_variant_comet"]
+[ext_resource type="Resource" path="res://data/player/variants/collector.tres" id="138_player_variant_collector"]
+[ext_resource type="Resource" path="res://data/player/variants/anchor.tres" id="139_player_variant_anchor"]
+[ext_resource type="Resource" path="res://data/enemies/grunt.tres" id="140_enemy_grunt"]
+[ext_resource type="Resource" path="res://data/enemies/sine.tres" id="141_enemy_sine"]
+[ext_resource type="Resource" path="res://data/enemies/rusher.tres" id="142_enemy_rusher"]
+[ext_resource type="Resource" path="res://data/enemies/missile.tres" id="143_enemy_missile"]
+[ext_resource type="Resource" path="res://data/enemies/gravity_hole.tres" id="144_enemy_gravity"]
+[ext_resource type="Resource" path="res://data/enemies/meteor.tres" id="145_enemy_meteor"]
+[ext_resource type="Resource" path="res://data/enemies/anchor.tres" id="146_enemy_anchor"]
+[ext_resource type="Resource" path="res://data/enemies/unstable.tres" id="147_enemy_unstable"]
+[ext_resource type="Resource" path="res://data/enemies/blocker.tres" id="148_enemy_blocker"]
+[ext_resource type="Resource" path="res://data/enemies/back_tracker.tres" id="149_enemy_back_tracker"]
+[ext_resource type="Resource" path="res://data/enemies/mirror_grunt.tres" id="150_enemy_mirror"]
+[ext_resource type="Resource" path="res://data/pickups/coin.tres" id="160_pickup_coin"]
+[ext_resource type="Resource" path="res://data/pickups/time_shard.tres" id="161_pickup_shard"]
+[ext_resource type="Resource" path="res://data/pickups/heart.tres" id="162_pickup_heart"]
+[ext_resource type="Resource" path="res://data/pickups/boost_gate.tres" id="163_pickup_boost"]
+[ext_resource type="Resource" path="res://data/pickups/common_cargo.tres" id="164_pickup_common_cargo"]
+[ext_resource type="Resource" path="res://data/pickups/rare_cargo.tres" id="165_pickup_rare_cargo"]
+[ext_resource type="Resource" path="res://data/materials/scrap.tres" id="170_material_scrap"]
+[ext_resource type="Resource" path="res://data/materials/alloy.tres" id="171_material_alloy"]
+[ext_resource type="Resource" path="res://data/materials/data_core.tres" id="172_material_core"]
+[ext_resource type="Resource" path="res://data/materials/blueprint_fragment.tres" id="173_material_blueprint"]
+[ext_resource type="Resource" path="res://data/materials/biome_sample.tres" id="174_material_sample"]
+[ext_resource type="ShaderMaterial" path="res://scenes/ui/materials/near_death_material.tres" id="190_material_near_death"]
+[ext_resource type="ShaderMaterial" path="res://scenes/ui/materials/backlash_material.tres" id="191_material_backlash"]
+[ext_resource type="ShaderMaterial" path="res://scenes/ui/materials/sprite_desaturate_material.tres" id="192_material_sprite_desaturate"]
+[ext_resource type="ShaderMaterial" path="res://scenes/ui/materials/hub_world_desaturate_material.tres" id="193_material_hub_world_desaturate"]
+[ext_resource type="Shader" path="res://scenes/ui/shaders/orthographic_pixelize.gdshader" id="200_shader_pixelize"]
+[ext_resource type="Shader" path="res://scenes/ui/shaders/solid_sprite_tint_2d.gdshader" id="201_shader_tint"]
+[ext_resource type="Shader" path="res://scenes/ui/shaders/sprite_desaturate_2d.gdshader" id="202_shader_sprite_desaturate"]
+[ext_resource type="Shader" path="res://scenes/ui/shaders/time_snap_freeze.gdshader" id="203_shader_snap"]
+[ext_resource type="Shader" path="res://scenes/ui/shaders/backlash_vignette.gdshader" id="204_shader_backlash"]
+[ext_resource type="Shader" path="res://scenes/ui/shaders/near_death_desaturate.gdshader" id="205_shader_near_death"]
+[ext_resource type="Shader" path="res://scenes/ui/shaders/hub_world_desaturate.gdshader" id="206_shader_hub_world"]
 
 [resource]
 script = ExtResource("1_entrypoints")
-notes = "Navigation-only index for the main editable scenes and resources. Do not tune gameplay here; open the referenced resources."
+notes = "Navigation-only index for the main editable scenes and resources. For theme replacement, start with Theme Swap Entrypoints, Active Asset Manifest, UI theme/styles, player visuals, entity/pickup data, Hub station visuals, feedback materials, and audio catalog. Do not tune gameplay here; open the referenced resources."
 title_screen_scene = ExtResource("2_title")
 save_slot_scene = ExtResource("3_save_slot")
 preparation_scene = ExtResource("4_preparation")
@@ -160,6 +203,16 @@ active_asset_manifest = ExtResource("45_asset_manifest")
 ui_theme = ExtResource("46_theme")
 ui_style_resources = Array[Resource]([ExtResource("47_style_operator_panel"), ExtResource("48_style_operator_button"), ExtResource("49_style_operator_primary"), ExtResource("50_style_operator_card"), ExtResource("51_style_operator_strip"), ExtResource("52_style_vi_screen_panel"), ExtResource("53_style_vi_button"), ExtResource("54_style_vi_primary"), ExtResource("55_style_vi_panel_box")])
 ui_text_resources = Array[Resource]([ExtResource("60_ui_title"), ExtResource("61_ui_save"), ExtResource("62_ui_preparation"), ExtResource("63_ui_settings"), ExtResource("64_ui_hud"), ExtResource("65_ui_summary"), ExtResource("66_ui_tutorial"), ExtResource("67_ui_upgrade_choice"), ExtResource("68_ui_hub_terminal")])
+player_visual_configs = Array[Resource]([ExtResource("130_player_visual_standard"), ExtResource("131_player_visual_needle"), ExtResource("132_player_visual_comet"), ExtResource("133_player_visual_collector"), ExtResource("134_player_visual_anchor")])
+player_variant_resources = Array[Resource]([ExtResource("135_player_variant_standard"), ExtResource("136_player_variant_needle"), ExtResource("137_player_variant_comet"), ExtResource("138_player_variant_collector"), ExtResource("139_player_variant_anchor")])
+enemy_entity_resources = Array[Resource]([ExtResource("140_enemy_grunt"), ExtResource("141_enemy_sine"), ExtResource("142_enemy_rusher"), ExtResource("143_enemy_missile"), ExtResource("144_enemy_gravity"), ExtResource("145_enemy_meteor"), ExtResource("146_enemy_anchor"), ExtResource("147_enemy_unstable"), ExtResource("148_enemy_blocker"), ExtResource("149_enemy_back_tracker"), ExtResource("150_enemy_mirror")])
+pickup_entity_resources = Array[Resource]([ExtResource("160_pickup_coin"), ExtResource("161_pickup_shard"), ExtResource("162_pickup_heart"), ExtResource("163_pickup_boost"), ExtResource("164_pickup_common_cargo"), ExtResource("165_pickup_rare_cargo")])
+material_resources = Array[Resource]([ExtResource("170_material_scrap"), ExtResource("171_material_alloy"), ExtResource("172_material_core"), ExtResource("173_material_blueprint"), ExtResource("174_material_sample")])
+hub_station_visual_resources = Array[Resource]([ExtResource("80_station_launch"), ExtResource("81_station_hangar"), ExtResource("82_station_skill"), ExtResource("83_station_mission"), ExtResource("84_station_workshop"), ExtResource("84_station_collector")])
+hub_facility_resources = Array[Resource]([ExtResource("85_facility_hangar"), ExtResource("86_facility_skill"), ExtResource("87_facility_mission"), ExtResource("88_facility_workshop")])
+hub_visual_resources = Array[Resource]([ExtResource("79_hub_visual_pack"), ExtResource("89_hub_map_config"), ExtResource("89_hub_player_config"), ExtResource("89_hub_camera_config"), ExtResource("89_hub_status_ui_config"), ExtResource("89_hub_terminal_layout_config"), ExtResource("89_hub_feedback_config")])
+feedback_material_resources = Array[Resource]([ExtResource("190_material_near_death"), ExtResource("191_material_backlash"), ExtResource("192_material_sprite_desaturate"), ExtResource("193_material_hub_world_desaturate")])
+shader_resources = Array[Resource]([ExtResource("200_shader_pixelize"), ExtResource("201_shader_tint"), ExtResource("202_shader_sprite_desaturate"), ExtResource("203_shader_snap"), ExtResource("204_shader_backlash"), ExtResource("205_shader_near_death"), ExtResource("206_shader_hub_world")])
 route_segments = Array[Resource]([ExtResource("70_segment_0"), ExtResource("71_segment_1"), ExtResource("72_segment_2")])
 segment_loot_tables = Array[Resource]([ExtResource("73_loot_0"), ExtResource("74_loot_1"), ExtResource("75_loot_2")])
 segment_pickup_tables = Array[Resource]([ExtResource("76_pickup_0"), ExtResource("77_pickup_1"), ExtResource("78_pickup_2")])

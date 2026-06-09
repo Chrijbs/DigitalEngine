@@ -1,13 +1,15 @@
-[gd_resource type="Resource" script_class="MaterialData2D" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="MaterialData2D" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/material_data_2d.gd" id="1_atfrr"]
 [ext_resource type="Resource" path="res://data/loot_packs/common_cargo.tres" id="2_pack"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud/ring.svg" id="3_icon"]
 
 [resource]
 script = ExtResource("1_atfrr")
 id = &"alloy"
 display_name = "Alloy"
 rarity = "uncommon"
+icon = ExtResource("3_icon")
 tint = Color(0.48, 0.66, 0.88, 1)
 sort_order = 20
 loot_pack = ExtResource("2_pack")

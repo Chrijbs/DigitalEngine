@@ -19,6 +19,7 @@ Active validation:
 - `validate_vertical_slice_flow.gd`: validates the new-save tutorial, first-run summary-to-hub gate, and second-run mission onboarding flow.
 - `validate_hub_terminal_tabs.gd`: validates hub terminal list/goals/facility tabs and the real left/right panel scene nodes.
 - `validate_loot_reveal_flow.gd`: validates pickup-driven return loot, collector reveal, hub reward tokens, and summary/resource separation.
+- `validate_theme_swap_entrypoints.gd`: validates the theme-replacement index: player visuals, enemies, pickups, material icons, Hub station level icon slots, feedback materials, shaders, and audio slots.
 
 Content authoring helpers:
 

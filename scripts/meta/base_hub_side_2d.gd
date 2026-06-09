@@ -53,6 +53,7 @@ func _ready() -> void:
 	_configure_player()
 	_configure_camera(true)
 	_connect_interactables()
+	_refresh_interactable_facility_visuals()
 	if terminal_overlay != null:
 		terminal_overlay.configure(config)
 	if world_feedback != null:
@@ -163,6 +164,23 @@ func _connect_interactables() -> void:
 			interactable.focus_exited.connect(_on_focus_exited)
 
 
+func _refresh_interactable_facility_visuals() -> void:
+	for node in get_tree().get_nodes_in_group("base_hub_interactable"):
+		var interactable := node as BaseHubInteractable2D
+		if interactable == null:
+			continue
+		interactable.set_facility_level(_facility_level_for_interactable(interactable))
+
+
+func _facility_level_for_interactable(interactable: BaseHubInteractable2D) -> int:
+	if progression == null or interactable == null or not progression.has_method("get_facility_level"):
+		return 0
+	var station_id := StringName(String(_resource_property(interactable.station, &"id", "")))
+	if station_id == &"":
+		return 0
+	return int(progression.get_facility_level(station_id))
+
+
 func _on_focus_entered(interactable: BaseHubInteractable2D) -> void:
 	if _focused != null:
 		_focused.set_focus_active(false)
@@ -184,6 +202,7 @@ func _on_progression_changed() -> void:
 	if world_feedback != null:
 		world_feedback.update_hangar_preview()
 		world_feedback.refresh()
+	_refresh_interactable_facility_visuals()
 	_refresh_status()
 	_refresh_prompt()
 

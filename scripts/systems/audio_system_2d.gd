@@ -39,6 +39,18 @@ func play_graze() -> void:
 	_play(catalog.sfx_graze if catalog else null)
 
 
+func play_upgrade() -> void:
+	_play(catalog.sfx_upgrade if catalog else null)
+
+
+func play_ui_confirm() -> void:
+	_play(catalog.sfx_ui_confirm if catalog else null)
+
+
+func play_ui_back() -> void:
+	_play(catalog.sfx_ui_back if catalog else null)
+
+
 func _play(stream: AudioStream) -> void:
 	if stream == null or sfx_player == null:
 		return

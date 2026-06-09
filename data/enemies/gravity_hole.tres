@@ -21,6 +21,7 @@ script = ExtResource("1_entity")
 id = &"gravity_hole"
 display_name = "重力洞"
 scene = ExtResource("4_scene")
+visual_shape = "gravity_hole"
 visual_size = Vector2(118, 118)
 tint = Color(0.2, 0.2901961, 0.59607846, 1)
 collision = SubResource("collision")

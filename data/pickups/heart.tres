@@ -11,6 +11,7 @@ id = &"heart"
 display_name = "心"
 kind = "heart"
 scene = ExtResource("3_4nrhb")
+visual_shape = "heart"
 visual_size = Vector2(42, 42)
 tint = Color(1, 0.18, 0.26, 1)
 collision = ExtResource("1_p2awq")

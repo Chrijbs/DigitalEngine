@@ -13,6 +13,7 @@ signal focus_exited(interactable: BaseHubInteractable2D)
 
 var _base_icon_scale := Vector2.ONE
 var _base_label_scale := Vector2.ONE
+var _facility_level := 0
 
 
 func _ready() -> void:
@@ -75,16 +76,34 @@ func set_focus_active(active: bool) -> void:
 		label.scale = _base_label_scale * (1.06 if active else 1.0)
 
 
+func set_facility_level(level: int) -> void:
+	_facility_level = maxi(0, level)
+	_refresh_visuals()
+
+
 func _refresh_visuals() -> void:
-	var accent: Color = _resource_property(station, &"accent_color", Color(1, 1, 1))
+	var accent := _station_accent_for_level()
 	if label != null:
 		label.text = display_name()
 		label.add_theme_color_override("font_color", accent)
 	if icon != null:
-		var texture := _resource_property(station, &"icon_texture", null) as Texture2D
+		var texture := _station_icon_for_level()
 		if texture != null:
 			icon.texture = texture
 		icon.modulate = accent if bool(_resource_property(station, &"tint_icon", true)) else Color.WHITE
+
+
+func _station_icon_for_level() -> Texture2D:
+	if station != null and station.has_method("icon_for_level"):
+		return station.call("icon_for_level", _facility_level) as Texture2D
+	return _resource_property(station, &"icon_texture", null) as Texture2D
+
+
+func _station_accent_for_level() -> Color:
+	if station != null and station.has_method("accent_for_level"):
+		var accent = station.call("accent_for_level", _facility_level)
+		return accent if accent is Color else Color(1, 1, 1)
+	return _resource_property(station, &"accent_color", Color(1, 1, 1))
 
 
 func _on_body_entered(body: Node) -> void:
