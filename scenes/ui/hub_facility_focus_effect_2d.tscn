@@ -19,3 +19,5 @@ color = Color(1, 1, 1, 1)
 material = ExtResource("2_material")
 
 [node name="FocusSprite" type="Sprite2D" parent="."]
+
+[node name="PlayerFocusSprite" type="Sprite2D" parent="."]

@@ -583,7 +583,7 @@ func _set_facility_focus_world_desaturation(enabled: bool) -> void:
 	if facility_focus_effect == null:
 		return
 	if facility_focus_effect.has_method("set_focus_source"):
-		facility_focus_effect.set_focus_source(_facility_focus_source_sprite(), enabled)
+		facility_focus_effect.set_focus_source(_facility_focus_source_sprite(), enabled, _player_focus_source_sprite())
 
 
 func _try_show_onboarding_prompt() -> bool:
@@ -648,6 +648,12 @@ func _facility_focus_source_sprite() -> Sprite2D:
 	if _terminal_focus == null or not is_instance_valid(_terminal_focus):
 		return null
 	return _terminal_focus.get_node_or_null("Icon") as Sprite2D
+
+
+func _player_focus_source_sprite() -> Sprite2D:
+	if player == null or not is_instance_valid(player):
+		return null
+	return player.get_node_or_null("Sprite") as Sprite2D
 
 
 func _target_scene(interactable: BaseHubInteractable2D, fallback_property: StringName) -> String:

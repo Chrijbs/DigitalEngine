@@ -3,15 +3,20 @@ extends CanvasLayer
 
 @export var desaturate_rect_path: NodePath = ^"DesaturateRect"
 @export var focus_sprite_path: NodePath = ^"FocusSprite"
+@export var foreground_sprite_path: NodePath = ^"PlayerFocusSprite"
 @export var desaturate_material: ShaderMaterial
 @export_range(0.0, 1.0, 0.01) var desaturation_amount := 1.0
 @export_range(0.0, 2.0, 0.01, "or_greater") var transition_seconds := 0.28
+@export var focus_sprite_z_index := 10
+@export var foreground_sprite_z_index := 20
 
 @onready var desaturate_rect: ColorRect = get_node_or_null(desaturate_rect_path) as ColorRect
 @onready var focus_sprite: Sprite2D = get_node_or_null(focus_sprite_path) as Sprite2D
+@onready var foreground_sprite: Sprite2D = get_node_or_null(foreground_sprite_path) as Sprite2D
 
 var _runtime_material: ShaderMaterial
 var _source_sprite: Sprite2D
+var _foreground_source_sprite: Sprite2D
 var _amount := 0.0
 var _tween: Tween
 
@@ -22,6 +27,10 @@ func _ready() -> void:
 		desaturate_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		if _runtime_material != null:
 			desaturate_rect.material = _runtime_material
+	if focus_sprite != null:
+		focus_sprite.z_index = focus_sprite_z_index
+	if foreground_sprite != null:
+		foreground_sprite.z_index = foreground_sprite_z_index
 	_set_amount(0.0)
 	_show_nodes(false)
 
@@ -30,8 +39,9 @@ func _process(_delta: float) -> void:
 	_sync_focus_sprite()
 
 
-func set_focus_source(source: Sprite2D, enabled: bool) -> void:
+func set_focus_source(source: Sprite2D, enabled: bool, foreground_source: Sprite2D = null) -> void:
 	_source_sprite = source if enabled else null
+	_foreground_source_sprite = foreground_source if enabled else null
 	if enabled and _source_sprite == null:
 		enabled = false
 	if enabled:
@@ -44,6 +54,7 @@ func clear_now() -> void:
 		_tween.kill()
 	_tween = null
 	_source_sprite = null
+	_foreground_source_sprite = null
 	_set_amount(0.0)
 	_show_nodes(false)
 
@@ -80,26 +91,33 @@ func _show_nodes(visible: bool) -> void:
 		desaturate_rect.visible = visible
 	if focus_sprite != null:
 		focus_sprite.visible = visible and _source_sprite != null and is_instance_valid(_source_sprite)
+	if foreground_sprite != null:
+		foreground_sprite.visible = visible and _foreground_source_sprite != null and is_instance_valid(_foreground_source_sprite)
 	set_process(visible)
 
 
 func _sync_focus_sprite() -> void:
-	if focus_sprite == null:
+	_sync_sprite_copy(focus_sprite, _source_sprite)
+	_sync_sprite_copy(foreground_sprite, _foreground_source_sprite)
+
+
+func _sync_sprite_copy(target: Sprite2D, source: Sprite2D) -> void:
+	if target == null:
 		return
-	if _source_sprite == null or not is_instance_valid(_source_sprite):
-		focus_sprite.visible = false
+	if source == null or not is_instance_valid(source):
+		target.visible = false
 		return
-	focus_sprite.texture = _source_sprite.texture
-	focus_sprite.centered = _source_sprite.centered
-	focus_sprite.offset = _source_sprite.offset
-	focus_sprite.flip_h = _source_sprite.flip_h
-	focus_sprite.flip_v = _source_sprite.flip_v
-	focus_sprite.hframes = _source_sprite.hframes
-	focus_sprite.vframes = _source_sprite.vframes
-	focus_sprite.frame = _source_sprite.frame
-	focus_sprite.region_enabled = _source_sprite.region_enabled
-	focus_sprite.region_rect = _source_sprite.region_rect
-	focus_sprite.modulate = _source_sprite.modulate
-	focus_sprite.self_modulate = _source_sprite.self_modulate
-	focus_sprite.transform = _source_sprite.get_global_transform_with_canvas()
-	focus_sprite.visible = desaturate_rect == null or desaturate_rect.visible
+	target.texture = source.texture
+	target.centered = source.centered
+	target.offset = source.offset
+	target.flip_h = source.flip_h
+	target.flip_v = source.flip_v
+	target.hframes = source.hframes
+	target.vframes = source.vframes
+	target.frame = source.frame
+	target.region_enabled = source.region_enabled
+	target.region_rect = source.region_rect
+	target.modulate = source.modulate
+	target.self_modulate = source.self_modulate
+	target.transform = source.get_global_transform_with_canvas()
+	target.visible = source.visible and (desaturate_rect == null or desaturate_rect.visible)
