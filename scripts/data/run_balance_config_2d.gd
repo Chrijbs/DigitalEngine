@@ -21,6 +21,7 @@ extends Resource
 @export var timer_rate_difficulty_max_multiplier := 3.0
 
 @export_group("Level-Up Progression")
+@export var upgrade_score_thresholds := PackedFloat32Array()
 @export var upgrade_base_score := 20000.0
 @export var upgrade_score_growth := 1.65
 @export var upgrade_choice_count := 3

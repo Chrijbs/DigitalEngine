@@ -133,6 +133,8 @@ func bind_run(run_loop: Node, refs: Dictionary) -> void:
 			run_loop.interaction.pickup_collected.connect(run_loop._on_pickup_collected)
 	if run_loop.time_mode != null:
 		run_loop.time_mode.burst_requested.connect(run_loop.trigger_time_burst)
+		if run_loop.time_mode.has_signal("fast_overdrive_forced_recovery"):
+			run_loop.time_mode.fast_overdrive_forced_recovery.connect(run_loop._on_fast_overdrive_forced_recovery)
 	if run_loop.reward != null:
 		run_loop.reward.fever_changed.connect(run_loop._on_fever_changed)
 	if run_loop.upgrade_system != null:

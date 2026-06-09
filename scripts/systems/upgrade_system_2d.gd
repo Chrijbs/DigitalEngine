@@ -351,6 +351,16 @@ func _config_float(property: StringName, fallback: float) -> float:
 
 func _threshold_for_level(target_level: int) -> float:
 	target_level = maxi(1, target_level)
+	var thresholds := _configured_score_thresholds()
+	if not thresholds.is_empty():
+		if target_level <= thresholds.size():
+			return maxf(0.0, thresholds[target_level - 1])
+		var last_threshold := maxf(0.0, thresholds[thresholds.size() - 1])
+		var previous_threshold := 0.0
+		if thresholds.size() >= 2:
+			previous_threshold = maxf(0.0, thresholds[thresholds.size() - 2])
+		var repeat_step := maxf(1.0, last_threshold - previous_threshold)
+		return last_threshold + repeat_step * float(target_level - thresholds.size())
 	var base := 1200.0
 	var growth := 1.55
 	if config != null:
@@ -364,6 +374,17 @@ func _threshold_for_level(target_level: int) -> float:
 		total += step
 		step *= growth
 	return total
+
+
+func _configured_score_thresholds() -> PackedFloat32Array:
+	if config == null or not ("upgrade_score_thresholds" in config):
+		return PackedFloat32Array()
+	var thresholds = config.upgrade_score_thresholds
+	if thresholds is PackedFloat32Array:
+		return thresholds
+	if thresholds is Array:
+		return PackedFloat32Array(thresholds)
+	return PackedFloat32Array()
 
 
 func _resource_property(resource: Resource, property: StringName, fallback: Variant = null) -> Variant:

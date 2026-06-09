@@ -15,11 +15,13 @@ extends Resource
 @export var time_throttle_return_speed := 2.2
 
 @export_group("Overdrive")
+@export_range(0.0, 0.99, 0.01) var fast_overdrive_charge_threshold := 0.55
 @export var fast_overdrive_threshold := 0.72
 @export var fast_overdrive_grace := 1.25
 @export var fast_overdrive_ramp_seconds := 2.0
 @export var fast_overdrive_recovery_speed := 1.35
 @export var fast_overdrive_timer_rate := 6.0
+@export var fast_overdrive_force_recovery_seconds := 5.0
 
 @export_group("Slow Overload")
 @export_range(0.0, 0.99, 0.01) var slow_overload_threshold := 0.72

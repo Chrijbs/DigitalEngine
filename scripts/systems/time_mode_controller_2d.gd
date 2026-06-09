@@ -5,6 +5,7 @@ signal mode_changed(mode: int)
 signal snap_activated(duration: float)
 signal burst_requested(force: bool)
 signal cooldowns_changed(snap_remaining: float, snap_total: float, burst_remaining: float, burst_total: float)
+signal fast_overdrive_forced_recovery
 
 enum SpeedMode { SLOW, NORMAL, FAST }
 
@@ -13,6 +14,7 @@ var run_modifiers := {}
 var time_throttle := 0.0
 var throttle_velocity := 0.0
 var fast_overdrive_time := 0.0
+var fast_overdrive_exposure_time := 0.0
 var slow_overload_time := 0.0
 var speed_mode: SpeedMode = SpeedMode.NORMAL
 var snap_cooldown_remaining := 0.0
@@ -32,6 +34,7 @@ func reset() -> void:
 	time_throttle = 0.0
 	throttle_velocity = 0.0
 	fast_overdrive_time = 0.0
+	fast_overdrive_exposure_time = 0.0
 	slow_overload_time = 0.0
 	speed_mode = SpeedMode.NORMAL
 	snap_cooldown_remaining = 0.0
@@ -44,6 +47,7 @@ func reset_throttle_after_rewind() -> void:
 	time_throttle = 0.0
 	throttle_velocity = 0.0
 	fast_overdrive_time = 0.0
+	fast_overdrive_exposure_time = 0.0
 	slow_overload_time = 0.0
 	speed_mode = SpeedMode.NORMAL
 	mode_changed.emit(speed_mode)
@@ -60,6 +64,7 @@ func update(delta: float, fast_pressed: bool, slow_pressed: bool, fever_active: 
 		time_throttle = 1.0
 		throttle_velocity = config.fast_launch_max_speed * _modifier_float("fast_launch_max_speed_multiplier", 1.0)
 		fast_overdrive_time = 0.0
+		fast_overdrive_exposure_time = 0.0
 		slow_overload_time = 0.0
 	else:
 		_update_throttle(delta, fast_pressed, slow_pressed)
@@ -168,15 +173,49 @@ func _update_throttle(delta: float, fast_pressed: bool, slow_pressed: bool) -> v
 	_update_slow_overload(delta, active_slow)
 
 
-func _update_fast_overdrive(delta: float, fast_pressed: bool) -> void:
-	if fast_pressed and time_throttle > config.fast_overdrive_threshold:
-		var denom := maxf(0.01, 1.0 - config.fast_overdrive_threshold)
+func _update_fast_overdrive(delta: float, _fast_pressed: bool) -> void:
+	var charge_threshold := clampf(
+		_config_float(&"fast_overdrive_charge_threshold", config.fast_overdrive_threshold),
+		0.0,
+		0.99
+	)
+	var fast_depth := maxf(0.0, time_throttle)
+	if fast_depth > charge_threshold:
+		var denom := maxf(0.01, 1.0 - charge_threshold)
 		var ramp_seconds: float = maxf(0.01, _fast_overdrive_ramp_seconds())
-		fast_overdrive_time = minf(fast_overdrive_time + delta * ((time_throttle - config.fast_overdrive_threshold) / denom), _fast_overdrive_grace() + ramp_seconds)
-	elif not fast_pressed:
-		fast_overdrive_time = 0.0
+		fast_overdrive_time = minf(
+			fast_overdrive_time + delta * ((fast_depth - charge_threshold) / denom),
+			_fast_overdrive_grace() + ramp_seconds
+		)
 	else:
 		fast_overdrive_time = maxf(0.0, fast_overdrive_time - delta * config.fast_overdrive_recovery_speed)
+	_update_fast_overdrive_exposure(delta)
+
+
+func _update_fast_overdrive_exposure(delta: float) -> void:
+	if _fast_overdrive_pressure() > 0.0:
+		fast_overdrive_exposure_time += delta
+	else:
+		fast_overdrive_exposure_time = maxf(0.0, fast_overdrive_exposure_time - delta * config.fast_overdrive_recovery_speed)
+	var force_seconds := _config_float(&"fast_overdrive_force_recovery_seconds", 0.0)
+	if force_seconds > 0.0 and fast_overdrive_exposure_time >= force_seconds:
+		_force_fast_overdrive_recovery()
+
+
+func _fast_overdrive_pressure() -> float:
+	return clampf(
+		(fast_overdrive_time - _fast_overdrive_grace()) / maxf(0.01, _fast_overdrive_ramp_seconds()),
+		0.0,
+		1.0
+	)
+
+
+func _force_fast_overdrive_recovery() -> void:
+	time_throttle = 0.0
+	throttle_velocity = 0.0
+	fast_overdrive_time = 0.0
+	fast_overdrive_exposure_time = 0.0
+	fast_overdrive_forced_recovery.emit()
 
 
 func _update_slow_overload(delta: float, slow_pressed: bool) -> void:

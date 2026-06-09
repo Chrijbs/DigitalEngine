@@ -166,6 +166,10 @@ extends Resource
 @export var rewind_flash_duration := 0.22
 @export var fever_flash_color := Color(1.0, 0.9, 0.2, 0.25)
 @export var fever_flash_duration := 0.25
+@export var overdrive_break_flash_color := Color(1.0, 0.22, 0.04, 0.62)
+@export var overdrive_break_flash_duration := 0.32
+@export var overdrive_break_sweep_color := Color(1.0, 0.38, 0.08, 0.7)
+@export var overdrive_break_ring_color := Color(1.0, 0.18, 0.04, 0.58)
 @export var burst_shatter_color := Color(0.5, 0.85, 1.0)
 @export var shockwave_color := Color(0.25, 0.95, 1.0, 0.8)
 @export var shockwave_speed := 2400.0
@@ -178,6 +182,8 @@ extends Resource
 @export var burst_shake_amplitude := 36.0
 @export var snap_shake_duration := 0.12
 @export var snap_shake_amplitude := 5.0
+@export var overdrive_break_shake_duration := 0.42
+@export var overdrive_break_shake_amplitude := 30.0
 @export var rewind_shake_duration := 0.18
 @export var rewind_shake_amplitude := 8.0
 @export var fever_shake_duration := 0.24
@@ -191,6 +197,8 @@ extends Resource
 @export var hit_stop_time_scale := 0.0
 @export var burst_hit_stop_duration := 0.08
 @export var burst_hit_stop_time_scale := 0.12
+@export var overdrive_break_hit_stop_duration := 0.1
+@export_range(0.01, 1.0, 0.01) var overdrive_break_hit_stop_time_scale := 0.18
 
 @export_group("Run End")
 @export var run_end_sequence_duration := 2.0

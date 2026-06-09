@@ -121,6 +121,23 @@ func fever() -> void:
 	_add_screen_sweep(Color(1.0, 0.76, 0.16, 0.5), 0.42, 0.0)
 
 
+func fast_overdrive_forced_recovery() -> void:
+	_flash(_visual_color(&"overdrive_break_flash_color", Color(1.0, 0.22, 0.04, 0.62)), _visual_float(&"overdrive_break_flash_duration", 0.32))
+	_request_screen_shake(_visual_float(&"overdrive_break_shake_duration", 0.42), _visual_float(&"overdrive_break_shake_amplitude", 30.0))
+	_request_hit_stop(_visual_float(&"overdrive_break_hit_stop_duration", 0.1), _visual_float(&"overdrive_break_hit_stop_time_scale", 0.18))
+	var play := _play_rect()
+	var center := play.get_center()
+	_add_vignette_ring(
+		center,
+		_visual_color(&"overdrive_break_ring_color", Color(1.0, 0.18, 0.04, 0.58)),
+		120.0,
+		maxf(play.size.x, play.size.y) * 0.72,
+		0.34,
+		8.0
+	)
+	_add_screen_sweep(_visual_color(&"overdrive_break_sweep_color", Color(1.0, 0.38, 0.08, 0.7)), 0.34, 0.0)
+
+
 func set_backlash_intensity(intensity: float) -> void:
 	if screen_effects != null and screen_effects.has_method("set_backlash_intensity"):
 		screen_effects.set_backlash_intensity(intensity)

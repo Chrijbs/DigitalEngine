@@ -295,6 +295,13 @@ func _on_fever_changed(active: bool) -> void:
 		feedback.fever()
 
 
+func _on_fast_overdrive_forced_recovery() -> void:
+	if input != null and input.has_method("suppress_fast_until_released"):
+		input.suppress_fast_until_released()
+	if feedback != null and feedback.has_method("fast_overdrive_forced_recovery"):
+		feedback.fast_overdrive_forced_recovery()
+
+
 func _on_fever_rewind_requested(_actor) -> void:
 	if timeline_rewind == null or timeline_rewind.is_rewinding():
 		return
