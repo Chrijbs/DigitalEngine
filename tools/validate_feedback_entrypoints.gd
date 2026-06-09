@@ -2,6 +2,7 @@ extends SceneTree
 
 const MAIN_SCENE_PATH := "res://scenes/main/main_2d.tscn"
 const SCREEN_EFFECTS_SCENE_PATH := "res://scenes/ui/screen_effects_2d.tscn"
+const HUB_FACILITY_FOCUS_SCENE_PATH := "res://scenes/ui/hub_facility_focus_effect_2d.tscn"
 const FEEDBACK_CONFIG_PATH := "res://data/config/feedback_visual_default.tres"
 const EFFECT_SCENES := {
 	"collect": "res://scenes/effects/particles_collect.tscn",
@@ -27,6 +28,9 @@ func _run() -> void:
 		return
 
 	_validate_screen_effect_scene()
+	if _failed:
+		return
+	_validate_hub_facility_focus_scene()
 	if _failed:
 		return
 
@@ -69,6 +73,25 @@ func _validate_screen_effect_scene() -> void:
 	var flash_rect := screen_effects.get_node_or_null("ScreenFlashLayer") as ColorRect
 	_assert(flash_rect != null and flash_rect.mouse_filter == Control.MOUSE_FILTER_IGNORE, "screen flash should not block UI input")
 	screen_effects.free()
+
+
+func _validate_hub_facility_focus_scene() -> void:
+	var packed := load(HUB_FACILITY_FOCUS_SCENE_PATH) as PackedScene
+	_assert(packed != null, "hub facility focus effect scene should load")
+	if _failed:
+		return
+	var focus_effect := packed.instantiate()
+	_assert(focus_effect != null, "hub facility focus effect scene should instantiate")
+	if _failed:
+		return
+	_assert(focus_effect.get(&"desaturate_material") != null, "hub facility focus should desaturate the world")
+	_assert(focus_effect.get(&"foreground_desaturate_material") != null, "hub facility focus should desaturate the foreground player copy")
+	var focus_sprite := focus_effect.get_node_or_null("FocusSprite") as Sprite2D
+	var player_sprite := focus_effect.get_node_or_null("PlayerFocusSprite") as Sprite2D
+	_assert(focus_sprite != null, "hub facility focus should include the facility sprite copy")
+	_assert(player_sprite != null, "hub facility focus should include the player sprite copy")
+	_assert(focus_effect.get(&"foreground_sprite_z_index") > focus_effect.get(&"focus_sprite_z_index"), "player focus copy should render above facility focus copy")
+	focus_effect.free()
 
 
 func _validate_effect_scenes() -> void:

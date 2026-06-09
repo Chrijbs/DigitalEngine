@@ -5,6 +5,7 @@ extends CanvasLayer
 @export var focus_sprite_path: NodePath = ^"FocusSprite"
 @export var foreground_sprite_path: NodePath = ^"PlayerFocusSprite"
 @export var desaturate_material: ShaderMaterial
+@export var foreground_desaturate_material: ShaderMaterial
 @export_range(0.0, 1.0, 0.01) var desaturation_amount := 1.0
 @export_range(0.0, 2.0, 0.01, "or_greater") var transition_seconds := 0.28
 @export var focus_sprite_z_index := 10
@@ -15,6 +16,7 @@ extends CanvasLayer
 @onready var foreground_sprite: Sprite2D = get_node_or_null(foreground_sprite_path) as Sprite2D
 
 var _runtime_material: ShaderMaterial
+var _foreground_runtime_material: ShaderMaterial
 var _source_sprite: Sprite2D
 var _foreground_source_sprite: Sprite2D
 var _amount := 0.0
@@ -23,6 +25,7 @@ var _tween: Tween
 
 func _ready() -> void:
 	_runtime_material = desaturate_material.duplicate() as ShaderMaterial if desaturate_material != null else null
+	_foreground_runtime_material = foreground_desaturate_material.duplicate() as ShaderMaterial if foreground_desaturate_material != null else null
 	if desaturate_rect != null:
 		desaturate_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		if _runtime_material != null:
@@ -31,6 +34,8 @@ func _ready() -> void:
 		focus_sprite.z_index = focus_sprite_z_index
 	if foreground_sprite != null:
 		foreground_sprite.z_index = foreground_sprite_z_index
+		if _foreground_runtime_material != null:
+			foreground_sprite.material = _foreground_runtime_material
 	_set_amount(0.0)
 	_show_nodes(false)
 
@@ -84,6 +89,8 @@ func _set_amount(value: float) -> void:
 	_amount = clampf(value, 0.0, 1.0)
 	if _runtime_material != null:
 		_runtime_material.set_shader_parameter("desaturation", _amount)
+	if _foreground_runtime_material != null:
+		_foreground_runtime_material.set_shader_parameter("desaturation", _amount)
 
 
 func _show_nodes(visible: bool) -> void:

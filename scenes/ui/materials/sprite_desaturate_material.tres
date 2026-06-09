@@ -1,0 +1,7 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://cmh6x258bv66f"]
+
+[ext_resource type="Shader" path="res://scenes/ui/shaders/sprite_desaturate_2d.gdshader" id="1_shader"]
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/desaturation = 0.0
