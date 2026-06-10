@@ -1,0 +1,79 @@
+[gd_resource type="Resource" script_class="WaveData2D" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/wave_spawn_element_2d.gd" id="1_element"]
+[ext_resource type="Script" path="res://scripts/data/wave_data_2d.gd" id="2_wave"]
+
+[sub_resource type="Resource" id="Resource_gate_a"]
+script = ExtResource("1_element")
+entity_id = &"boost_gate"
+lane = 2
+x_offset = 92.0
+
+[sub_resource type="Resource" id="Resource_gate_b"]
+script = ExtResource("1_element")
+entity_id = &"boost_gate"
+lane = 3
+delay = 0.2
+x_offset = 214.0
+
+[sub_resource type="Resource" id="Resource_gate_c"]
+script = ExtResource("1_element")
+entity_id = &"boost_gate"
+lane = 4
+delay = 0.4
+x_offset = 336.0
+
+[sub_resource type="Resource" id="Resource_blocker_a"]
+script = ExtResource("1_element")
+entity_id = &"blocker"
+lane = 0
+delay = 0.05
+x_offset = 135.0
+
+[sub_resource type="Resource" id="Resource_sine_a"]
+script = ExtResource("1_element")
+entity_id = &"sine"
+lane = 5
+delay = 0.18
+x_offset = 205.0
+
+[sub_resource type="Resource" id="Resource_rusher_a"]
+script = ExtResource("1_element")
+entity_id = &"rusher"
+lane = 1
+delay = 0.45
+x_offset = 390.0
+
+[sub_resource type="Resource" id="Resource_coin_a"]
+script = ExtResource("1_element")
+entity_id = &"coin"
+lane = 2
+delay = 0.12
+x_offset = 152.0
+
+[sub_resource type="Resource" id="Resource_coin_b"]
+script = ExtResource("1_element")
+entity_id = &"coin"
+lane = 3
+delay = 0.32
+x_offset = 274.0
+
+[sub_resource type="Resource" id="Resource_coin_c"]
+script = ExtResource("1_element")
+entity_id = &"coin"
+lane = 4
+delay = 0.52
+x_offset = 396.0
+
+[resource]
+script = ExtResource("2_wave")
+id = &"boost_gate_lane_switch"
+display_name = "高速换线门链"
+min_time = 70.0
+weight = 1.75
+pattern_family = &"boost_chain"
+intent_tags = Array[StringName]([&"accelerate_reward", &"danger_reward"])
+review_notes = "中期高速门链。加速门从中线逐步上移，要求玩家在高速下做轻微换线。"
+elements = Array[Resource]([SubResource("Resource_blocker_a"), SubResource("Resource_sine_a"), SubResource("Resource_rusher_a")])
+coin_formation_elements = Array[Resource]([SubResource("Resource_coin_a"), SubResource("Resource_coin_b"), SubResource("Resource_coin_c")])
+boost_gate_formation_elements = Array[Resource]([SubResource("Resource_gate_a"), SubResource("Resource_gate_b"), SubResource("Resource_gate_c")])

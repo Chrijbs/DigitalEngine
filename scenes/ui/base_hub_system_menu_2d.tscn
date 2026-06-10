@@ -1,0 +1,18 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/base_hub_system_menu_2d.gd" id="1_menu"]
+[ext_resource type="Script" path="res://scripts/meta/settings_repository_2d.gd" id="2_settings"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud_pause_screen_2d.tscn" id="3_pause"]
+
+[node name="BaseHubSystemMenu" type="CanvasLayer"]
+layer = 20
+process_mode = 3
+script = ExtResource("1_menu")
+
+[node name="SettingsRepository" type="Node" parent="."]
+process_mode = 3
+script = ExtResource("2_settings")
+
+[node name="PauseScreen" parent="." instance=ExtResource("3_pause")]
+visible = false
+

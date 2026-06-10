@@ -19,6 +19,7 @@ extends Node2D
 @export var world_feedback_path: NodePath = ^"WorldFeedback"
 @export var status_ui_path: NodePath = ^"StatusUI"
 @export var hub_cheat_panel_path: NodePath = ^"HubCheatPanel"
+@export var system_menu_path: NodePath = ^"SystemMenu"
 
 @onready var progression: ProgressionRepository2D = get_node_or_null(progression_path) as ProgressionRepository2D
 @onready var player: Node = get_node_or_null(player_path)
@@ -31,6 +32,7 @@ extends Node2D
 @onready var world_feedback: Node = get_node_or_null(world_feedback_path)
 @onready var status_ui: Node = get_node_or_null(status_ui_path)
 @onready var hub_cheat_panel: Node = get_node_or_null(hub_cheat_panel_path)
+@onready var system_menu: Node = get_node_or_null(system_menu_path)
 
 var _focused: BaseHubInteractable2D
 var _focus_candidates: Array[BaseHubInteractable2D] = []
@@ -66,6 +68,7 @@ func _ready() -> void:
 	if status_ui != null:
 		status_ui.configure(self, progression, config)
 	_configure_hub_cheat_panel()
+	_configure_system_menu()
 	_refresh_status()
 	_refresh_prompt()
 	_start_terminal_prewarm()
@@ -89,6 +92,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if _is_system_menu_open():
+		return
 	if _active_loot_reveal != null:
 		_handle_loot_reveal_input(event)
 		return
@@ -111,6 +116,12 @@ func _unhandled_input(event: InputEvent) -> void:
 				viewport.set_input_as_handled()
 			_toggle_hub_cheat_panel()
 			return
+		if _is_system_menu_open():
+			if event.keycode == KEY_ESCAPE:
+				if viewport != null:
+					viewport.set_input_as_handled()
+				_close_system_menu()
+			return
 		if _active_loot_reveal != null:
 			if event.keycode == KEY_ESCAPE:
 				if viewport != null:
@@ -127,7 +138,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_ESCAPE:
 				if viewport != null:
 					viewport.set_input_as_handled()
-				get_tree().change_scene_to_file(_scene_path(&"preparation_scene_path"))
+				_open_system_menu()
 
 
 func _is_interaction_key_event(event: InputEvent) -> bool:
@@ -259,6 +270,50 @@ func _configure_hub_cheat_panel() -> void:
 	_connect_hub_cheat_signal("clear_fx_requested", _on_hub_cheat_clear_fx_requested)
 
 
+func _configure_system_menu() -> void:
+	if system_menu == null:
+		return
+	if system_menu.has_signal("closed") and not system_menu.is_connected("closed", _on_system_menu_closed):
+		system_menu.connect("closed", _on_system_menu_closed)
+	if system_menu.has_signal("title_requested") and not system_menu.is_connected("title_requested", _on_system_menu_title_requested):
+		system_menu.connect("title_requested", _on_system_menu_title_requested)
+
+
+func _open_system_menu() -> void:
+	if system_menu == null:
+		return
+	_set_player_input_enabled(false)
+	if system_menu.has_method("open"):
+		system_menu.call("open")
+	_refresh_status()
+	_refresh_prompt()
+
+
+func _close_system_menu() -> void:
+	if system_menu != null and system_menu.has_method("close"):
+		system_menu.call("close")
+
+
+func _is_system_menu_open() -> bool:
+	return system_menu != null and system_menu.has_method("is_open") and bool(system_menu.call("is_open"))
+
+
+func _on_system_menu_closed() -> void:
+	if _active_terminal == null and _active_loot_reveal == null:
+		_set_player_input_enabled(true)
+	_refresh_status()
+	_refresh_prompt()
+
+
+func _on_system_menu_title_requested() -> void:
+	get_tree().change_scene_to_file(_scene_path(&"title_scene_path"))
+
+
+func _set_player_input_enabled(enabled: bool) -> void:
+	if player != null and player.has_method("set_input_enabled"):
+		player.set_input_enabled(enabled)
+
+
 func _connect_hub_cheat_signal(signal_name: StringName, callable: Callable) -> void:
 	if hub_cheat_panel == null or not hub_cheat_panel.has_signal(signal_name):
 		return
@@ -373,8 +428,7 @@ func _open_loot_reveal(payload: Dictionary) -> void:
 		reveal.connect("closed", _on_loot_reveal_closed)
 	if reveal.has_method("open_return_loot"):
 		reveal.open_return_loot(payload, catalog)
-	if player != null and player.has_method("set_input_enabled"):
-		player.set_input_enabled(false)
+	_set_player_input_enabled(false)
 	_refresh_status()
 	_refresh_prompt()
 
@@ -391,8 +445,7 @@ func _close_loot_reveal(emit_close := true) -> void:
 		reveal.queue_free()
 	if terminal_host != null and _active_terminal == null:
 		terminal_host.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if player != null and player.has_method("set_input_enabled"):
-		player.set_input_enabled(true)
+	_set_player_input_enabled(true)
 	_refresh_status()
 	_refresh_prompt()
 
@@ -404,8 +457,7 @@ func _on_loot_reveal_closed() -> void:
 		reveal.queue_free()
 	if terminal_host != null and _active_terminal == null:
 		terminal_host.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if player != null and player.has_method("set_input_enabled"):
-		player.set_input_enabled(true)
+	_set_player_input_enabled(true)
 	_refresh_status()
 	_refresh_prompt()
 
@@ -521,8 +573,7 @@ func _open_terminal(cache_key: StringName, scene: PackedScene) -> void:
 	terminal_overlay.prepare_terminal(terminal, _terminal_focus)
 	if terminal.has_method("set_terminal_active"):
 		terminal.set_terminal_active(true)
-	if player != null and player.has_method("set_input_enabled"):
-		player.set_input_enabled(false)
+	_set_player_input_enabled(false)
 	if terminal_overlay.use_split_layout():
 		terminal_overlay.call_deferred("play_open_animation", terminal)
 	_refresh_status()
@@ -573,8 +624,7 @@ func _finish_close_terminal(terminal: Control) -> void:
 			terminal.queue_free()
 	if terminal_host != null:
 		terminal_host.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if player != null and player.has_method("set_input_enabled"):
-		player.set_input_enabled(true)
+	_set_player_input_enabled(true)
 	if world_feedback != null:
 		world_feedback.refresh()
 	_refresh_status()
@@ -739,8 +789,8 @@ func _scene_path(property: StringName) -> String:
 
 
 func _debug_material_item(id: StringName, amount: int) -> Dictionary:
-	var material := catalog.find_material(id) if catalog != null and catalog.has_method("find_material") else null
-	if material == null:
+	var material_data := catalog.find_material(id) if catalog != null and catalog.has_method("find_material") else null
+	if material_data == null:
 		return {
 			"id": id,
 			"display_name": String(id),
@@ -749,13 +799,13 @@ func _debug_material_item(id: StringName, amount: int) -> Dictionary:
 			"sort_order": 0,
 			"amount": amount,
 		}
-	var pack := material.get(&"loot_pack") as Resource
+	var pack := material_data.get(&"loot_pack") as Resource
 	var result := {
 		"id": id,
-		"display_name": String(material.get(&"display_name")),
-		"kind": String(material.get(&"kind")),
-		"rarity": String(material.get(&"rarity")),
-		"sort_order": int(material.get(&"sort_order")),
+		"display_name": String(material_data.get(&"display_name")),
+		"kind": String(material_data.get(&"kind")),
+		"rarity": String(material_data.get(&"rarity")),
+		"sort_order": int(material_data.get(&"sort_order")),
 		"amount": amount,
 	}
 	if pack != null:

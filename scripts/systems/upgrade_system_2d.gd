@@ -251,7 +251,7 @@ func _upgrade_tree(upgrade: Resource) -> StringName:
 	return &""
 
 
-func _tree_allowed(tree_id: StringName) -> bool:
+func _tree_allowed(_tree_id: StringName) -> bool:
 	return true
 
 
@@ -356,10 +356,10 @@ func _threshold_for_level(target_level: int) -> float:
 		if target_level <= thresholds.size():
 			return maxf(0.0, thresholds[target_level - 1])
 		var last_threshold := maxf(0.0, thresholds[thresholds.size() - 1])
-		var previous_threshold := 0.0
+		var previous_configured_threshold := 0.0
 		if thresholds.size() >= 2:
-			previous_threshold = maxf(0.0, thresholds[thresholds.size() - 2])
-		var repeat_step := maxf(1.0, last_threshold - previous_threshold)
+			previous_configured_threshold = maxf(0.0, thresholds[thresholds.size() - 2])
+		var repeat_step := maxf(1.0, last_threshold - previous_configured_threshold)
 		return last_threshold + repeat_step * float(target_level - thresholds.size())
 	var base := 1200.0
 	var growth := 1.55

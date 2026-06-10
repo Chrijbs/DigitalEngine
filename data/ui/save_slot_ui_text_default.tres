@@ -13,7 +13,7 @@ empty_slot_format = "槽位 %d   空存档
 %s"
 existing_slot_format = "槽位 %d   %s
 最高分 %06d   金币 %05d
-飞船 %s   技能树 %d   %s
+飞船 %s   局内升级池 %d   %s
 %s"
 overwrite_confirm_format = "槽位 %d 已有存档。
 最高分 %06d，金币 %05d。

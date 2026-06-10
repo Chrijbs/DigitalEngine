@@ -69,6 +69,9 @@ func _run() -> void:
 	_validate_entrypoint_scenes(entrypoints)
 	if _failed:
 		return
+	_validate_gameplay_scene_contract(entrypoints)
+	if _failed:
+		return
 
 	var config := load(GAME_CONFIG_PATH) as Resource
 	_assert(config != null, "game config should load")
@@ -106,8 +109,25 @@ func _validate_entrypoint_scenes(entrypoints: Resource) -> void:
 		var instance := scene.instantiate()
 		_assert(instance != null, "entrypoint scene '%s' should instantiate" % String(property))
 		instance.free()
-	_assert(_resource_array_size(entrypoints, &"hub_terminal_scenes") >= 4, "hub terminal scene entrypoints should include all station screens")
+	_assert(_resource_array_size(entrypoints, &"hub_terminal_scenes") >= 3, "hub terminal scene entrypoints should include current station screens")
 	_assert(_resource_array_size(entrypoints, &"visual_effect_scenes") >= 3, "visual effect scene entrypoints should include core effect scenes")
+
+
+func _validate_gameplay_scene_contract(entrypoints: Resource) -> void:
+	var gameplay_scene := entrypoints.get(&"gameplay_scene") as PackedScene
+	_assert(gameplay_scene != null, "gameplay scene should load for run loop contract")
+	if _failed:
+		return
+	var gameplay := gameplay_scene.instantiate()
+	_assert(gameplay != null, "gameplay scene should instantiate for run loop contract")
+	if _failed:
+		return
+	var run_loop := gameplay.get_node_or_null("Systems/RunLoop")
+	_assert(run_loop != null, "gameplay scene should include Systems/RunLoop")
+	if run_loop != null:
+		_assert(run_loop.get_script() != null and String(run_loop.get_script().resource_path).ends_with("run_loop_2d.gd"), "Systems/RunLoop should use RunLoop2D script")
+		_assert("gameplay_frame_coordinator" in run_loop and run_loop.gameplay_frame_coordinator != null, "RunLoop2D should expose gameplay frame coordinator")
+	gameplay.free()
 
 
 func _validate_config_composition(config: Resource) -> void:

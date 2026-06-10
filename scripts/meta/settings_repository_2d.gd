@@ -172,7 +172,11 @@ func _apply_window_resolution() -> void:
 	DisplayServer.window_set_size(resolution)
 	var screen_size := DisplayServer.screen_get_size(DisplayServer.window_get_current_screen())
 	if screen_size.x > 0 and screen_size.y > 0:
-		DisplayServer.window_set_position((screen_size - resolution) / 2)
+		var centered_position := Vector2i(
+			int(round(float(screen_size.x - resolution.x) * 0.5)),
+			int(round(float(screen_size.y - resolution.y) * 0.5))
+		)
+		DisplayServer.window_set_position(centered_position)
 
 
 func _resolution_index_for(size: Vector2i) -> int:

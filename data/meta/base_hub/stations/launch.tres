@@ -7,7 +7,7 @@
 script = ExtResource("2_yy4qo")
 id = &"launch"
 display_name = "出发平台"
-description = "进入出发准备页面，确认飞船和技能树后开始下一局。"
+description = "进入出发准备页面，确认飞船后开始下一局。"
 prompt = "出发准备"
 icon_texture = ExtResource("1_jbr8j")
 tint_icon = false

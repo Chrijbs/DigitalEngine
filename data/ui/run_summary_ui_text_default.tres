@@ -5,13 +5,15 @@
 [resource]
 script = ExtResource("1_eatl7")
 meta_gain_format = "核心 Lv%d 经验 +%d
-飞船熟练 +%d  技能树熟练 +%d"
+飞船熟练 +%d  升级熟悉 +%d"
+meta_gain_no_skill_format = "核心 Lv%d  经验 +%d
+飞船熟练 +%d"
 score_format = "分数 %06d"
-coins_format = "金币 +%05d"
 new_record_label = "新纪录"
 best_record_label = "历史最高"
+route_loot_format = ""
+route_loot_item_format = ""
 outcome_section_title = "结果"
-resource_section_title = "资源"
 progression_section_title = "成长"
 next_action_prefix = "下一步：%s"
 outcome_section_format = "距离 %dm
@@ -21,18 +23,19 @@ outcome_section_format = "距离 %dm
 performance_highlight_format = "亮点 %s"
 highlight_new_record_text = "刷新历史最高分"
 highlight_mission_format = "完成任务 %d 个"
-highlight_cargo_format = "带回战利品 %d 件"
 highlight_burst_format = "爆发清敌 %d 个"
 highlight_graze_format = "擦边 %d 次"
 highlight_time_pickup_format = "回收时间碎片 %d 个"
 highlight_fast_format = "高速推进 %s"
 highlight_survival_format = "存活 %s"
-resource_section_format = "金币 +%d
-钱包 %d"
 progression_section_format = "核心 Lv%d  +%d XP
 经验 %s
 飞船 %s
 技能 %s
+目标 %s"
+progression_section_no_skill_format = "核心 Lv%d  +%d XP
+经验 %s
+飞船 %s
 目标 %s"
 progression_ship_mastery_format = "%s 熟练 +%d  %d/%d"
 progression_skill_tree_mastery_format = "%s +%d"
@@ -42,7 +45,7 @@ completed_meta_goal_format = "%s"
 next_action_with_resources = "回到基地，在收集器回收战利品。"
 next_action_with_goals = "查看任务板，确认已完成目标和下一目标。"
 next_action_default = "返回基地，回收本局带回的资源，再调整装配。"
-next_action_onboarding_hub = "回到基地，先熟悉机库、技能终端、任务板和改装间；第二局开始后任务系统会正式开启。"
+next_action_onboarding_hub = "回到基地，先熟悉机库、任务板和改装间；第二局开始后任务系统会正式开启。"
 settlement_format = "%s %06d
 存活 %s
 剩余时间 %02d
@@ -64,9 +67,6 @@ details_score_destroy_format = "击毁敌人    %06d"
 details_score_penalty_format = "扣分       -%06d"
 details_actions_title = "本局行为"
 details_pickup_time_format = "时间碎片    %02d  +%04.1f秒    加速门      %02d  +%04.1f秒"
-details_pickup_coin_format = "金币        %02d  价值 %04d    心          %02d"
-details_cargo_format = "战利品      %02d  普通 %02d / 稀有 %02d"
-details_mission_format = "任务完成    %02d  任务金币 +%04d"
 details_graze_format = "擦边        %02d  慢%02d/快%02d/普%02d  能量 +%04.0f"
 details_burst_snap_format = "爆发        %02d  清敌 %02d    时间定格 %02d  能量 %04.0f"
 details_hit_rewind_format = "受击        %02d             回溯 %02d"
@@ -77,15 +77,9 @@ details_time_normal_format = "普通    %s    时间 -%04.1f秒"
 details_progression_title = "局外成长"
 details_core_xp_format = "核心经验    +%d    当前 %d/%d"
 details_ship_mastery_format = "飞船熟练    %s +%d    当前 %d/%d"
-details_skill_tree_mastery_format = "技能树熟练  %s +%d    当前 %d/%d"
+details_skill_tree_mastery_format = "升级熟悉  %s +%d    当前 %d/%d"
 details_next_goal_format = "推荐目标    %s %d/%d"
 details_upgrades_title = "获得技能"
 details_upgrade_item_format = "- %s"
 details_button_closed_text = "详细信息"
 details_button_open_text = "收起"
-meta_gain_no_skill_format = "核心 Lv%d  经验 +%d
-飞船熟练 +%d"
-progression_section_no_skill_format = "核心 Lv%d  +%d XP
-经验 %s
-飞船 %s
-目标 %s"

@@ -633,7 +633,7 @@ func get_hub_core_state() -> Dictionary:
 
 func get_next_goal_hint() -> Dictionary:
 	var best := {}
-	var best_score := -1.0
+	var best_goal_progress := -1.0
 	for state in get_meta_goal_states():
 		if not (state is Dictionary):
 			continue
@@ -642,8 +642,8 @@ func get_next_goal_hint() -> Dictionary:
 		var target := maxf(1.0, float(state.get("target", 1.0)))
 		var progress := clampf(float(state.get("progress", 0.0)), 0.0, target)
 		var score := progress / target
-		if score > best_score:
-			best_score = score
+		if score > best_goal_progress:
+			best_goal_progress = score
 			best = state.duplicate(true)
 	return best
 
@@ -857,7 +857,6 @@ func _apply_meta_run_gains(score: int, settlement_coins: int, summary: Dictionar
 	if hub == null:
 		return {}
 	var survival_time := float(summary.get("survival_time", 0.0))
-	var upgrade_count := int(summary.get("upgrade_count", 0))
 	var xp_gain := _run_xp_gain(hub, score, settlement_coins, survival_time)
 	if xp_gain > 0:
 		pilot_xp += xp_gain

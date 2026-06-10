@@ -6,7 +6,7 @@ extends Resource
 @export_multiline var description := ""
 @export var prompt := ""
 @export var input_label := ""
-@export_enum("collector", "core", "start_run", "hangar", "skill_terminal", "workshop", "mission_board", "preparation", "title") var action := "preparation"
+@export_enum("collector", "core", "start_run", "hangar", "workshop", "mission_board", "preparation", "title") var action := "preparation"
 @export var icon_texture: Texture2D
 @export var tint_icon := true
 @export var accent_color := Color(1, 1, 1)

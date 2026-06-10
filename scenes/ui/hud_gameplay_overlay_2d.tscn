@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bijwh5c4jrjuq"]
 
 [ext_resource type="FontFile" uid="uid://hgcln18v8acu" path="res://assets/ui/fonts/de_line.ttf" id="1_poi87"]
-[ext_resource type="Script" path="res://scripts/ui/hud_gameplay_overlay_2d.gd" id="1_q8s4f"]
+[ext_resource type="Script" uid="uid://be8dad7rar5lg" path="res://scripts/ui/hud_gameplay_overlay_2d.gd" id="1_q8s4f"]
 [ext_resource type="StyleBox" uid="uid://ctjk1ipy5utpp" path="res://scenes/ui/styles/vi_hud_energy_bar_bg.tres" id="2_0qrm3"]
 [ext_resource type="StyleBox" uid="uid://c2am7acu8ir72" path="res://scenes/ui/styles/vi_hud_energy_bar_fill.tres" id="3_6b7hf"]
 [ext_resource type="Texture2D" uid="uid://ct0glkijxjvwn" path="res://assets/ui/hud/vi_dial_arc.svg" id="4_1eo2d"]
@@ -110,6 +110,7 @@ mouse_filter = 2
 layout_mode = 0
 offset_right = 506.0
 offset_bottom = 14.0
+mouse_filter = 2
 theme_override_styles/background = ExtResource("2_0qrm3")
 theme_override_styles/fill = ExtResource("3_6b7hf")
 show_percentage = false
@@ -138,6 +139,7 @@ offset_left = 3.0
 offset_top = 24.0
 offset_right = 173.0
 offset_bottom = 126.0
+mouse_filter = 2
 texture = ExtResource("4_1eo2d")
 
 [node name="Arc2" type="TextureRect" parent="HudModule/FastDial/Arc" unique_id=145561290]
@@ -152,6 +154,7 @@ offset_top = -16.0
 offset_right = 74.009995
 offset_bottom = 56.0
 rotation = -0.088753074
+mouse_filter = 2
 texture = ExtResource("5_iunwb")
 expand_mode = 1
 
@@ -161,6 +164,7 @@ offset_left = 85.0
 offset_top = 5.0
 offset_right = 89.0
 offset_bottom = 24.0
+mouse_filter = 2
 
 [node name="SpeedNeedle" type="Control" parent="HudModule/FastDial" unique_id=2095180651]
 anchors_preset = 0
@@ -184,6 +188,7 @@ offset_left = 76.0
 offset_top = 82.0
 offset_right = 100.0
 offset_bottom = 106.0
+mouse_filter = 2
 texture = ExtResource("6_r5afu")
 
 [node name="SpeedValue" type="Label" parent="HudModule/FastDial" unique_id=14382898]
@@ -227,6 +232,7 @@ offset_left = -6.0
 offset_top = 25.0
 offset_right = 164.0
 offset_bottom = 126.0
+mouse_filter = 2
 texture = ExtResource("4_1eo2d")
 
 [node name="Arc3" type="TextureRect" parent="HudModule/SlowDial" unique_id=978359909]
@@ -241,6 +247,7 @@ offset_top = -58.5
 offset_right = 67.01012
 offset_bottom = 13.5
 rotation = -0.088753074
+mouse_filter = 2
 texture = ExtResource("5_iunwb")
 expand_mode = 1
 
@@ -250,6 +257,7 @@ offset_left = 77.0
 offset_top = 29.0
 offset_right = 81.0
 offset_bottom = 48.0
+mouse_filter = 2
 
 [node name="SnapNeedle" type="Control" parent="HudModule/SlowDial" unique_id=973048948]
 anchors_preset = 0
@@ -273,6 +281,7 @@ offset_left = 66.0
 offset_top = 82.0
 offset_right = 90.0
 offset_bottom = 106.0
+mouse_filter = 2
 texture = ExtResource("6_r5afu")
 
 [node name="SnapValue" type="Label" parent="HudModule/SlowDial" unique_id=1848779769]
@@ -336,6 +345,7 @@ modulate = Color(0.1882353, 0.1882353, 0.1882353, 1)
 layout_mode = 0
 offset_right = 40.0
 offset_bottom = 40.0
+mouse_filter = 2
 texture = ExtResource("6_r5afu")
 
 [node name="Full" type="TextureRect" parent="HudModule/LifeRow/Heart1" unique_id=383759014]
@@ -345,6 +355,7 @@ offset_left = -10.666667
 offset_top = -47.666668
 offset_right = 44.333332
 offset_bottom = 6.333332
+mouse_filter = 2
 texture = ExtResource("6_r5afu")
 
 [node name="Heart2" type="Control" parent="HudModule/LifeRow" unique_id=720035456]
@@ -360,6 +371,7 @@ modulate = Color(0.1882353, 0.1882353, 0.1882353, 1)
 layout_mode = 0
 offset_right = 40.0
 offset_bottom = 40.0
+mouse_filter = 2
 texture = ExtResource("6_r5afu")
 
 [node name="Full" type="TextureRect" parent="HudModule/LifeRow/Heart2" unique_id=239337480]
@@ -369,6 +381,7 @@ offset_left = -56.666664
 offset_top = -0.66666794
 offset_right = -2.6666641
 offset_bottom = 53.333332
+mouse_filter = 2
 texture = ExtResource("6_r5afu")
 
 [node name="Heart3" type="Control" parent="HudModule/LifeRow" unique_id=325882595]
@@ -384,6 +397,7 @@ modulate = Color(0.1882353, 0.1882353, 0.1882353, 1)
 layout_mode = 0
 offset_right = 40.0
 offset_bottom = 40.0
+mouse_filter = 2
 texture = ExtResource("6_r5afu")
 
 [node name="Full" type="TextureRect" parent="HudModule/LifeRow/Heart3" unique_id=169837107]
@@ -393,6 +407,7 @@ offset_left = -102.66667
 offset_top = 47.333332
 offset_right = -48.66667
 offset_bottom = 101.33333
+mouse_filter = 2
 texture = ExtResource("6_r5afu")
 
 [node name="TimeValue" type="Label" parent="HudModule" unique_id=805112676]
@@ -422,6 +437,7 @@ mouse_filter = 2
 layout_mode = 0
 offset_right = 80.0
 offset_bottom = 80.0
+mouse_filter = 2
 texture = ExtResource("7_aqpq4")
 
 [node name="BurstNeedle" type="Control" parent="HudModule/BurstMiniDial" unique_id=1759423070]
@@ -526,6 +542,7 @@ offset_top = 32.0
 offset_right = 8.0
 offset_bottom = 42.0
 rotation = -0.7
+mouse_filter = 2
 color = Color(0.8862745, 0.7019608, 0.84313726, 1)
 
 [node name="TickR" type="ColorRect" parent="HudModule/BurstMiniDial" unique_id=1984106140]
@@ -536,6 +553,7 @@ offset_top = 32.0
 offset_right = 52.0
 offset_bottom = 42.0
 rotation = 0.7
+mouse_filter = 2
 color = Color(0.8862745, 0.7019608, 0.84313726, 1)
 
 [node name="SnapMiniDial" type="Control" parent="HudModule" unique_id=1768289200]
@@ -551,6 +569,7 @@ mouse_filter = 2
 layout_mode = 0
 offset_right = 80.0
 offset_bottom = 80.0
+mouse_filter = 2
 texture = ExtResource("7_aqpq4")
 
 [node name="SnapStatusNeedle" type="Control" parent="HudModule/SnapMiniDial" unique_id=838749851]
@@ -655,6 +674,7 @@ offset_top = 32.0
 offset_right = 8.0
 offset_bottom = 42.0
 rotation = -0.7
+mouse_filter = 2
 color = Color(0.8862745, 0.7019608, 0.84313726, 1)
 
 [node name="TickR" type="ColorRect" parent="HudModule/SnapMiniDial" unique_id=193224068]
@@ -665,6 +685,7 @@ offset_top = 32.0
 offset_right = 52.0
 offset_bottom = 42.0
 rotation = 0.7
+mouse_filter = 2
 color = Color(0.8862745, 0.7019608, 0.84313726, 1)
 
 [node name="DistanceValue" type="Label" parent="." unique_id=391903978]

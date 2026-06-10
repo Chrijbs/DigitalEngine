@@ -1,0 +1,71 @@
+[gd_resource type="Resource" script_class="WaveData2D" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/wave_spawn_element_2d.gd" id="1_element"]
+[ext_resource type="Script" path="res://scripts/data/wave_data_2d.gd" id="2_wave"]
+
+[sub_resource type="Resource" id="Resource_sine_a"]
+script = ExtResource("1_element")
+entity_id = &"sine"
+lane = 1
+x_offset = 90.0
+
+[sub_resource type="Resource" id="Resource_sine_b"]
+script = ExtResource("1_element")
+entity_id = &"sine"
+lane = 4
+delay = 0.16
+x_offset = 170.0
+
+[sub_resource type="Resource" id="Resource_rusher_a"]
+script = ExtResource("1_element")
+entity_id = &"rusher"
+lane = 2
+delay = 0.34
+x_offset = 260.0
+
+[sub_resource type="Resource" id="Resource_grunt_a"]
+script = ExtResource("1_element")
+lane = 5
+delay = 0.5
+x_offset = 350.0
+
+[sub_resource type="Resource" id="Resource_shard_a"]
+script = ExtResource("1_element")
+entity_id = &"time_shard"
+lane = 2
+delay = 0.08
+x_offset = 126.0
+
+[sub_resource type="Resource" id="Resource_shard_b"]
+script = ExtResource("1_element")
+entity_id = &"time_shard"
+lane = 3
+delay = 0.24
+x_offset = 206.0
+
+[sub_resource type="Resource" id="Resource_shard_c"]
+script = ExtResource("1_element")
+entity_id = &"time_shard"
+lane = 3
+delay = 0.4
+x_offset = 286.0
+
+[sub_resource type="Resource" id="Resource_coin_a"]
+script = ExtResource("1_element")
+entity_id = &"coin"
+lane = 4
+delay = 0.5
+x_offset = 348.0
+
+[resource]
+script = ExtResource("2_wave")
+id = &"fast_graze_slalom"
+display_name = "高速擦边折线"
+min_time = 40.0
+weight = 1.85
+pattern_family = &"fast_slalom"
+intent_tags = Array[StringName]([&"accelerate_reward", &"graze_gate", &"time_supply"])
+review_notes = "早期高速擦边训练。敌人错位形成折线路线，碎片放在可高速通过的位置。"
+elements = Array[Resource]([SubResource("Resource_sine_a"), SubResource("Resource_sine_b"), SubResource("Resource_rusher_a"), SubResource("Resource_grunt_a")])
+coin_formation_elements = Array[Resource]([SubResource("Resource_coin_a")])
+time_shard_formation_elements = Array[Resource]([SubResource("Resource_shard_a"), SubResource("Resource_shard_b"), SubResource("Resource_shard_c")])

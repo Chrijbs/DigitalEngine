@@ -61,7 +61,7 @@
 [ext_resource type="Resource" uid="uid://cfth3nr7vghxl" path="res://data/ui/run_summary_ui_text_default.tres" id="65_ui_summary"]
 [ext_resource type="Resource" path="res://data/ui/tutorial_overlay_ui_text_default.tres" id="66_ui_tutorial"]
 [ext_resource type="Resource" path="res://data/ui/upgrade_choice_ui_text_default.tres" id="67_ui_upgrade_choice"]
-[ext_resource type="Resource" uid="uid://cu64p7b3bdckv" path="res://data/ui/hub_terminal_ui_text_default.tres" id="68_ui_hub_terminal"]
+[ext_resource type="Resource" uid="uid://bdt7wyxuonr3x" path="res://data/ui/hub_terminal_ui_text_default.tres" id="68_ui_hub_terminal"]
 [ext_resource type="Resource" path="res://data/route_segments/segment_00_0_500m.tres" id="70_segment_0"]
 [ext_resource type="Resource" path="res://data/route_segments/segment_01_500_1200m.tres" id="71_segment_1"]
 [ext_resource type="Resource" path="res://data/route_segments/segment_02_1200m_plus.tres" id="72_segment_2"]

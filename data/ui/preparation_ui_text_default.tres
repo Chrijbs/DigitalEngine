@@ -56,8 +56,8 @@ facility_state_format = "%s Lv%d/%d"
 facility_summary_format = "设施：%s"
 base_management_note = "资源、设施、永久升级在基地终端管理"
 onboarding_base_note = "第一局已经记录完成。
-进入基地查看机库、技能终端、任务板和改装间。
-确认飞船和技能树后，从出发平台开始第二局。"
+进入基地查看机库、任务板和改装间。
+确认飞船后，从出发平台开始第二局。"
 locked_shop_item_format = "%s
 %s
 解锁：%s"

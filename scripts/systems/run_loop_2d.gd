@@ -7,6 +7,7 @@ const RunSystemBindingCoordinator := preload("res://scripts/systems/run_system_b
 const RunStartCoordinator := preload("res://scripts/systems/run_start_coordinator_2d.gd")
 const RunEndCoordinator := preload("res://scripts/systems/run_end_coordinator_2d.gd")
 const UpgradePresentationCoordinator := preload("res://scripts/systems/upgrade_presentation_coordinator_2d.gd")
+const RunGameplayFrameCoordinator := preload("res://scripts/systems/run_gameplay_frame_coordinator_2d.gd")
 
 @export var config: Resource
 @export var catalog: Resource
@@ -51,6 +52,7 @@ var system_binding_coordinator := RunSystemBindingCoordinator.new()
 var run_start_coordinator := RunStartCoordinator.new()
 var run_end_coordinator := RunEndCoordinator.new()
 var upgrade_presentation_coordinator := UpgradePresentationCoordinator.new()
+var gameplay_frame_coordinator := RunGameplayFrameCoordinator.new()
 
 
 func bind(refs: Dictionary) -> void:
@@ -88,54 +90,7 @@ func _process(delta: float) -> void:
 	if timeline_rewind != null and timeline_rewind.is_rewinding():
 		timeline_rewind.update_rewind(delta)
 		return
-	var tutorial_active: bool = run_state.phase == RunState2D.Phase.TUTORIAL
-	var previous_throttle: float = time_mode.time_throttle
-	time_mode.update(delta, input.fast_pressed, input.slow_pressed, reward.fever_active)
-	var world_scale: float = time_mode.get_world_scale()
-	if input.slow_pressed and not input.fast_pressed and previous_throttle > 0.08 and player != null and "brake_drift_velocity" in player:
-		player.brake_drift_velocity = maxf(player.brake_drift_velocity, _player_float(&"brake_forward_drift_speed", 400.0) * clampf(previous_throttle, 0.0, 1.0))
-	var timer_rate: float = time_mode.get_timer_rate() * _timer_difficulty_multiplier()
-	run_state.update(delta, timer_rate)
-	if run_end_coordinator.is_active():
-		return
-	var normal_speed: float = _spawn_float(&"base_scroll_speed", 360.0)
-	if distance_system != null and distance_system.has_method("update_distance"):
-		distance_system.update_distance(delta, timer_rate, world_scale, normal_speed)
-	if run_loot != null and run_loot.has_method("update_loot") and run_state != null and "distance_meters" in run_state:
-		run_loot.update_loot(run_state.distance_meters)
-	if timer_rate > 0.0 and reward != null and reward.has_method("register_timer_drain"):
-		reward.register_timer_drain(delta * timer_rate, time_mode.speed_mode)
-	reward.update(delta, time_mode.time_throttle, time_mode.speed_mode, world_scale)
-	if not tutorial_active and mission_system != null and mission_system.has_method("update"):
-		mission_system.update(delta)
-	if time_mode.speed_mode == TimeModeController2D.SpeedMode.FAST and reward.combo_stacks > 0:
-		var flow_refund := minf(_reward_float(&"combo_time_refund_cap", 0.55), float(reward.combo_stacks) * _reward_float(&"fast_combo_time_refund_per_stack", 0.045))
-		run_state.add_time(delta * flow_refund)
-	if player != null and "fast_overdrive_time" in player:
-		player.fast_overdrive_time = time_mode.fast_overdrive_time
-	if player != null and "fever_active" in player:
-		player.fever_active = reward.fever_active
-	if player != null and "fast_input_pressed" in player:
-		player.fast_input_pressed = input.fast_pressed
-	if feedback != null and feedback.has_method("set_overdrive_pressure"):
-		var overdrive_pressure := _overdrive_pressure() if input.fast_pressed else 0.0
-		feedback.set_overdrive_pressure(overdrive_pressure)
-	player.update_player(delta, input.vertical_axis, time_mode.time_throttle, _play_rect())
-	if death_wall != null:
-		if tutorial_active and _tutorial_disables_death_wall():
-			death_wall.reset(_play_rect())
-		else:
-			death_wall.update_wall(delta, _play_rect(), time_mode.speed_mode, time_mode.time_throttle, _difficulty_level(), _player_left_edge(), player.position, god_mode)
-	var scroll_speed: float = normal_speed * world_scale
-	var tutorial_stage: int = tutorial_system.get_tutorial_stage() if tutorial_active and tutorial_system != null and tutorial_system.has_method("get_tutorial_stage") else -1
-	if not tutorial_active or _tutorial_spawns_enabled():
-		spawn.update(delta, run_state.survival_time, _play_rect(), reward.fever_active, 1.0, tutorial_active, tutorial_stage)
-	for actor in entity_container.get_children():
-		if actor != null and actor.has_method("update_actor"):
-			actor.update_actor(delta, scroll_speed, normal_speed, player.position, _play_rect())
-	interaction.update(delta)
-	if timeline_rewind != null:
-		timeline_rewind.capture(delta)
+	gameplay_frame_coordinator.update(self, delta)
 
 
 func trigger_time_burst(force := false) -> void:

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BaseHubSystemMenuUIText2D" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/base_hub_system_menu_ui_text_2d.gd" id="1_text"]
+
+[resource]
+script = ExtResource("1_text")
+title = "基地菜单"
+subtitle = "BASE SYSTEM"
+continue_button_text = "继续"
+settings_button_text = "设置"
+title_button_text = "返回标题"
+back_button_text = "返回菜单"

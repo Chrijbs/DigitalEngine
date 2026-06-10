@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="UpgradeChoiceUIText2D" format=3]
+[gd_resource type="Resource" script_class="UpgradeChoiceUIText2D" format=3 uid="uid://cbrkuqlv0tvda"]
 
-[ext_resource type="Script" path="res://scripts/data/upgrade_choice_ui_text_2d.gd" id="1_upgrade_text"]
+[ext_resource type="Script" uid="uid://cicxhm1mre1sp" path="res://scripts/data/upgrade_choice_ui_text_2d.gd" id="1_upgrade_text"]
 
 [resource]
 script = ExtResource("1_upgrade_text")

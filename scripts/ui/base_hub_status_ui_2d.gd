@@ -31,7 +31,7 @@ func configure(p_root: Node, p_progression: ProgressionRepository2D, p_config: B
 	command_description_label = root.get_node_or_null("UI/Root/CommandStrip/Margin/HBox/TextStack/DescriptionLabel") as Label
 
 
-func refresh_status(active_terminal: Control) -> void:
+func refresh_status(_active_terminal: Control) -> void:
 	var coins := int(progression.currency) if progression != null else 0
 	var score := int(progression.best_score) if progression != null else 0
 	var material_text := _material_summary_text()

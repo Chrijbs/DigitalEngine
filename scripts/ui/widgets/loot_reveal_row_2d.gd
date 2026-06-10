@@ -16,17 +16,17 @@ extends PanelContainer
 
 func set_reward(item: Dictionary, catalog: ContentCatalog2D) -> void:
 	_resolve_nodes()
-	var material := _material_resource(item, catalog)
-	var tint := _resource_color(material, fallback_color)
+	var material_data := _material_resource(item, catalog)
+	var tint := _resource_color(material_data, fallback_color)
 	if icon_rect != null:
-		icon_rect.texture = _reward_icon(material)
+		icon_rect.texture = _reward_icon(material_data)
 		icon_rect.visible = icon_rect.texture != null
 		icon_rect.modulate = tint
 	if name_label != null:
-		name_label.text = _display_name(item, material)
+		name_label.text = _display_name(item, material_data)
 		name_label.add_theme_color_override("font_color", tint)
 	if detail_label != null:
-		detail_label.text = _detail(material)
+		detail_label.text = _detail(material_data)
 		detail_label.add_theme_color_override("font_color", muted_color)
 	if amount_label != null:
 		amount_label.text = "x%d" % maxi(0, int(item.get("amount", 0)))
@@ -40,17 +40,17 @@ func _material_resource(item: Dictionary, catalog: ContentCatalog2D) -> Resource
 	return catalog.find_material(id) if id != &"" else null
 
 
-func _display_name(item: Dictionary, material: Resource) -> String:
-	var value = _resource_property(material, &"display_name", null)
+func _display_name(item: Dictionary, material_data: Resource) -> String:
+	var value = _resource_property(material_data, &"display_name", null)
 	if value != null:
 		return String(value)
 	return String(item.get("display_name", item.get("id", "")))
 
 
-func _detail(material: Resource) -> String:
-	var rarity := String(_resource_property(material, &"rarity", ""))
-	var kind := String(_resource_property(material, &"kind", ""))
-	var pack := _resource_property(material, &"loot_pack", null) as Resource
+func _detail(material_data: Resource) -> String:
+	var rarity := String(_resource_property(material_data, &"rarity", ""))
+	var kind := String(_resource_property(material_data, &"kind", ""))
+	var pack := _resource_property(material_data, &"loot_pack", null) as Resource
 	var pack_name := String(_resource_property(pack, &"display_name", ""))
 	var parts: Array[String] = []
 	if pack_name != "":
@@ -62,11 +62,11 @@ func _detail(material: Resource) -> String:
 	return " / ".join(parts)
 
 
-func _reward_icon(material: Resource) -> Texture2D:
-	var icon := _resource_property(material, &"icon", null) as Texture2D
+func _reward_icon(material_data: Resource) -> Texture2D:
+	var icon := _resource_property(material_data, &"icon", null) as Texture2D
 	if icon != null:
 		return icon
-	var pack := _resource_property(material, &"loot_pack", null) as Resource
+	var pack := _resource_property(material_data, &"loot_pack", null) as Resource
 	return _resource_property(pack, &"icon", null) as Texture2D
 
 

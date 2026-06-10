@@ -15,12 +15,10 @@ const MenuMotion := preload("res://scripts/ui/menu_motion_2d.gd")
 
 const TEXT_BINDINGS := [
 	["GameplayRoot/ScoreTitle", "score_label"],
-	["GameplayRoot/CoinCluster/CoinTitle", "coin_label"],
 	["PauseScreen/PauseCenter/PausePanel/Margin/VBox/Title", "pause_title"],
 	["PauseScreen/PauseCenter/PausePanel/Margin/VBox/Subtitle", "pause_subtitle"],
 	["PauseScreen/PauseCenter/PausePanel/Margin/VBox/StatsGrid/ScoreTitle", "pause_score_label"],
 	["PauseScreen/PauseCenter/PausePanel/Margin/VBox/StatsGrid/TimeTitle", "pause_time_label"],
-	["PauseScreen/PauseCenter/PausePanel/Margin/VBox/StatsGrid/CoinTitle", "pause_coin_label"],
 	["PauseScreen/PauseCenter/PausePanel/Margin/VBox/StatsGrid/LevelTitle", "pause_level_label"],
 	["PauseScreen/MissionPanel/MissionMargin/MissionVBox/MissionTitle", "mission_title"],
 	["PauseScreen/PauseCenter/PausePanel/Margin/VBox/ButtonRowTop/ResumeButton", "resume_button_text"],
@@ -46,6 +44,7 @@ const TEXT_BINDINGS := [
 @onready var distance_value: Label = get_node_or_null("GameplayRoot/DistanceValue") as Label
 @onready var route_segment_value: Label = get_node_or_null("GameplayRoot/RouteSegmentValue") as Label
 @onready var score_value: Label = get_node_or_null("GameplayRoot/ScoreValue") as Label
+@onready var coin_cluster: Control = get_node_or_null("GameplayRoot/CoinCluster") as Control
 @onready var heart_1_empty: TextureRect = get_node_or_null("GameplayRoot/HudModule/LifeRow/Heart1/Empty") as TextureRect
 @onready var heart_1_full: TextureRect = get_node_or_null("GameplayRoot/HudModule/LifeRow/Heart1/Full") as TextureRect
 @onready var heart_2_empty: TextureRect = get_node_or_null("GameplayRoot/HudModule/LifeRow/Heart2/Empty") as TextureRect
@@ -65,7 +64,6 @@ const TEXT_BINDINGS := [
 @onready var snap_status_value: Label = get_node_or_null("GameplayRoot/HudModule/SnapMiniDial/SnapValue") as Label
 @onready var snap_status_needle: Control = get_node_or_null("GameplayRoot/HudModule/SnapMiniDial/SnapStatusNeedle") as Control
 @onready var energy_progress: ProgressBar = get_node_or_null("GameplayRoot/TopEnergy/EnergyProgress") as ProgressBar
-@onready var coin_value: Label = get_node_or_null("GameplayRoot/CoinCluster/CoinValue") as Label
 @onready var player_cooldown_root: Control = get_node_or_null("PlayerCooldownRoot") as Control
 @onready var snap_player_cooldown: Control = get_node_or_null("PlayerCooldownRoot/SnapCooldownRing") as Control
 @onready var burst_player_cooldown: Control = get_node_or_null("PlayerCooldownRoot/BurstCooldownRing") as Control
@@ -79,6 +77,7 @@ const TEXT_BINDINGS := [
 @onready var pause_stats_grid: Control = get_node_or_null("PauseScreen/PauseCenter/PausePanel/Margin/VBox/StatsGrid") as Control
 @onready var pause_score_value: Label = get_node_or_null("PauseScreen/PauseCenter/PausePanel/Margin/VBox/StatsGrid/ScoreValue") as Label
 @onready var pause_time_value: Label = get_node_or_null("PauseScreen/PauseCenter/PausePanel/Margin/VBox/StatsGrid/TimeValue") as Label
+@onready var pause_coin_title: Label = get_node_or_null("PauseScreen/PauseCenter/PausePanel/Margin/VBox/StatsGrid/CoinTitle") as Label
 @onready var pause_coin_value: Label = get_node_or_null("PauseScreen/PauseCenter/PausePanel/Margin/VBox/StatsGrid/CoinValue") as Label
 @onready var pause_level_value: Label = get_node_or_null("PauseScreen/PauseCenter/PausePanel/Margin/VBox/StatsGrid/LevelValue") as Label
 @onready var pause_mission_panel: Control = get_node_or_null("PauseScreen/MissionPanel") as Control
@@ -111,6 +110,7 @@ var _pause_screen_closing := false
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_apply_static_texts()
+	_hide_gameplay_coin_ui()
 	if near_death_overlay != null:
 		near_death_overlay.hide()
 	if backlash_overlay != null:
@@ -153,7 +153,6 @@ func update_state(state: Dictionary) -> void:
 	var time_left := float(state.get("time_left", 0.0))
 	var distance_meters := float(state.get("distance_meters", 0.0))
 	var route_segment := _dictionary(state.get("route_segment", {}))
-	var coins := int(state.get("coins", 0))
 	var lives := int(state.get("lives", 0))
 	var max_lives := maxi(1, int(state.get("max_lives", 1)))
 	var throttle := float(state.get("time_throttle", 0.0))
@@ -176,10 +175,8 @@ func update_state(state: Dictionary) -> void:
 	_set_label(slow_value, _ui(&"dial_value_format") % int(round(slow_ratio * 99.0)))
 	_set_label(burst_value, _ui(&"dial_value_format") % int(round(burst_ready * 99.0)))
 	_set_label(snap_status_value, _ui(&"dial_value_format") % int(round(snap_ready * 99.0)))
-	_set_label(coin_value, _ui(&"coin_value_format") % coins)
 	_set_label(pause_score_value, _ui(&"score_value_format") % int(round(score)))
 	_set_label(pause_time_value, _ui(&"time_value_format") % int(ceil(maxf(time_left, 0.0))))
-	_set_label(pause_coin_value, _ui(&"coin_value_format") % coins)
 	_set_label(pause_level_value, _ui(&"pause_level_value_format") % int(upgrade.get("level", 0)))
 	_update_pause_missions(state.get("missions", []))
 
@@ -222,9 +219,9 @@ func _update_near_death_overlay(pressure: float, max_desaturation: float) -> voi
 			inactive_material.set_shader_parameter("desaturation", 0.0)
 		return
 	near_death_overlay.show()
-	var material := near_death_overlay.material as ShaderMaterial
-	if material != null:
-		material.set_shader_parameter("desaturation", safe_pressure * clampf(max_desaturation, 0.0, 1.0))
+	var shader_material := near_death_overlay.material as ShaderMaterial
+	if shader_material != null:
+		shader_material.set_shader_parameter("desaturation", safe_pressure * clampf(max_desaturation, 0.0, 1.0))
 
 
 func show_message(text: String) -> void:
@@ -585,6 +582,12 @@ func _apply_static_texts() -> void:
 		var text := _ui(StringName(String(binding[1])), "")
 		if text != "" and "text" in node:
 			node.text = text
+
+
+func _hide_gameplay_coin_ui() -> void:
+	for node in [coin_cluster, pause_coin_title, pause_coin_value]:
+		if node != null:
+			node.hide()
 
 
 func _ui(property: StringName, fallback := "") -> String:

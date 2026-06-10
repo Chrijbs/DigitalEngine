@@ -8,6 +8,8 @@
 [ext_resource type="Resource" path="res://data/waves/wave_01_slow_shard.tres" id="4_wave1"]
 [ext_resource type="Resource" path="res://data/waves/wave_02_graze_ladder.tres" id="5_wave2"]
 [ext_resource type="Resource" path="res://data/waves/wave_04_coin_greed.tres" id="6_wave4"]
+[ext_resource type="Resource" path="res://data/waves/wave_12_fast_lane_entry.tres" id="7_wave12"]
+[ext_resource type="Resource" path="res://data/waves/wave_13_fast_graze_slalom.tres" id="8_wave13"]
 
 [resource]
 script = ExtResource("2_a6dlw")
@@ -15,7 +17,7 @@ id = &"segment_00_0_500m"
 display_name = "0-500m"
 end_distance_meters = 500.0
 background_config = ExtResource("1_q0dro")
-wave_pool = Array[Resource]([ExtResource("3_wave0"), ExtResource("4_wave1"), ExtResource("5_wave2"), ExtResource("6_wave4")])
+wave_pool = Array[Resource]([ExtResource("3_wave0"), ExtResource("7_wave12"), ExtResource("8_wave13"), ExtResource("4_wave1"), ExtResource("5_wave2"), ExtResource("6_wave4")])
 pickup_table = ExtResource("2_u0k7c")
 loot_table = ExtResource("2_uawo2")
 notes = "Initial route segment for formal distance progression."

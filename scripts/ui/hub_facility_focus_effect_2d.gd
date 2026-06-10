@@ -96,14 +96,14 @@ func _set_amount(value: float) -> void:
 		_foreground_runtime_material.set_shader_parameter("desaturation", _amount)
 
 
-func _show_nodes(visible: bool) -> void:
+func _show_nodes(should_show: bool) -> void:
 	if desaturate_rect != null:
-		desaturate_rect.visible = visible
+		desaturate_rect.visible = should_show
 	if focus_sprite != null:
-		focus_sprite.visible = visible and _source_sprite != null and is_instance_valid(_source_sprite)
+		focus_sprite.visible = should_show and _source_sprite != null and is_instance_valid(_source_sprite)
 	if foreground_sprite != null:
-		foreground_sprite.visible = visible and _foreground_source_sprite != null and is_instance_valid(_foreground_source_sprite)
-	set_process(visible)
+		foreground_sprite.visible = should_show and _foreground_source_sprite != null and is_instance_valid(_foreground_source_sprite)
+	set_process(should_show)
 
 
 func _sync_focus_sprite() -> void:

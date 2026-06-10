@@ -89,16 +89,14 @@ func close(exit_seconds := 0.0) -> void:
 		_reset_visual_state()
 		hide()
 		return
-	_tween = create_tween()
-	_tween.set_ignore_time_scale(true)
-	_tween.set_parallel(true)
-	_tween.tween_property(overlay, "modulate:a", 0.0, motion_exit).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-	if panel != null:
-		_tween.tween_property(panel, "modulate:a", 0.0, motion_exit).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-		_tween.tween_property(panel, "position", _panel_bottom_offscreen_position(), motion_exit).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-	_tween.finished.connect(func():
-		_reset_visual_state()
-		hide()
+	_tween = MenuMotion.bottom_overlay_out(
+		self,
+		overlay,
+		panel,
+		_panel_bottom_offscreen_position(),
+		motion_exit,
+		menu_motion_config,
+		Callable(self, "_finish_close")
 	)
 
 
@@ -173,13 +171,15 @@ func _play_enter_animation(enter_seconds: float) -> void:
 	if panel != null:
 		panel.modulate.a = 0.0
 		panel.position = _panel_bottom_offscreen_position()
-	_tween = create_tween()
-	_tween.set_ignore_time_scale(true)
-	_tween.set_parallel(true)
-	_tween.tween_property(overlay, "modulate:a", 1.0, enter_seconds).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	if panel != null:
-		_tween.tween_property(panel, "modulate:a", 1.0, enter_seconds).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		_tween.tween_property(panel, "position", _panel_rest_position, enter_seconds).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_tween = MenuMotion.bottom_overlay_in(
+		self,
+		overlay,
+		panel,
+		_panel_rest_position,
+		_panel_bottom_offscreen_position(),
+		enter_seconds,
+		menu_motion_config
+	)
 
 
 func _reset_visual_state() -> void:
@@ -189,6 +189,11 @@ func _reset_visual_state() -> void:
 		panel.position = _panel_rest_position
 		panel.scale = Vector2.ONE
 		panel.modulate.a = 1.0
+
+
+func _finish_close() -> void:
+	_reset_visual_state()
+	hide()
 
 
 func _panel_bottom_offscreen_position() -> Vector2:

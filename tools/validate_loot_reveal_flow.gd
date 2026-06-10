@@ -1,5 +1,7 @@
 extends SceneTree
 
+var _validation_failed := false
+
 class MockRouteSegment:
 	extends Node
 	var segment: Resource
@@ -45,6 +47,8 @@ func _init() -> void:
 	_validate_mission_reward_ground_tokens(catalog)
 	_validate_collector_gravity_tokens(catalog)
 	_validate_hub_cheat_panel()
+	if _validation_failed:
+		return
 	print("Loot reveal flow validation passed.")
 	quit()
 
@@ -108,8 +112,9 @@ func _material_item(catalog: ContentCatalog2D, id: StringName, amount: int) -> D
 
 
 func _assert(condition: bool, message: String) -> void:
-	if condition:
+	if condition or _validation_failed:
 		return
+	_validation_failed = true
 	push_error(message)
 	quit(1)
 
@@ -161,6 +166,7 @@ func _validate_run_summary_without_material_summary(items: Array) -> void:
 		"route_loot": {"items": items},
 	})
 	_assert(text.find("材料") == -1 and text.find("Scrap") == -1 and text.find("Blueprint") == -1, "run summary should not show material summary")
+	_assert(text.strip_edges() == "", "run summary should not show coin or material summary")
 	summary_screen.queue_free()
 
 

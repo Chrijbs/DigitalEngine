@@ -160,11 +160,11 @@ func _sorted_items(items: Array, catalog: ContentCatalog2D) -> Array[Dictionary]
 
 
 func _item_rarity_rank(item: Dictionary, catalog: ContentCatalog2D) -> int:
-	var material := _material_resource(item, catalog)
-	var pack := _resource_property(material, &"loot_pack", null) as Resource
+	var material_data := _material_resource(item, catalog)
+	var pack := _resource_property(material_data, &"loot_pack", null) as Resource
 	if pack != null:
 		return int(_resource_property(pack, &"rarity_rank", 0))
-	match String(_resource_property(material, &"rarity", item.get("rarity", "common"))):
+	match String(_resource_property(material_data, &"rarity", item.get("rarity", "common"))):
 		"uncommon":
 			return 1
 		"rare":
@@ -176,8 +176,8 @@ func _item_rarity_rank(item: Dictionary, catalog: ContentCatalog2D) -> int:
 
 
 func _item_sort_order(item: Dictionary, catalog: ContentCatalog2D) -> int:
-	var material := _material_resource(item, catalog)
-	return int(_resource_property(material, &"sort_order", item.get("sort_order", 0)))
+	var material_data := _material_resource(item, catalog)
+	return int(_resource_property(material_data, &"sort_order", item.get("sort_order", 0)))
 
 
 func _material_resource(item: Dictionary, catalog: ContentCatalog2D) -> Resource:

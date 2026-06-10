@@ -14,6 +14,7 @@ signal base_requested()
 @export var score_label_path: NodePath = ^"Root/Center/Panel/Margin/Layout/Header/ScoreBoard/Margin/ScoreCoinRow/ScoreValue"
 @export var coins_label_path: NodePath = ^"Root/Center/Panel/Margin/Layout/Header/ScoreBoard/Margin/ScoreCoinRow/CoinsValue"
 @export var settlement_label_path: NodePath = ^"Root/Center/Panel/Margin/Layout/MainGrid/DistanceColumn/DistancePanel/Margin/VBox/SettlementValue"
+@export var resource_panel_path: NodePath = ^"Root/Center/Panel/Margin/Layout/MainGrid/DetailsColumn/ResourcePanel"
 @export var outcome_title_path: NodePath = ^"Root/Center/Panel/Margin/Layout/MainGrid/DetailsColumn/OutcomePanel/Margin/VBox/Title"
 @export var outcome_value_path: NodePath = ^"Root/Center/Panel/Margin/Layout/MainGrid/DetailsColumn/OutcomePanel/Margin/VBox/Value"
 @export var resource_title_path: NodePath = ^"Root/Center/Panel/Margin/Layout/MainGrid/DetailsColumn/ResourcePanel/Margin/VBox/Title"
@@ -35,8 +36,9 @@ signal base_requested()
 @onready var sections: Control = get_node_or_null(sections_path) as Control
 @onready var button_row: Control = get_node_or_null(button_row_path) as Control
 @onready var score_label: Label = get_node(score_label_path) as Label
-@onready var coins_label: Label = get_node(coins_label_path) as Label
+@onready var coins_label: Label = get_node_or_null(coins_label_path) as Label
 @onready var settlement_label: Label = get_node(settlement_label_path) as Label
+@onready var resource_panel: Control = get_node_or_null(resource_panel_path) as Control
 @onready var outcome_title: Label = get_node_or_null(outcome_title_path) as Label
 @onready var outcome_value: Label = get_node_or_null(outcome_value_path) as Label
 @onready var resource_title: Label = get_node_or_null(resource_title_path) as Label
@@ -57,6 +59,7 @@ var _current_summary := {}
 
 func _ready() -> void:
 	hide()
+	_hide_removed_resource_ui()
 	if details_button != null:
 		details_button.pressed.connect(_toggle_details)
 	if restart_button != null:
@@ -73,17 +76,17 @@ func open(summary: Dictionary) -> void:
 	_current_summary = summary.duplicate(true)
 	_details_open = false
 	var score := float(summary.get("score", 0.0))
-	var coins := int(summary.get("coins", 0))
-	var settlement_coins := int(summary.get("settlement_coins", coins))
 	score_label.text = _ui(&"score_format") % 0
-	coins_label.text = _ui(&"coins_format") % 0
+	if coins_label != null:
+		coins_label.text = ""
+		coins_label.hide()
 	if settlement_label != null:
 		settlement_label.text = _format_top_settlement(summary)
 		_refresh_sections(summary)
 		_refresh_details()
 		_refresh_action_buttons(summary)
 		show()
-		_play_open_motion(int(round(score)), settlement_coins)
+		_play_open_motion(int(round(score)))
 		call_deferred("_release_ui_focus")
 
 
@@ -99,50 +102,14 @@ func _format_top_settlement(summary: Dictionary) -> String:
 	return "\n".join(lines)
 
 
-func _format_settlement(summary: Dictionary) -> String:
-	var score := int(round(float(summary.get("score", 0.0))))
-	var best_score := int(summary.get("best_score", score))
-	var record_label := _ui(&"new_record_label") if bool(summary.get("new_best_score", false)) else _ui(&"best_record_label")
-	var survival_time := float(summary.get("survival_time", 0.0))
-	var distance_meters := float(summary.get("distance_meters", 0.0))
-	var time_left := float(summary.get("time_left", 0.0))
-	var upgrade_level := int(summary.get("upgrade_level", 0))
-	var upgrade_count := int(summary.get("upgrade_count", 0))
-	var best_combo := int(summary.get("best_combo", 0))
-	var wallet := int(summary.get("wallet", 0))
-	var reason := String(summary.get("reason", "unknown"))
-	var meta_line := _format_meta_gain(summary)
-	var base := _ui(&"settlement_format") % [
-		record_label,
-		best_score,
-		_format_time(survival_time),
-		int(ceil(maxf(time_left, 0.0))),
-		upgrade_level,
-		upgrade_count,
-		best_combo,
-		wallet,
-		_reason_label(reason),
-	]
-	var distance_format := _ui(&"distance_format")
-	if distance_format != "":
-		base = "%s\n%s" % [base, distance_format % int(round(maxf(distance_meters, 0.0)))]
-	var route_segment_line := _format_route_segment(summary)
-	if route_segment_line != "":
-		base = "%s\n%s" % [base, route_segment_line]
-	return _ui(&"settlement_with_meta_format") % [base, meta_line] if meta_line != "" else base
-
-
 func _refresh_sections(summary: Dictionary) -> void:
 	if outcome_title != null:
 		outcome_title.text = _ui(&"outcome_section_title")
-	if resource_title != null:
-		resource_title.text = _ui(&"resource_section_title")
+	_hide_removed_resource_ui()
 	if progression_title != null:
 		progression_title.text = _ui(&"progression_section_title")
 	if outcome_value != null:
 		outcome_value.text = _format_outcome_section(summary)
-	if resource_value != null:
-		resource_value.text = _format_resource_section(summary)
 	if progression_value != null:
 		progression_value.text = _format_progression_section(summary)
 	if next_action_label != null:
@@ -164,15 +131,8 @@ func _format_outcome_section(summary: Dictionary) -> String:
 	return base
 
 
-func _format_resource_section(summary: Dictionary) -> String:
-	var base := _ui(&"resource_section_format") % [
-		int(summary.get("settlement_coins", summary.get("coins", 0))),
-		int(summary.get("wallet", 0)),
-	]
-	var route_loot_line := _format_route_loot(summary)
-	if route_loot_line != "":
-		base = "%s\n%s" % [base, route_loot_line]
-	return base
+func _format_resource_section(_summary: Dictionary) -> String:
+	return ""
 
 
 func _format_progression_section(summary: Dictionary) -> String:
@@ -238,40 +198,6 @@ func _format_route_segment(summary: Dictionary) -> String:
 	return format % display_name
 
 
-func _format_route_loot(summary: Dictionary) -> String:
-	var text := _route_loot_items_text(summary)
-	if text == "":
-		return ""
-	var format := _ui(&"route_loot_format")
-	if format == "":
-		return ""
-	return format % text
-
-
-func _route_loot_items_text(summary: Dictionary) -> String:
-	var route_loot: Dictionary = summary.get("route_loot", {}) if summary.get("route_loot", {}) is Dictionary else {}
-	var items: Array = route_loot.get("items", []) if route_loot.get("items", []) is Array else []
-	if items.is_empty():
-		return ""
-	var item_format := _ui(&"route_loot_item_format")
-	if item_format == "":
-		return ""
-	var parts: Array[String] = []
-	for item in items:
-		if not (item is Dictionary):
-			continue
-		var amount := int(item.get("amount", 0))
-		if amount <= 0:
-			continue
-		var display_name := String(item.get("display_name", item.get("id", "")))
-		if display_name == "":
-			continue
-		parts.append(item_format % [display_name, amount])
-	if parts.is_empty():
-		return ""
-	return ", ".join(parts)
-
-
 func _toggle_details() -> void:
 	if _details_open:
 		_close_details()
@@ -321,13 +247,12 @@ func _finish_close_details() -> void:
 		details_scroll.scale = Vector2.ONE
 
 
-func _play_open_motion(score: int, coins: int) -> void:
+func _play_open_motion(score: int) -> void:
 	MenuMotion.panel_in(self, panel, menu_motion_config)
 	MenuMotion.content_switch(self, result_strip, menu_motion_config)
 	MenuMotion.content_switch(self, sections, menu_motion_config)
 	MenuMotion.content_switch(self, button_row, menu_motion_config)
 	MenuMotion.count_label(self, score_label, 0, maxi(0, score), _ui(&"score_format"), menu_motion_config)
-	MenuMotion.count_label(self, coins_label, 0, maxi(0, coins), _ui(&"coins_format"), menu_motion_config)
 
 
 func _refresh_action_buttons(summary: Dictionary) -> void:
@@ -361,20 +286,6 @@ func _format_details(summary: Dictionary) -> String:
 		_stat_float(stats, "time_gained_shards"),
 		_stat_int(stats, "boost_gates_collected"),
 		_stat_float(stats, "time_gained_boost_gates"),
-	])
-	lines.append(_ui(&"details_pickup_coin_format") % [
-		_stat_int(stats, "coins_collected"),
-		_stat_int(stats, "coin_value_collected"),
-		_stat_int(stats, "hearts_collected"),
-	])
-	lines.append(_ui(&"details_cargo_format") % [
-		_stat_int(stats, "cargo_collected"),
-		_stat_int(stats, "common_cargo_collected"),
-		_stat_int(stats, "rare_cargo_collected"),
-	])
-	lines.append(_ui(&"details_mission_format") % [
-		_stat_int(stats, "missions_completed"),
-		_stat_int(stats, "mission_reward_coins"),
 	])
 	lines.append(_ui(&"details_graze_format") % [
 		_stat_int(stats, "grazes_total"),
@@ -417,7 +328,6 @@ func _performance_highlight(summary: Dictionary) -> String:
 	if bool(summary.get("new_best_score", false)):
 		candidates.append({"weight": 1000.0, "text": _ui(&"highlight_new_record_text")})
 	_add_highlight_candidate(candidates, float(stats.get("missions_completed", 0.0)) * 90.0, _highlight_text(&"highlight_mission_format", _stat_int(stats, "missions_completed")))
-	_add_highlight_candidate(candidates, float(stats.get("cargo_collected", 0.0)) * 80.0, _highlight_text(&"highlight_cargo_format", _stat_int(stats, "cargo_collected")))
 	_add_highlight_candidate(candidates, float(stats.get("burst_hazards_cleared", 0.0)) * 60.0, _highlight_text(&"highlight_burst_format", _stat_int(stats, "burst_hazards_cleared")))
 	_add_highlight_candidate(candidates, float(stats.get("grazes_total", 0.0)) * 50.0, _highlight_text(&"highlight_graze_format", _stat_int(stats, "grazes_total")))
 	_add_highlight_candidate(candidates, float(stats.get("time_shards_collected", 0.0)) * 40.0, _highlight_text(&"highlight_time_pickup_format", _stat_int(stats, "time_shards_collected")))
@@ -437,6 +347,18 @@ func _add_highlight_candidate(candidates: Array[Dictionary], weight: float, text
 	if weight <= 0.0 or text == "":
 		return
 	candidates.append({"weight": weight, "text": text})
+
+
+func _hide_removed_resource_ui() -> void:
+	if coins_label != null:
+		coins_label.hide()
+	if resource_panel != null:
+		resource_panel.hide()
+	if resource_title != null:
+		resource_title.hide()
+	if resource_value != null:
+		resource_value.text = ""
+		resource_value.hide()
 
 
 func _highlight_text(property: StringName, value: Variant) -> String:
@@ -504,12 +426,12 @@ func _format_skill_tree_mastery_summary(gains: Dictionary) -> String:
 		var gain := int(row.get("gain", 0))
 		if gain <= 0:
 			continue
-		parts.append(format % [String(row.get("display_name", "技能树")), gain] if format != "" else "%s +%d" % [String(row.get("display_name", "技能树")), gain])
+		parts.append(format % [String(row.get("display_name", "升级")), gain] if format != "" else "%s +%d" % [String(row.get("display_name", "升级")), gain])
 	if parts.is_empty():
 		var fallback_gain := int(gains.get("skill_tree_mastery", 0))
 		if fallback_gain <= 0:
 			return "-"
-		return format % ["技能树", fallback_gain] if format != "" else "技能树 +%d" % fallback_gain
+		return format % ["升级", fallback_gain] if format != "" else "升级 +%d" % fallback_gain
 	return " / ".join(parts)
 
 
@@ -551,7 +473,7 @@ func _format_progression_detail_lines(summary: Dictionary, gains: Dictionary) ->
 			if not (row is Dictionary) or int(row.get("gain", 0)) <= 0:
 				continue
 			lines.append(tree_format % [
-				String(row.get("display_name", "技能树")),
+				String(row.get("display_name", "升级")),
 				int(row.get("gain", 0)),
 				int(row.get("current", 0)),
 				int(row.get("target", 100)),

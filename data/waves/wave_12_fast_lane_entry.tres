@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="WaveData2D" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/wave_spawn_element_2d.gd" id="1_element"]
+[ext_resource type="Script" path="res://scripts/data/wave_data_2d.gd" id="2_wave"]
+
+[sub_resource type="Resource" id="Resource_top_blocker"]
+script = ExtResource("1_element")
+entity_id = &"blocker"
+lane = 0
+x_offset = 96.0
+
+[sub_resource type="Resource" id="Resource_bottom_blocker"]
+script = ExtResource("1_element")
+entity_id = &"blocker"
+lane = 5
+delay = 0.1
+x_offset = 156.0
+
+[sub_resource type="Resource" id="Resource_center_grunt"]
+script = ExtResource("1_element")
+lane = 4
+delay = 0.28
+x_offset = 280.0
+
+[sub_resource type="Resource" id="Resource_gate_a"]
+script = ExtResource("1_element")
+entity_id = &"boost_gate"
+lane = 2
+delay = 0.04
+x_offset = 120.0
+
+[sub_resource type="Resource" id="Resource_coin_a"]
+script = ExtResource("1_element")
+entity_id = &"coin"
+lane = 2
+delay = 0.18
+x_offset = 185.0
+
+[sub_resource type="Resource" id="Resource_coin_b"]
+script = ExtResource("1_element")
+entity_id = &"coin"
+lane = 3
+delay = 0.3
+x_offset = 250.0
+
+[sub_resource type="Resource" id="Resource_coin_c"]
+script = ExtResource("1_element")
+entity_id = &"coin"
+lane = 3
+delay = 0.42
+x_offset = 315.0
+
+[resource]
+script = ExtResource("2_wave")
+id = &"fast_lane_entry"
+display_name = "高速直线通道"
+min_time = 12.0
+weight = 2.2
+pattern_family = &"fast_lane"
+intent_tags = Array[StringName]([&"accelerate_reward", &"safe_release"])
+review_notes = "早期高速通道。上下阻挡限制视野，中线加速门和金币提示玩家按住加速穿过。"
+elements = Array[Resource]([SubResource("Resource_top_blocker"), SubResource("Resource_bottom_blocker"), SubResource("Resource_center_grunt")])
+coin_formation_elements = Array[Resource]([SubResource("Resource_coin_a"), SubResource("Resource_coin_b"), SubResource("Resource_coin_c")])
+boost_gate_formation_elements = Array[Resource]([SubResource("Resource_gate_a")])

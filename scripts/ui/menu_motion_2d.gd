@@ -84,6 +84,40 @@ static func backdrop_out(owner: Node, control: Control, config: Resource = null,
 	_fade_control(owner, control, 0.0, config, false, finished)
 
 
+static func bottom_overlay_in(owner: Node, overlay: Control, panel: Control, rest_position: Vector2, offscreen_position: Vector2, duration_value: float, _motion_config: Resource = null) -> Tween:
+	if owner == null or overlay == null or duration_value <= 0.0:
+		return null
+	overlay.modulate.a = 0.0
+	if panel != null:
+		panel.modulate.a = 0.0
+		panel.position = offscreen_position
+	var tween := owner.create_tween()
+	tween.set_ignore_time_scale(true)
+	tween.set_parallel(true)
+	tween.tween_property(overlay, "modulate:a", 1.0, duration_value).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	if panel != null:
+		tween.tween_property(panel, "modulate:a", 1.0, duration_value).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		tween.tween_property(panel, "position", rest_position, duration_value).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	return tween
+
+
+static func bottom_overlay_out(owner: Node, overlay: Control, panel: Control, offscreen_position: Vector2, duration_value: float, _motion_config: Resource = null, finished := Callable()) -> Tween:
+	if owner == null or overlay == null or duration_value <= 0.0:
+		if finished.is_valid():
+			finished.call()
+		return null
+	var tween := owner.create_tween()
+	tween.set_ignore_time_scale(true)
+	tween.set_parallel(true)
+	tween.tween_property(overlay, "modulate:a", 0.0, duration_value).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	if panel != null:
+		tween.tween_property(panel, "modulate:a", 0.0, duration_value).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+		tween.tween_property(panel, "position", offscreen_position, duration_value).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	if finished.is_valid():
+		tween.finished.connect(finished)
+	return tween
+
+
 static func secondary_panel_in(owner: Node, control: Control, config: Resource = null, delay := -1.0) -> void:
 	if not _enabled(config) or control == null:
 		return
@@ -144,8 +178,8 @@ static func loot_row_enter(owner: Node, control: Control, config: Resource = nul
 static func _row_enter(owner: Node, control: Control, config: Resource, index: int, duration_property: StringName, fallback_duration: float) -> void:
 	if not _enabled(config):
 		return
-	var duration := _duration(config, duration_property, fallback_duration)
-	if duration <= 0.0:
+	var duration_value := _duration(config, duration_property, fallback_duration)
+	if duration_value <= 0.0:
 		return
 	_prepare_pivot(control)
 	control.visible = true
@@ -154,8 +188,8 @@ static func _row_enter(owner: Node, control: Control, config: Resource, index: i
 	var tween := _start_tween(owner, control)
 	tween.set_parallel(true)
 	var delay := maxf(0.0, _float(config, &"row_enter_stagger_seconds", 0.018)) * float(maxi(0, index))
-	tween.tween_property(control, "modulate:a", 1.0, duration).set_delay(delay)
-	tween.tween_property(control, "scale", Vector2.ONE, duration).set_delay(delay).set_trans(_transition(config)).set_ease(_ease(config))
+	tween.tween_property(control, "modulate:a", 1.0, duration_value).set_delay(delay)
+	tween.tween_property(control, "scale", Vector2.ONE, duration_value).set_delay(delay).set_trans(_transition(config)).set_ease(_ease(config))
 
 
 static func row_focus(owner: Node, control: Control, focused: bool, config: Resource = null) -> void:
@@ -163,14 +197,15 @@ static func row_focus(owner: Node, control: Control, focused: bool, config: Reso
 		return
 	if control is BaseButton and control.disabled:
 		focused = false
-	var duration := _duration(config, &"row_focus_seconds", 0.09)
-	if duration <= 0.0:
+	var duration_value := _duration(config, &"row_focus_seconds", 0.09)
+	if duration_value <= 0.0:
 		control.scale = Vector2.ONE
 		return
 	_prepare_pivot(control)
+	control.modulate.a = 1.0
 	var target := Vector2.ONE * (_float(config, &"row_focus_scale", 1.012) if focused else 1.0)
 	var tween := _start_tween(owner, control)
-	tween.tween_property(control, "scale", target, duration).set_trans(_transition(config)).set_ease(_ease(config))
+	tween.tween_property(control, "scale", target, duration_value).set_trans(_transition(config)).set_ease(_ease(config))
 
 
 static func button_press(owner: Node, control: Control, config: Resource = null) -> void:
@@ -254,6 +289,7 @@ static func _pulse(owner: Node, control: Control, config: Resource, duration_pro
 	if duration_value <= 0.0:
 		return
 	_prepare_pivot(control)
+	control.modulate.a = 1.0
 	var tween := _start_tween(owner, control)
 	tween.tween_property(control, "scale", Vector2.ONE * _float(config, scale_property, fallback_scale), duration_value * 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tween.tween_property(control, "scale", Vector2.ONE, duration_value * 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
@@ -360,7 +396,7 @@ static func _base_position(control: Control) -> Vector2:
 
 
 static func _enabled(config: Resource) -> bool:
-	var resolved := _config(config)
+	var resolved := _resolved_config(config)
 	return bool(resolved.get(&"enabled")) if resolved != null and resolved.get(&"enabled") != null else true
 
 
@@ -369,7 +405,7 @@ static func _duration(config: Resource, property: StringName, fallback: float) -
 
 
 static func _float(config: Resource, property: StringName, fallback: float) -> float:
-	var resolved := _config(config)
+	var resolved := _resolved_config(config)
 	if resolved == null:
 		return fallback
 	var value = resolved.get(property)
@@ -377,7 +413,7 @@ static func _float(config: Resource, property: StringName, fallback: float) -> f
 
 
 static func _transition(config: Resource) -> Tween.TransitionType:
-	var value := String(_config(config).get(&"default_transition") if _config(config) != null else "cubic")
+	var value := String(_resolved_config(config).get(&"default_transition") if _resolved_config(config) != null else "cubic")
 	match value:
 		"linear":
 			return Tween.TRANS_LINEAR
@@ -397,7 +433,7 @@ static func _transition(config: Resource) -> Tween.TransitionType:
 
 
 static func _ease(config: Resource) -> Tween.EaseType:
-	var value := String(_config(config).get(&"default_ease") if _config(config) != null else "out")
+	var value := String(_resolved_config(config).get(&"default_ease") if _resolved_config(config) != null else "out")
 	match value:
 		"in":
 			return Tween.EASE_IN
@@ -406,5 +442,5 @@ static func _ease(config: Resource) -> Tween.EaseType:
 	return Tween.EASE_OUT
 
 
-static func _config(config: Resource) -> Resource:
+static func _resolved_config(config: Resource) -> Resource:
 	return config if config != null else DEFAULT_CONFIG

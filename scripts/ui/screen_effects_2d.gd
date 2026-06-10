@@ -348,19 +348,19 @@ func _exit_tree() -> void:
 	Engine.time_scale = 1.0
 
 
-func _set_shader_float(material: ShaderMaterial, parameter: StringName, value: float) -> void:
-	if material != null:
-		material.set_shader_parameter(parameter, value)
+func _set_shader_float(shader_material: ShaderMaterial, parameter: StringName, value: float) -> void:
+	if shader_material != null:
+		shader_material.set_shader_parameter(parameter, value)
 
 
-func _set_shader_vector2(material: ShaderMaterial, parameter: StringName, value: Vector2) -> void:
-	if material != null:
-		material.set_shader_parameter(parameter, value)
+func _set_shader_vector2(shader_material: ShaderMaterial, parameter: StringName, value: Vector2) -> void:
+	if shader_material != null:
+		shader_material.set_shader_parameter(parameter, value)
 
 
-func _set_shader_color(material: ShaderMaterial, parameter: StringName, value: Color) -> void:
-	if material != null:
-		material.set_shader_parameter(parameter, value)
+func _set_shader_color(shader_material: ShaderMaterial, parameter: StringName, value: Color) -> void:
+	if shader_material != null:
+		shader_material.set_shader_parameter(parameter, value)
 
 
 func _set_run_end_desaturate(value: float) -> void:

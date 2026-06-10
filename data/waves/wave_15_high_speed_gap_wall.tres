@@ -1,0 +1,90 @@
+[gd_resource type="Resource" script_class="WaveData2D" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/wave_spawn_element_2d.gd" id="1_element"]
+[ext_resource type="Script" path="res://scripts/data/wave_data_2d.gd" id="2_wave"]
+
+[sub_resource type="Resource" id="Resource_wall_a0"]
+script = ExtResource("1_element")
+lane = 0
+x_offset = 90.0
+
+[sub_resource type="Resource" id="Resource_wall_a1"]
+script = ExtResource("1_element")
+entity_id = &"blocker"
+lane = 1
+delay = 0.04
+x_offset = 120.0
+
+[sub_resource type="Resource" id="Resource_wall_a4"]
+script = ExtResource("1_element")
+entity_id = &"blocker"
+lane = 4
+delay = 0.08
+x_offset = 150.0
+
+[sub_resource type="Resource" id="Resource_wall_a5"]
+script = ExtResource("1_element")
+lane = 5
+delay = 0.12
+x_offset = 180.0
+
+[sub_resource type="Resource" id="Resource_wall_b0"]
+script = ExtResource("1_element")
+entity_id = &"blocker"
+lane = 0
+delay = 0.36
+x_offset = 265.0
+
+[sub_resource type="Resource" id="Resource_wall_b1"]
+script = ExtResource("1_element")
+lane = 1
+delay = 0.4
+x_offset = 295.0
+
+[sub_resource type="Resource" id="Resource_wall_b2"]
+script = ExtResource("1_element")
+entity_id = &"blocker"
+lane = 2
+delay = 0.44
+x_offset = 325.0
+
+[sub_resource type="Resource" id="Resource_wall_b5"]
+script = ExtResource("1_element")
+entity_id = &"unstable"
+lane = 5
+delay = 0.48
+x_offset = 355.0
+
+[sub_resource type="Resource" id="Resource_gate_a"]
+script = ExtResource("1_element")
+entity_id = &"boost_gate"
+lane = 3
+delay = 0.14
+x_offset = 190.0
+
+[sub_resource type="Resource" id="Resource_shard_a"]
+script = ExtResource("1_element")
+entity_id = &"time_shard"
+lane = 3
+delay = 0.24
+x_offset = 235.0
+
+[sub_resource type="Resource" id="Resource_shard_b"]
+script = ExtResource("1_element")
+entity_id = &"time_shard"
+lane = 4
+delay = 0.5
+x_offset = 390.0
+
+[resource]
+script = ExtResource("2_wave")
+id = &"high_speed_gap_wall"
+display_name = "高速开口墙"
+min_time = 120.0
+weight = 1.45
+pattern_family = &"fast_gap_wall"
+intent_tags = Array[StringName]([&"accelerate_reward", &"pressure_spike", &"time_supply"])
+review_notes = "中期高速开口墙。两段墙体留下不同通道，让玩家在高速下读开口并换线。"
+elements = Array[Resource]([SubResource("Resource_wall_a0"), SubResource("Resource_wall_a1"), SubResource("Resource_wall_a4"), SubResource("Resource_wall_a5"), SubResource("Resource_wall_b0"), SubResource("Resource_wall_b1"), SubResource("Resource_wall_b2"), SubResource("Resource_wall_b5")])
+time_shard_formation_elements = Array[Resource]([SubResource("Resource_shard_a"), SubResource("Resource_shard_b")])
+boost_gate_formation_elements = Array[Resource]([SubResource("Resource_gate_a")])

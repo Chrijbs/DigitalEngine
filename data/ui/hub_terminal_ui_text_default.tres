@@ -1,12 +1,11 @@
-[gd_resource type="Resource" script_class="HubTerminalUIText2D" format=3]
+[gd_resource type="Resource" script_class="HubTerminalUIText2D" format=3 uid="uid://bdt7wyxuonr3x"]
 
-[ext_resource type="Script" path="res://scripts/data/hub_terminal_ui_text_2d.gd" id="1_hub_terminal_text"]
+[ext_resource type="Script" uid="uid://dbcly6oy7hoce" path="res://scripts/data/hub_terminal_ui_text_2d.gd" id="1_hub_terminal_text"]
 
 [resource]
 script = ExtResource("1_hub_terminal_text")
 hangar_title = "机库"
 core_title = "核心总览"
-skill_terminal_title = "技能终端"
 workshop_title = "改装间"
 mission_board_title = "任务板"
 list_title = "清单"
@@ -17,7 +16,7 @@ mission_board_task_tab_text = "当前任务"
 mission_board_goal_tab_text = "长期目标"
 facility_upgrade_tab_text = "设施升级"
 facility_button_text = "升级设施"
-secondary_button_text = "扩展槽位"
+secondary_button_text = "操作"
 pilot_context_format = "核心 Lv{level}  经验 {xp}/{next_xp}"
 loadout_context_format = "装配：{ship_name}  /  局内升级池开放"
 current_status_heading = "当前状态"
@@ -31,10 +30,6 @@ core_focus_body_template = "核心 Lv{level}
 挑战 {challenge_done}/{challenge_total}
 设施 {facility_level_total}/{facility_max_total}
 资源 {resources}"
-skill_terminal_focus_body_template = "已携带技能树
-{tree_names}
-槽位 {tree_count}/{slot_count}
-熟练度合计 {tree_mastery}"
 workshop_focus_body_template = "永久加成
 等级合计 {level_total}/{max_total}"
 mission_board_focus_body_template = "任务与目标
@@ -53,13 +48,10 @@ selected_detail_no_requirements_text = "无"
 detail_action_select_ship = "选择飞船"
 detail_action_selected_ship = "当前飞船"
 detail_action_purchase = "购买"
-detail_action_equip = "携带"
-detail_action_unequip = "卸下"
 detail_action_upgrade = "升级"
 detail_action_maxed = "已满级"
 detail_action_locked = "未解锁"
 detail_action_insufficient = "资源不足"
-detail_action_slot_full = "槽位已满"
 detail_action_view_only = "仅查看"
 currency_chip_label = "金币"
 facility_cost_title = "设施升级"
@@ -74,31 +66,21 @@ facility_effect_names = {
 "mission_reward_multiplier": "任务金币",
 "permanent_upgrade_price_discount": "永久加成价格",
 "ship_mastery_multiplier": "飞船熟练度",
-"ship_price_discount": "飞船价格",
-"skill_slot_price_discount": "技能槽位价格",
-"skill_tree_mastery_multiplier": "技能树熟练度",
-"skill_tree_price_discount": "技能树价格",
-"upgrade_choice_bonus": "局内选项"
+"ship_price_discount": "飞船价格"
 }
 facility_effect_value_types = {
 "mission_reward_multiplier": "multiplier",
 "permanent_upgrade_price_discount": "percent",
 "ship_mastery_multiplier": "multiplier",
-"ship_price_discount": "percent",
-"skill_slot_price_discount": "percent",
-"skill_tree_mastery_multiplier": "multiplier",
-"skill_tree_price_discount": "percent",
-"upgrade_choice_bonus": "integer"
+"ship_price_discount": "percent"
 }
 facility_effect_plain_format = "%s"
 facility_effect_percent_format = "%.0f%%"
 facility_effect_multiplier_format = "%.2fx"
 facility_effect_integer_format = "%d"
 facility_no_effect_text = "无"
-skill_slot_cost_title = "技能槽位"
 pilot_progress_title = "核心经验"
 ship_mastery_progress_title = "飞船熟练度"
-skill_tree_mastery_progress_title = "技能树熟练度"
 permanent_upgrade_progress_title = "永久升级"
 facility_progress_format = "%s Lv%d/%d"
 resource_inventory_title = "资源库存"
@@ -107,8 +89,6 @@ row_status_selected = "已选择"
 row_status_owned = "可选择"
 row_status_purchase = "可购买"
 row_status_locked = "未解锁"
-row_status_equipped = "已携带"
-row_status_unlocked = "可携带"
 row_status_max = "已满级"
 row_status_complete = "已完成"
 row_status_active = "进行中"
@@ -132,8 +112,10 @@ core_facility_row_body_format = "等级合计 %d/%d"
 core_resource_row_title = "资源库存"
 core_resource_row_status = "库存"
 core_loadout_row_title = "出发配置"
-core_loadout_row_status_format = "机体 %d / 技能 %d"
-core_loadout_row_body_format = "%s  技能树 %d/%d"
+core_loadout_row_status_format = "机体熟练 %d"
+core_loadout_row_body_format = "%s  局内升级池已开放"
+core_loadout_pool_status_format = "机体熟练 %d"
+core_loadout_pool_body_format = "%s  局内升级池已开放"
 currency_format = "金币 %05d"
 resource_inventory_format = "资源 %s"
 resource_inventory_empty_text = "无"
@@ -157,14 +139,6 @@ purchasable_item_format = "%s
 locked_item_format = "%s
 %s
 解锁：%s"
-equipped_skill_format = "%s%s
-%s
-已携带"
-unlocked_skill_format = "%s
-%s
-点击携带"
-skill_slot_unlock_format = "解锁第 %d 个技能槽 / 价格 %d"
-skill_slot_full_text = "技能槽已满"
 permanent_item_format = "%s Lv%d/%d
 %s
 当前 %.2f%s / 升级价格 %d"
@@ -190,5 +164,3 @@ unlock_mastery_format = "%s熟练 %d"
 unlock_goal_format = "完成：%s"
 unlock_requirements_joiner = " / "
 no_unlock_requirement_text = "无"
-core_loadout_pool_status_format = "机体熟练 %d"
-core_loadout_pool_body_format = "%s  局内升级池已开放"

@@ -12,6 +12,8 @@
 [ext_resource type="Resource" uid="uid://b6kcdwdh8yxqh" path="res://data/waves/wave_09_boost_chain.tres" id="8_wave9"]
 [ext_resource type="Resource" uid="uid://dy5jh5hr5jyau" path="res://data/waves/wave_10_coin_rain_greed.tres" id="9_wave10"]
 [ext_resource type="Resource" uid="uid://pgyie48olhd2" path="res://data/waves/wave_11_final_mix.tres" id="10_wave11"]
+[ext_resource type="Resource" path="res://data/waves/wave_14_boost_gate_lane_switch.tres" id="11_wave14"]
+[ext_resource type="Resource" path="res://data/waves/wave_15_high_speed_gap_wall.tres" id="12_wave15"]
 
 [resource]
 script = ExtResource("2_c0lis")
@@ -20,7 +22,7 @@ display_name = "500-1200m"
 start_distance_meters = 500.0
 end_distance_meters = 1200.0
 background_config = ExtResource("1_pjm7k")
-wave_pool = Array[Resource]([ExtResource("3_wave3"), ExtResource("4_wave5"), ExtResource("5_wave6"), ExtResource("6_wave7"), ExtResource("7_wave8"), ExtResource("8_wave9"), ExtResource("9_wave10"), ExtResource("10_wave11")])
+wave_pool = Array[Resource]([ExtResource("11_wave14"), ExtResource("12_wave15"), ExtResource("3_wave3"), ExtResource("4_wave5"), ExtResource("5_wave6"), ExtResource("6_wave7"), ExtResource("7_wave8"), ExtResource("8_wave9"), ExtResource("9_wave10"), ExtResource("10_wave11")])
 pickup_table = ExtResource("2_7amcv")
 loot_table = ExtResource("2_bnws5")
 meta_goal_ids = Array[StringName]([&"stage_reach_500m"])

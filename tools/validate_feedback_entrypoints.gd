@@ -38,6 +38,10 @@ func _run() -> void:
 	if _failed:
 		return
 
+	await _validate_feedback_runtime_calls(feedback_config)
+	if _failed:
+		return
+
 	_validate_main_feedback_wiring()
 	if _failed:
 		return
@@ -52,6 +56,44 @@ func _validate_feedback_config(config: Resource) -> void:
 		_assert(color.a > 0.0 and color.a <= 0.85, "feedback flash '%s' should remain semi-transparent" % String(property))
 	for property in [&"hit_flash_duration", &"burst_flash_duration", &"snap_flash_duration", &"run_end_sequence_duration"]:
 		_assert(float(config.get(property)) > 0.0, "feedback duration '%s' should be positive" % String(property))
+	for property in [
+		&"hit_ring_color",
+		&"overdrive_break_ring_color",
+		&"rewind_sweep_color",
+		&"burst_sweep_color",
+		&"snap_sweep_color",
+		&"fever_sweep_color",
+		&"burst_shatter_streak_color",
+		&"shockwave_streak_color",
+	]:
+		var color: Color = config.get(property)
+		_assert(color.a > 0.0 and color.a <= 1.0, "feedback color '%s' should have visible alpha" % String(property))
+	for property in [
+		&"hit_ring_duration",
+		&"hit_ring_width",
+		&"overdrive_break_ring_duration",
+		&"rewind_sweep_duration",
+		&"burst_sweep_duration",
+		&"snap_sweep_duration",
+		&"fever_sweep_duration",
+		&"explosion_ring_duration",
+		&"burst_shatter_particle_lifetime",
+		&"collect_ring_duration",
+		&"graze_ring_duration",
+		&"shockwave_ring_duration",
+		&"streak_move_speed",
+	]:
+		_assert(float(config.get(property)) > 0.0, "feedback shape value '%s' should be positive" % String(property))
+	for property in [
+		&"screen_sweep_line_count",
+		&"explosion_streak_count",
+		&"burst_shatter_streak_count",
+		&"collect_streak_count",
+		&"graze_slow_particle_amount",
+		&"graze_fast_particle_amount",
+		&"shockwave_streak_count",
+	]:
+		_assert(int(config.get(property)) > 0, "feedback count '%s' should be positive" % String(property))
 	_assert(float(config.get(&"run_end_time_scale")) > 0.0 and float(config.get(&"run_end_time_scale")) < 1.0, "run-end time scale should create slow motion")
 	_assert(float(config.get(&"world_pixel_transparent_luma_softness")) > 0.0, "world pixel transparent softness should be positive")
 
@@ -105,6 +147,37 @@ func _validate_effect_scenes() -> void:
 		if key in ["collect", "explosion", "graze"]:
 			_assert(instance is CPUParticles2D, "effect scene '%s' should be CPUParticles2D" % key)
 		instance.free()
+
+
+func _validate_feedback_runtime_calls(feedback_config: Resource) -> void:
+	var config := load("res://data/config/game_config_2d.tres") as Resource
+	_assert(config != null, "game config should load for feedback runtime smoke")
+	if _failed:
+		return
+	if config != null:
+		config.set(&"feedback_visual_config", feedback_config)
+	var feedback := FeedbackSystem2D.new()
+	root.add_child(feedback)
+	feedback.configure(config, {})
+	feedback.hit(Vector2(320.0, 240.0))
+	feedback.rewind()
+	feedback.burst()
+	feedback.snap()
+	feedback.skill_denied(Vector2(340.0, 240.0))
+	feedback.fever()
+	feedback.fast_overdrive_forced_recovery()
+	feedback.spawn_collect(Vector2(360.0, 240.0), &"coin")
+	feedback.spawn_collect(Vector2(380.0, 240.0), &"boost_gate")
+	feedback.spawn_graze(Vector2(400.0, 240.0), true)
+	feedback.spawn_graze(Vector2(420.0, 240.0), false)
+	feedback.spawn_death_wall_particle(Vector2(440.0, 240.0), Vector2(260.0, 0.0), Color(1, 0.2, 0.2, 1), 0.1)
+	feedback.spawn_burst_shatter(Vector2(460.0, 240.0))
+	feedback.spawn_explosion(Vector2(480.0, 240.0), Color(0.6, 0.9, 1.0, 1.0), 2, 2.0)
+	feedback.trigger_shockwave(Vector2(500.0, 240.0))
+	await process_frame
+	_assert(feedback.rings.size() > 0, "feedback runtime smoke should create rings")
+	_assert(feedback.streaks.size() > 0, "feedback runtime smoke should create streaks")
+	feedback.queue_free()
 
 
 func _validate_main_feedback_wiring() -> void:

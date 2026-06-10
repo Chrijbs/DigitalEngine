@@ -6,6 +6,10 @@ const HubTerminalHangarPresenter := preload("res://scripts/ui/hub_terminal_hanga
 const HubTerminalCorePresenter := preload("res://scripts/ui/hub_terminal_core_presenter_2d.gd")
 const HubTerminalWorkshopPresenter := preload("res://scripts/ui/hub_terminal_workshop_presenter_2d.gd")
 const HubTerminalMissionBoardPresenter := preload("res://scripts/ui/hub_terminal_mission_board_presenter_2d.gd")
+const HubTerminalFacilitySection := preload("res://scripts/ui/hub_terminal_facility_section_2d.gd")
+const HubTerminalDetailSection := preload("res://scripts/ui/hub_terminal_detail_section_2d.gd")
+const HubTerminalStructuredSection := preload("res://scripts/ui/hub_terminal_structured_section_2d.gd")
+const HubTerminalListSection := preload("res://scripts/ui/hub_terminal_list_section_2d.gd")
 
 signal closed()
 signal left_tab_changed(tab_id: String)
@@ -141,6 +145,10 @@ var _next_goal_template := ""
 var _last_detail_signature := ""
 var _mode_presenter
 var _mode_presenter_mode := ""
+var _facility_section
+var _detail_section
+var _structured_section
+var _list_section
 
 
 func _ready() -> void:
@@ -172,6 +180,30 @@ func _presenter():
 	_mode_presenter = script.new(self)
 	_mode_presenter_mode = mode
 	return _mode_presenter
+
+
+func _facility():
+	if _facility_section == null:
+		_facility_section = HubTerminalFacilitySection.new(self)
+	return _facility_section
+
+
+func _detail():
+	if _detail_section == null:
+		_detail_section = HubTerminalDetailSection.new(self)
+	return _detail_section
+
+
+func _structured():
+	if _structured_section == null:
+		_structured_section = HubTerminalStructuredSection.new(self)
+	return _structured_section
+
+
+func _list():
+	if _list_section == null:
+		_list_section = HubTerminalListSection.new(self)
+	return _list_section
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -318,6 +350,7 @@ func _refresh() -> void:
 	_refresh_focus()
 	_refresh_structured_widgets()
 	_refresh_left_tab_visibility()
+	_shared_section_state_signature()
 
 
 func _refresh_context() -> void:
@@ -334,6 +367,17 @@ func _refresh_context() -> void:
 		})
 
 
+func _shared_section_state_signature() -> String:
+	return "%d:%d:%s:%s:%s:%s" % [
+		_items.size(),
+		_mission_states.size(),
+		String(_selected_item_id),
+		String(_selected_mission_id),
+		String(_selected_goal_id),
+		_last_detail_signature,
+	]
+
+
 func _refresh_focus() -> void:
 	if focus_body_label != null:
 		focus_body_label.text = _mode_focus_text()
@@ -342,199 +386,55 @@ func _refresh_focus() -> void:
 
 
 func _refresh_wallet_chips() -> void:
-	if not show_header_wallet:
-		_apply_header_wallet_visibility()
-		return
-	if wallet_chips == null:
-		if currency_label != null:
-			currency_label.visible = true
-		return
-	wallet_chips.visible = true
-	if currency_label != null:
-		currency_label.visible = false
-	_clear_container(wallet_chips)
-	var coins := progression.currency if progression != null else 0
-	var coin_chip = _add_resource_chip(wallet_chips)
-	if coin_chip != null and coin_chip.has_method("set_plain"):
-		coin_chip.set_plain(_ui(&"currency_chip_label"), str(coins), Color(0.98, 0.72, 0.24, 1.0), null, true)
-	if progression == null or not progression.has_method("get_resource_inventory"):
-		return
-	var inventory: Dictionary = progression.get_resource_inventory()
-	for material_resource in _catalog_materials():
-		var id := _resource_id(material_resource)
-		var amount := int(inventory.get(String(id), 0))
-		if amount <= 0:
-			continue
-		var chip = _add_resource_chip(wallet_chips)
-		if chip != null and chip.has_method("set_resource_amount"):
-			chip.set_resource_amount(material_resource, amount)
-	for id in inventory.keys():
-		if _catalog_has_material_id(String(id)):
-			continue
-		var amount := int(inventory.get(id, 0))
-		if amount <= 0:
-			continue
-		var chip = _add_resource_chip(wallet_chips)
-		if chip != null and chip.has_method("set_plain"):
-			chip.set_plain(String(id), "x%d" % amount)
+	_structured().refresh_wallet_chips()
 
 
 func _apply_header_wallet_visibility() -> void:
-	if show_header_wallet:
-		return
-	if currency_label != null:
-		currency_label.visible = false
-	if wallet_chips != null:
-		_clear_container(wallet_chips)
-		wallet_chips.visible = false
+	_structured().apply_header_wallet_visibility()
 
 
 func _refresh_structured_widgets() -> void:
-	_refresh_resource_inventory_panel()
-	_refresh_structured_progress()
-	_refresh_structured_costs()
+	_structured().refresh_widgets()
 
 
 func _refresh_resource_inventory_panel() -> void:
-	if resource_inventory_slot == null:
-		return
-	_clear_container(resource_inventory_slot)
-	if not _presenter().shows_resource_inventory() or progression == null or resource_inventory_panel_scene == null:
-		resource_inventory_slot.visible = false
-		return
-	var panel := resource_inventory_panel_scene.instantiate()
-	if panel == null:
-		resource_inventory_slot.visible = false
-		return
-	resource_inventory_slot.add_child(panel)
-	if panel.has_method("set_inventory"):
-		panel.set("title_text", _ui(&"resource_inventory_title"))
-		panel.set("empty_text", _ui(&"resource_inventory_empty_text_structured"))
-		panel.set_inventory(_catalog_materials(), progression.get_resource_inventory() if progression.has_method("get_resource_inventory") else {})
-	resource_inventory_slot.visible = true
+	_structured()._refresh_resource_inventory_panel()
 
 
 func _refresh_structured_progress() -> void:
-	if progress_slots == null:
-		return
-	_clear_container(progress_slots)
-	if progression == null:
-		progress_slots.visible = false
-		return
-	var pilot: Dictionary = progression.get_pilot_level_state() if progression.has_method("get_pilot_level_state") else {}
-	if not pilot.is_empty():
-		_add_progress_meter(
-			_ui(&"pilot_progress_title"),
-			float(pilot.get("xp", 0)),
-			float(maxi(1, int(pilot.get("next_level_xp", 1)))),
-			"%d/%d" % [int(pilot.get("xp", 0)), int(pilot.get("next_level_xp", 1))]
-		)
-	_presenter().add_structured_progress()
-	progress_slots.visible = progress_slots.get_child_count() > 0
+	_structured()._refresh_structured_progress()
 
 
 func _refresh_structured_costs() -> void:
-	if cost_slots == null:
-		return
-	_clear_container(cost_slots)
-	if progression == null:
-		cost_slots.visible = false
-		if cost_divider != null:
-			cost_divider.visible = false
-		return
-	_presenter().add_structured_costs()
-	cost_slots.visible = cost_slots.get_child_count() > 0
-	if cost_divider != null:
-		cost_divider.visible = cost_slots.visible
+	_structured()._refresh_structured_costs()
 
 
 func _add_selected_ship_mastery_meter() -> void:
-	if progression == null:
-		return
-	var variant: Resource = progression.get_selected_player_variant() if progression.has_method("get_selected_player_variant") else null
-	var ship_id := _resource_id(variant)
-	var mastery := progression.get_player_variant_mastery(ship_id) if progression.has_method("get_player_variant_mastery") else 0
-	var title := _ui(&"ship_mastery_progress_title")
-	if _display_name(variant) != "":
-		title = "%s / %s" % [title, _display_name(variant)]
-	_add_mastery_meter(title, mastery)
+	_structured().add_selected_ship_mastery_meter()
 
 
 func _add_core_progress_meters() -> void:
-	var totals := _permanent_upgrade_totals()
-	_add_progress_meter(_ui(&"permanent_upgrade_progress_title"), float(totals[0]), float(maxi(1, totals[1])))
-	_add_meta_goal_meters()
-	var ship_mastery := _selected_ship_mastery()
-	if ship_mastery > 0:
-		_add_mastery_meter(_ui(&"ship_mastery_progress_title"), ship_mastery)
+	_structured().add_core_progress_meters()
 
 
 func _add_meta_goal_meters() -> void:
-	var shown := 0
-	for state in _goal_states:
-		if shown >= 4:
-			break
-		if not (state is Dictionary):
-			continue
-		var completed := bool(state.get("completed", false))
-		var locked := not bool(state.get("unlocked", true))
-		if completed and shown > 0:
-			continue
-		var title := String(state.get("display_name", ""))
-		_add_progress_meter(
-			title,
-			float(state.get("progress", 0.0)),
-			float(maxf(1.0, float(state.get("target", 1.0)))),
-			"%d/%d" % [int(round(float(state.get("progress", 0.0)))), int(round(float(state.get("target", 1.0))))],
-			completed,
-			locked
-		)
-		shown += 1
+	_structured()._add_meta_goal_meters()
 
 
 func _add_mastery_meter(title: String, mastery: int) -> void:
-	var state := progression.get_mastery_display_state(mastery) if progression != null and progression.has_method("get_mastery_display_state") else {
-		"level": 1,
-		"current": mastery,
-		"target": maxi(100, mastery),
-	}
-	var label := _ui(&"mastery_level_title_format") % [title, int(state.get("level", 1))]
-	var value_text := _ui(&"mastery_progress_value_format") % [int(state.get("current", 0)), int(state.get("target", 1))]
-	_add_progress_meter(label, float(state.get("current", 0)), float(maxi(1, int(state.get("target", 1)))), value_text)
+	_structured().add_mastery_meter(title, mastery)
 
 
 func _add_resource_chip(parent: Node) -> Node:
-	if resource_chip_scene == null or parent == null:
-		return null
-	var chip := resource_chip_scene.instantiate()
-	if chip == null:
-		return null
-	parent.add_child(chip)
-	return chip
+	return _structured().add_resource_chip(parent)
 
 
 func _add_cost_row(title: String, parent: Node = null) -> Node:
-	var target := parent if parent != null else cost_slots
-	if cost_row_scene == null or target == null:
-		return null
-	var row := cost_row_scene.instantiate()
-	if row == null:
-		return null
-	row.title_text = title
-	target.add_child(row)
-	return row
+	return _structured().add_cost_row(title, parent)
 
 
 func _add_progress_meter(title: String, current: float, target: float, value_text := "", completed := false, locked := false) -> Node:
-	if progress_meter_scene == null or progress_slots == null:
-		return null
-	var meter := progress_meter_scene.instantiate()
-	if meter == null:
-		return null
-	progress_slots.add_child(meter)
-	if meter.has_method("set_progress"):
-		meter.set_progress(title, current, target, value_text, completed, locked)
-	return meter
+	return _structured().add_progress_meter(title, current, target, value_text, completed, locked)
 
 
 func _clear_container(container: Node) -> void:
@@ -546,28 +446,11 @@ func _clear_container(container: Node) -> void:
 
 
 func _facility_has_next_cost(state: Dictionary) -> bool:
-	if state.is_empty():
-		return false
-	if not bool(state.get("unlocked", false)):
-		return false
-	return int(state.get("level", 0)) < int(state.get("max_level", 0))
+	return _facility().has_next_cost(state)
 
 
 func _refresh_facility() -> void:
-	var state := _facility_state(facility_id)
-	if state.is_empty():
-		if facility_tab_button != null:
-			facility_tab_button.visible = false
-		if facility_upgrade_page != null:
-			facility_upgrade_page.visible = false
-		if facility_button != null:
-			facility_button.visible = false
-		if _active_left_tab == LEFT_TAB_FACILITY:
-			_active_left_tab = LEFT_TAB_LIST
-		return
-	if facility_tab_button != null:
-		facility_tab_button.visible = true
-	_apply_facility_page_state(state)
+	_facility().refresh()
 
 
 func _build_core_summary_rows() -> void:
@@ -631,514 +514,163 @@ func _set_secondary_button_hidden() -> void:
 
 
 func _build_item_rows() -> void:
-	if list == null:
-		return
-	_ensure_selected_item()
-	_clear_dynamic_rows()
-	for i in range(_items.size()):
-		var button := _add_row("Item%d" % i)
-		if button == null:
-			continue
-		var item: Resource = _items[i]
-		_configure_item_row(button, item)
-		button.disabled = false
-		button.pressed.connect(_select_item.bind(i))
-		MenuMotion.row_enter(self, button, menu_motion_config, i)
-	_refresh_empty_state(_items.is_empty())
+	_list().build_item_rows()
 
 
 func _build_goal_rows() -> void:
-	if goal_list == null:
-		return
-	_ensure_selected_goal()
-	_clear_dynamic_rows(goal_list, goal_empty_label)
-	for i in range(_goal_states.size()):
-		var button := _add_row("Goal%d" % i, goal_list)
-		if button == null:
-			continue
-		_configure_goal_row(button, _goal_states[i])
-		button.disabled = false
-		button.pressed.connect(_select_goal.bind(i))
-		MenuMotion.row_enter(self, button, menu_motion_config, i)
-	_refresh_empty_state(_goal_states.is_empty(), goal_empty_label)
+	_list().build_goal_rows()
 
 
 func _build_mission_rows() -> void:
-	if list == null:
-		return
-	_ensure_selected_mission()
-	_clear_dynamic_rows()
-	for i in range(_mission_states.size()):
-		var button := _add_row("Mission%d" % i)
-		if button == null:
-			continue
-		_configure_mission_row(button, _mission_states[i])
-		button.disabled = false
-		button.pressed.connect(_select_mission.bind(i))
-		MenuMotion.row_enter(self, button, menu_motion_config, i)
-	_refresh_empty_state(_mission_states.is_empty())
+	_list().build_mission_rows()
 
 
 func _ensure_selected_item() -> void:
-	if _items.is_empty():
-		_selected_item_id = &""
-		if not _presenter().uses_mission_board_selection():
-			_selected_detail_kind = ""
-		return
-	for item in _items:
-		if _resource_id(item) == _selected_item_id:
-			_selected_detail_kind = "item"
-			return
-	_selected_item_id = _resource_id(_items[0])
-	_selected_detail_kind = "item"
+	_list().ensure_selected_item()
 
 
 func _ensure_selected_goal() -> void:
-	var should_activate: bool = bool(_presenter().uses_mission_board_selection()) and (_active_left_tab == LEFT_TAB_GOALS or _selected_detail_kind == "")
-	if _goal_states.is_empty():
-		_selected_goal_id = &""
-		if _presenter().uses_mission_board_selection() and _selected_detail_kind == "goal":
-			_selected_detail_kind = ""
-		return
-	for state in _goal_states:
-		if StringName(String(state.get("id", ""))) == _selected_goal_id:
-			if should_activate:
-				_selected_detail_kind = "goal"
-			return
-	_selected_goal_id = StringName(String(_goal_states[0].get("id", "")))
-	if should_activate:
-		_selected_detail_kind = "goal"
+	_list().ensure_selected_goal()
 
 
 func _ensure_selected_mission() -> void:
-	var should_activate: bool = bool(_presenter().uses_mission_board_selection()) and (_active_left_tab == LEFT_TAB_LIST or _selected_detail_kind == "")
-	if _mission_states.is_empty():
-		_selected_mission_id = &""
-		if _presenter().uses_mission_board_selection() and _selected_detail_kind == "mission":
-			_selected_detail_kind = ""
-		return
-	for state in _mission_states:
-		if StringName(String(state.get("id", ""))) == _selected_mission_id:
-			if should_activate:
-				_selected_detail_kind = "mission"
-			return
-	_selected_mission_id = StringName(String(_mission_states[0].get("id", "")))
-	if should_activate:
-		_selected_detail_kind = "mission"
+	_list().ensure_selected_mission()
 
 
 func _select_item(index: int) -> void:
-	if index < 0 or index >= _items.size():
-		return
-	_selected_item_id = _resource_id(_items[index])
-	_selected_detail_kind = "item"
-	_refresh_row_selection_styles()
-	_refresh_selected_detail()
+	_list().select_item(index)
 
 
 func _select_core_summary(index: int) -> void:
-	if index < 0 or index >= _core_summary_states.size():
-		return
-	_selected_core_summary_index = index
-	_selected_detail_kind = "core"
-	var button: Button = null
-	if list != null:
-		button = list.get_node_or_null("Core%d" % index) as Button
-	if button != null:
-		button.button_pressed = false
-		if button.has_method("set_momentary_mode"):
-			button.set_momentary_mode()
-	_refresh_selected_detail()
+	_list().select_core_summary(index)
 
 
 func _select_goal(index: int) -> void:
-	if index < 0 or index >= _goal_states.size():
-		return
-	_selected_goal_id = StringName(String(_goal_states[index].get("id", "")))
-	_selected_detail_kind = "goal"
-	_refresh_row_selection_styles()
-	_refresh_selected_detail()
+	_list().select_goal(index)
 
 
 func _select_mission(index: int) -> void:
-	if index < 0 or index >= _mission_states.size():
-		return
-	_selected_mission_id = StringName(String(_mission_states[index].get("id", "")))
-	_selected_detail_kind = "mission"
-	_refresh_row_selection_styles()
-	_refresh_selected_detail()
+	_list().select_mission(index)
 
 
 func _add_row(row_name: String, parent: VBoxContainer = null) -> Button:
-	if row_button_scene == null:
-		push_error("HubTerminalScreen2D: missing row button scene.")
-		return null
-	var button := row_button_scene.instantiate() as Button
-	if button == null:
-		push_error("HubTerminalScreen2D: row button scene root must be Button.")
-		return null
-	button.name = row_name
-	button.text = ""
-	var target := parent if parent != null else list
-	if target == null:
-		button.queue_free()
-		return null
-	target.add_child(button)
-	return button
+	return _list().add_row(row_name, parent)
 
 
 func _configure_item_row(button: Button, item: Resource) -> void:
-	if button == null:
-		return
-	if not button.has_method("set_row"):
-		button.text = _item_text(item)
-		return
-	var data := _item_row_data(item)
-	var active_selected := _selected_detail_kind == "item" and _resource_id(item) == _selected_item_id
-	button.set_row(
-		String(data.get("title", "")),
-		String(data.get("body", "")),
-		String(data.get("status", "")),
-		String(data.get("cost", "")),
-		bool(data.get("selected", false)),
-		bool(data.get("locked", false)),
-		bool(data.get("warning", false)),
-		active_selected
-	)
+	_list().configure_item_row(button, item)
 
 
 func _configure_goal_row(button: Button, state: Dictionary) -> void:
-	if button == null:
-		return
-	if not button.has_method("set_row"):
-		button.text = _meta_goal_text(state)
-		return
-	var category := String(state.get("category", "stage"))
-	var category_label := _ui(&"challenge_goal_label") if category == "challenge" else _ui(&"stage_goal_label")
-	var title := "[%s] %s" % [category_label, String(state.get("display_name", ""))]
-	var body := String(state.get("description", ""))
-	var completed := bool(state.get("completed", false))
-	var locked := not bool(state.get("unlocked", true))
-	var status := _ui(&"row_status_complete") if completed else _ui(&"row_status_locked") if locked else _ui(&"row_status_active")
-	if not completed and not locked:
-		status = _ui(&"meta_goal_progress_status_format") % [float(state.get("progress", 0.0)), float(state.get("target", 1.0))]
-	var active_selected := _selected_detail_kind == "goal" and StringName(String(state.get("id", ""))) == _selected_goal_id
-	button.set_row(title, body, status, "", completed, locked, false, active_selected)
+	_list().configure_goal_row(button, state)
 
 
 func _configure_mission_row(button: Button, state: Dictionary) -> void:
-	if button == null:
-		return
-	if not button.has_method("set_row"):
-		button.text = _mission_text(state)
-		return
-	var title := "[%s] %s" % [String(state.get("difficulty_label", "I")), String(state.get("title", ""))]
-	var body := String(state.get("description", ""))
-	var progress := float(state.get("progress", 0.0))
-	var target := maxf(1.0, float(state.get("target", 1.0)))
-	var status := _ui(&"mission_progress_status_format", "%.0f/%.0f  +%d") % [
-		progress,
-		target,
-		int(state.get("reward_coins", 0)),
-	]
-	var active_selected := _selected_detail_kind == "mission" and StringName(String(state.get("id", ""))) == _selected_mission_id
-	button.set_row(title, body, status, "", false, false, false, active_selected)
+	_list().configure_mission_row(button, state)
 
 
 func _refresh_row_selection_styles() -> void:
-	match _selected_detail_kind:
-		"item":
-			if list == null:
-				return
-			for i in range(_items.size()):
-				var button := list.get_node_or_null("Item%d" % i) as Button
-				if button != null:
-					_configure_item_row(button, _items[i])
-		"mission":
-			if list == null:
-				return
-			for i in range(_mission_states.size()):
-				var button := list.get_node_or_null("Mission%d" % i) as Button
-				if button != null:
-					_configure_mission_row(button, _mission_states[i])
-		"goal":
-			if goal_list == null:
-				return
-			for i in range(_goal_states.size()):
-				var button := goal_list.get_node_or_null("Goal%d" % i) as Button
-				if button != null:
-					_configure_goal_row(button, _goal_states[i])
+	_list().refresh_row_selection_styles()
 
 
 func _item_row_data(item: Resource) -> Dictionary:
-	return _presenter().item_row_data(item)
+	return _list().item_row_data(item)
 
 
 func _locked_row_data(item: Resource) -> Dictionary:
-	return {
-		"title": _display_name(item),
-		"body": "%s\n%s" % [_description(item), _format_shop_unlock_requirements(item)],
-		"status": _ui(&"row_status_locked"),
-		"locked": true,
-	}
+	return _list().locked_row_data(item)
 
 
 func _clear_dynamic_rows(container: VBoxContainer = null, keep_empty_label: Label = null) -> void:
-	var target := container if container != null else list
-	var empty := keep_empty_label if keep_empty_label != null else empty_label
-	if target == null:
-		return
-	for child in target.get_children():
-		if child == empty:
-			continue
-		target.remove_child(child)
-		child.queue_free()
+	_list().clear_dynamic_rows(container, keep_empty_label)
 
 
 func _refresh_empty_state(empty: bool, target_label: Label = null) -> void:
-	var label := target_label if target_label != null else empty_label
-	if label == null:
-		return
-	label.text = _ui(&"empty_text")
-	label.visible = empty
+	_list().refresh_empty_state(empty, target_label)
 
 
 func _item_text(item: Resource) -> String:
-	return _presenter().item_text(item)
+	return _list().item_text(item)
 
 
 func _item_disabled(item: Resource) -> bool:
-	return _presenter().item_disabled(item)
+	return _list().item_disabled(item)
 
 
 func _activate_item(index: int) -> void:
-	_presenter().activate_item(index)
+	_list().activate_item(index)
 
 
 func _activate_selected_detail() -> void:
-	if _selected_detail_kind != "item":
-		return
-	var index := _selected_item_index()
-	if index < 0:
-		return
-	if selected_detail_action_button != null and selected_detail_action_button.disabled:
-		MenuMotion.invalid_pulse(self, selected_detail_panel if selected_detail_panel != null else selected_detail_action_button, menu_motion_config)
-		return
-	MenuMotion.button_press(self, selected_detail_action_button, menu_motion_config)
-	_activate_item(index)
+	_list().activate_selected_detail()
 
 
 func _selected_item_index() -> int:
-	for i in range(_items.size()):
-		if _resource_id(_items[i]) == _selected_item_id:
-			return i
-	return -1
+	return _list().selected_item_index()
 
 
 func _selected_item() -> Resource:
-	var index := _selected_item_index()
-	if index >= 0:
-		return _items[index]
-	return null
+	return _list().selected_item()
 
 
 func _selected_goal_state() -> Dictionary:
-	for state in _goal_states:
-		if state is Dictionary and StringName(String(state.get("id", ""))) == _selected_goal_id:
-			return state
-	return {}
+	return _list().selected_goal_state()
 
 
 func _selected_mission_state() -> Dictionary:
-	for state in _mission_states:
-		if state is Dictionary and StringName(String(state.get("id", ""))) == _selected_mission_id:
-			return state
-	return {}
+	return _list().selected_mission_state()
 
 
 func _buy_facility() -> void:
-	if progression == null or facility_id == &"":
-		return
-	if facility_button != null and facility_button.disabled:
-		MenuMotion.invalid_pulse(self, facility_button, menu_motion_config)
-		return
-	MenuMotion.success_pulse(self, facility_button, menu_motion_config)
-	progression.purchase_facility_level(facility_id)
-	_request_refresh()
+	_facility().buy()
 
 
 func _facility_state(id: StringName) -> Dictionary:
-	if progression == null or id == &"" or not progression.has_method("get_facility_states"):
-		return {}
-	for state in progression.get_facility_states():
-		if state is Dictionary and StringName(String(state.get("id", ""))) == id:
-			return state
-	return {}
+	return _facility().facility_state(id)
 
 
 func _facility_disabled(state: Dictionary) -> bool:
-	if progression == null:
-		return true
-	var level := int(state.get("level", 0))
-	var max_level := int(state.get("max_level", 0))
-	if not bool(state.get("unlocked", false)) or level >= max_level:
-		return true
-	if progression.has_method("can_purchase_facility_level"):
-		return not progression.can_purchase_facility_level(StringName(String(state.get("id", ""))))
-	return progression.currency < int(state.get("next_cost", 0))
+	return _facility().disabled(state)
 
 
 func _apply_facility_page_state(state: Dictionary) -> void:
-	var title := String(state.get("display_name", ""))
-	var level := int(state.get("level", 0))
-	var max_level := int(state.get("max_level", 0))
-	if facility_title_label != null:
-		facility_title_label.text = _ui(&"facility_upgrade_title", "设施升级")
-	if facility_level_label != null:
-		facility_level_label.text = _facility_level_text(state)
-	if facility_description_label != null:
-		facility_description_label.text = "%s\n%s" % [_ui(&"facility_description_title", title), String(state.get("description", ""))]
-	if facility_effect_label != null:
-		facility_effect_label.text = "%s\n%s" % [_ui(&"facility_effect_title"), _facility_effect_text(state)]
-	_refresh_facility_cost_rows(state)
-	if facility_button != null:
-		facility_button.visible = true
-		facility_button.disabled = _facility_disabled(state)
-		if not bool(state.get("unlocked", false)):
-			facility_button.text = _ui(&"detail_action_locked")
-		elif level >= max_level:
-			facility_button.text = _ui(&"facility_max_level_text", _ui(&"detail_action_maxed"))
-		else:
-			facility_button.text = _ui(&"facility_button_text", facility_button.text)
+	_facility()._apply_page_state(state)
 
 
 func _refresh_facility_cost_rows(state: Dictionary) -> void:
-	if facility_cost_slots == null:
-		return
-	_clear_container(facility_cost_slots)
-	var show_costs := _facility_has_next_cost(state)
-	if show_costs:
-		var row = _add_cost_row(_ui(&"facility_cost_title"), facility_cost_slots)
-		if row != null and row.has_method("set_costs"):
-			var coin_cost := int(state.get("next_cost", 0))
-			var resource_costs: Array = state.get("next_resource_costs", []) if state.get("next_resource_costs", []) is Array else []
-			row.set_costs(coin_cost, resource_costs, progression != null and progression.currency >= coin_cost)
-	facility_cost_slots.visible = show_costs
-	if facility_cost_title_label != null:
-		facility_cost_title_label.visible = show_costs
+	_facility()._refresh_cost_rows(state)
 
 
 func _facility_level_text(state: Dictionary) -> String:
-	var title := String(state.get("display_name", ""))
-	var level := int(state.get("level", 0))
-	var max_level := int(state.get("max_level", 0))
-	if not bool(state.get("unlocked", false)):
-		return _ui(&"facility_locked_label_format", "%s / 核心 Lv%d 解锁") % [title, int(state.get("unlock_pilot_level", 1))]
-	return _ui(&"facility_level_format", "%s Lv%d/%d") % [title, level, max_level]
+	return _facility()._level_text(state)
 
 
 func _facility_effect_text(state: Dictionary) -> String:
-	var effects = state.get("effects", {})
-	if not (effects is Dictionary) or effects.is_empty():
-		return _ui(&"facility_no_effect_text")
-	var lines := PackedStringArray()
-	var level := int(state.get("level", 0))
-	var max_level := int(state.get("max_level", 0))
-	var next_level := mini(level + 1, max_level)
-	var keys: Array = effects.keys()
-	keys.sort()
-	for key in keys:
-		var current_value = _facility_effect_value_at(effects[key], level)
-		var next_value = _facility_effect_value_at(effects[key], next_level)
-		lines.append(_ui(&"facility_effect_line_format", "%s  %s -> %s") % [
-			_facility_effect_name(String(key)),
-			_format_facility_effect_value(String(key), current_value),
-			_format_facility_effect_value(String(key), next_value),
-		])
-	return "\n".join(lines)
+	return _facility()._effect_text(state)
 
 
 func _facility_effect_value_at(value: Variant, level: int) -> Variant:
-	if value is Array:
-		if value.is_empty():
-			return 0
-		return value[clampi(level, 0, value.size() - 1)]
-	return value
+	return _facility()._effect_value_at(value, level)
 
 
 func _facility_effect_name(key: String) -> String:
-	var names = ui_text.get(&"facility_effect_names") if ui_text != null else {}
-	if names is Dictionary and names.has(key):
-		return String(names[key])
-	return key
+	return _facility()._effect_name(key)
 
 
 func _format_facility_effect_value(key: String, value: Variant) -> String:
-	var types = ui_text.get(&"facility_effect_value_types") if ui_text != null else {}
-	var value_type := String(types.get(key, "plain")) if types is Dictionary else "plain"
-	match value_type:
-		"percent":
-			return _ui(&"facility_effect_percent_format", "%.0f%%") % (float(value) * 100.0)
-		"multiplier":
-			return _ui(&"facility_effect_multiplier_format", "%.2fx") % float(value)
-		"integer":
-			return _ui(&"facility_effect_integer_format", "%d") % int(round(float(value)))
-	return _ui(&"facility_effect_plain_format", "%s") % str(value)
+	return _facility()._format_effect_value(key, value)
 
 
 func _meta_goal_text(state: Dictionary) -> String:
-	var category := String(state.get("category", "stage"))
-	var category_label := _ui(&"challenge_goal_label") if category == "challenge" else _ui(&"stage_goal_label")
-	var title := String(state.get("display_name", ""))
-	var description := String(state.get("description", ""))
-	if not bool(state.get("unlocked", true)):
-		return _ui(&"meta_goal_locked_format") % [category_label, title, description]
-	if bool(state.get("completed", false)):
-		return _ui(&"meta_goal_completed_format") % [category_label, title, description]
-	return _ui(&"meta_goal_item_format") % [
-		category_label,
-		title,
-		description,
-		float(state.get("progress", 0.0)),
-		float(state.get("target", 1.0)),
-	]
+	return _list().meta_goal_text(state)
 
 
 func _mission_text(state: Dictionary) -> String:
-	return "%s\n%s\n%s" % [
-		String(state.get("title", "")),
-		String(state.get("description", "")),
-		_ui(&"mission_progress_status_format", "%.0f/%.0f  +%d") % [
-			float(state.get("progress", 0.0)),
-			float(state.get("target", 1.0)),
-			int(state.get("reward_coins", 0)),
-		],
-	]
+	return _list().mission_text(state)
 
 
 func _refresh_selected_detail() -> void:
-	if selected_detail_title_label == null and selected_detail_body_label == null and selected_detail_action_button == null:
-		return
-	var data := {}
-	if _selected_detail_kind == "core":
-		data = _selected_core_detail_data(_selected_core_summary_state())
-	elif _selected_detail_kind == "mission":
-		data = _selected_mission_detail_data(_selected_mission_state())
-	elif _selected_detail_kind == "goal":
-		data = _selected_goal_detail_data(_selected_goal_state())
-	elif _selected_detail_kind == "item":
-		data = _selected_item_detail_data(_selected_item())
-	if data.is_empty():
-		data = {
-			"title": _ui(&"selected_detail_heading"),
-			"status": "",
-			"body": _ui(&"selected_detail_empty_text"),
-			"requirements": "",
-			"cost": "",
-			"action_text": _ui(&"detail_action_view_only"),
-			"action_disabled": true,
-		}
-	_apply_selected_detail_data(data)
+	_detail().refresh_selected_detail()
 
 
 func _selected_core_summary_state() -> Dictionary:
@@ -1152,36 +684,7 @@ func _selected_core_detail_data(state: Dictionary) -> Dictionary:
 
 
 func _apply_selected_detail_data(data: Dictionary) -> void:
-	var signature := "%s|%s|%s|%s|%s|%s" % [
-		String(data.get("title", "")),
-		String(data.get("status", "")),
-		String(data.get("body", "")),
-		String(data.get("requirements", "")),
-		String(data.get("cost", "")),
-		String(data.get("action_text", "")),
-	]
-	if selected_detail_title_label != null:
-		selected_detail_title_label.text = String(data.get("title", ""))
-	if selected_detail_status_label != null:
-		selected_detail_status_label.text = String(data.get("status", ""))
-		selected_detail_status_label.visible = selected_detail_status_label.text != ""
-	if selected_detail_body_label != null:
-		selected_detail_body_label.text = String(data.get("body", ""))
-	var requirements := String(data.get("requirements", ""))
-	if selected_detail_requirements_label != null:
-		selected_detail_requirements_label.text = _detail_field_text(_ui(&"selected_detail_requirements_title"), requirements)
-		selected_detail_requirements_label.visible = requirements != ""
-	var cost := String(data.get("cost", ""))
-	if selected_detail_cost_label != null:
-		selected_detail_cost_label.text = _detail_field_text(_ui(&"selected_detail_cost_title"), cost)
-		selected_detail_cost_label.visible = cost != ""
-	if selected_detail_action_button != null:
-		selected_detail_action_button.text = String(data.get("action_text", _ui(&"detail_action_view_only")))
-		selected_detail_action_button.disabled = bool(data.get("action_disabled", true))
-	if signature != _last_detail_signature:
-		_last_detail_signature = signature
-		if _active and selected_detail_panel != null:
-			MenuMotion.content_switch(self, selected_detail_panel, menu_motion_config)
+	_detail().apply_selected_detail_data(data)
 
 
 func _selected_item_detail_data(item: Resource) -> Dictionary:
@@ -1189,55 +692,19 @@ func _selected_item_detail_data(item: Resource) -> Dictionary:
 
 
 func _selected_goal_detail_data(state: Dictionary) -> Dictionary:
-	if state.is_empty():
-		return {}
-	var category := String(state.get("category", "stage"))
-	var category_label := _ui(&"challenge_goal_label") if category == "challenge" else _ui(&"stage_goal_label")
-	var completed := bool(state.get("completed", false))
-	var locked := not bool(state.get("unlocked", true))
-	var status := _ui(&"row_status_complete") if completed else _ui(&"row_status_locked") if locked else _ui(&"selected_detail_progress_format") % [float(state.get("progress", 0.0)), float(state.get("target", 1.0))]
-	return {
-		"title": "[%s] %s" % [category_label, String(state.get("display_name", ""))],
-		"status": status,
-		"body": String(state.get("description", "")),
-		"requirements": _format_meta_goal_requirements(state) if locked else "",
-		"cost": "",
-		"action_text": _ui(&"detail_action_view_only"),
-		"action_disabled": true,
-	}
+	return _detail().goal_detail_data(state)
 
 
 func _selected_mission_detail_data(state: Dictionary) -> Dictionary:
-	if state.is_empty():
-		return {}
-	var progress := float(state.get("progress", 0.0))
-	var target := maxf(1.0, float(state.get("target", 1.0)))
-	return {
-		"title": "[%s] %s" % [String(state.get("difficulty_label", "I")), String(state.get("title", ""))],
-		"status": _ui(&"mission_detail_status_format", "进度 %.0f/%.0f") % [progress, target],
-		"body": String(state.get("description", "")),
-		"requirements": "",
-		"cost": _ui(&"mission_detail_reward_format", "奖励金币 +%d") % int(state.get("reward_coins", 0)),
-		"action_text": _ui(&"detail_action_view_only"),
-		"action_disabled": true,
-	}
+	return _detail().mission_detail_data(state)
 
 
 func _detail_field_text(title: String, body: String) -> String:
-	if body == "":
-		return ""
-	if title == "":
-		return body
-	return "%s\n%s" % [title, body]
+	return _detail()._detail_field_text(title, body)
 
 
 func _format_meta_goal_requirements(state: Dictionary) -> String:
-	var names: Array = state.get("required_goal_names", []) if state.get("required_goal_names", []) is Array else []
-	var parts: Array[String] = []
-	for goal_name in names:
-		if String(goal_name) != "":
-			parts.append(_ui(&"unlock_goal_format") % String(goal_name))
-	return _ui(&"unlock_requirements_joiner").join(parts) if not parts.is_empty() else _ui(&"selected_detail_no_requirements_text")
+	return _detail().format_meta_goal_requirements(state)
 
 
 func _mode_focus_text() -> String:
