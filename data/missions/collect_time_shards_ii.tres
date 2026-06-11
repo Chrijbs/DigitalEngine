@@ -8,8 +8,8 @@ id = &"collect_time_shards_ii"
 difficulty = 2
 difficulty_label = "II"
 title = "回收时间碎片"
-description = "累计收集 8 个时间碎片。"
+description = "单局收集 14 个时间碎片。"
 progress_stat = &"time_shards_collected"
-target_value = 8.0
-reward_coins = 75
-
+progress_mode = "single_run"
+target_value = 14.0
+reward_coins = 95

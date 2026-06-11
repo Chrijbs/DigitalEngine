@@ -74,14 +74,26 @@
 [ext_resource type="Resource" uid="uid://b4x5oe1hp4v5s" path="res://data/upgrades/magnet_graze_coin.tres" id="74_up_magnet_graze"]
 [ext_resource type="Resource" uid="uid://pgyie48olhd2" path="res://data/waves/wave_11_final_mix.tres" id="75_h6kxg"]
 [ext_resource type="Resource" uid="uid://clq2k8xlesw6x" path="res://data/upgrades/magnet_coin_value.tres" id="75_up_magnet_value"]
-[ext_resource type="Resource" path="res://data/waves/wave_12_fast_lane_entry.tres" id="76_wave_fast_lane"]
 [ext_resource type="Resource" uid="uid://ccg2byuv71qi6" path="res://data/upgrades/boost_gate_shield.tres" id="76_up_gate_shield"]
-[ext_resource type="Resource" path="res://data/waves/wave_13_fast_graze_slalom.tres" id="77_wave_fast_slalom"]
+[ext_resource type="Resource" path="res://data/waves/wave_12_fast_lane_entry.tres" id="76_wave_fast_lane"]
 [ext_resource type="Resource" uid="uid://bllpyihxrvcit" path="res://data/upgrades/boost_gate_cluster.tres" id="77_up_gate_cluster"]
-[ext_resource type="Resource" path="res://data/waves/wave_14_boost_gate_lane_switch.tres" id="78_wave_gate_switch"]
+[ext_resource type="Resource" path="res://data/waves/wave_13_fast_graze_slalom.tres" id="77_wave_fast_slalom"]
 [ext_resource type="Resource" uid="uid://idk2ue5dio4j" path="res://data/upgrades/boost_gate_stable.tres" id="78_up_gate_stable"]
-[ext_resource type="Resource" path="res://data/waves/wave_15_high_speed_gap_wall.tres" id="79_wave_gap_wall"]
+[ext_resource type="Resource" path="res://data/waves/wave_14_boost_gate_lane_switch.tres" id="78_wave_gate_switch"]
 [ext_resource type="Resource" uid="uid://qfcsejfnqayd" path="res://data/upgrades/boost_gate_long_shield.tres" id="79_up_gate_long"]
+[ext_resource type="Resource" path="res://data/waves/wave_15_high_speed_gap_wall.tres" id="79_wave_gap_wall"]
+[ext_resource type="Resource" path="res://data/enemies/lane_guard.tres" id="100_enemy_lane_guard"]
+[ext_resource type="Resource" path="res://data/enemies/needle_interceptor.tres" id="101_enemy_interceptor"]
+[ext_resource type="Resource" path="res://data/enemies/signal_sweeper.tres" id="102_enemy_sweeper"]
+[ext_resource type="Resource" path="res://data/waves/wave_16_outer_threading_lane.tres" id="110_wave_outer_thread"]
+[ext_resource type="Resource" path="res://data/waves/wave_17_scrap_lane_cage.tres" id="111_wave_scrap_cage"]
+[ext_resource type="Resource" path="res://data/waves/wave_18_scrap_cargo_risk.tres" id="112_wave_scrap_cargo"]
+[ext_resource type="Resource" path="res://data/waves/wave_19_deep_signal_sweeper.tres" id="113_wave_deep_sweeper"]
+[ext_resource type="Resource" path="res://data/waves/wave_20_deep_interceptor_gate.tres" id="114_wave_deep_gate"]
+[ext_resource type="Resource" path="res://data/waves/wave_21_deep_resource_thread.tres" id="115_wave_deep_resource"]
+[ext_resource type="Resource" path="res://data/routes/default_route_map.tres" id="130_route_outer"]
+[ext_resource type="Resource" path="res://data/routes/scrap_belt_route_map.tres" id="131_route_scrap"]
+[ext_resource type="Resource" path="res://data/routes/deep_signal_route_map.tres" id="132_route_deep"]
 [ext_resource type="Resource" path="res://data/materials/scrap.tres" id="80_mat_scrap"]
 [ext_resource type="Resource" path="res://data/materials/alloy.tres" id="81_mat_alloy"]
 [ext_resource type="Resource" path="res://data/materials/data_core.tres" id="82_mat_core"]
@@ -96,12 +108,13 @@
 script = ExtResource("1_catalog")
 audio = ExtResource("2_audio")
 asset_manifest = ExtResource("2_manifest")
-enemies = Array[Resource]([ExtResource("3_player"), ExtResource("4_grunt"), ExtResource("5_sine"), ExtResource("6_rusher"), ExtResource("7_missile"), ExtResource("9_gravity"), ExtResource("10_meteor"), ExtResource("11_anchor"), ExtResource("11_unstable"), ExtResource("11_blocker"), ExtResource("11_back_tracker"), ExtResource("11_mirror")])
+enemies = Array[Resource]([ExtResource("3_player"), ExtResource("4_grunt"), ExtResource("5_sine"), ExtResource("6_rusher"), ExtResource("7_missile"), ExtResource("9_gravity"), ExtResource("10_meteor"), ExtResource("11_anchor"), ExtResource("11_unstable"), ExtResource("11_blocker"), ExtResource("11_back_tracker"), ExtResource("11_mirror"), ExtResource("100_enemy_lane_guard"), ExtResource("101_enemy_interceptor"), ExtResource("102_enemy_sweeper")])
 pickups = Array[Resource]([ExtResource("12_coin"), ExtResource("13_shard"), ExtResource("13_heart"), ExtResource("14_boost"), ExtResource("14_common_cargo"), ExtResource("14_rare_cargo")])
-waves = Array[Resource]([ExtResource("15_wave0"), ExtResource("16_wave1"), ExtResource("17_wave2"), ExtResource("18_wave3"), ExtResource("19_wave4"), ExtResource("20_wave5"), ExtResource("70_wpqer"), ExtResource("71_ptbbi"), ExtResource("72_sgr6u"), ExtResource("73_dhwj6"), ExtResource("74_sujig"), ExtResource("75_h6kxg"), ExtResource("76_wave_fast_lane"), ExtResource("77_wave_fast_slalom"), ExtResource("78_wave_gate_switch"), ExtResource("79_wave_gap_wall")])
+waves = Array[Resource]([ExtResource("15_wave0"), ExtResource("16_wave1"), ExtResource("17_wave2"), ExtResource("18_wave3"), ExtResource("19_wave4"), ExtResource("20_wave5"), ExtResource("70_wpqer"), ExtResource("71_ptbbi"), ExtResource("72_sgr6u"), ExtResource("73_dhwj6"), ExtResource("74_sujig"), ExtResource("75_h6kxg"), ExtResource("76_wave_fast_lane"), ExtResource("77_wave_fast_slalom"), ExtResource("78_wave_gate_switch"), ExtResource("79_wave_gap_wall"), ExtResource("110_wave_outer_thread"), ExtResource("111_wave_scrap_cage"), ExtResource("112_wave_scrap_cargo"), ExtResource("113_wave_deep_sweeper"), ExtResource("114_wave_deep_gate"), ExtResource("115_wave_deep_resource")])
 tutorial_waves = Array[Resource]([ExtResource("21_tutorial0"), ExtResource("22_tutorial1"), ExtResource("23_tutorial2"), ExtResource("24_tutorial3"), ExtResource("25_tutorial4"), ExtResource("26_tutorial5"), ExtResource("27_tutorial6"), ExtResource("28_tutorial7")])
 player_variants = Array[Resource]([ExtResource("30_player_standard"), ExtResource("31_player_needle"), ExtResource("32_player_comet"), ExtResource("33_player_collector"), ExtResource("34_player_anchor")])
 skill_trees = Array[Resource]([ExtResource("40_tree_slow"), ExtResource("41_tree_burst"), ExtResource("42_tree_time"), ExtResource("43_tree_magnet"), ExtResource("44_tree_gate")])
 permanent_upgrades = Array[Resource]([ExtResource("50_perm_hull"), ExtResource("51_perm_engine"), ExtResource("52_perm_collector"), ExtResource("53_perm_time"), ExtResource("54_perm_recovery"), ExtResource("55_perm_buffer"), ExtResource("56_perm_license")])
 upgrades = Array[Resource]([ExtResource("60_up_slow_micro"), ExtResource("61_up_burst_residue"), ExtResource("62_up_slow_dodge"), ExtResource("63_up_slow_shell"), ExtResource("64_up_burst_absorb"), ExtResource("65_up_burst_greed"), ExtResource("66_up_slow_pulse"), ExtResource("67_up_burst_fever"), ExtResource("68_up_time_window"), ExtResource("69_up_time_chain"), ExtResource("70_up_time_low"), ExtResource("71_up_time_overflow"), ExtResource("72_up_magnet_range"), ExtResource("73_up_magnet_more"), ExtResource("74_up_magnet_graze"), ExtResource("75_up_magnet_value"), ExtResource("76_up_gate_shield"), ExtResource("77_up_gate_cluster"), ExtResource("78_up_gate_stable"), ExtResource("79_up_gate_long"), ExtResource("90_up_red_rewind"), ExtResource("91_up_red_gate_chain"), ExtResource("92_up_red_pressure"), ExtResource("93_up_red_gilded")])
 materials = Array[Resource]([ExtResource("80_mat_scrap"), ExtResource("81_mat_alloy"), ExtResource("82_mat_core"), ExtResource("83_mat_blueprint"), ExtResource("84_mat_sample")])
+route_maps = Array[Resource]([ExtResource("130_route_outer"), ExtResource("131_route_scrap"), ExtResource("132_route_deep")])

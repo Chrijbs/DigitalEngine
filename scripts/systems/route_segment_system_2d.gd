@@ -13,12 +13,19 @@ var current_distance_meters := 0.0
 
 func configure(p_config: Resource, refs: Dictionary) -> void:
 	config = p_config
-	route_map_config = _resource_property(config, &"route_map_config", null) as Resource
+	route_map_config = refs.get("route_map_config") as Resource
+	if route_map_config == null:
+		route_map_config = _resource_property(config, &"route_map_config", null) as Resource
 	run_state = refs.get("run_state")
 	if run_state != null and run_state.has_signal("distance_changed"):
 		var callback := Callable(self, "_on_distance_changed")
 		if not run_state.is_connected("distance_changed", callback):
 			run_state.connect("distance_changed", callback)
+	_select_segment(_run_distance(), true)
+
+
+func set_route_map_config(p_route_map_config: Resource) -> void:
+	route_map_config = p_route_map_config
 	_select_segment(_run_distance(), true)
 
 
@@ -54,6 +61,8 @@ func get_current_segment_state() -> Dictionary:
 		"pickup_table_id": _resource_id(pickup_table),
 		"loot_table_id": _resource_id(loot_table),
 		"meta_goal_ids": _string_name_array(_resource_property(current_segment, &"meta_goal_ids", [])),
+		"route_map_id": _resource_id(route_map_config),
+		"route_map_display_name": String(_resource_property(route_map_config, &"display_name", "")),
 	}
 
 

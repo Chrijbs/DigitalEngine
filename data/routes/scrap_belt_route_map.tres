@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="RouteMapConfig2D" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/route_map_config_2d.gd" id="1_route"]
+[ext_resource type="Resource" path="res://data/routes/scrap_belt/segments/segment_scrap_0_800m.tres" id="2_segment0"]
+[ext_resource type="Resource" path="res://data/routes/scrap_belt/segments/segment_scrap_800_1800m.tres" id="3_segment1"]
+[ext_resource type="Resource" path="res://data/routes/scrap_belt/segments/segment_scrap_1800m_plus.tres" id="4_segment2"]
+[ext_resource type="Resource" path="res://data/meta/unlock_conditions/route_scrap_belt_unlock.tres" id="5_unlock"]
+
+[resource]
+script = ExtResource("1_route")
+id = &"scrap_belt"
+display_name = "残骸带"
+description = "资源密集、航道拥挤、货舱风险更高"
+difficulty_label = "进阶"
+reward_summary = "Scrap / Alloy / Data Core"
+feature_tags = Array[StringName]([&"材料", &"货舱风险", &"窄航道"])
+unlock_conditions = Array[Resource]([ExtResource("5_unlock")])
+default_segment_id = &"scrap_0_800m"
+segments = Array[Resource]([ExtResource("2_segment0"), ExtResource("3_segment1"), ExtResource("4_segment2")])

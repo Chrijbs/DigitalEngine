@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="SegmentLootTableData2D" format=3]
+
+[ext_resource type="Resource" path="res://data/materials/scrap.tres" id="1_scrap"]
+[ext_resource type="Resource" path="res://data/materials/alloy.tres" id="2_alloy"]
+[ext_resource type="Script" path="res://scripts/data/segment_loot_entry_data_2d.gd" id="3_entry"]
+[ext_resource type="Script" path="res://scripts/data/segment_loot_table_data_2d.gd" id="4_table"]
+
+[sub_resource type="Resource" id="scrap"]
+script = ExtResource("3_entry")
+item = ExtResource("1_scrap")
+min_amount = 2
+max_amount = 5
+
+[sub_resource type="Resource" id="alloy"]
+script = ExtResource("3_entry")
+item = ExtResource("2_alloy")
+chance = 0.45
+min_amount = 1
+max_amount = 2
+
+[resource]
+script = ExtResource("4_table")
+id = &"loot_scrap_0_800m"
+display_name = "Scrap Belt 0-800m Loot"
+entries = Array[Resource]([SubResource("scrap"), SubResource("alloy")])
+notes = "Map 2 starts as the main source of alloy."

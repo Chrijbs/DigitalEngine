@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="MissionData2D" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/mission_data_2d.gd" id="1_mission"]
+
+[resource]
+script = ExtResource("1_mission")
+id = &"collect_data_core_iii"
+difficulty = 3
+difficulty_label = "III"
+title = "回收数据核心"
+description = "累计回收 4 个 Data Core。"
+progress_stat = &"material_data_core"
+progress_mode = "cumulative"
+target_value = 4.0
+reward_coins = 175

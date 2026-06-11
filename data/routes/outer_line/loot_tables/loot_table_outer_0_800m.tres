@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SegmentLootTableData2D" format=3]
+
+[ext_resource type="Resource" path="res://data/materials/scrap.tres" id="1_scrap"]
+[ext_resource type="Script" path="res://scripts/data/segment_loot_entry_data_2d.gd" id="2_entry"]
+[ext_resource type="Script" path="res://scripts/data/segment_loot_table_data_2d.gd" id="3_table"]
+
+[sub_resource type="Resource" id="scrap"]
+script = ExtResource("2_entry")
+item = ExtResource("1_scrap")
+min_amount = 1
+max_amount = 3
+notes = "Map 1 opening material."
+
+[resource]
+script = ExtResource("3_table")
+id = &"loot_outer_0_800m"
+display_name = "Outer Line 0-800m Loot"
+entries = Array[Resource]([SubResource("scrap")])
+notes = "Only basic construction material appears in the first band."

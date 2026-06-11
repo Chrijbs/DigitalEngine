@@ -53,7 +53,7 @@ func open_return_loot(payload: Dictionary, catalog: ContentCatalog2D) -> void:
 	_resolve_nodes()
 	_catalog = catalog
 	var items: Array = payload.get("route_loot", []) if payload.get("route_loot", []) is Array else []
-	_items = _sorted_items(items, catalog)
+	_items = _sorted_items(_combined_reveal_items(items, payload), catalog)
 	_next_index = 0
 	_clear_list()
 	visible = true
@@ -150,6 +150,10 @@ func _sorted_items(items: Array, catalog: ContentCatalog2D) -> Array[Dictionary]
 		if item is Dictionary:
 			result.append(item.duplicate(true))
 	result.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var reveal_a := _item_reveal_rank(a)
+		var reveal_b := _item_reveal_rank(b)
+		if reveal_a != reveal_b:
+			return reveal_a < reveal_b
 		var rank_a := _item_rarity_rank(a, catalog)
 		var rank_b := _item_rarity_rank(b, catalog)
 		if rank_a == rank_b:
@@ -157,6 +161,23 @@ func _sorted_items(items: Array, catalog: ContentCatalog2D) -> Array[Dictionary]
 		return rank_a < rank_b
 	)
 	return result
+
+
+func _combined_reveal_items(route_items: Array, payload: Dictionary) -> Array:
+	var result := route_items.duplicate(true)
+	var route_unlocks: Array = payload.get("route_maps_unlocked", []) if payload.get("route_maps_unlocked", []) is Array else []
+	for route_map in route_unlocks:
+		if not (route_map is Dictionary):
+			continue
+		var item: Dictionary = route_map.duplicate(true)
+		item["kind"] = "route_unlock"
+		item["amount"] = 1
+		result.append(item)
+	return result
+
+
+func _item_reveal_rank(item: Dictionary) -> int:
+	return -10 if String(item.get("kind", "")) == "route_unlock" else 0
 
 
 func _item_rarity_rank(item: Dictionary, catalog: ContentCatalog2D) -> int:

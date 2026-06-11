@@ -1,6 +1,9 @@
 [gd_resource type="Resource" script_class="PermanentUpgradeData2D" format=3 uid="uid://dvlbt6uqrrlwo"]
 
 [ext_resource type="Resource" path="res://data/materials/data_core.tres" id="1_2c6o8"]
+[ext_resource type="Resource" path="res://data/materials/alloy.tres" id="1_alloy"]
+[ext_resource type="Resource" path="res://data/materials/blueprint_fragment.tres" id="1_blueprint"]
+[ext_resource type="Resource" path="res://data/materials/biome_sample.tres" id="1_sample"]
 [ext_resource type="Script" uid="uid://cf702acgc1o4p" path="res://scripts/data/permanent_upgrade_data_2d.gd" id="1_vt0iv"]
 [ext_resource type="Resource" path="res://data/meta/unlock_conditions/pilot_level_2.tres" id="2_pilot2"]
 [ext_resource type="Script" uid="uid://cshoh4qwrjwff" path="res://scripts/data/resource_cost_data_2d.gd" id="2_sbf8r"]
@@ -9,6 +12,26 @@
 [sub_resource type="Resource" id="Resource_2i6bl"]
 script = ExtResource("2_sbf8r")
 item = ExtResource("1_2c6o8")
+amount = 2
+min_current_level = 2
+max_current_level = 3
+
+[sub_resource type="Resource" id="Resource_alloy"]
+script = ExtResource("2_sbf8r")
+item = ExtResource("1_alloy")
+amount = 2
+max_current_level = 1
+
+[sub_resource type="Resource" id="Resource_blueprint"]
+script = ExtResource("2_sbf8r")
+item = ExtResource("1_blueprint")
+amount = 2
+min_current_level = 4
+
+[sub_resource type="Resource" id="Resource_sample"]
+script = ExtResource("2_sbf8r")
+item = ExtResource("1_sample")
+min_current_level = 4
 
 [resource]
 script = ExtResource("1_vt0iv")
@@ -16,9 +39,10 @@ id = &"time_capacitor"
 display_name = "续航电池"
 description = "开局航程时间增加。"
 unlock_conditions = Array[Resource]([ExtResource("2_pilot2"), ExtResource("3_goal_flight")])
-base_cost = 260
+max_level = 6
+base_cost = 300
 cost_growth = 1.7
-resource_costs = Array[Resource]([SubResource("Resource_2i6bl")])
+resource_costs = Array[Resource]([SubResource("Resource_alloy"), SubResource("Resource_2i6bl"), SubResource("Resource_blueprint"), SubResource("Resource_sample")])
 effect_key = &"start_time_bonus"
-value_per_level = 3.0
+value_per_level = 5.0
 value_suffix = "秒"

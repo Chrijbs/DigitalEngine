@@ -11,7 +11,6 @@ Use intent in this project:
 
 - `collector_tank.png`: hub return collector.
 - `mission_board_sign.png`: mission board marker.
-- `skill_terminal_screen.png`: skill terminal marker.
 - `workshop_machine.png`: workshop marker.
 - `hangar_hook.png` and `hangar_beam.png`: hangar lift/crane placeholder.
 - `launch_warning_panel.png`: launch pad marker.

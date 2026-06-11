@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="MetaUnlockCondition2D" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/meta_unlock_condition_2d.gd" id="1_condition"]
+[ext_resource type="Resource" path="res://data/materials/scrap.tres" id="2_scrap"]
+[ext_resource type="Script" path="res://scripts/data/resource_cost_data_2d.gd" id="3_cost"]
+
+[sub_resource type="Resource" id="scrap_cost"]
+script = ExtResource("3_cost")
+item = ExtResource("2_scrap")
+amount = 10
+
+[resource]
+script = ExtResource("1_condition")
+id = &"route_scrap_belt_unlock"
+required_meta_goal_id = &"challenge_reach_1200m"
+required_resources = Array[Resource]([SubResource("scrap_cost")])

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="MetaUnlockCondition2D" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/meta_unlock_condition_2d.gd" id="1_condition"]
+[ext_resource type="Resource" path="res://data/materials/alloy.tres" id="2_alloy"]
+[ext_resource type="Resource" path="res://data/materials/data_core.tres" id="3_core"]
+[ext_resource type="Script" path="res://scripts/data/resource_cost_data_2d.gd" id="4_cost"]
+
+[sub_resource type="Resource" id="alloy_cost"]
+script = ExtResource("4_cost")
+item = ExtResource("2_alloy")
+amount = 6
+
+[sub_resource type="Resource" id="core_cost"]
+script = ExtResource("4_cost")
+item = ExtResource("3_core")
+amount = 3
+
+[resource]
+script = ExtResource("1_condition")
+id = &"route_deep_signal_unlock"
+required_meta_goal_id = &"challenge_reach_2000m"
+required_resources = Array[Resource]([SubResource("alloy_cost"), SubResource("core_cost")])

@@ -8,4 +8,4 @@ start_time_seconds = 150.0
 max_time_seconds = 300.0
 difficulty_stage_seconds = 110.0
 timer_rate_difficulty_max_multiplier = 1.9
-upgrade_score_thresholds = PackedFloat32Array(12000, 28000, 52000, 82000, 120000, 165000, 225000, 300000, 390000)
+upgrade_score_thresholds = PackedFloat32Array(8500, 19000, 33000, 52000, 78000, 110000, 148000, 192000, 244000)

@@ -7,9 +7,9 @@ script = ExtResource("1_mission")
 id = &"graze_total_ii"
 difficulty = 2
 difficulty_label = "II"
-title = "完成擦边"
-description = "累计完成 12 次擦边。"
-progress_stat = &"grazes_total"
-target_value = 12.0
-reward_coins = 70
-
+title = "高速擦边"
+description = "单局在加速状态完成 18 次擦边。"
+progress_stat = &"grazes_fast"
+progress_mode = "single_run"
+target_value = 18.0
+reward_coins = 95

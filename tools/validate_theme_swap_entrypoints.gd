@@ -9,7 +9,7 @@ const MINIMUM_ARRAY_SIZES := {
 	&"pickup_entity_resources": 6,
 	&"material_resources": 5,
 	&"hub_station_visual_resources": 6,
-	&"hub_facility_resources": 4,
+	&"hub_facility_resources": 3,
 	&"hub_visual_resources": 5,
 	&"feedback_material_resources": 4,
 	&"shader_resources": 6,

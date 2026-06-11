@@ -18,6 +18,7 @@ const AudioContent := preload("res://scripts/data/audio_content_2d.gd")
 @export var permanent_upgrades: Array[Resource] = []
 @export var upgrades: Array[Resource] = []
 @export var materials: Array[Resource] = []
+@export var route_maps: Array[Resource] = []
 
 var _run_content := RunContent.new()
 var _meta_content := MetaContent.new()
@@ -67,6 +68,20 @@ func find_permanent_upgrade(id: StringName) -> Resource:
 
 func find_material(id: StringName) -> Resource:
 	return meta_content().find_material(id)
+
+
+func find_route_map(id: StringName) -> Resource:
+	for route_map in route_maps:
+		if _resource_id(route_map) == id:
+			return route_map
+	return null
+
+
+func default_route_map_id() -> StringName:
+	for route_map in route_maps:
+		if route_map != null:
+			return _resource_id(route_map)
+	return &""
 
 
 func default_player_variant_id() -> StringName:

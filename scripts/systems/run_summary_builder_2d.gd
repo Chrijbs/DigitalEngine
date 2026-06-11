@@ -12,6 +12,7 @@ func build(reason: StringName, refs: Dictionary, context: Dictionary) -> Diction
 	var mission_system: Node = refs.get("mission_system")
 	var catalog: Resource = refs.get("catalog")
 	var selected_player_variant: Resource = context.get("selected_player_variant")
+	var selected_route_map: Resource = context.get("selected_route_map")
 	var skill_tree_ids: Array[StringName] = context.get("skill_tree_ids", [])
 	return {
 		"reason": String(reason),
@@ -34,6 +35,8 @@ func build(reason: StringName, refs: Dictionary, context: Dictionary) -> Diction
 		"upgrades": _acquired_upgrade_labels(upgrade_system, catalog),
 		"missions_completed": mission_system.get_completed_count() if mission_system != null and mission_system.has_method("get_completed_count") else 0,
 		"selected_player_variant_id": String(_resource_property(selected_player_variant, &"id", "")),
+		"selected_route_map_id": String(_resource_property(selected_route_map, &"id", "")),
+		"selected_route_map_name": String(_resource_property(selected_route_map, &"display_name", "")),
 		"skill_tree_ids": _string_name_array_to_strings(skill_tree_ids),
 	}
 

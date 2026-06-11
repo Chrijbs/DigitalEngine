@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="MissionData2D" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/mission_data_2d.gd" id="1_mission"]
+
+[resource]
+script = ExtResource("1_mission")
+id = &"reach_800m_i"
+difficulty = 1
+difficulty_label = "I"
+title = "推进 800m"
+description = "单局到达 800m。"
+progress_stat = &"distance_meters"
+progress_mode = "best_run"
+target_value = 800.0
+reward_coins = 55

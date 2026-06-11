@@ -14,6 +14,8 @@ var tutorial_completed := false
 var unlocked_module_ids: PackedStringArray = []
 var owned_player_variant_ids: PackedStringArray = ["standard"]
 var selected_player_variant_id := "standard"
+var selected_route_map_id := ""
+var unlocked_route_map_ids: PackedStringArray = []
 var unlocked_skill_tree_ids: PackedStringArray = []
 var equipped_skill_tree_ids: PackedStringArray = []
 var unlocked_skill_tree_slot_count := 0
@@ -58,6 +60,8 @@ func load_state() -> void:
 	unlocked_module_ids = _to_packed(config_file.get_value("progression", "unlocked_module_ids", unlocked_module_ids))
 	owned_player_variant_ids = _to_packed(config_file.get_value("progression", "owned_player_variant_ids", owned_player_variant_ids))
 	selected_player_variant_id = String(config_file.get_value("progression", "selected_player_variant_id", selected_player_variant_id))
+	selected_route_map_id = String(config_file.get_value("progression", "selected_route_map_id", selected_route_map_id))
+	unlocked_route_map_ids = _to_packed(config_file.get_value("progression", "unlocked_route_map_ids", unlocked_route_map_ids))
 	unlocked_skill_tree_ids = _to_packed(config_file.get_value("progression", "unlocked_skill_tree_ids", unlocked_skill_tree_ids))
 	equipped_skill_tree_ids = _to_packed(config_file.get_value("progression", "equipped_skill_tree_ids", equipped_skill_tree_ids))
 	unlocked_skill_tree_slot_count = int(config_file.get_value("progression", "unlocked_skill_tree_slot_count", unlocked_skill_tree_slot_count))
@@ -103,6 +107,8 @@ func save_state() -> void:
 	config_file.set_value("progression", "unlocked_module_ids", unlocked_module_ids)
 	config_file.set_value("progression", "owned_player_variant_ids", owned_player_variant_ids)
 	config_file.set_value("progression", "selected_player_variant_id", selected_player_variant_id)
+	config_file.set_value("progression", "selected_route_map_id", selected_route_map_id)
+	config_file.set_value("progression", "unlocked_route_map_ids", unlocked_route_map_ids)
 	config_file.set_value("progression", "unlocked_skill_tree_ids", unlocked_skill_tree_ids)
 	config_file.set_value("progression", "equipped_skill_tree_ids", equipped_skill_tree_ids)
 	config_file.set_value("progression", "unlocked_skill_tree_slot_count", unlocked_skill_tree_slot_count)
@@ -132,6 +138,8 @@ func reset_to_new_save() -> void:
 	unlocked_module_ids = PackedStringArray()
 	owned_player_variant_ids = PackedStringArray(["standard"])
 	selected_player_variant_id = "standard"
+	selected_route_map_id = ""
+	unlocked_route_map_ids = PackedStringArray()
 	unlocked_skill_tree_ids = PackedStringArray()
 	equipped_skill_tree_ids = PackedStringArray()
 	unlocked_skill_tree_slot_count = _default_skill_tree_slots()
@@ -195,6 +203,9 @@ func record_run(score: int, coins: int, summary := {}) -> Dictionary:
 	var goal_gains := _apply_meta_goal_progress(summary_data)
 	if not goal_gains.is_empty():
 		meta_gains["meta_goals_completed"] = goal_gains
+	var route_unlocks := _sync_route_map_unlocks()
+	if not route_unlocks.is_empty():
+		meta_gains["route_maps_unlocked"] = route_unlocks
 	meta_gains["next_goal"] = get_next_goal_hint()
 	var route_loot_gains := _route_loot_items(summary_data)
 	if not route_loot_gains.is_empty():
@@ -218,6 +229,19 @@ func select_player_variant(id: StringName) -> bool:
 	if not is_player_variant_owned(id):
 		return false
 	selected_player_variant_id = String(id)
+	save_state()
+	return true
+
+
+func select_route_map(id: StringName) -> bool:
+	if catalog == null or not catalog.has_method("find_route_map"):
+		return false
+	var route_map: Resource = catalog.find_route_map(id)
+	if route_map == null:
+		return false
+	if not is_route_map_unlocked(id):
+		return false
+	selected_route_map_id = String(id)
 	save_state()
 	return true
 
@@ -287,7 +311,7 @@ func purchase_permanent_upgrade(id: StringName) -> bool:
 	if current >= max_level:
 		return false
 	var coin_cost := get_permanent_upgrade_purchase_cost(id)
-	var resource_costs := _resource_costs(upgrade)
+	var resource_costs := _resource_costs(upgrade, current)
 	if currency < coin_cost or not _can_afford_resource_costs(resource_costs):
 		return false
 	_spend(coin_cost)
@@ -352,7 +376,8 @@ func get_permanent_upgrade_purchase_cost(id: StringName) -> int:
 
 func get_permanent_upgrade_resource_cost_states(id: StringName) -> Array[Dictionary]:
 	var upgrade: Resource = catalog.find_permanent_upgrade(id) if catalog != null and catalog.has_method("find_permanent_upgrade") else null
-	return _resource_cost_states(_resource_costs(upgrade))
+	var current := get_permanent_upgrade_level(id)
+	return _resource_cost_states(_resource_costs(upgrade, current))
 
 
 func can_purchase_permanent_upgrade(id: StringName) -> bool:
@@ -362,7 +387,7 @@ func can_purchase_permanent_upgrade(id: StringName) -> bool:
 	var current := get_permanent_upgrade_level(id)
 	if current >= _resource_int(upgrade, &"max_level", 5):
 		return false
-	return currency >= get_permanent_upgrade_purchase_cost(id) and _can_afford_resource_costs(_resource_costs(upgrade))
+	return currency >= get_permanent_upgrade_purchase_cost(id) and _can_afford_resource_costs(_resource_costs(upgrade, current))
 
 
 func get_permanent_upgrade_level(id: StringName) -> int:
@@ -399,6 +424,33 @@ func get_selected_player_variant() -> Resource:
 	if variant != null:
 		return variant
 	return catalog.find_player_variant(catalog.default_player_variant_id()) if catalog.has_method("default_player_variant_id") else null
+
+
+func get_selected_route_map() -> Resource:
+	if catalog == null or not catalog.has_method("find_route_map"):
+		return null
+	var route_map: Resource = catalog.find_route_map(StringName(selected_route_map_id))
+	if route_map != null and is_route_map_unlocked(_resource_id(route_map)):
+		return route_map
+	var default_id := _default_unlocked_route_map_id()
+	return catalog.find_route_map(default_id) if default_id != &"" else null
+
+
+func is_route_map_unlocked(id: StringName) -> bool:
+	if catalog == null or not catalog.has_method("find_route_map"):
+		return false
+	var route_map: Resource = catalog.find_route_map(id)
+	if route_map == null:
+		return false
+	return bool(get_route_map_unlock_state(route_map).get("unlocked", true))
+
+
+func get_route_map_unlock_state(route_map: Resource) -> Dictionary:
+	var state := get_shop_unlock_state(route_map)
+	var id := _resource_id(route_map)
+	if id != &"" and unlocked_route_map_ids.has(String(id)):
+		state["unlocked"] = true
+	return state
 
 
 func get_equipped_skill_tree_ids() -> PackedStringArray:
@@ -490,7 +542,7 @@ func get_facility_states() -> Array:
 			"level": level,
 			"max_level": max_level,
 			"next_cost": int(facility.cost_for_next_level(level)) if facility.has_method("cost_for_next_level") else 0,
-			"next_resource_costs": _resource_cost_states(_resource_costs(facility)),
+			"next_resource_costs": _resource_cost_states(_resource_costs(facility, level)),
 			"unlocked": get_pilot_level() >= int(_resource_property(facility, &"unlock_pilot_level", 1)),
 			"unlock_pilot_level": int(_resource_property(facility, &"unlock_pilot_level", 1)),
 			"effects": _resource_property(facility, &"effects", {}),
@@ -552,7 +604,7 @@ func purchase_facility_level(id: StringName) -> bool:
 		return false
 	var cost := int(facility.cost_for_next_level(current)) if facility.has_method("cost_for_next_level") else 0
 	var coin_cost := _discounted_cost(cost)
-	var resource_costs := _resource_costs(facility)
+	var resource_costs := _resource_costs(facility, current)
 	if currency < coin_cost or not _can_afford_resource_costs(resource_costs):
 		return false
 	_spend(coin_cost)
@@ -572,7 +624,7 @@ func can_purchase_facility_level(id: StringName) -> bool:
 	if current >= int(_resource_property(facility, &"max_level", 1)):
 		return false
 	var cost := int(facility.cost_for_next_level(current)) if facility.has_method("cost_for_next_level") else 0
-	return currency >= _discounted_cost(cost) and _can_afford_resource_costs(_resource_costs(facility))
+	return currency >= _discounted_cost(cost) and _can_afford_resource_costs(_resource_costs(facility, current))
 
 
 func get_player_variant_mastery(id: StringName) -> int:
@@ -692,6 +744,11 @@ func claim_return_loot() -> Dictionary:
 			_apply_route_loot_items(last_meta_gains.get("route_loot", []))
 		last_meta_gains["route_loot_applied"] = true
 		last_meta_gains["return_loot_claimed"] = true
+	var route_unlocks := _sync_route_map_unlocks()
+	if not route_unlocks.is_empty():
+		reveal_payload["route_maps_unlocked"] = route_unlocks
+		if not last_meta_gains.is_empty():
+			last_meta_gains["route_maps_unlocked"] = route_unlocks
 	save_state()
 	return reveal_payload
 
@@ -802,6 +859,7 @@ func get_shop_unlock_state(item: Resource) -> Dictionary:
 		_append_player_mastery_requirement(requirements, condition)
 		_append_skill_tree_mastery_requirement(requirements, condition)
 		_append_meta_goal_requirement(requirements, condition)
+		_append_resource_requirements(requirements, condition)
 	var unlocked := true
 	for requirement in requirements:
 		if not bool(requirement.get("satisfied", true)):
@@ -811,6 +869,30 @@ func get_shop_unlock_state(item: Resource) -> Dictionary:
 		"unlocked": unlocked,
 		"requirements": requirements,
 	}
+
+
+func _sync_route_map_unlocks() -> Array[Dictionary]:
+	var unlocked: Array[Dictionary] = []
+	if catalog == null:
+		return unlocked
+	var route_maps = catalog.get(&"route_maps")
+	if not (route_maps is Array):
+		return unlocked
+	for route_map in route_maps:
+		if route_map == null:
+			continue
+		var id := _resource_id(route_map)
+		if id == &"" or unlocked_route_map_ids.has(String(id)):
+			continue
+		var state := get_shop_unlock_state(route_map)
+		if not bool(state.get("unlocked", true)):
+			continue
+		unlocked_route_map_ids.append(String(id))
+		unlocked.append({
+			"id": id,
+			"display_name": String(_resource_property(route_map, &"display_name", String(id))),
+		})
+	return unlocked
 
 
 func set_mission_state(ids: PackedStringArray, progress: Dictionary, save := true) -> void:
@@ -1212,6 +1294,18 @@ func _append_meta_goal_requirement(requirements: Array[Dictionary], condition: R
 	})
 
 
+func _append_resource_requirements(requirements: Array[Dictionary], condition: Resource) -> void:
+	var costs = _resource_property(condition, &"required_resources", [])
+	if not (costs is Array):
+		return
+	for state in _resource_cost_states(costs):
+		var requirement: Dictionary = state.duplicate(true)
+		requirement["kind"] = "resource"
+		requirement["current"] = int(requirement.get("owned", 0))
+		requirement["required"] = int(requirement.get("required", 0))
+		requirements.append(requirement)
+
+
 func _to_packed(value: Variant) -> PackedStringArray:
 	if value is PackedStringArray:
 		return value
@@ -1238,6 +1332,16 @@ func _apply_catalog_defaults() -> void:
 	if selected_player_variant_id == "" or not owned_player_variant_ids.has(selected_player_variant_id):
 		selected_player_variant_id = owned_player_variant_ids[0]
 		defaults_changed = true
+	if not _sync_route_map_unlocks().is_empty():
+		defaults_changed = true
+	if catalog.has_method("default_route_map_id"):
+		var default_route_map_id := String(_default_unlocked_route_map_id())
+		if selected_route_map_id == "" and default_route_map_id != "":
+			selected_route_map_id = default_route_map_id
+			defaults_changed = true
+		elif selected_route_map_id != "" and (not is_route_map_unlocked(StringName(selected_route_map_id))):
+			selected_route_map_id = default_route_map_id
+			defaults_changed = true
 	for tree in catalog.skill_trees:
 		if tree != null and bool(tree.get(&"default_unlocked")):
 			var tree_id := String(_resource_id(tree))
@@ -1262,6 +1366,22 @@ func _default_equipped_skill_trees() -> PackedStringArray:
 	return result
 
 
+func _default_unlocked_route_map_id() -> StringName:
+	if catalog == null or not catalog.has_method("default_route_map_id"):
+		return &""
+	var default_id: StringName = catalog.default_route_map_id()
+	if default_id != &"" and is_route_map_unlocked(default_id):
+		return default_id
+	var route_maps = catalog.get(&"route_maps")
+	if not (route_maps is Array):
+		return default_id
+	for route_map in route_maps:
+		var id := _resource_id(route_map)
+		if id != &"" and is_route_map_unlocked(id):
+			return id
+	return default_id
+
+
 func _spend(cost: int) -> bool:
 	cost = maxi(0, cost)
 	if currency < cost:
@@ -1270,11 +1390,20 @@ func _spend(cost: int) -> bool:
 	return true
 
 
-func _resource_costs(resource: Resource) -> Array:
+func _resource_costs(resource: Resource, current_level := 0) -> Array:
 	if resource == null:
 		return []
 	var value = resource.get(&"resource_costs")
-	return value if value is Array else []
+	if not (value is Array):
+		return []
+	var result := []
+	for cost in value:
+		if cost == null:
+			continue
+		if cost.has_method("applies_to_level") and not cost.applies_to_level(current_level):
+			continue
+		result.append(cost)
+	return result
 
 
 func _resource_cost_states(costs: Array) -> Array[Dictionary]:

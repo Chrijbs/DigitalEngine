@@ -67,6 +67,8 @@ const TEXT_BINDINGS := [
 @onready var player_cooldown_root: Control = get_node_or_null("PlayerCooldownRoot") as Control
 @onready var snap_player_cooldown: Control = get_node_or_null("PlayerCooldownRoot/SnapCooldownRing") as Control
 @onready var burst_player_cooldown: Control = get_node_or_null("PlayerCooldownRoot/BurstCooldownRing") as Control
+@onready var progression_toast: Control = get_node_or_null("ProgressionToast") as Control
+@onready var progression_toast_label: Label = get_node_or_null("ProgressionToast/Margin/Label") as Label
 @onready var near_death_overlay: ColorRect = get_node_or_null("NearDeathOverlay") as ColorRect
 @onready var backlash_overlay: ColorRect = get_node_or_null("BacklashOverlay") as ColorRect
 @onready var settings: SettingsRepository2D = get_node_or_null("SettingsRepository") as SettingsRepository2D
@@ -105,6 +107,7 @@ const TEXT_BINDINGS := [
 
 var _pause_visible_last_frame := false
 var _pause_screen_closing := false
+var _progression_toast_tween: Tween
 
 
 func _ready() -> void:
@@ -125,6 +128,8 @@ func _ready() -> void:
 		pause_mission_panel.hide()
 	if game_over_screen != null:
 		game_over_screen.hide()
+	if progression_toast != null:
+		progression_toast.hide()
 	if burst_mini_dial != null:
 		burst_mini_dial.hide()
 	if snap_mini_dial != null:
@@ -206,6 +211,39 @@ func update_backlash(intensity: float) -> void:
 			backlash_overlay.color.a = clampf(intensity, 0.0, 1.0)
 	else:
 		backlash_overlay.hide()
+
+
+func show_upgrade_applied(upgrade: Resource) -> void:
+	if upgrade == null:
+		return
+	var display_name := String(upgrade.get(&"display_name"))
+	var tree_name := String(upgrade.get(&"tree_display_name"))
+	var label := display_name
+	if tree_name != "":
+		label = "%s / %s" % [tree_name, display_name]
+	var format := _ui(&"upgrade_applied_format")
+	if format != "":
+		show_progression_notice(format % label)
+	else:
+		show_progression_notice(label)
+
+
+func show_progression_notice(text: String, hold_seconds := 1.7) -> void:
+	if progression_toast == null or progression_toast_label == null or text.strip_edges() == "":
+		return
+	if _progression_toast_tween != null and _progression_toast_tween.is_valid():
+		_progression_toast_tween.kill()
+	_progression_toast_tween = null
+	progression_toast_label.text = text
+	progression_toast.show()
+	progression_toast.modulate.a = 0.0
+	progression_toast.scale = Vector2(0.98, 0.98)
+	_progression_toast_tween = create_tween()
+	_progression_toast_tween.tween_property(progression_toast, "modulate:a", 1.0, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_progression_toast_tween.parallel().tween_property(progression_toast, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_progression_toast_tween.tween_interval(maxf(0.1, hold_seconds))
+	_progression_toast_tween.tween_property(progression_toast, "modulate:a", 0.0, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_progression_toast_tween.tween_callback(Callable(progression_toast, "hide"))
 
 
 func _update_near_death_overlay(pressure: float, max_desaturation: float) -> void:

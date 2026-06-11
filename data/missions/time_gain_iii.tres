@@ -8,8 +8,8 @@ id = &"time_gain_iii"
 difficulty = 3
 difficulty_label = "III"
 title = "补充时间"
-description = "累计恢复 45 秒时间。"
+description = "累计恢复 70 秒时间。"
 progress_stat = &"time_gained_total"
-target_value = 45.0
-reward_coins = 160
-
+progress_mode = "cumulative"
+target_value = 70.0
+reward_coins = 185

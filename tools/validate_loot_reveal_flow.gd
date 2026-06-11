@@ -55,7 +55,7 @@ func _init() -> void:
 
 func _validate_pickup_driven_run_loot(catalog: ContentCatalog2D) -> void:
 	var route := MockRouteSegment.new()
-	route.segment = load("res://data/route_segments/segment_00_0_500m.tres")
+	route.segment = load("res://data/routes/outer_line/segments/segment_outer_0_800m.tres")
 	root.add_child(route)
 	var run_loot := RunLootSystem2D.new()
 	root.add_child(run_loot)

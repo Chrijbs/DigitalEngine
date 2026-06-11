@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="WaveData2D" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/wave_spawn_element_2d.gd" id="1_element"]
+[ext_resource type="Script" path="res://scripts/data/wave_data_2d.gd" id="2_wave"]
+
+[sub_resource type="Resource" id="gate_a"]
+script = ExtResource("1_element")
+entity_id = &"boost_gate"
+lane = 2
+delay = 0.12
+x_offset = 140.0
+
+[sub_resource type="Resource" id="guard_top"]
+script = ExtResource("1_element")
+entity_id = &"lane_guard"
+lane = 0
+x_offset = 100.0
+
+[sub_resource type="Resource" id="guard_bottom"]
+script = ExtResource("1_element")
+entity_id = &"lane_guard"
+lane = 5
+delay = 0.08
+x_offset = 150.0
+
+[sub_resource type="Resource" id="coin_a"]
+script = ExtResource("1_element")
+entity_id = &"coin"
+lane = 2
+delay = 0.22
+x_offset = 210.0
+
+[sub_resource type="Resource" id="coin_b"]
+script = ExtResource("1_element")
+entity_id = &"coin"
+lane = 3
+delay = 0.34
+x_offset = 280.0
+
+[sub_resource type="Resource" id="coin_c"]
+script = ExtResource("1_element")
+entity_id = &"coin"
+lane = 2
+delay = 0.46
+x_offset = 350.0
+
+[resource]
+script = ExtResource("2_wave")
+id = &"outer_threading_lane"
+display_name = "外缘穿线航道"
+min_time = 10.0
+weight = 2.0
+pattern_family = &"fast_lane"
+intent_tags = Array[StringName]([&"accelerate_reward", &"lane_read"])
+review_notes = "Early high-speed lane. The safe path is wide and readable while rewarding sustained acceleration."
+elements = Array[Resource]([SubResource("guard_top"), SubResource("guard_bottom")])
+coin_formation_elements = Array[Resource]([SubResource("coin_a"), SubResource("coin_b"), SubResource("coin_c")])
+boost_gate_formation_elements = Array[Resource]([SubResource("gate_a")])

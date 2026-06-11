@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="SegmentPickupTableData2D" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/segment_pickup_rule_data_2d.gd" id="1_rule"]
+[ext_resource type="Script" path="res://scripts/data/segment_pickup_table_data_2d.gd" id="2_table"]
+
+[sub_resource type="Resource" id="time_shard"]
+script = ExtResource("1_rule")
+entity_id = &"time_shard"
+notes = "Baseline range support for the first route."
+
+[sub_resource type="Resource" id="coin"]
+script = ExtResource("1_rule")
+entity_id = &"coin"
+notes = "Baseline score reward."
+
+[sub_resource type="Resource" id="heart"]
+script = ExtResource("1_rule")
+entity_id = &"heart"
+notes = "Standard recovery."
+
+[sub_resource type="Resource" id="common_cargo"]
+script = ExtResource("1_rule")
+entity_id = &"common_cargo"
+min_survival_time_seconds = 18.0
+initial_timer_seconds = 10.0
+interval_seconds = Vector2(24, 34)
+spawn_x_offset = 92.0
+y_padding = 88.0
+notes = "Outer route cargo appears as a readable secondary objective."
+
+[resource]
+script = ExtResource("2_table")
+id = &"pickup_table_outer_line"
+display_name = "Outer Line Pickups"
+pickup_rules = Array[Resource]([SubResource("time_shard"), SubResource("coin"), SubResource("heart"), SubResource("common_cargo")])
+notes = "Stable pickup set for route selection map 1."

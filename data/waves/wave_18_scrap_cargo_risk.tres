@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="WaveData2D" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/wave_spawn_element_2d.gd" id="1_element"]
+[ext_resource type="Script" path="res://scripts/data/wave_data_2d.gd" id="2_wave"]
+
+[sub_resource type="Resource" id="cargo_a"]
+script = ExtResource("1_element")
+entity_id = &"common_cargo"
+lane = 3
+delay = 0.18
+x_offset = 250.0
+
+[sub_resource type="Resource" id="guard_a"]
+script = ExtResource("1_element")
+entity_id = &"lane_guard"
+lane = 2
+x_offset = 110.0
+
+[sub_resource type="Resource" id="guard_b"]
+script = ExtResource("1_element")
+entity_id = &"lane_guard"
+lane = 4
+delay = 0.12
+x_offset = 190.0
+
+[sub_resource type="Resource" id="interceptor_a"]
+script = ExtResource("1_element")
+entity_id = &"needle_interceptor"
+lane = 3
+delay = 0.44
+x_offset = 420.0
+
+[resource]
+script = ExtResource("2_wave")
+id = &"scrap_cargo_risk"
+display_name = "货舱风险线"
+min_time = 55.0
+weight = 1.25
+pattern_family = &"cargo_risk"
+intent_tags = Array[StringName]([&"resource_risk", &"accelerate_reward"])
+review_notes = "Cargo appears inside a readable but risky high-speed lane."
+elements = Array[Resource]([SubResource("guard_a"), SubResource("guard_b"), SubResource("cargo_a"), SubResource("interceptor_a")])

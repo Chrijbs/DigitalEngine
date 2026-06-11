@@ -6,6 +6,7 @@ func resolve(catalog: Resource, progression: Node, progression_config: Resource 
 	var result := {
 		"run_modifiers": {},
 		"player_variant": null,
+		"route_map": null,
 		"skill_tree_ids": [],
 	}
 	if progression == null:
@@ -19,4 +20,6 @@ func resolve(catalog: Resource, progression: Node, progression_config: Resource 
 		result["run_modifiers"] = progression.build_run_modifiers()
 	if progression.has_method("get_selected_player_variant"):
 		result["player_variant"] = progression.get_selected_player_variant()
+	if progression.has_method("get_selected_route_map"):
+		result["route_map"] = progression.get_selected_route_map()
 	return result

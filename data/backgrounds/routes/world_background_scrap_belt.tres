@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="WorldBackgroundConfig2D" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/world_background_config_2d.gd" id="1_config"]
+[ext_resource type="Texture2D" path="res://assets/background/bg_star.png" id="2_bg_star"]
+[ext_resource type="Texture2D" path="res://assets/background/Cloud1Bit/DarkClouds.png" id="3_dark_clouds"]
+[ext_resource type="Texture2D" path="res://assets/background/Cloud1Bit/LightClouds.png" id="4_light_clouds"]
+
+[resource]
+script = ExtResource("1_config")
+background_fill_color = Color(0.015, 0.022, 0.032, 1)
+draw_reserved_ui_bands = false
+starfield_texture = ExtResource("2_bg_star")
+starfield_tint = Color(0.72, 0.86, 0.95, 1)
+starfield_opacity = 0.86
+starfield_scroll_speed = 10.5
+cloud_band_enabled = true
+cloud_dark_texture = ExtResource("3_dark_clouds")
+cloud_light_texture = ExtResource("4_light_clouds")
+cloud_source_rects = Array[Rect2]([Rect2(140, 560, 940, 280), Rect2(1180, 620, 360, 220), Rect2(1580, 540, 660, 300), Rect2(80, 880, 720, 240), Rect2(760, 900, 680, 210), Rect2(1520, 900, 520, 190)])
+cloud_patch_count = 12
+cloud_spacing = 310.0
+cloud_scroll_speed = 46.0
+cloud_dark_scroll_speed = 29.0
+cloud_light_scroll_speed = 54.0
+cloud_bottom_offset = -12.0
+cloud_dark_tint = Color(1, 1, 1, 1)
+cloud_light_tint = Color(1, 1, 1, 1)
+cloud_light_opacity = 1.0
+cloud_light_scale_offset = -0.04
+draw_play_area_guides = false

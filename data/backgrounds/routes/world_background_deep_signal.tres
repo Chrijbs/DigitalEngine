@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="WorldBackgroundConfig2D" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/world_background_config_2d.gd" id="1_config"]
+[ext_resource type="Texture2D" path="res://assets/background/bg_star.png" id="2_bg_star"]
+
+[resource]
+script = ExtResource("1_config")
+background_fill_color = Color(0.006, 0.01, 0.032, 1)
+draw_reserved_ui_bands = false
+starfield_texture = ExtResource("2_bg_star")
+starfield_tint = Color(0.58, 0.72, 1, 1)
+starfield_opacity = 0.78
+starfield_scroll_speed = 15.0
+background_streak_color = Color(0.25, 0.38, 0.72, 0.28)
+formation_preview_color = Color(0.5, 0.72, 1, 0.4)
+draw_play_area_guides = false

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="RouteSegmentData2D" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/route_segment_data_2d.gd" id="1_segment"]
+[ext_resource type="Resource" path="res://data/backgrounds/routes/world_background_deep_signal.tres" id="2_bg"]
+[ext_resource type="Resource" path="res://data/routes/deep_signal/pickups/pickup_table_deep_signal.tres" id="3_pickups"]
+[ext_resource type="Resource" path="res://data/routes/deep_signal/loot_tables/loot_table_deep_800_1800m.tres" id="4_loot"]
+[ext_resource type="Resource" path="res://data/waves/wave_19_deep_signal_sweeper.tres" id="5_wave19"]
+[ext_resource type="Resource" path="res://data/waves/wave_20_deep_interceptor_gate.tres" id="6_wave20"]
+[ext_resource type="Resource" path="res://data/waves/wave_15_high_speed_gap_wall.tres" id="7_wave15"]
+[ext_resource type="Resource" path="res://data/waves/wave_09_boost_chain.tres" id="8_wave9"]
+[ext_resource type="Resource" path="res://data/waves/wave_11_final_mix.tres" id="9_wave11"]
+
+[resource]
+script = ExtResource("1_segment")
+id = &"deep_800_1800m"
+display_name = "800-1800m"
+start_distance_meters = 800.0
+end_distance_meters = 1800.0
+background_config = ExtResource("2_bg")
+wave_pool = Array[Resource]([ExtResource("5_wave19"), ExtResource("6_wave20"), ExtResource("7_wave15"), ExtResource("8_wave9"), ExtResource("9_wave11")])
+pickup_table = ExtResource("3_pickups")
+loot_table = ExtResource("4_loot")
+meta_goal_ids = Array[StringName]([&"stage_reach_800m"])
+notes = "Deep Signal middle segment. Blueprint fragments become standard."

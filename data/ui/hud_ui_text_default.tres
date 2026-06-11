@@ -6,6 +6,7 @@
 script = ExtResource("1_hud_text")
 score_label = "SCORE"
 reserve_empty_text = "--"
+upgrade_applied_format = "升级获得 %s"
 pause_title = "暂停"
 pause_subtitle = "RUN STATE HOLD"
 pause_score_label = "分数"

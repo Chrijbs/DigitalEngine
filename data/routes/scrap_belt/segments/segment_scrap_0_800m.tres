@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="RouteSegmentData2D" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/route_segment_data_2d.gd" id="1_segment"]
+[ext_resource type="Resource" path="res://data/backgrounds/routes/world_background_scrap_belt.tres" id="2_bg"]
+[ext_resource type="Resource" path="res://data/routes/scrap_belt/pickups/pickup_table_scrap_belt.tres" id="3_pickups"]
+[ext_resource type="Resource" path="res://data/routes/scrap_belt/loot_tables/loot_table_scrap_0_800m.tres" id="4_loot"]
+[ext_resource type="Resource" path="res://data/waves/wave_12_fast_lane_entry.tres" id="5_wave12"]
+[ext_resource type="Resource" path="res://data/waves/wave_16_outer_threading_lane.tres" id="6_wave16"]
+[ext_resource type="Resource" path="res://data/waves/wave_17_scrap_lane_cage.tres" id="7_wave17"]
+[ext_resource type="Resource" path="res://data/waves/wave_04_coin_greed.tres" id="8_wave4"]
+
+[resource]
+script = ExtResource("1_segment")
+id = &"scrap_0_800m"
+display_name = "0-800m"
+end_distance_meters = 800.0
+background_config = ExtResource("2_bg")
+wave_pool = Array[Resource]([ExtResource("7_wave17"), ExtResource("5_wave12"), ExtResource("6_wave16"), ExtResource("8_wave4")])
+pickup_table = ExtResource("3_pickups")
+loot_table = ExtResource("4_loot")
+notes = "Scrap Belt opening segment. Alloy begins here."

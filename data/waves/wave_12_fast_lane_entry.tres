@@ -1,26 +1,7 @@
-[gd_resource type="Resource" script_class="WaveData2D" format=3]
+[gd_resource type="Resource" script_class="WaveData2D" format=3 uid="uid://d3dd3fwlnk0ne"]
 
-[ext_resource type="Script" path="res://scripts/data/wave_spawn_element_2d.gd" id="1_element"]
-[ext_resource type="Script" path="res://scripts/data/wave_data_2d.gd" id="2_wave"]
-
-[sub_resource type="Resource" id="Resource_top_blocker"]
-script = ExtResource("1_element")
-entity_id = &"blocker"
-lane = 0
-x_offset = 96.0
-
-[sub_resource type="Resource" id="Resource_bottom_blocker"]
-script = ExtResource("1_element")
-entity_id = &"blocker"
-lane = 5
-delay = 0.1
-x_offset = 156.0
-
-[sub_resource type="Resource" id="Resource_center_grunt"]
-script = ExtResource("1_element")
-lane = 4
-delay = 0.28
-x_offset = 280.0
+[ext_resource type="Script" uid="uid://b8ghwkwb2g8kh" path="res://scripts/data/wave_spawn_element_2d.gd" id="1_element"]
+[ext_resource type="Script" uid="uid://b3e65jv3rpsod" path="res://scripts/data/wave_data_2d.gd" id="2_wave"]
 
 [sub_resource type="Resource" id="Resource_gate_a"]
 script = ExtResource("1_element")
@@ -49,6 +30,24 @@ entity_id = &"coin"
 lane = 3
 delay = 0.42
 x_offset = 315.0
+
+[sub_resource type="Resource" id="Resource_top_blocker"]
+script = ExtResource("1_element")
+entity_id = &"blocker"
+x_offset = 96.0
+
+[sub_resource type="Resource" id="Resource_bottom_blocker"]
+script = ExtResource("1_element")
+entity_id = &"blocker"
+lane = 5
+delay = 0.1
+x_offset = 156.0
+
+[sub_resource type="Resource" id="Resource_center_grunt"]
+script = ExtResource("1_element")
+lane = 4
+delay = 0.28
+x_offset = 280.0
 
 [resource]
 script = ExtResource("2_wave")

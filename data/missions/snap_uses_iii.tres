@@ -8,8 +8,8 @@ id = &"snap_uses_iii"
 difficulty = 3
 difficulty_label = "III"
 title = "触发 Snap"
-description = "累计触发 4 次 Time Snap。"
+description = "单局触发 6 次 Time Snap。"
 progress_stat = &"snap_uses"
-target_value = 4.0
-reward_coins = 140
-
+progress_mode = "single_run"
+target_value = 6.0
+reward_coins = 170

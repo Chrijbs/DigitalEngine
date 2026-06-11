@@ -8,8 +8,8 @@ id = &"fast_seconds_i"
 difficulty = 1
 difficulty_label = "I"
 title = "加速飞行"
-description = "累计加速 20 秒。"
+description = "单局加速 45 秒。"
 progress_stat = &"seconds_fast"
-target_value = 20.0
-reward_coins = 35
-
+progress_mode = "single_run"
+target_value = 45.0
+reward_coins = 50

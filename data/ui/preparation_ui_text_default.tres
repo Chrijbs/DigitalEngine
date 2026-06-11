@@ -6,63 +6,34 @@
 script = ExtResource("1_elc6y")
 screen_title = "出发准备"
 back_button_text = "返回"
-ship_panel_title = "飞船"
-ship_panel_hint = "基础属性"
-tree_panel_title = "技能树"
-tree_panel_hint = "本局携带"
+route_panel_title = "地图"
+route_panel_hint = "选择本局航线"
 empty_text = "暂无内容"
 loadout_panel_title = "当前装配"
-base_card_title = "基地"
 hub_button_text = "进入基地"
-shop_button_text = "商店"
 start_button_text = "开始飞行"
-shop_tab_ship_text = "飞船"
-shop_tab_tree_text = "技能树"
-shop_tab_permanent_text = "永久加成"
-close_button_text = "关闭"
 currency_format = "金币 %05d"
 selected_prefix = "✓ "
-selected_ship_format = "飞船：%s"
-no_ship_text = "未选择"
-selected_trees_format = "技能树：%d/%d"
-shop_title_ships = "商店 / 飞船"
-shop_title_trees = "商店 / 技能树"
-shop_title_permanent = "商店 / 永久加成"
-skill_slot_unlock_format = "解锁技能槽 %d / 价格 %d"
-skill_slot_full_text = "技能槽已满"
-owned_text = "已拥有"
-unlocked_text = "已解锁"
-max_level_text = "已满级"
-price_format = "价格 %d"
+selected_route_format = "地图：%s"
+no_route_text = "未选择"
+route_card_title = "地图内容"
+route_detail_format = "定位：%s
+难度：%s
+奖励：%s
+特征：%s
+
+分段：
+%s"
+route_segment_line_format = "%s  /  %s"
+route_tag_joiner = " / "
 selection_item_format = "%s%s
 %s"
-ship_description_with_stats_format = "%s
-%s"
-ship_stats_format = "速度 x%.2f  加速 x%.2f  碰撞 x%.2f
-生命 %+d  金币磁吸 x%.2f  时间 %+ds"
-owned_item_format = "%s
-%s"
-shop_item_format = "%s
-%s
-%s"
-permanent_max_format = "%s  %d/%d
-%s"
-permanent_item_format = "%s  %d/%d
-%s
-%s"
-pilot_level_format = "驾驶员 Lv%d 经验 %d/%d"
-mastery_summary_format = "飞船熟练 %d  技能树熟练 %d"
-facility_state_format = "%s Lv%d/%d"
-facility_summary_format = "设施：%s"
-base_management_note = "资源、设施、永久升级在基地终端管理"
-onboarding_base_note = "第一局已经记录完成。
-进入基地查看机库、任务板和改装间。
-确认飞船后，从出发平台开始第二局。"
-locked_shop_item_format = "%s
-%s
-解锁：%s"
-unlock_pilot_level_format = "驾驶员 Lv%d"
-unlock_mastery_format = "%s熟练 %d"
-unlock_goal_format = "完成：%s"
-unlock_requirements_joiner = " / "
-no_unlock_requirement_text = "无"
+locked_prefix = "锁定 "
+locked_route_suffix = "（未解锁）"
+route_unlocked_text = "状态：已解锁"
+route_locked_text = "状态：未解锁"
+route_unlock_requirements_title = "解锁条件："
+route_unlock_requirement_done_format = "%s：已完成"
+route_unlock_requirement_pending_format = "%s：未完成"
+route_unlock_requirement_separator = "
+"

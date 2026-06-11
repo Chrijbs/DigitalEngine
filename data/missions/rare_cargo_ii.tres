@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="MissionData2D" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/mission_data_2d.gd" id="1_mission"]
+
+[resource]
+script = ExtResource("1_mission")
+id = &"rare_cargo_ii"
+difficulty = 2
+difficulty_label = "II"
+title = "稀有货舱"
+description = "累计回收 3 个稀有货舱。"
+progress_stat = &"rare_cargo_collected"
+progress_mode = "cumulative"
+target_value = 3.0
+reward_coins = 115

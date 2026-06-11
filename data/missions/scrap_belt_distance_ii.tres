@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="MissionData2D" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/mission_data_2d.gd" id="1_mission"]
+
+[resource]
+script = ExtResource("1_mission")
+id = &"scrap_belt_distance_ii"
+difficulty = 2
+difficulty_label = "II"
+title = "残骸带推进"
+description = "在残骸带单局到达 1200m。"
+progress_stat = &"route_scrap_belt_distance_meters"
+progress_mode = "best_run"
+target_value = 1200.0
+reward_coins = 110

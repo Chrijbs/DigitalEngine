@@ -23,6 +23,7 @@ extends Resource
 @export var game_config: Resource
 @export var content_catalog: Resource
 @export var route_map: Resource
+@export var route_maps: Array[Resource] = []
 @export var mission_config: Resource
 @export var meta_hub_config: Resource
 @export var base_hub_config: Resource
@@ -66,6 +67,7 @@ extends Resource
 @export var route_segments: Array[Resource] = []
 @export var segment_loot_tables: Array[Resource] = []
 @export var segment_pickup_tables: Array[Resource] = []
+@export var wave_resources: Array[Resource] = []
 
 @export_group("Meta Progression Content")
 @export var base_hub_map_config: Resource

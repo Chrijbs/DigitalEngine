@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="RouteMapConfig2D" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/route_map_config_2d.gd" id="1_route"]
+[ext_resource type="Resource" path="res://data/routes/deep_signal/segments/segment_deep_0_800m.tres" id="2_segment0"]
+[ext_resource type="Resource" path="res://data/routes/deep_signal/segments/segment_deep_800_1800m.tres" id="3_segment1"]
+[ext_resource type="Resource" path="res://data/routes/deep_signal/segments/segment_deep_1800m_plus.tres" id="4_segment2"]
+[ext_resource type="Resource" path="res://data/meta/unlock_conditions/route_deep_signal_unlock.tres" id="5_unlock"]
+
+[resource]
+script = ExtResource("1_route")
+id = &"deep_signal"
+display_name = "深层信号"
+description = "高压探索、稀有蓝图、区域样本"
+difficulty_label = "高危"
+reward_summary = "Data Core / Blueprint / Biome Sample"
+feature_tags = Array[StringName]([&"深层", &"蓝图", &"区域样本"])
+unlock_conditions = Array[Resource]([ExtResource("5_unlock")])
+default_segment_id = &"deep_0_800m"
+segments = Array[Resource]([ExtResource("2_segment0"), ExtResource("3_segment1"), ExtResource("4_segment2")])

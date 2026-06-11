@@ -8,8 +8,8 @@ id = &"destroy_hazards_ii"
 difficulty = 2
 difficulty_label = "II"
 title = "清除敌人"
-description = "累计消灭 20 个敌人。"
+description = "单局消灭 28 个敌人。"
 progress_stat = &"hazards_destroyed"
-target_value = 20.0
-reward_coins = 80
-
+progress_mode = "single_run"
+target_value = 28.0
+reward_coins = 105

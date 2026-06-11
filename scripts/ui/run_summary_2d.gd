@@ -168,7 +168,27 @@ func _completed_meta_goal_text(gains: Dictionary) -> String:
 			var display_name := String(goal.get("display_name", goal.get("id", "")))
 			if display_name != "":
 				parts.append(_ui(&"completed_meta_goal_format") % display_name)
+	parts.append_array(_route_map_unlock_texts(gains, &"route_map_unlocked_format"))
 	return ", ".join(parts)
+
+
+func _route_map_unlock_texts(gains: Dictionary, format_property: StringName) -> Array[String]:
+	var route_maps: Array = gains.get("route_maps_unlocked", []) if gains.get("route_maps_unlocked", []) is Array else []
+	var format := _ui(format_property)
+	if format == "" and format_property != &"route_map_unlocked_format":
+		format = _ui(&"route_map_unlocked_format")
+	var parts: Array[String] = []
+	for route_map in route_maps:
+		if not (route_map is Dictionary):
+			continue
+		var display_name := String(route_map.get("display_name", route_map.get("id", "")))
+		if display_name == "":
+			continue
+		if format != "":
+			parts.append(format % display_name)
+		else:
+			parts.append(display_name)
+	return parts
 
 
 func _next_action_text(summary: Dictionary) -> String:
@@ -486,6 +506,7 @@ func _format_progression_detail_lines(summary: Dictionary, gains: Dictionary) ->
 			int(round(float(goal.get("progress", 0.0)))),
 			int(ceil(float(goal.get("target", 1.0)))),
 		])
+	lines.append_array(_route_map_unlock_texts(gains, &"details_route_map_unlocked_format"))
 	return lines
 
 

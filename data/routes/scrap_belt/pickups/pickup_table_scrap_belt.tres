@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="SegmentPickupTableData2D" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/segment_pickup_rule_data_2d.gd" id="1_rule"]
+[ext_resource type="Script" path="res://scripts/data/segment_pickup_table_data_2d.gd" id="2_table"]
+
+[sub_resource type="Resource" id="time_shard"]
+script = ExtResource("1_rule")
+entity_id = &"time_shard"
+interval_multiplier = 1.18
+amount_multiplier = 0.9
+notes = "Slightly lower sustain than outer route."
+
+[sub_resource type="Resource" id="coin"]
+script = ExtResource("1_rule")
+entity_id = &"coin"
+interval_multiplier = 0.82
+amount_multiplier = 1.1
+notes = "More score pressure inside resource lanes."
+
+[sub_resource type="Resource" id="heart"]
+script = ExtResource("1_rule")
+entity_id = &"heart"
+interval_multiplier = 1.25
+notes = "Recovery is less frequent in scrap belt."
+
+[sub_resource type="Resource" id="common_cargo"]
+script = ExtResource("1_rule")
+entity_id = &"common_cargo"
+initial_timer_seconds = 8.0
+interval_seconds = Vector2(18, 28)
+spawn_x_offset = 96.0
+y_padding = 84.0
+notes = "Core material cargo."
+
+[sub_resource type="Resource" id="rare_cargo"]
+script = ExtResource("1_rule")
+entity_id = &"rare_cargo"
+min_survival_time_seconds = 60.0
+initial_timer_seconds = 18.0
+interval_seconds = Vector2(42, 64)
+spawn_x_offset = 114.0
+y_padding = 96.0
+notes = "Rare resource preview after the route pressure is established."
+
+[resource]
+script = ExtResource("2_table")
+id = &"pickup_table_scrap_belt"
+display_name = "Scrap Belt Pickups"
+pickup_rules = Array[Resource]([SubResource("time_shard"), SubResource("coin"), SubResource("heart"), SubResource("common_cargo"), SubResource("rare_cargo")])
+notes = "Map 2 pickup set. More cargo, less sustain."

@@ -11,4 +11,4 @@ category = "challenge"
 sort_order = 115
 progress_stat = &"distance_meters"
 target_value = 1200.0
-required_goal_ids = Array[StringName]([&"stage_reach_500m"])
+required_goal_ids = Array[StringName]([&"stage_reach_800m"])

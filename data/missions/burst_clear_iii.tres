@@ -8,8 +8,8 @@ id = &"burst_clear_iii"
 difficulty = 3
 difficulty_label = "III"
 title = "Burst 清场"
-description = "使用 Burst 累计清除 25 个敌人。"
+description = "使用 Burst 累计清除 35 个敌人。"
 progress_stat = &"burst_hazards_cleared"
-target_value = 25.0
-reward_coins = 150
-
+progress_mode = "cumulative"
+target_value = 35.0
+reward_coins = 180

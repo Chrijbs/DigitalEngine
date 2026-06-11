@@ -1,7 +1,6 @@
 [gd_resource type="Resource" script_class="MissionConfig2D" format=3 uid="uid://pfq13rjhaafp"]
 
 [ext_resource type="Script" uid="uid://4vpt2vwa3kkj" path="res://scripts/data/mission_config_2d.gd" id="1_config"]
-[ext_resource type="Resource" path="res://data/missions/collect_coins_i.tres" id="2_collect_coins"]
 [ext_resource type="Resource" path="res://data/missions/collect_boost_gates_i.tres" id="3_boost_gates"]
 [ext_resource type="Resource" path="res://data/missions/fast_seconds_i.tres" id="4_fast_seconds"]
 [ext_resource type="Resource" path="res://data/missions/graze_total_ii.tres" id="5_graze"]
@@ -11,6 +10,14 @@
 [ext_resource type="Resource" path="res://data/missions/snap_uses_iii.tres" id="9_snap"]
 [ext_resource type="Resource" path="res://data/missions/time_gain_iii.tres" id="10_time_gain"]
 [ext_resource type="Script" uid="uid://bn5rvnyti4bqv" path="res://scripts/data/mission_difficulty_tier_2d.gd" id="11_tier"]
+[ext_resource type="Resource" path="res://data/missions/reach_800m_i.tres" id="12_reach800"]
+[ext_resource type="Resource" path="res://data/missions/recover_cargo_i.tres" id="13_cargo"]
+[ext_resource type="Resource" path="res://data/missions/reach_1800m_ii.tres" id="14_reach1800"]
+[ext_resource type="Resource" path="res://data/missions/scrap_belt_distance_ii.tres" id="15_scrap_route"]
+[ext_resource type="Resource" path="res://data/missions/collect_scrap_ii.tres" id="16_scrap"]
+[ext_resource type="Resource" path="res://data/missions/rare_cargo_ii.tres" id="17_rare_cargo"]
+[ext_resource type="Resource" path="res://data/missions/deep_signal_distance_iii.tres" id="18_deep_route"]
+[ext_resource type="Resource" path="res://data/missions/collect_data_core_iii.tres" id="19_data_core"]
 
 [sub_resource type="Resource" id="Resource_tier_1"]
 script = ExtResource("11_tier")
@@ -34,5 +41,5 @@ max_difficulty = 3
 
 [resource]
 script = ExtResource("1_config")
-missions = Array[Resource]([ExtResource("2_collect_coins"), ExtResource("3_boost_gates"), ExtResource("4_fast_seconds"), ExtResource("5_graze"), ExtResource("6_shards"), ExtResource("7_destroy"), ExtResource("8_burst"), ExtResource("9_snap"), ExtResource("10_time_gain")])
+missions = Array[Resource]([ExtResource("12_reach800"), ExtResource("3_boost_gates"), ExtResource("4_fast_seconds"), ExtResource("13_cargo"), ExtResource("14_reach1800"), ExtResource("15_scrap_route"), ExtResource("16_scrap"), ExtResource("5_graze"), ExtResource("6_shards"), ExtResource("7_destroy"), ExtResource("17_rare_cargo"), ExtResource("8_burst"), ExtResource("9_snap"), ExtResource("10_time_gain"), ExtResource("18_deep_route"), ExtResource("19_data_core")])
 difficulty_tiers = Array[Resource]([SubResource("Resource_tier_1"), SubResource("Resource_tier_2"), SubResource("Resource_tier_3"), SubResource("Resource_tier_4")])

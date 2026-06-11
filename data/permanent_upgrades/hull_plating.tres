@@ -1,6 +1,8 @@
 [gd_resource type="Resource" script_class="PermanentUpgradeData2D" format=3 uid="uid://cu612wfg0ohd3"]
 
 [ext_resource type="Resource" path="res://data/materials/scrap.tres" id="1_0styp"]
+[ext_resource type="Resource" path="res://data/materials/alloy.tres" id="1_alloy"]
+[ext_resource type="Resource" path="res://data/materials/biome_sample.tres" id="1_sample"]
 [ext_resource type="Script" uid="uid://cf702acgc1o4p" path="res://scripts/data/permanent_upgrade_data_2d.gd" id="1_2uhjk"]
 [ext_resource type="Script" uid="uid://cshoh4qwrjwff" path="res://scripts/data/resource_cost_data_2d.gd" id="2_58c5h"]
 [ext_resource type="Resource" path="res://data/meta/unlock_conditions/pilot_level_2.tres" id="2_pilot2"]
@@ -10,6 +12,20 @@
 script = ExtResource("2_58c5h")
 item = ExtResource("1_0styp")
 amount = 3
+max_current_level = 1
+
+[sub_resource type="Resource" id="Resource_alloy"]
+script = ExtResource("2_58c5h")
+item = ExtResource("1_alloy")
+amount = 2
+min_current_level = 2
+max_current_level = 3
+
+[sub_resource type="Resource" id="Resource_sample"]
+script = ExtResource("2_58c5h")
+item = ExtResource("1_sample")
+amount = 2
+min_current_level = 4
 
 [resource]
 script = ExtResource("1_2uhjk")
@@ -19,7 +35,7 @@ description = "生命上限提高。"
 unlock_conditions = Array[Resource]([ExtResource("2_pilot2"), ExtResource("3_goal_flight")])
 base_cost = 500
 cost_growth = 1.85
-resource_costs = Array[Resource]([SubResource("Resource_kj020")])
+resource_costs = Array[Resource]([SubResource("Resource_kj020"), SubResource("Resource_alloy"), SubResource("Resource_sample")])
 effect_key = &"lives_bonus"
 value_per_level = 1.0
 value_suffix = "生命"

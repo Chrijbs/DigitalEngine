@@ -209,7 +209,6 @@ func _write_stations(icon_texture: Texture2D) -> Dictionary:
 	var definitions := {
 		"launch": ["出发平台", "开始下一次正式飞行。", "开始飞行", "start_run", Rect2(0, 0, TILE_SIZE, TILE_SIZE), Color(0.0, 0.95, 0.58)],
 		"hangar": ["机库", "选择飞船，购买新的机体。", "进入机库", "hangar", Rect2(TILE_SIZE, 0, TILE_SIZE, TILE_SIZE), Color(0.38, 0.56, 1.0)],
-		"skill_terminal": ["技能终端", "选择携带技能树，解锁技能树和槽位。", "使用技能终端", "skill_terminal", Rect2(TILE_SIZE * 2, 0, TILE_SIZE, TILE_SIZE), Color(1.0, 0.28, 0.42)],
 		"mission_board": ["任务板", "查看阶段目标和挑战目标。", "查看任务板", "mission_board", Rect2(TILE_SIZE * 3, 0, TILE_SIZE, TILE_SIZE), Color(1.0, 0.82, 0.2)],
 		"workshop": ["改装间", "购买永久加成，强化基础性能。", "进入改装间", "workshop", Rect2(TILE_SIZE * 4, 0, TILE_SIZE, TILE_SIZE), Color(0.75, 0.45, 1.0)],
 	}

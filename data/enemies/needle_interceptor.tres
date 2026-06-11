@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="EntityData2D" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/entity_data_2d.gd" id="1_entity"]
+[ext_resource type="Script" path="res://scripts/data/collision_profile_2d.gd" id="2_collision"]
+[ext_resource type="Script" path="res://scripts/data/movement_profile_2d.gd" id="3_move"]
+[ext_resource type="PackedScene" path="res://scenes/entities/actor_2d.tscn" id="4_scene"]
+
+[sub_resource type="Resource" id="collision"]
+script = ExtResource("2_collision")
+size = Vector2(48, 24)
+
+[sub_resource type="Resource" id="move"]
+script = ExtResource("3_move")
+kind = 2
+speed_factor = 1.35
+rush_delay = 0.45
+rush_speed_factor = 3.2
+
+[resource]
+script = ExtResource("1_entity")
+id = &"needle_interceptor"
+display_name = "针形截击机"
+scene = ExtResource("4_scene")
+visual_shape = "enemy_triangle"
+visual_size = Vector2(54, 26)
+tint = Color(0.16, 0.44, 0.78, 1)
+collision = SubResource("collision")
+movement = SubResource("move")
+score_value = 230.0
+tags = Array[StringName]([&"rusher", &"high_speed_punish"])

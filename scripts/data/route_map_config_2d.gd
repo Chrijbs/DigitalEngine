@@ -3,6 +3,11 @@ extends Resource
 
 @export var id: StringName = &""
 @export var display_name := ""
+@export_multiline var description := ""
+@export var difficulty_label := ""
+@export var reward_summary := ""
+@export var feature_tags: Array[StringName] = []
+@export var unlock_conditions: Array[Resource] = []
 @export var default_segment_id: StringName = &""
 @export var segments: Array[Resource] = []
 

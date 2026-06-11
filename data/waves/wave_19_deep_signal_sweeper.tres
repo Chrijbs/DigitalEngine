@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="WaveData2D" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/wave_spawn_element_2d.gd" id="1_element"]
+[ext_resource type="Script" path="res://scripts/data/wave_data_2d.gd" id="2_wave"]
+
+[sub_resource type="Resource" id="sweeper_a"]
+script = ExtResource("1_element")
+entity_id = &"signal_sweeper"
+lane = 1
+x_offset = 130.0
+
+[sub_resource type="Resource" id="sweeper_b"]
+script = ExtResource("1_element")
+entity_id = &"signal_sweeper"
+lane = 4
+delay = 0.34
+x_offset = 340.0
+
+[sub_resource type="Resource" id="shard_a"]
+script = ExtResource("1_element")
+entity_id = &"time_shard"
+lane = 2
+delay = 0.2
+x_offset = 235.0
+
+[sub_resource type="Resource" id="shard_b"]
+script = ExtResource("1_element")
+entity_id = &"time_shard"
+lane = 3
+delay = 0.42
+x_offset = 410.0
+
+[resource]
+script = ExtResource("2_wave")
+id = &"deep_signal_sweeper"
+display_name = "深层扫掠信号"
+min_time = 0.0
+weight = 1.5
+pattern_family = &"deep_sweeper"
+intent_tags = Array[StringName]([&"tracking_pressure", &"time_supply"])
+review_notes = "Deep map opener. Slow tracking enemies force the player to keep moving while preserving readable lanes."
+elements = Array[Resource]([SubResource("sweeper_a"), SubResource("sweeper_b")])
+time_shard_formation_elements = Array[Resource]([SubResource("shard_a"), SubResource("shard_b")])

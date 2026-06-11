@@ -1,7 +1,14 @@
-[gd_resource type="Resource" script_class="WaveData2D" format=3]
+[gd_resource type="Resource" script_class="WaveData2D" format=3 uid="uid://cg2aeu10s8x21"]
 
-[ext_resource type="Script" path="res://scripts/data/wave_spawn_element_2d.gd" id="1_element"]
-[ext_resource type="Script" path="res://scripts/data/wave_data_2d.gd" id="2_wave"]
+[ext_resource type="Script" uid="uid://b8ghwkwb2g8kh" path="res://scripts/data/wave_spawn_element_2d.gd" id="1_element"]
+[ext_resource type="Script" uid="uid://b3e65jv3rpsod" path="res://scripts/data/wave_data_2d.gd" id="2_wave"]
+
+[sub_resource type="Resource" id="Resource_coin_a"]
+script = ExtResource("1_element")
+entity_id = &"coin"
+lane = 4
+delay = 0.5
+x_offset = 348.0
 
 [sub_resource type="Resource" id="Resource_sine_a"]
 script = ExtResource("1_element")
@@ -49,13 +56,6 @@ entity_id = &"time_shard"
 lane = 3
 delay = 0.4
 x_offset = 286.0
-
-[sub_resource type="Resource" id="Resource_coin_a"]
-script = ExtResource("1_element")
-entity_id = &"coin"
-lane = 4
-delay = 0.5
-x_offset = 348.0
 
 [resource]
 script = ExtResource("2_wave")

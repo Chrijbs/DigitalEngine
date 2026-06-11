@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="WaveData2D" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/wave_spawn_element_2d.gd" id="1_element"]
+[ext_resource type="Script" path="res://scripts/data/wave_data_2d.gd" id="2_wave"]
+
+[sub_resource type="Resource" id="rare_cargo"]
+script = ExtResource("1_element")
+entity_id = &"rare_cargo"
+lane = 2
+delay = 0.32
+x_offset = 330.0
+
+[sub_resource type="Resource" id="guard_a"]
+script = ExtResource("1_element")
+entity_id = &"lane_guard"
+lane = 1
+x_offset = 120.0
+
+[sub_resource type="Resource" id="guard_b"]
+script = ExtResource("1_element")
+entity_id = &"lane_guard"
+lane = 3
+delay = 0.14
+x_offset = 210.0
+
+[sub_resource type="Resource" id="sweeper_a"]
+script = ExtResource("1_element")
+entity_id = &"signal_sweeper"
+lane = 4
+delay = 0.48
+x_offset = 480.0
+
+[sub_resource type="Resource" id="gate_a"]
+script = ExtResource("1_element")
+entity_id = &"boost_gate"
+lane = 2
+delay = 0.12
+x_offset = 190.0
+
+[resource]
+script = ExtResource("2_wave")
+id = &"deep_resource_thread"
+display_name = "深层资源穿线"
+min_time = 85.0
+weight = 1.05
+pattern_family = &"deep_resource"
+intent_tags = Array[StringName]([&"rare_resource", &"high_speed_gap"])
+review_notes = "Rare cargo is placed on the same line as a boost gate, forcing a clear risk decision."
+elements = Array[Resource]([SubResource("guard_a"), SubResource("guard_b"), SubResource("rare_cargo"), SubResource("sweeper_a")])
+boost_gate_formation_elements = Array[Resource]([SubResource("gate_a")])

@@ -8,6 +8,9 @@ signal mission_completed(mission: Dictionary)
 var config: Resource
 var reward: Node
 var progression: Node
+var run_state: Node
+var route_segment: Node
+var run_loot: Node
 var active_missions: Array[Dictionary] = []
 var completed_count := 0
 var rng := RandomNumberGenerator.new()
@@ -17,6 +20,9 @@ func configure(p_config: Resource, refs: Dictionary) -> void:
 	config = _resource_property(p_config, &"mission_config", null) as Resource
 	reward = refs.get("reward")
 	progression = refs.get("progression")
+	run_state = refs.get("run_state")
+	route_segment = refs.get("route_segment")
+	run_loot = refs.get("run_loot")
 	rng.randomize()
 
 
@@ -197,7 +203,13 @@ func _progress_value(state: Dictionary, stats: Dictionary) -> float:
 	var current := float(stats.get(stat_key, 0.0))
 	var baseline := float(state.get("baseline", 0.0))
 	var saved_progress := float(state.get("saved_progress", 0.0))
-	return maxf(0.0, saved_progress + current - baseline)
+	match _mission_progress_mode(mission):
+		"best_run":
+			return maxf(saved_progress, current)
+		"single_run":
+			return maxf(0.0, current - baseline)
+		_:
+			return maxf(0.0, saved_progress + current - baseline)
 
 
 func _flush_progress(save := true) -> void:
@@ -209,7 +221,11 @@ func _flush_progress(save := true) -> void:
 		var mission: Resource = state.get("mission", null)
 		if mission == null:
 			continue
-		progress[String(_mission_id(mission))] = _progress_value(state, stats)
+		var mission_id := String(_mission_id(mission))
+		if _mission_progress_mode(mission) == "single_run":
+			progress[mission_id] = 0.0
+		else:
+			progress[mission_id] = _progress_value(state, stats)
 	progression.set_mission_state(_persistent_ids(), progress, save)
 
 
@@ -323,9 +339,51 @@ func _stat_value(stat_key: StringName) -> float:
 
 
 func _run_stats() -> Dictionary:
+	var stats := {}
 	if reward != null and reward.has_method("get_run_stats"):
-		return reward.get_run_stats()
-	return {}
+		stats = reward.get_run_stats()
+	_add_run_state_stats(stats)
+	_add_route_stats(stats)
+	_add_loot_stats(stats)
+	return stats
+
+
+func _add_run_state_stats(stats: Dictionary) -> void:
+	if run_state == null:
+		return
+	if "distance_meters" in run_state:
+		stats["distance_meters"] = maxf(0.0, float(run_state.distance_meters))
+	if "survival_time" in run_state:
+		stats["survival_time"] = maxf(0.0, float(run_state.survival_time))
+
+
+func _add_route_stats(stats: Dictionary) -> void:
+	var route_id := _current_route_map_id()
+	if route_id == &"":
+		return
+	var distance := float(stats.get("distance_meters", 0.0))
+	stats["route_%s_distance_meters" % String(route_id)] = distance
+	for key in ["cargo_collected", "common_cargo_collected", "rare_cargo_collected", "boost_gates_collected"]:
+		stats["route_%s_%s" % [String(route_id), key]] = float(stats.get(key, 0.0))
+
+
+func _add_loot_stats(stats: Dictionary) -> void:
+	if run_loot == null or not run_loot.has_method("get_run_loot_summary"):
+		return
+	var summary: Dictionary = run_loot.get_run_loot_summary()
+	var by_id: Dictionary = summary.get("by_id", {}) if summary.get("by_id", {}) is Dictionary else {}
+	for id in by_id.keys():
+		stats["material_%s" % String(id)] = float(by_id[id])
+
+
+func _current_route_map_id() -> StringName:
+	if route_segment == null or not route_segment.has_method("get_current_segment_state"):
+		return &""
+	var state: Dictionary = route_segment.get_current_segment_state()
+	var value = state.get("route_map_id", &"")
+	if value is StringName:
+		return value
+	return StringName(String(value))
 
 
 func _mission_target(mission: Resource) -> float:
@@ -335,6 +393,10 @@ func _mission_target(mission: Resource) -> float:
 func _mission_reward(mission: Resource) -> int:
 	var base := maxi(0, int(_resource_property(mission, &"reward_coins", 0)))
 	return int(round(float(base) * _mission_reward_multiplier()))
+
+
+func _mission_progress_mode(mission: Resource) -> String:
+	return String(_resource_property(mission, &"progress_mode", "cumulative"))
 
 
 func _mission_reward_multiplier() -> float:

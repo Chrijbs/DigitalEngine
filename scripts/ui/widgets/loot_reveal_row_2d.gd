@@ -7,6 +7,8 @@ extends PanelContainer
 @export var amount_label_path: NodePath = ^"Margin/HBox/AmountLabel"
 @export var fallback_color := Color(0.84, 0.92, 0.92, 1.0)
 @export var muted_color := Color(0.52, 0.58, 0.7, 1.0)
+@export var route_unlock_color := Color(0.0, 0.95, 0.58, 1.0)
+@export var route_unlock_detail := "Route unlocked"
 
 @onready var icon_rect: TextureRect = get_node_or_null(icon_path) as TextureRect
 @onready var name_label: Label = get_node_or_null(name_label_path) as Label
@@ -16,6 +18,9 @@ extends PanelContainer
 
 func set_reward(item: Dictionary, catalog: ContentCatalog2D) -> void:
 	_resolve_nodes()
+	if _is_route_unlock(item):
+		_set_route_unlock(item)
+		return
 	var material_data := _material_resource(item, catalog)
 	var tint := _resource_color(material_data, fallback_color)
 	if icon_rect != null:
@@ -31,6 +36,24 @@ func set_reward(item: Dictionary, catalog: ContentCatalog2D) -> void:
 	if amount_label != null:
 		amount_label.text = "x%d" % maxi(0, int(item.get("amount", 0)))
 		amount_label.add_theme_color_override("font_color", tint)
+
+
+func _set_route_unlock(item: Dictionary) -> void:
+	if icon_rect != null:
+		icon_rect.texture = null
+		icon_rect.hide()
+	if name_label != null:
+		name_label.text = String(item.get("display_name", item.get("id", "")))
+		name_label.add_theme_color_override("font_color", route_unlock_color)
+	if detail_label != null:
+		detail_label.text = route_unlock_detail
+		detail_label.add_theme_color_override("font_color", muted_color)
+	if amount_label != null:
+		amount_label.text = ""
+
+
+func _is_route_unlock(item: Dictionary) -> bool:
+	return String(item.get("kind", "")) == "route_unlock"
 
 
 func _material_resource(item: Dictionary, catalog: ContentCatalog2D) -> Resource:

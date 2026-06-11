@@ -42,6 +42,7 @@ func bind_run(run_loop: Node, refs: Dictionary) -> void:
 	if run_loop.route_segment != null and run_loop.route_segment.has_method("configure"):
 		run_loop.route_segment.configure(run_loop.config, {
 			"run_state": run_loop.run_state,
+			"route_map_config": run_loop._selected_route_map,
 		})
 	if run_loop.run_loot != null and run_loop.run_loot.has_method("configure"):
 		run_loop.run_loot.configure(run_loop.config, {
@@ -160,4 +161,7 @@ func bind_run(run_loop: Node, refs: Dictionary) -> void:
 		run_loop.mission_system.configure(run_loop.config, {
 			"reward": run_loop.reward,
 			"progression": run_loop.progression,
+			"run_state": run_loop.run_state,
+			"route_segment": run_loop.route_segment,
+			"run_loot": run_loop.run_loot,
 		})

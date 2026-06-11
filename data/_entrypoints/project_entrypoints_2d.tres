@@ -27,6 +27,8 @@
 [ext_resource type="Resource" uid="uid://b3r18mj2pdoxv" path="res://data/meta/meta_hub_default.tres" id="26_meta_hub"]
 [ext_resource type="Resource" uid="uid://5rtun4k06fm7" path="res://data/meta/base_hub/config/base_hub_default.tres" id="27_base_hub"]
 [ext_resource type="Resource" uid="uid://bspf1mdl8j8ok" path="res://data/config/meta_progression_default.tres" id="28_meta_progression"]
+[ext_resource type="Resource" path="res://data/routes/scrap_belt_route_map.tres" id="29_route_scrap"]
+[ext_resource type="Resource" path="res://data/routes/deep_signal_route_map.tres" id="29_route_deep"]
 [ext_resource type="Resource" uid="uid://dmqr255xe3ilp" path="res://data/config/run_balance_default.tres" id="30_run_balance"]
 [ext_resource type="Resource" path="res://data/config/player_tuning_default.tres" id="31_player_tuning"]
 [ext_resource type="Resource" uid="uid://uyr8mgag25f1" path="res://data/config/time_mode_default.tres" id="32_time_mode"]
@@ -41,6 +43,8 @@
 [ext_resource type="Resource" uid="uid://dsx0hdvc2hvrs" path="res://data/config/world_background_default.tres" id="41_world_background"]
 [ext_resource type="Resource" uid="uid://cl5l1qgxdi0d4" path="res://data/backgrounds/route_segments/world_background_500_1200m.tres" id="42_bg_500_1200"]
 [ext_resource type="Resource" uid="uid://b0qd3hkjkt6q0" path="res://data/backgrounds/route_segments/world_background_1200m_plus.tres" id="43_bg_1200_plus"]
+[ext_resource type="Resource" path="res://data/backgrounds/routes/world_background_scrap_belt.tres" id="43_bg_scrap"]
+[ext_resource type="Resource" path="res://data/backgrounds/routes/world_background_deep_signal.tres" id="43_bg_deep"]
 [ext_resource type="Resource" path="res://data/content/audio_catalog_2d.tres" id="44_audio"]
 [ext_resource type="Resource" uid="uid://d1re8n8vyayri" path="res://data/content/active_asset_manifest_2d.tres" id="45_asset_manifest"]
 [ext_resource type="Theme" path="res://scenes/ui/styles/operator_theme.tres" id="46_theme"]
@@ -62,15 +66,27 @@
 [ext_resource type="Resource" path="res://data/ui/tutorial_overlay_ui_text_default.tres" id="66_ui_tutorial"]
 [ext_resource type="Resource" path="res://data/ui/upgrade_choice_ui_text_default.tres" id="67_ui_upgrade_choice"]
 [ext_resource type="Resource" uid="uid://bdt7wyxuonr3x" path="res://data/ui/hub_terminal_ui_text_default.tres" id="68_ui_hub_terminal"]
-[ext_resource type="Resource" path="res://data/route_segments/segment_00_0_500m.tres" id="70_segment_0"]
-[ext_resource type="Resource" path="res://data/route_segments/segment_01_500_1200m.tres" id="71_segment_1"]
-[ext_resource type="Resource" path="res://data/route_segments/segment_02_1200m_plus.tres" id="72_segment_2"]
-[ext_resource type="Resource" uid="uid://dn7tlqd2roy3f" path="res://data/loot_tables/route_segments/loot_table_0_500m.tres" id="73_loot_0"]
-[ext_resource type="Resource" uid="uid://d0cu38be24hbq" path="res://data/loot_tables/route_segments/loot_table_500_1200m.tres" id="74_loot_1"]
-[ext_resource type="Resource" uid="uid://r252jhai8oqo" path="res://data/loot_tables/route_segments/loot_table_1200m_plus.tres" id="75_loot_2"]
-[ext_resource type="Resource" uid="uid://ddiv0kk7ortfu" path="res://data/pickups/route_segments/pickup_table_0_500m.tres" id="76_pickup_0"]
-[ext_resource type="Resource" uid="uid://dpr0t3vckigyr" path="res://data/pickups/route_segments/pickup_table_500_1200m.tres" id="77_pickup_1"]
-[ext_resource type="Resource" uid="uid://bv5j1mvfg8xpl" path="res://data/pickups/route_segments/pickup_table_1200m_plus.tres" id="78_pickup_2"]
+[ext_resource type="Resource" path="res://data/routes/outer_line/segments/segment_outer_0_800m.tres" id="route_segment_outer_0"]
+[ext_resource type="Resource" path="res://data/routes/outer_line/segments/segment_outer_800_1800m.tres" id="route_segment_outer_1"]
+[ext_resource type="Resource" path="res://data/routes/outer_line/segments/segment_outer_1800m_plus.tres" id="route_segment_outer_2"]
+[ext_resource type="Resource" path="res://data/routes/scrap_belt/segments/segment_scrap_0_800m.tres" id="route_segment_scrap_0"]
+[ext_resource type="Resource" path="res://data/routes/scrap_belt/segments/segment_scrap_800_1800m.tres" id="route_segment_scrap_1"]
+[ext_resource type="Resource" path="res://data/routes/scrap_belt/segments/segment_scrap_1800m_plus.tres" id="route_segment_scrap_2"]
+[ext_resource type="Resource" path="res://data/routes/deep_signal/segments/segment_deep_0_800m.tres" id="route_segment_deep_0"]
+[ext_resource type="Resource" path="res://data/routes/deep_signal/segments/segment_deep_800_1800m.tres" id="route_segment_deep_1"]
+[ext_resource type="Resource" path="res://data/routes/deep_signal/segments/segment_deep_1800m_plus.tres" id="route_segment_deep_2"]
+[ext_resource type="Resource" path="res://data/routes/outer_line/loot_tables/loot_table_outer_0_800m.tres" id="loot_outer_0"]
+[ext_resource type="Resource" path="res://data/routes/outer_line/loot_tables/loot_table_outer_800_1800m.tres" id="loot_outer_1"]
+[ext_resource type="Resource" path="res://data/routes/outer_line/loot_tables/loot_table_outer_1800m_plus.tres" id="loot_outer_2"]
+[ext_resource type="Resource" path="res://data/routes/scrap_belt/loot_tables/loot_table_scrap_0_800m.tres" id="loot_scrap_0"]
+[ext_resource type="Resource" path="res://data/routes/scrap_belt/loot_tables/loot_table_scrap_800_1800m.tres" id="loot_scrap_1"]
+[ext_resource type="Resource" path="res://data/routes/scrap_belt/loot_tables/loot_table_scrap_1800m_plus.tres" id="loot_scrap_2"]
+[ext_resource type="Resource" path="res://data/routes/deep_signal/loot_tables/loot_table_deep_0_800m.tres" id="loot_deep_0"]
+[ext_resource type="Resource" path="res://data/routes/deep_signal/loot_tables/loot_table_deep_800_1800m.tres" id="loot_deep_1"]
+[ext_resource type="Resource" path="res://data/routes/deep_signal/loot_tables/loot_table_deep_1800m_plus.tres" id="loot_deep_2"]
+[ext_resource type="Resource" path="res://data/routes/outer_line/pickups/pickup_table_outer_line.tres" id="pickup_route_outer"]
+[ext_resource type="Resource" path="res://data/routes/scrap_belt/pickups/pickup_table_scrap_belt.tres" id="pickup_route_scrap"]
+[ext_resource type="Resource" path="res://data/routes/deep_signal/pickups/pickup_table_deep_signal.tres" id="pickup_route_deep"]
 [ext_resource type="TileSet" uid="uid://cjtjb3g7p7fnp" path="res://data/meta/base_hub/map/base_hub_tileset.tres" id="79_hub_tileset"]
 [ext_resource type="Resource" uid="uid://dbvt10ofawmco" path="res://data/meta/base_hub/visual/hub_visual_pack_default.tres" id="79_hub_visual_pack"]
 [ext_resource type="Resource" path="res://data/meta/base_hub/config/map_default.tres" id="89_hub_map_config"]
@@ -82,6 +98,7 @@
 [ext_resource type="Resource" path="res://data/meta/base_hub/feedback/hub_feedback_default.tres" id="89_hub_feedback_config"]
 [ext_resource type="Resource" uid="uid://d0j4l7ten2fe1" path="res://data/meta/base_hub/stations/launch.tres" id="80_station_launch"]
 [ext_resource type="Resource" path="res://data/meta/base_hub/stations/hangar.tres" id="81_station_hangar"]
+[ext_resource type="Resource" path="res://data/meta/base_hub/stations/core.tres" id="82_station_core"]
 [ext_resource type="Resource" path="res://data/meta/base_hub/stations/mission_board.tres" id="83_station_mission"]
 [ext_resource type="Resource" path="res://data/meta/base_hub/stations/workshop.tres" id="84_station_workshop"]
 [ext_resource type="Resource" uid="uid://b7o1m0bwrvgdu" path="res://data/meta/base_hub/stations/collector.tres" id="84_station_collector"]
@@ -98,6 +115,8 @@
 [ext_resource type="Resource" path="res://data/meta/goals/challenge_score_300k.tres" id="97_goal_challenge_score"]
 [ext_resource type="Resource" path="res://data/meta/goals/challenge_snap_20.tres" id="98_goal_challenge_snap"]
 [ext_resource type="Resource" path="res://data/meta/goals/challenge_burst_clear_120.tres" id="99_goal_challenge_burst"]
+[ext_resource type="Resource" path="res://data/meta/goals/challenge_reach_2000m.tres" id="99_goal_challenge_reach2000"]
+[ext_resource type="Resource" path="res://data/meta/goals/stage_reach_800m.tres" id="14_goal_reach800"]
 [ext_resource type="Resource" path="res://data/meta/unlock_conditions/pilot_level_2.tres" id="100_unlock_pilot_2"]
 [ext_resource type="Resource" path="res://data/meta/unlock_conditions/pilot_level_3.tres" id="101_unlock_pilot_3"]
 [ext_resource type="Resource" path="res://data/meta/unlock_conditions/pilot_level_4.tres" id="102_unlock_pilot_4"]
@@ -113,6 +132,8 @@
 [ext_resource type="Resource" path="res://data/meta/unlock_conditions/goal_stage_score_120k.tres" id="112_unlock_goal_score"]
 [ext_resource type="Resource" path="res://data/meta/unlock_conditions/goal_challenge_survive_5min.tres" id="113_unlock_goal_survive"]
 [ext_resource type="Resource" path="res://data/meta/unlock_conditions/goal_challenge_score_300k.tres" id="114_unlock_goal_challenge_score"]
+[ext_resource type="Resource" path="res://data/meta/unlock_conditions/route_scrap_belt_unlock.tres" id="117_unlock_route_scrap"]
+[ext_resource type="Resource" path="res://data/meta/unlock_conditions/route_deep_signal_unlock.tres" id="118_unlock_route_deep"]
 [ext_resource type="Resource" uid="uid://eg0af8v4cn02" path="res://data/boss/boss_stage0.tres" id="120_boss_stage0"]
 [ext_resource type="Resource" path="res://data/player/visuals/standard_visual.tres" id="130_player_visual_standard"]
 [ext_resource type="Resource" path="res://data/player/visuals/needle_visual.tres" id="131_player_visual_needle"]
@@ -135,6 +156,9 @@
 [ext_resource type="Resource" path="res://data/enemies/blocker.tres" id="148_enemy_blocker"]
 [ext_resource type="Resource" path="res://data/enemies/back_tracker.tres" id="149_enemy_back_tracker"]
 [ext_resource type="Resource" path="res://data/enemies/mirror_grunt.tres" id="150_enemy_mirror"]
+[ext_resource type="Resource" path="res://data/enemies/lane_guard.tres" id="151_enemy_lane_guard"]
+[ext_resource type="Resource" path="res://data/enemies/needle_interceptor.tres" id="152_enemy_interceptor"]
+[ext_resource type="Resource" path="res://data/enemies/signal_sweeper.tres" id="153_enemy_sweeper"]
 [ext_resource type="Resource" path="res://data/pickups/coin.tres" id="160_pickup_coin"]
 [ext_resource type="Resource" path="res://data/pickups/time_shard.tres" id="161_pickup_shard"]
 [ext_resource type="Resource" path="res://data/pickups/heart.tres" id="162_pickup_heart"]
@@ -146,6 +170,12 @@
 [ext_resource type="Resource" path="res://data/materials/data_core.tres" id="172_material_core"]
 [ext_resource type="Resource" path="res://data/materials/blueprint_fragment.tres" id="173_material_blueprint"]
 [ext_resource type="Resource" path="res://data/materials/biome_sample.tres" id="174_material_sample"]
+[ext_resource type="Resource" path="res://data/waves/wave_16_outer_threading_lane.tres" id="180_wave_outer_thread"]
+[ext_resource type="Resource" path="res://data/waves/wave_17_scrap_lane_cage.tres" id="181_wave_scrap_cage"]
+[ext_resource type="Resource" path="res://data/waves/wave_18_scrap_cargo_risk.tres" id="182_wave_scrap_cargo"]
+[ext_resource type="Resource" path="res://data/waves/wave_19_deep_signal_sweeper.tres" id="183_wave_deep_sweeper"]
+[ext_resource type="Resource" path="res://data/waves/wave_20_deep_interceptor_gate.tres" id="184_wave_deep_gate"]
+[ext_resource type="Resource" path="res://data/waves/wave_21_deep_resource_thread.tres" id="185_wave_deep_resource"]
 [ext_resource type="ShaderMaterial" path="res://scenes/ui/materials/near_death_material.tres" id="190_material_near_death"]
 [ext_resource type="ShaderMaterial" path="res://scenes/ui/materials/backlash_material.tres" id="191_material_backlash"]
 [ext_resource type="ShaderMaterial" path="res://scenes/ui/materials/sprite_desaturate_material.tres" id="192_material_sprite_desaturate"]
@@ -178,6 +208,7 @@ visual_effect_scenes = Array[PackedScene]([ExtResource("18_effect_spawn_telegrap
 game_config = ExtResource("22_game_config")
 content_catalog = ExtResource("23_content_catalog")
 route_map = ExtResource("24_route_map")
+route_maps = Array[Resource]([ExtResource("24_route_map"), ExtResource("29_route_scrap"), ExtResource("29_route_deep")])
 mission_config = ExtResource("25_mission")
 meta_hub_config = ExtResource("26_meta_hub")
 base_hub_config = ExtResource("27_base_hub")
@@ -194,7 +225,7 @@ fever_rewind_config = ExtResource("38_fever_rewind")
 run_telemetry_config = ExtResource("39_run_telemetry")
 feedback_visual_config = ExtResource("40_feedback_visual")
 world_background_default = ExtResource("41_world_background")
-route_backgrounds = Array[Resource]([ExtResource("42_bg_500_1200"), ExtResource("43_bg_1200_plus")])
+route_backgrounds = Array[Resource]([ExtResource("41_world_background"), ExtResource("43_bg_scrap"), ExtResource("43_bg_deep")])
 audio_catalog = ExtResource("44_audio")
 active_asset_manifest = ExtResource("45_asset_manifest")
 ui_theme = ExtResource("46_theme")
@@ -202,17 +233,18 @@ ui_style_resources = Array[Resource]([ExtResource("47_style_operator_panel"), Ex
 ui_text_resources = Array[Resource]([ExtResource("60_ui_title"), ExtResource("61_ui_save"), ExtResource("62_ui_preparation"), ExtResource("63_ui_settings"), ExtResource("64_ui_hud"), ExtResource("65_ui_summary"), ExtResource("66_ui_tutorial"), ExtResource("67_ui_upgrade_choice"), ExtResource("68_ui_hub_terminal")])
 player_visual_configs = Array[Resource]([ExtResource("130_player_visual_standard"), ExtResource("131_player_visual_needle"), ExtResource("132_player_visual_comet"), ExtResource("133_player_visual_collector"), ExtResource("134_player_visual_anchor")])
 player_variant_resources = Array[Resource]([ExtResource("135_player_variant_standard"), ExtResource("136_player_variant_needle"), ExtResource("137_player_variant_comet"), ExtResource("138_player_variant_collector"), ExtResource("139_player_variant_anchor")])
-enemy_entity_resources = Array[Resource]([ExtResource("140_enemy_grunt"), ExtResource("141_enemy_sine"), ExtResource("142_enemy_rusher"), ExtResource("143_enemy_missile"), ExtResource("144_enemy_gravity"), ExtResource("145_enemy_meteor"), ExtResource("146_enemy_anchor"), ExtResource("147_enemy_unstable"), ExtResource("148_enemy_blocker"), ExtResource("149_enemy_back_tracker"), ExtResource("150_enemy_mirror")])
+enemy_entity_resources = Array[Resource]([ExtResource("140_enemy_grunt"), ExtResource("141_enemy_sine"), ExtResource("142_enemy_rusher"), ExtResource("143_enemy_missile"), ExtResource("144_enemy_gravity"), ExtResource("145_enemy_meteor"), ExtResource("146_enemy_anchor"), ExtResource("147_enemy_unstable"), ExtResource("148_enemy_blocker"), ExtResource("149_enemy_back_tracker"), ExtResource("150_enemy_mirror"), ExtResource("151_enemy_lane_guard"), ExtResource("152_enemy_interceptor"), ExtResource("153_enemy_sweeper")])
 pickup_entity_resources = Array[Resource]([ExtResource("160_pickup_coin"), ExtResource("161_pickup_shard"), ExtResource("162_pickup_heart"), ExtResource("163_pickup_boost"), ExtResource("164_pickup_common_cargo"), ExtResource("165_pickup_rare_cargo")])
 material_resources = Array[Resource]([ExtResource("170_material_scrap"), ExtResource("171_material_alloy"), ExtResource("172_material_core"), ExtResource("173_material_blueprint"), ExtResource("174_material_sample")])
-hub_station_visual_resources = Array[Resource]([ExtResource("80_station_launch"), ExtResource("81_station_hangar"), ExtResource("83_station_mission"), ExtResource("84_station_workshop"), ExtResource("84_station_collector")])
+hub_station_visual_resources = Array[Resource]([ExtResource("80_station_launch"), ExtResource("81_station_hangar"), ExtResource("82_station_core"), ExtResource("83_station_mission"), ExtResource("84_station_workshop"), ExtResource("84_station_collector")])
 hub_facility_resources = Array[Resource]([ExtResource("85_facility_hangar"), ExtResource("87_facility_mission"), ExtResource("88_facility_workshop")])
 hub_visual_resources = Array[Resource]([ExtResource("79_hub_visual_pack"), ExtResource("89_hub_map_config"), ExtResource("89_hub_player_config"), ExtResource("89_hub_camera_config"), ExtResource("89_hub_status_ui_config"), ExtResource("89_hub_terminal_layout_config"), ExtResource("89_hub_feedback_config")])
 feedback_material_resources = Array[Resource]([ExtResource("190_material_near_death"), ExtResource("191_material_backlash"), ExtResource("192_material_sprite_desaturate"), ExtResource("193_material_hub_world_desaturate")])
 shader_resources = Array[Resource]([ExtResource("200_shader_pixelize"), ExtResource("201_shader_tint"), ExtResource("202_shader_sprite_desaturate"), ExtResource("203_shader_snap"), ExtResource("204_shader_backlash"), ExtResource("205_shader_near_death"), ExtResource("206_shader_hub_world")])
-route_segments = Array[Resource]([ExtResource("70_segment_0"), ExtResource("71_segment_1"), ExtResource("72_segment_2")])
-segment_loot_tables = Array[Resource]([ExtResource("73_loot_0"), ExtResource("74_loot_1"), ExtResource("75_loot_2")])
-segment_pickup_tables = Array[Resource]([ExtResource("76_pickup_0"), ExtResource("77_pickup_1"), ExtResource("78_pickup_2")])
+route_segments = Array[Resource]([ExtResource("route_segment_outer_0"), ExtResource("route_segment_outer_1"), ExtResource("route_segment_outer_2"), ExtResource("route_segment_scrap_0"), ExtResource("route_segment_scrap_1"), ExtResource("route_segment_scrap_2"), ExtResource("route_segment_deep_0"), ExtResource("route_segment_deep_1"), ExtResource("route_segment_deep_2")])
+segment_loot_tables = Array[Resource]([ExtResource("loot_outer_0"), ExtResource("loot_outer_1"), ExtResource("loot_outer_2"), ExtResource("loot_scrap_0"), ExtResource("loot_scrap_1"), ExtResource("loot_scrap_2"), ExtResource("loot_deep_0"), ExtResource("loot_deep_1"), ExtResource("loot_deep_2")])
+segment_pickup_tables = Array[Resource]([ExtResource("pickup_route_outer"), ExtResource("pickup_route_scrap"), ExtResource("pickup_route_deep")])
+wave_resources = Array[Resource]([ExtResource("180_wave_outer_thread"), ExtResource("181_wave_scrap_cage"), ExtResource("182_wave_scrap_cargo"), ExtResource("183_wave_deep_sweeper"), ExtResource("184_wave_deep_gate"), ExtResource("185_wave_deep_resource")])
 base_hub_map_config = ExtResource("89_hub_map_config")
 base_hub_player_config = ExtResource("89_hub_player_config")
 base_hub_camera_config = ExtResource("89_hub_camera_config")
@@ -222,9 +254,9 @@ base_hub_terminal_layout_config = ExtResource("89_hub_terminal_layout_config")
 base_hub_visual_pack = ExtResource("79_hub_visual_pack")
 base_hub_feedback_config = ExtResource("89_hub_feedback_config")
 base_hub_map_assets = Array[Resource]([ExtResource("79_hub_tileset")])
-base_hub_stations = Array[Resource]([ExtResource("80_station_launch"), ExtResource("81_station_hangar"), ExtResource("83_station_mission"), ExtResource("84_station_workshop"), ExtResource("84_station_collector")])
+base_hub_stations = Array[Resource]([ExtResource("80_station_launch"), ExtResource("81_station_hangar"), ExtResource("82_station_core"), ExtResource("83_station_mission"), ExtResource("84_station_workshop"), ExtResource("84_station_collector")])
 meta_facilities = Array[Resource]([ExtResource("85_facility_hangar"), ExtResource("87_facility_mission"), ExtResource("88_facility_workshop")])
-stage_goals = Array[Resource]([ExtResource("90_goal_stage_first_flight"), ExtResource("91_goal_stage_reach_500"), ExtResource("92_goal_stage_first_skills"), ExtResource("93_goal_stage_first_missions"), ExtResource("94_goal_stage_score")])
-challenge_goals = Array[Resource]([ExtResource("95_goal_challenge_survive"), ExtResource("96_goal_challenge_reach"), ExtResource("97_goal_challenge_score"), ExtResource("98_goal_challenge_snap"), ExtResource("99_goal_challenge_burst")])
-unlock_conditions = Array[Resource]([ExtResource("100_unlock_pilot_2"), ExtResource("101_unlock_pilot_3"), ExtResource("102_unlock_pilot_4"), ExtResource("103_unlock_standard"), ExtResource("104_unlock_needle"), ExtResource("105_unlock_slow"), ExtResource("106_unlock_burst"), ExtResource("107_unlock_time"), ExtResource("108_unlock_magnet"), ExtResource("109_unlock_goal_flight"), ExtResource("110_unlock_goal_skills"), ExtResource("111_unlock_goal_missions"), ExtResource("112_unlock_goal_score"), ExtResource("113_unlock_goal_survive"), ExtResource("114_unlock_goal_challenge_score")])
+stage_goals = Array[Resource]([ExtResource("90_goal_stage_first_flight"), ExtResource("14_goal_reach800"), ExtResource("92_goal_stage_first_skills"), ExtResource("93_goal_stage_first_missions"), ExtResource("94_goal_stage_score")])
+challenge_goals = Array[Resource]([ExtResource("95_goal_challenge_survive"), ExtResource("96_goal_challenge_reach"), ExtResource("99_goal_challenge_reach2000"), ExtResource("97_goal_challenge_score"), ExtResource("98_goal_challenge_snap"), ExtResource("99_goal_challenge_burst")])
+unlock_conditions = Array[Resource]([ExtResource("100_unlock_pilot_2"), ExtResource("101_unlock_pilot_3"), ExtResource("102_unlock_pilot_4"), ExtResource("103_unlock_standard"), ExtResource("104_unlock_needle"), ExtResource("105_unlock_slow"), ExtResource("106_unlock_burst"), ExtResource("107_unlock_time"), ExtResource("108_unlock_magnet"), ExtResource("109_unlock_goal_flight"), ExtResource("110_unlock_goal_skills"), ExtResource("111_unlock_goal_missions"), ExtResource("112_unlock_goal_score"), ExtResource("113_unlock_goal_survive"), ExtResource("114_unlock_goal_challenge_score"), ExtResource("117_unlock_route_scrap"), ExtResource("118_unlock_route_deep")])
 boss_stage_configs = Array[Resource]([ExtResource("120_boss_stage0")])

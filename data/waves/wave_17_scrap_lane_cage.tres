@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="WaveData2D" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/wave_spawn_element_2d.gd" id="1_element"]
+[ext_resource type="Script" path="res://scripts/data/wave_data_2d.gd" id="2_wave"]
+
+[sub_resource type="Resource" id="guard_a"]
+script = ExtResource("1_element")
+entity_id = &"lane_guard"
+lane = 1
+x_offset = 95.0
+
+[sub_resource type="Resource" id="guard_b"]
+script = ExtResource("1_element")
+entity_id = &"lane_guard"
+lane = 4
+delay = 0.08
+x_offset = 145.0
+
+[sub_resource type="Resource" id="interceptor_a"]
+script = ExtResource("1_element")
+entity_id = &"needle_interceptor"
+lane = 2
+delay = 0.28
+x_offset = 285.0
+
+[sub_resource type="Resource" id="shard_a"]
+script = ExtResource("1_element")
+entity_id = &"time_shard"
+lane = 3
+delay = 0.34
+x_offset = 330.0
+
+[resource]
+script = ExtResource("2_wave")
+id = &"scrap_lane_cage"
+display_name = "残骸夹道"
+min_time = 0.0
+weight = 1.7
+pattern_family = &"scrap_cage"
+intent_tags = Array[StringName]([&"lane_read", &"high_speed_gap"])
+review_notes = "Scrap map opener. Two guards define the lane, interceptor tests late corrections."
+elements = Array[Resource]([SubResource("guard_a"), SubResource("guard_b"), SubResource("interceptor_a")])
+time_shard_formation_elements = Array[Resource]([SubResource("shard_a")])

@@ -7,6 +7,6 @@ extends Resource
 @export var title := ""
 @export_multiline var description := ""
 @export var progress_stat: StringName = &""
+@export_enum("cumulative", "best_run", "single_run") var progress_mode := "cumulative"
 @export var target_value := 1.0
 @export var reward_coins := 10
-

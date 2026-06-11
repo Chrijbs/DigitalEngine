@@ -14,9 +14,11 @@
 [ext_resource type="Resource" path="res://data/meta/goals/challenge_score_300k.tres" id="11_goal_score300"]
 [ext_resource type="Resource" path="res://data/meta/goals/challenge_snap_20.tres" id="12_goal_snap20"]
 [ext_resource type="Resource" path="res://data/meta/goals/challenge_burst_clear_120.tres" id="13_goal_burst120"]
+[ext_resource type="Resource" path="res://data/meta/goals/stage_reach_800m.tres" id="14_goal_reach800"]
+[ext_resource type="Resource" path="res://data/meta/goals/challenge_reach_2000m.tres" id="16_goal_reach2000"]
 
 [resource]
 script = ExtResource("1_fitcb")
 pilot_level_xp_requirements = Array[int]([0, 600, 1600, 3200, 5600, 9000, 13500, 19000, 26000, 34500])
 facilities = Array[Resource]([ExtResource("2_hangar"), ExtResource("4_mission_board"), ExtResource("5_workshop")])
-meta_goals = Array[Resource]([ExtResource("6_goal_first_flight"), ExtResource("10_goal_reach500"), ExtResource("7_goal_first_skills"), ExtResource("8_goal_first_missions"), ExtResource("9_goal_score120"), ExtResource("10_goal_survive5"), ExtResource("11_goal_reach1200"), ExtResource("11_goal_score300"), ExtResource("12_goal_snap20"), ExtResource("13_goal_burst120")])
+meta_goals = Array[Resource]([ExtResource("6_goal_first_flight"), ExtResource("14_goal_reach800"), ExtResource("11_goal_reach1200"), ExtResource("7_goal_first_skills"), ExtResource("8_goal_first_missions"), ExtResource("9_goal_score120"), ExtResource("10_goal_survive5"), ExtResource("16_goal_reach2000"), ExtResource("11_goal_score300"), ExtResource("12_goal_snap20"), ExtResource("13_goal_burst120")])

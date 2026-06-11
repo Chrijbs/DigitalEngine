@@ -8,8 +8,8 @@ id = &"collect_boost_gates_i"
 difficulty = 1
 difficulty_label = "I"
 title = "穿过加速门"
-description = "累计穿过 3 个加速门。"
+description = "单局穿过 6 个加速门。"
 progress_stat = &"boost_gates_collected"
-target_value = 3.0
-reward_coins = 30
-
+progress_mode = "single_run"
+target_value = 6.0
+reward_coins = 45

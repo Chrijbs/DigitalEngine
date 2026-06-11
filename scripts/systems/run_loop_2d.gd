@@ -38,6 +38,7 @@ var progression: Node
 var god_mode := false
 var _run_modifiers := {}
 var _selected_player_variant: Resource
+var _selected_route_map: Resource
 var _allowed_skill_tree_ids: Array[StringName] = []
 var run_config: Resource
 var player_config: Resource
@@ -351,6 +352,7 @@ func _prepare_loadout() -> void:
 	var loadout := loadout_resolver.resolve(catalog, progression, _resource_property(config, &"meta_progression_config", null) as Resource)
 	_run_modifiers = loadout.get("run_modifiers", {})
 	_selected_player_variant = loadout.get("player_variant", null)
+	_selected_route_map = loadout.get("route_map", null)
 	for id in loadout.get("skill_tree_ids", []):
 		_allowed_skill_tree_ids.append(StringName(id))
 
@@ -378,6 +380,7 @@ func _build_run_summary(reason: StringName) -> Dictionary:
 		"catalog": catalog,
 	}, {
 		"selected_player_variant": _selected_player_variant,
+		"selected_route_map": _selected_route_map,
 		"skill_tree_ids": _allowed_skill_tree_ids,
 	})
 
@@ -397,10 +400,12 @@ func _run_telemetry_context() -> Dictionary:
 		selected_id = String(progression.selected_player_variant_id)
 	elif _selected_player_variant != null:
 		selected_id = String(_resource_property(_selected_player_variant, &"id", ""))
+	var route_map_id := String(_resource_property(_selected_route_map, &"id", ""))
 	return {
 		"scene_path": get_tree().current_scene.scene_file_path if get_tree().current_scene != null else "",
 		"god_mode": god_mode,
 		"selected_player_variant_id": selected_id,
+		"selected_route_map_id": route_map_id,
 		"allowed_skill_tree_ids": _string_name_array_to_strings(_allowed_skill_tree_ids),
 	}
 

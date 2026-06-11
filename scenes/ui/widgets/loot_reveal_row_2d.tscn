@@ -9,6 +9,7 @@ custom_minimum_size = Vector2(420, 58)
 theme = ExtResource("1_5lbd8")
 theme_override_styles/panel = ExtResource("2_6xpp2")
 script = ExtResource("3_pe3kn")
+route_unlock_detail = "地图已解锁"
 
 [node name="Margin" type="MarginContainer" parent="." unique_id=1076839713]
 layout_mode = 2

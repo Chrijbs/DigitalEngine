@@ -236,31 +236,6 @@
       "reference_prompt": "mission board overlay for side-view base, left objective list, right progress inspector, central transparent window for physical task board, terminal-like dark UI, yellow reward accents"
     },
     {
-      "id": "hub_skill_terminal",
-      "scene": "res://scenes/ui/hub_skill_terminal_screen_2d.tscn",
-      "script": "res://scripts/ui/hub_terminal_screen_2d.gd",
-      "runtime_role": "技能终端。购买、携带、卸下技能树，查看技能树熟练度和槽位。",
-      "structure": {
-        "root": "HubSkillTerminalScreen2D",
-        "regions": [
-          "left ListPanel: skill tree list + facility upgrade tab",
-          "center world gap: terminal remains visible",
-          "right DetailPanel: selected skill tree",
-          "right InfoPanel: equipped trees, mastery, slot/cost"
-        ],
-        "primary_controls": ["skill tree rows", "DetailActionButton", "SecondaryButton for slots", "FacilityActionButton", "CloseButton"],
-        "dynamic_fields": ["equipped state", "slot count", "tree mastery", "unlock conditions", "costs"],
-        "overlays": []
-      },
-      "artist_slots": [
-        "skill tree row state",
-        "equipped slot display",
-        "skill mastery meter",
-        "slot expansion cost module"
-      ],
-      "reference_prompt": "skill terminal management UI, left upgrade tree list, right selected skill details, central transparent space around glowing terminal, thin magenta/cyan accents, compact grid"
-    },
-    {
       "id": "hub_workshop_terminal",
       "scene": "res://scenes/ui/hub_workshop_screen_2d.tscn",
       "script": "res://scripts/ui/hub_terminal_screen_2d.gd",
@@ -608,17 +583,6 @@
       "used_by": ["LootRevealScreen2D"],
       "artist_slots": ["loot icon frame", "rarity highlight", "amount badge"],
       "reference_prompt": "loot reveal list row, icon left, item name and rarity detail, amount right, rare row glow"
-    },
-    {
-      "id": "preparation_buttons",
-      "scene": "res://scenes/ui/widgets/preparation_ship_button_2d.tscn + preparation_skill_tree_button_2d.tscn + preparation_shop_row_button_2d.tscn",
-      "structure": {
-        "root": "Button",
-        "regions": ["text-driven selectable card"]
-      },
-      "used_by": ["PreparationScreen", "ShopOverlay"],
-      "artist_slots": ["ship/select/shop row card states"],
-      "reference_prompt": "loadout selection card button, dark rectangular row, selected green outline, locked muted state"
     }
   ],
   "global_reference_prompts": {

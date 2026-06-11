@@ -28,6 +28,10 @@ func bind(refs: Dictionary) -> void:
 	mission_system = refs.get("mission_system")
 	if time_mode != null:
 		time_mode.cooldowns_changed.connect(_on_cooldowns_changed)
+	if upgrade_system != null and upgrade_system.has_signal("upgrade_applied"):
+		var callback := Callable(self, "_on_upgrade_applied")
+		if not upgrade_system.is_connected("upgrade_applied", callback):
+			upgrade_system.connect("upgrade_applied", callback)
 
 
 func _process(_delta: float) -> void:
@@ -91,6 +95,11 @@ func _on_cooldowns_changed(snap_remaining: float, _snap_total: float, burst_rema
 	snap_total = _snap_total
 	burst_cd = burst_remaining
 	burst_total = _burst_total
+
+
+func _on_upgrade_applied(upgrade: Resource) -> void:
+	if hud != null and hud.has_method("show_upgrade_applied"):
+		hud.show_upgrade_applied(upgrade)
 
 
 func _overdrive_pressure() -> float:
